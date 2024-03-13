@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "gradient-path": "^2.1.0",
+    "tinygradient": "^1.1.1"
+  }
+}

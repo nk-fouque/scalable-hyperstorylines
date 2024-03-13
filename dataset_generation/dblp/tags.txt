@@ -1,0 +1,8 @@
+article
+book
+incollection
+inproceedings
+mastersthesis
+phdthesis
+proceedings
+www

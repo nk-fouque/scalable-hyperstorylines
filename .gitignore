@@ -1,0 +1,9 @@
+*.sqlite3
+/static/
+dataset_generation/dblp/processed/
+dataset_generation/dblp/*.xml
+dataset_generation/hci-coauthorship/teams_hci.csv
+dataset_generation/hci-coauthorship/api.archives-ouvertes.fr.json
+dataset_generation/lib/__pycache__/
+/hyperstorylines/static/node_modules/
+
