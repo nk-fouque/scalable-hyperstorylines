@@ -612,5 +612,18 @@ export default function hsl() {
             d3.select('#dataset-selector-label').node().innerHTML = name
         })
     }
+
+
+    //////////////////////////////////////////////////////////////////////////////
+    // Getters
+    //////////////////////////////////////////////////////////////////////////////
+    hsl.isEntitySelected = function (entity) {
+        return _data.isEntitySelected(entity)
+    }
+
+    hsl.isEntityFiltered = function (entity) {
+        return _data.filteredEntities().includes(entity.id)
+    }
+
     return hsl
 }

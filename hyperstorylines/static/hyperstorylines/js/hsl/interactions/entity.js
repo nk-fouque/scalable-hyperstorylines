@@ -57,5 +57,8 @@ export default function entityInteractions() {
             .duration(500)
             .style('opacity', 0)
     }
+    interaction.getHsl = function () {
+        return _hsl
+    }
     return interaction
 }

@@ -9,6 +9,7 @@
 <script src="{% static 'hyperstorylines/js/hsl/narrative.js'%}"></script>
 <script src="{% static 'hyperstorylines/js/hsl/narrative-extension.js'%}"></script>
 
+
 <script type="module">
     import nestedStorylines from "{% static 'hyperstorylines/js/hsl/hsl.js'%}";
 
@@ -86,5 +87,7 @@
 
     }
 </script>
+<script src="{% static 'hyperstorylines/js/libraries/d3-context-menu.js'%}"></script>
+<link rel="stylesheet" href="{% static 'hyperstorylines/css/d3-context-menu.css' %}">
 </body>
 {% endblock %}

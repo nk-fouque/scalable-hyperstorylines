@@ -1,5 +1,6 @@
 import * as style from './style/stories.js'
 import {getTranslateCoordinates} from '../hsl-utils.js'
+import {entityContextMenu} from "../ui/context-menu.js";
 
 export default function yAxis() {
     var axis = {}
@@ -39,6 +40,8 @@ export default function yAxis() {
             .on('click', d => backgroundInteractions.click())
 
         d3.select('#hsl-legend-y-g').attr('transform', 'translate(0, 25)')
+
+        var entityMenu = entityContextMenu(entityInteractions)
 
         // DRAW ENTITIES' LABELS
         var introG = d3.selectAll('#hsl-main')
@@ -86,6 +89,7 @@ export default function yAxis() {
             .attr('class', 'intro')
             .attr('id', d => 'intro_' + d.character.id)
             .on('click', d => entityInteractions.click('chart', d.character, 'yDimName', d.character.name))
+            .on('contextmenu', d3.contextMenu(entityMenu))
             .attr('cursor', 'pointer')
             .style('pointer-events', 'visible')
             .attr('transform', function (d) {
