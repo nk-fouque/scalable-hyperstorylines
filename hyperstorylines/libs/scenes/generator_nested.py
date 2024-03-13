@@ -1,4 +1,3 @@
-
 import copy
 import locale
 import functools
@@ -121,7 +120,7 @@ class NestedScenesGenerator(ScenesGeneratorAbstract):
                 z_dim_ids = [extra_node_z_id]
                 for t in nodes_dict[extra_node_z_id]['related_nodes']:
                     nodes_dict[extra_node_z_id]['related_nodes'][t] = nodes_dict[extra_node_z_id]['related_nodes'][t] + \
-                        edge['node_types_ids'][t]
+                                                                      edge['node_types_ids'][t]
                     nodes_dict[extra_node_z_id]['related_nodes'][t] = list(
                         set(nodes_dict[extra_node_z_id]['related_nodes'][t]))
             for node_x_id in x_dim_ids:
@@ -173,12 +172,12 @@ class NestedScenesGenerator(ScenesGeneratorAbstract):
                     new_node = new_nodes[new_node_value]
                 nodes_ids_to_replace[node_id] = new_node['id']
                 new_node['related_edges'] = original_node['related_edges'] + \
-                    new_node['related_edges']
+                                            new_node['related_edges']
                 new_node['related_edges'] = list(
                     set(new_node['related_edges']))
                 for key in new_node['related_nodes']:
                     new_node['related_nodes'][key] = original_node['related_nodes'][key] + \
-                        new_node['related_nodes'][key]
+                                                     new_node['related_nodes'][key]
                     new_node['related_nodes'][key] = list(
                         set(new_node['related_nodes'][key]))
 
@@ -214,7 +213,7 @@ class NestedScenesGenerator(ScenesGeneratorAbstract):
         new_scene['first_appearance'] = keynode_dim_x['first_appearance']
         new_scene['keyEntity'] = keynode_dim_z
         new_scene['id'] = edge['id'] + '_' + \
-            keynode_dim_x['id'] + '_' + keynode_dim_z['id']
+                          keynode_dim_x['id'] + '_' + keynode_dim_z['id']
         new_scene['edgeId'] = edge['id']
         new_scene['isOpen'] = False
         new_scene['allRelatedEntities'] = edge['nodes_ids']
@@ -255,6 +254,7 @@ class NestedScenesGenerator(ScenesGeneratorAbstract):
                 return locale.strcoll(a['keyX'], b['keyX'])
             else:
                 return locale.strcoll(a['keyZ'], b['keyZ'])
+
         keynode_type = scenes[0]['keyEntity']['type']
         if order == 'time' and keynode_type != 'time':
             return sorted(scenes, key=functools.cmp_to_key(compare_time))

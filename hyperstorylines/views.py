@@ -91,7 +91,8 @@ def get_scenes(request):
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, order_x)
-            return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict}), content_type='application/json')
+            return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict}),
+                                content_type='application/json')
 
 
 def get_nested_scenes(request):
@@ -124,14 +125,15 @@ def get_nested_scenes(request):
         else:
             terms_for_relationships = []
         if name is not None:
-            #file_data = open(static('/datasets/storylines/' + name))
-            #data = json.load(file_data)
+            # file_data = open(static('/datasets/storylines/' + name))
+            # data = json.load(file_data)
             scene_edges = scene_edges.split(' ')
             scenes, nodes_dict = NestedScenesGenerator().get_scenes(
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
-                aggr_x, aggr_z, order_z, 
+                aggr_x, aggr_z, order_z,
                 scene_edges, scene_keynode_name)
             # TODO: TEST THIS:
-            #scenes, nodes_dict = IdsCleaner.clean(scenes, nodes_dict)
-            return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict}), content_type='application/json')
+            # scenes, nodes_dict = IdsCleaner.clean(scenes, nodes_dict)
+            return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict}),
+                                content_type='application/json')

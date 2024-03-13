@@ -11,10 +11,10 @@ class Index:
     def __init__(self, index_name):
         ELASTIC_PASSWORD = "***REMOVED***"
         self.es = Elasticsearch("https://localhost:9200",
-			ca_certs="/etc/elasticsearch/certs/http_ca.crt",
-			verify_certs=False,
-			basic_auth=("elastic", ELASTIC_PASSWORD)
-                )
+                                ca_certs="/etc/elasticsearch/certs/http_ca.crt",
+                                verify_certs=False,
+                                basic_auth=("elastic", ELASTIC_PASSWORD)
+                                )
         self.index_name = index_name
 
     def create(self):
@@ -39,9 +39,9 @@ class Index:
         return sources_ids
 
     def get_Sources_ids(self, filtered_terms):
-    	to_return = {}
-    	for term in filtered_terms:
-        	to_search = term.lower()
-        	result = self.search(to_search)
-        	to_return[term] = result
-    	return to_return
+        to_return = {}
+        for term in filtered_terms:
+            to_search = term.lower()
+            result = self.search(to_search)
+            to_return[term] = result
+        return to_return

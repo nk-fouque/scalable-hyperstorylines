@@ -12,6 +12,7 @@ class ScenesGeneratorAbstract:
                    filtered_entities, terms_for_entities, terms_for_relationships,
                    **kwargs):
         pass
+
     # 5) RETURN COMPUTED NESTED SCENES
     @abstractmethod
     def _compute_scenes(self, dim_x, dim_y, dim_z, order_x, aggr_x):
@@ -31,7 +32,8 @@ class ScenesGeneratorAbstract:
         pass
 
     # 2) FILTER THE DATA
-    def _filter_data(self, data, dim_x, dim_y, dim_z, filtered_entities, terms_for_entities, terms_for_relationships, sources_ids):
+    def _filter_data(self, data, dim_x, dim_y, dim_z, filtered_entities, terms_for_entities, terms_for_relationships,
+                     sources_ids):
         # IF THERE IS NOTHING TO FILTER THEN JUST RETURN
         if len(filtered_entities) == 0 and len(terms_for_entities) == 0 and len(terms_for_relationships) == 0:
             return  # data
@@ -71,7 +73,8 @@ class ScenesGeneratorAbstract:
                     break
             if add_edge:
                 new_edges.append(edge)
-                other_nodes = other_nodes + edge['node_types_ids'][dim_x] + edge['node_types_ids'][dim_y] + edge['node_types_ids'][dim_z]
+                other_nodes = other_nodes + edge['node_types_ids'][dim_x] + edge['node_types_ids'][dim_y] + \
+                              edge['node_types_ids'][dim_z]
         nodes_ids_to_consider = filtered_entities + list(set(other_nodes))
 
         for node in data['nodes']:
@@ -103,7 +106,8 @@ class ScenesGeneratorAbstract:
         return relations_matrix
 
     # 4) ADD TERM NODES IF NECESSARY
-    def _process_searched_terms_for_relationships(self, terms_for_relationships, dim_y, base_node, sources_ids, sources_edges):
+    def _process_searched_terms_for_relationships(self, terms_for_relationships, dim_y, base_node, sources_ids,
+                                                  sources_edges):
         new_nodes = []
         # CREATE A NEW NODE FOR EACH TERM
         terms_nodes = {}
@@ -112,7 +116,7 @@ class ScenesGeneratorAbstract:
             new_node['type'] = dim_y
             new_node['name'] = term
             new_node['id'] = 'term_node_' + \
-                IdsCleaner.remove_special_characters(term)
+                             IdsCleaner.remove_special_characters(term)
             new_node['first_appearance'] = '3000-01-01'
             new_node['related_edges'] = []
             new_node['isTerm'] = True
@@ -141,9 +145,9 @@ class ScenesGeneratorAbstract:
 
         # GET FIRST APPAERANCE DATES (PROBABLY UNNECESARY)
         dates = {}
-        for node in self.aggr_hyp['nodes']: 
+        for node in self.aggr_hyp['nodes']:
             if node['type'] == 'time':
-                dates[node['id']] = node ['name']
+                dates[node['id']] = node['name']
         # GET THE RELEVANT EDGES
         term_nodes_ids = {}
         nodes_ids_terms = {}
@@ -155,7 +159,7 @@ class ScenesGeneratorAbstract:
                     e['node_types_ids'][dim_y].append(term_node['id'])
                     for d in term_node['related_nodes']:
                         term_node['related_nodes'][d] = term_node['related_nodes'][d] + \
-                            e['node_types_ids'][d]
+                                                        e['node_types_ids'][d]
                         term_node['related_nodes'][d] = list(
                             set(term_node['related_nodes'][d]))
                     term_node['related_edges'].append(e['id'])
@@ -201,5 +205,3 @@ class ScenesGeneratorAbstract:
                 possible_dates.append(nodes_dict[node_id]['name'])
         possible_dates.sort()
         return possible_dates[0]
-
-

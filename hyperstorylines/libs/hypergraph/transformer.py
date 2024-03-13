@@ -11,6 +11,7 @@ def get_aggregation(hypergraph, entity_type, aggr_level):
     else:
         return HypergraphDefaultAggregator(hypergraph, entity_type).apply(aggr_level)
 
+
 def get_ignored_levels(hypergraph, entity_type):
     if entity_type == 'time':
         return HypergraphTimeAggregator(hypergraph).ignored_levels()
@@ -19,6 +20,7 @@ def get_ignored_levels(hypergraph, entity_type):
     else:
         return HypergraphDefaultAggregator(hypergraph, entity_type).ignored_levels()
 
+
 def aggregate_element(entity_type, elto, aggr_level):
     if entity_type == 'time':
         return HypergraphTimeAggregator(None).aggregate_element(elto, aggr_level)
@@ -26,4 +28,3 @@ def aggregate_element(entity_type, elto, aggr_level):
         return HypergraphLocationsAggregator(None).aggregate_element(elto, aggr_level)
     else:
         return HypergraphDefaultAggregator(None, entity_type).aggregate_element(elto, aggr_level)
-

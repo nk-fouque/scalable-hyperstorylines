@@ -26,7 +26,7 @@ class ScenesGenerator(ScenesGeneratorAbstract):
         sources_edges = self._compute_sources_edges(data)
         self._filter_data(data, dim_x, dim_y, dim_z, filtered_entities, terms_for_entities,
                           terms_for_relationships, sources_ids)
-        
+
         # 3) COMPUTE AGGREGATION
         self._compute_hypergraph(data, dim_x, aggr_x)
 
@@ -54,7 +54,7 @@ class ScenesGenerator(ScenesGeneratorAbstract):
         self.aggr_hyp = hypergraph_transformer.get_aggregation(
             data, dim_x, aggr_x)
 
-    def _compute_scenes(self, dim_x, dim_y, dim_z, aggr_x, order_x ):
+    def _compute_scenes(self, dim_x, dim_y, dim_z, aggr_x, order_x):
         valid_edges = self.aggr_hyp['relations_matrix'][dim_x][dim_y]
         ori_valid_edges = self.original_hyp['relations_matrix'][dim_x][dim_y]
         nodes = self.aggr_hyp['nodes']
@@ -108,7 +108,7 @@ class ScenesGenerator(ScenesGeneratorAbstract):
         return (scenes, nodes_dict)
 
     def _create_scene(self, chtrs, node, date, edge, dim_z, dim_y, valid_edges, edges_dict):
-        #ignored_levels = hypergraph_transformer.get_ignored_levels(None, dim_x)
+        # ignored_levels = hypergraph_transformer.get_ignored_levels(None, dim_x)
         new_scene = {}
         new_scene['charactersIds'] = chtrs
         new_scene['key'] = node['name']
@@ -119,7 +119,7 @@ class ScenesGenerator(ScenesGeneratorAbstract):
         new_scene['edgeId'] = edge['id']
         new_scene['isOpen'] = False
         new_scene['allRelatedEntities'] = edge['nodes_ids']
-        #new_scene['isFake'] = False
+        # new_scene['isFake'] = False
 
         # TODO: WHEN ADDING TERM ENTITIES
         # chtrs.forEach(n => {
@@ -143,7 +143,7 @@ class ScenesGenerator(ScenesGeneratorAbstract):
                 pass
             else:
                 z_dim_to_consider = z_dim_to_consider + \
-                    edge_to_consider['node_types_ids'][dim_z]
+                                    edge_to_consider['node_types_ids'][dim_z]
             z_dim_to_consider = list(set(z_dim_to_consider))
             new_scene['nNested'] = len(z_dim_to_consider)
 

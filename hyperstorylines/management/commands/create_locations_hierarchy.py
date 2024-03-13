@@ -1,4 +1,3 @@
-
 from os import name
 from django.core.management.base import BaseCommand
 from datetime import datetime
@@ -10,7 +9,6 @@ from zipfile import ZipFile
 
 
 def create_hierarchy():
-
     # LOAD CITIES
     url_cities = 'http://download.geonames.org/export/dump/cities15000.zip'
     resp = urlopen(url_cities)
@@ -18,8 +16,10 @@ def create_hierarchy():
     fname = zipfile.namelist()[0]
     fname = 'cities15000.txt'
     cities = pd.read_csv(zipfile.open(fname), delimiter="	", header=None)
-    columns = ['geonameid', 'name', 'asciiname', 'alternatenames', 'latitude', 'longitude', 'feature_class', 'feature_code', 'country_code', 'cc2',
-               'admin1_code', 'admin2_code', 'admin3_code', 'admin4_code', 'population', 'elevation', 'dem', 'timezone', 'modification_date']
+    columns = ['geonameid', 'name', 'asciiname', 'alternatenames', 'latitude', 'longitude', 'feature_class',
+               'feature_code', 'country_code', 'cc2',
+               'admin1_code', 'admin2_code', 'admin3_code', 'admin4_code', 'population', 'elevation', 'dem', 'timezone',
+               'modification_date']
     cities.columns = columns
 
     # LOAD REGIONS
@@ -70,7 +70,7 @@ def create_hierarchy():
         city = cities.iloc[0]
 
         # get admin 1 code
-        admin1_code = str(city['country_code'])+'.'+str(city['admin1_code'])
+        admin1_code = str(city['country_code']) + '.' + str(city['admin1_code'])
         region = search_region_record(admin1_code)
         if region.empty:
             return None
