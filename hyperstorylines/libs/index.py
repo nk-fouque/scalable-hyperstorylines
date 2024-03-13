@@ -9,7 +9,12 @@ from elasticsearch import Elasticsearch
 
 class Index:
     def __init__(self, index_name):
-        self.es = Elasticsearch()
+        ELASTIC_PASSWORD = "***REMOVED***"
+        self.es = Elasticsearch("https://localhost:9200",
+			ca_certs="/etc/elasticsearch/certs/http_ca.crt",
+			verify_certs=False,
+			basic_auth=("elastic", ELASTIC_PASSWORD)
+                )
         self.index_name = index_name
 
     def create(self):
