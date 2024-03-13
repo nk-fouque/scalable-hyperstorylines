@@ -357,7 +357,8 @@ export default function hsl() {
             })
         d3.selectAll('#clearAllSearchsButton').on('click', function () {
             const text = d3.select('#searchInput').node().value
-            hsl.clearSearchByTerm()
+            hsl.resetFilterAndSearch()
+            hsl.updateAfterFilterAndSearch()
         })
     }
 
@@ -416,7 +417,11 @@ export default function hsl() {
         const stats = {}
         stats[entity.type] = 1
         stats['relationships'] = _data.getNumberOfRelationships(entity)
-        hsl.addSearchedTermBox(entity.name, entity.id, stats, 'entity')
+        if (hsl.isEntityFiltered(entity)) {
+            hsl.addSearchedTermBox(entity.name, entity.id, stats, 'entity')
+        } else {
+            hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
+        }
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -442,8 +447,7 @@ export default function hsl() {
 
     // SEARCH HISTORY
     hsl.removeSearchedTerm = function (text, entityId, type) {
-        const regex = new RegExp(' ', 'g')
-        const text_no_spaces = text.replace(regex, '-')
+        const text_no_spaces = removeSpecialCharacters(text)
         if (type == 'term_relationship') {
             _data.removeTermForRelationships(text)
         } else if (type == 'term_entity') {
