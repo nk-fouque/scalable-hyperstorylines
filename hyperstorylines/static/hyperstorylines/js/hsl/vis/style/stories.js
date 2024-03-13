@@ -28,7 +28,7 @@ export function lineColor() {
     return _lineColor
 }
 
-export function getLineColor(isSelected, isTerm) {
+export function getLineColor(isSelected, isTerm, hasColor) {
     if (isSelected) {
         if (isTerm) {
             return termColor()
@@ -36,6 +36,9 @@ export function getLineColor(isSelected, isTerm) {
             return selectedColor()
         }
     } else {
+        if (hasColor) {
+            return hasColor
+        }
         return lineColor()
     }
 }

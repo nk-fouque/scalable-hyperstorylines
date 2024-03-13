@@ -2,6 +2,7 @@ import sceneStyle from '../vis/style/scenes.js'
 import aggregatorFactory from '../aggregators/factory.js'
 import filterManager from './filter.js'
 import selectionManager from './selection.js'
+import colorManager from "./colors.js";
 
 export default function data() {
     var data = {}
@@ -26,6 +27,9 @@ export default function data() {
     // AGGREGATION
     var _aggregators = {}
 
+    // COLORS
+    var _coloring = {}
+
     /////////////////////////////////////////////////////////////////////////////
     // INIT
     /////////////////////////////////////////////////////////////////////////////
@@ -35,6 +39,7 @@ export default function data() {
         data.createAggregators()
         _filter = filterManager().init()
         _selection = selectionManager().init()
+        _coloring = colorManager().init()
         return data
     }
 
@@ -407,6 +412,26 @@ export default function data() {
 
     data.isRelatedSelected = function (entityId) {
         return _selection.isRelatedSelected(entityId)
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////
+    // COLORS
+    /////////////////////////////////////////////////////////////////////////////
+    data.addColor = function (entity, color) {
+        return _coloring.addColor(entity, color)
+    }
+
+    data.removeColor = function (entity) {
+        return _coloring.removeColor(entity)
+    }
+
+    data.isEntityColored = function (entity) {
+        return _coloring.isEntityColored(entity)
+    }
+
+    data.resetColors = function () {
+        return _coloring.resetColors()
     }
 
     return data

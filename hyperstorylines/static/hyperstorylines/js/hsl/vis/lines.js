@@ -203,7 +203,8 @@ export default function lines() {
             .style('stroke', (d) => {
                 const isSelected = data.isEntitySelected(d.character, selections)
                 const isTerm = (d.character.isTerm)
-                return style.getLineColor(isSelected, isTerm)
+                const hasColor = data.isEntityColored(d.character)
+                return style.getLineColor(isSelected, isTerm, hasColor)
             })
         var toRaise = d3
             .select('#hsl-lines-0')

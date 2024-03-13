@@ -360,6 +360,10 @@ export default function hsl() {
             hsl.resetFilterAndSearch()
             hsl.updateAfterFilterAndSearch()
         })
+        d3.selectAll('#clearAllColorsButton').on('click', function () {
+            hsl.resetColors()
+            hsl.updateSelected()
+        })
     }
 
     hsl.addAllSearchedRelationshipsTermBoxes = function (terms_stats) {
@@ -615,6 +619,26 @@ export default function hsl() {
             hsl.data(name, data).reset().show()
             d3.select('#dataset-selector-label').node().innerHTML = name
         })
+    }
+
+
+    //////////////////////////////////////////////////////////////////////////////
+    // COLORS
+    //////////////////////////////////////////////////////////////////////////////
+    hsl.addColor = function (entity, color) {
+        return _data.addColor(entity, color)
+    }
+
+    hsl.removeColor = function (entity) {
+        return _data.removeColor(entity)
+    }
+
+    hsl.isColored = function (entity) {
+        return _data.isColored(entity)
+    }
+
+    hsl.resetColors = function () {
+        _data.resetColors()
     }
 
 
