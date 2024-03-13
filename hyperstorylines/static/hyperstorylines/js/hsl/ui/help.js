@@ -1,5 +1,5 @@
 export function helpText() {
-  var result = `
+    var result = `
   <h2>Associated publication:</h2>
 		<ul>
 			<li>
@@ -86,10 +86,10 @@ export function helpText() {
         When you click on any entity or date, their text will be 
         copied in the clipboard. 
         You can use this feature to copy answers or search for information.`
-  /*if (!demo) {
-    result += 'Click once on the background to <b>clear</b> all your selections.'
-  }*/
-  result += `</li>
+    /*if (!demo) {
+      result += 'Click once on the background to <b>clear</b> all your selections.'
+    }*/
+    result += `</li>
       <br>
       <li>
         <b class="highlightText"> Double click - Filtering </b>
@@ -110,12 +110,12 @@ export function helpText() {
         For questions that require to find a particular entity, you 
         can copy the name in the question and paste it in the search
         input.`
-  /*if (demo) {*/
+    /*if (demo) {*/
     result += '<br> <br> Double click on the background to <b> clear </b> all your selected and filtered entities.'
-  /*} else {
-    result += 'Double click on the background to <b> clear</b> your filtered selection.'
-  }*/
-  result += `</li >
+    /*} else {
+      result += 'Double click on the background to <b> clear</b> your filtered selection.'
+    }*/
+    result += `</li >
     <br>
     <li>
       Use the <b class="highlightText">scroll bars</b> to navigate 
@@ -136,5 +136,5 @@ export function helpText() {
       dates, separate them by commas in the input field.
     </li>
     </ul>`
-  return result
+    return result
 }

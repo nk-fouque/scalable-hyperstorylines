@@ -38,13 +38,13 @@ function moveForCollisionHorizontal(collisions, collidables, introduction) {
     }
 
     // Move colliding items out of the way if possible.
-    movable = collisions.filter(function(collision) {
+    movable = collisions.filter(function (collision) {
         return (collision.character);
     });
     movable.forEach(moveCollision);
 
     // Now only consider immovables (i.e. scene nodes).
-    collisions = collisions.filter(function(collision) {
+    collisions = collisions.filter(function (collision) {
         return !(collision.character);
     });
 
@@ -64,7 +64,7 @@ function moveForCollisionHorizontal(collisions, collidables, introduction) {
     moveOptions = [collisionBounds[1][1] - introBounds[0][1], collisionBounds[0][1] - introBounds[1][1]];
 
     // Sort by absolute distance. Try the smallest move first.
-    moveOptions.sort(function(a, b) {
+    moveOptions.sort(function (a, b) {
         return Math.abs(a) - Math.abs(b);
     });
 
@@ -95,16 +95,16 @@ function moveForCollisionHorizontal(collisions, collidables, introduction) {
 // Create a bounding box around a collection of nodes.
 function bBox(arr) {
     var x0, x1, y0, y1;
-    x0 = d3.min(arr, function(d) {
+    x0 = d3.min(arr, function (d) {
         return d.bounds()[0][0];
     });
-    x1 = d3.max(arr, function(d) {
+    x1 = d3.max(arr, function (d) {
         return d.bounds()[1][0];
     });
-    y0 = d3.min(arr, function(d) {
+    y0 = d3.min(arr, function (d) {
         return d.bounds()[0][1];
     });
-    y1 = d3.max(arr, function(d) {
+    y1 = d3.max(arr, function (d) {
         return d.bounds()[1][1];
     });
     return [
