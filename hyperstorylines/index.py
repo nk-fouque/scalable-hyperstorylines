@@ -4,12 +4,15 @@
 ################################################################
 
 from datetime import datetime
+from pathlib import Path
 from elasticsearch import Elasticsearch
+
+ELASTIC_PWD_FILE = Path.home().joinpath('Documents', 'secrets', '.elasticsearch_pwd')
 
 
 class Index:
     def __init__(self, index_name):
-        ELASTIC_PASSWORD = "***REMOVED***"
+        ELASTIC_PASSWORD = Path(ELASTIC_PWD_FILE).read_text().strip()
         self.es = Elasticsearch("https://localhost:9200",
                                 ca_certs="/etc/elasticsearch/certs/http_ca.crt",
                                 verify_certs=False,

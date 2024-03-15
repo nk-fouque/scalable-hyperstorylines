@@ -7,3 +7,4 @@ dataset_generation/hci-coauthorship/api.archives-ouvertes.fr.json
 dataset_generation/lib/__pycache__/
 /hyperstorylines/static/node_modules/
 .idea/*
+git-filter-repo
