@@ -71,6 +71,22 @@ def index_inriahal():
                 text = json.load(sfile)
             index.insert(s, text['title_s'])
 
+def index_new_inriahal():
+    index = Index('inria-hal-articles')
+    index.delete()
+    index.create()
+
+    path_base = './hyperstorylines/static/hyperstorylines/datasets/'
+    path = path_base + 'storylines/inria-hal-articles.json'
+    with open(path, 'r') as f:
+        data = json.load(f)
+    for e in data['edges']:
+        sources = e['sources']
+        for s in sources:
+            with open(path_base + 'sources/inria-hal-articles/' + s) as sfile:
+                text = json.load(sfile)
+            index.insert(s, text['title'])
+
 
 from django.templatetags.static import static
 
@@ -81,3 +97,4 @@ class Command(BaseCommand):
         index_dblp_eurovis()
         index_dblp_vis()
         index_inriahal()
+        index_new_inriahal()

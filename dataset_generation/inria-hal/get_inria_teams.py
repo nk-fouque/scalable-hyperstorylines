@@ -57,7 +57,7 @@ def get_team_members(team_name, from_year, to_year):
 
 def hal_request_parameters(team_name, from_year, to_year):
     response_fields = ['docid', 'abstract_s', 'authFullName_s', 'label_s', 'rteamStructAcronym_s', 'title_s',
-                       'keyword_s']
+                       'keyword_s', 'submittedDate_s', 'publicationLocation_s', 'conferenceTitle_s']
     return {
         'q': 'rteamStructAcronym_s:' + team_name,
         'wt': 'json',
@@ -93,6 +93,14 @@ def fix_team_name(team_name, from_year, to_year):
     return fixed_name
 
 
+def post_process_articles(articles):
+    FIELDS_TO_SQUEEZE = ['title_s', 'abstract_s']
+    for article in articles:
+        for field in FIELDS_TO_SQUEEZE:
+            if article.get(field, None) is not None:
+                article[field] = article[field][0]
+    return articles
+
 def get_team_articles(team_name, from_year, to_year, fixed=False):
     query_url = hal_query_url(team_name, from_year, to_year)
     response = requests.get(query_url)
@@ -106,6 +114,7 @@ def get_team_articles(team_name, from_year, to_year, fixed=False):
             print("Could not fix {}, no publications".format(team_name))
 
     articles = result['docs']
+    articles = post_process_articles(articles)
     return articles
 
 
@@ -140,7 +149,7 @@ if __name__ == '__main__':
     arg_parser.add_argument('-from', dest='from_year', default=2008, help='first year (default: 2008)')
     arg_parser.add_argument('-to', dest='to_year', default=2023, help='last year (default: 2023)')
     arg_parser.add_argument('-ft', dest='file_teams', default='inria_teams_data.json', help='teams names file')
-    arg_parser.add_argument('-fa', dest='folder_articles', default='articles_files', help='teams names file')
+    arg_parser.add_argument('-fa', dest='folder_articles', default='inria-hal-articles', help='teams names file')
     args = arg_parser.parse_args()
 
     from_year = int(args.from_year)

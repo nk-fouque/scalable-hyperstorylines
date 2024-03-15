@@ -296,110 +296,6 @@ class Hypergraph:
     def get_empty_edge(self, edge_id):
         return Edge('edge_' + str(edge_id), self.node_types)
 
-	def get_empty_node(self, node_id, name, type):
-		return Node('node_'+str(node_id), name, type, self.node_types)
-	
-
-	###########################
-	## SORTING AND FILTERING ##
-	
-	def sort_nodes(self, exceptions_types):
-		sorted_nodes = sorted(self.nodes, key=lambda x: x.get_n_complex_relation_nodes(exceptions_types), reverse = True)
-		self.sorted = sorted_nodes
-		self.nodes = sorted_nodes
-		
-	def filter_nodes(self, num, exceptions_types, max_same_n_relations):
-		self.sort_nodes(exceptions_types)
-	
-		# Version for preserving time entities
-		new_nodes = []
-		new_nodes_ids = []
-		count = 0
-		for n in self.nodes:
-			if self.get_n_same_related_nodes(n) > max_same_n_relations:
-				continue
-			if count < num:
-				new_nodes.append(n)
-				new_nodes_ids.append(n.id)
-				count +=1
-		# Add missing exceptions
-		extra_new_nodes = []
-		extra_new_nodes_ids = []
-		for a_new_node in new_nodes:
-			for an_et in exceptions_types:
-				for possible_new in a_new_node.related_nodes[an_et]:
-					if possible_new not in new_nodes_ids:
-						another_new_node = self.get_node_id(possible_new)
-						extra_new_nodes.append(another_new_node)
-						extra_new_nodes_ids.append(possible_new)
-						new_nodes_ids.append(possible_new)
-		new_nodes.extend(extra_new_nodes)
-		self.nodes = new_nodes
-		self.nodes_ids = new_nodes_ids        
-		self.filter_edges(exceptions_types)
-		self.update_nodes_edges()
-		
-	def filter_edges(self, exceptions_types):
-		new_edges = []
-		for edge in self.edges:
-			new_ids = list(filter(lambda x: x in self.nodes_ids, edge.nodes_ids))
-			if len(new_ids) == 0:
-				continue
-			new_nodes = []
-			for nid in new_ids:
-				node = self.get_node_id(nid)
-				new_nodes.append(node)
-			edge.set_links(new_nodes)
-			if edge.get_n_nodes(exceptions_types) != 0:
-				new_edges.append(edge)
-		self.edges = new_edges
-		
-	def update_nodes_edges(self):
-		for n in self.nodes:
-			n.init_related(self.node_types)
-		for e in self.edges:
-			for nid in e.nodes_ids:
-				node = self.get_node_id(nid)
-				node.related_edges.append(e.id)
-				node.add_related_nodes(e.node_types_ids)
-		new_nodes = []
-		for n in self.nodes:
-			n_rels = n.get_n_complex_relation_nodes([])
-			if n_rels > 0:
-				new_nodes.append(n)
-		self.nodes = new_nodes
-		for n in self.nodes:
-			if n.type == 'time':
-				continue
-			dates = list(n.related_nodes['time'])
-			dates.sort()
-			n.first_appearance = self.get_node_id(dates[0]).name
-		
-	def update_node_related_info(self, node):
-		for t, tids in node.related_nodes:
-			new_ids = list(filter(lambda x: x in self.nodes_ids, tids))
-			node.related_nodes[t] = tids
-			
-
-	###############
-	## MIRRORING ##
-	def get_mirror(self):
-		new_g = copy.deepcopy(self)
-		dates = []
-		for n in new_g.nodes:
-			if n.type == 'time':
-				dates.append(n.name)
-		dates = list(set(dates))
-		dates.sort()
-		last = len(dates) - 1
-		for n in new_g.nodes:
-			if n.type == 'time':
-				index = dates.index(n.name)
-				n.name = dates[last - index]
-			index = dates.index(n.first_appearance)
-			new_fa = dates[last - index]
-			n.first_appearance = new_fa
-		return new_g
     def get_empty_node(self, node_id, name, type):
         return Node('node_' + str(node_id), name, type, self.node_types)
 
@@ -419,6 +315,10 @@ class Hypergraph:
         count = 0
         for n in self.nodes:
             if self.get_n_same_related_nodes(n) > max_same_n_relations:
+                continue
+            if n.type in exceptions_types:
+                new_nodes.append(n)
+                new_nodes_ids.append(n.id)
                 continue
             if count < num:
                 new_nodes.append(n)
