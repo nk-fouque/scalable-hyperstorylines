@@ -19,7 +19,15 @@ dims = {
     'title_s': {
         'available': ['x', 'y', 'z'],
         'default': 'z'
-    }
+    },
+    'locations': {
+        'available': ['x', 'y', 'z'],
+        'default': ''
+    },
+    'keyword_s': {
+        'available': ['x', 'y', 'z'],
+        'default': ''
+    },
 }
 
 time_field = 'submittedDate_s'
@@ -81,7 +89,7 @@ for f in files:
     if hal_e[index_field] is not None and hal_e[index_field] != '':
         index.insert(f.name, hal_e[index_field])
 
-    # A) change key 'year' for 'time'.
+    # A) change correct key for 'time'. Rename all fields
     # Also all values of nodes must be strings
     hal_e['time'] = str(hal_e[time_field])[:8]
     del hal_e[time_field]
@@ -129,9 +137,11 @@ for f in files:
     if not edge_existed:
         edge_id += 1
 
-# 5.- Filter if desired and add relationship matrix
-filter_exceptions = ['time', 'authFullName_s']
-g.filter_nodes(50, filter_exceptions, 200)
+# 5.- Filter if desired and add relationship matrix$
+# g.filter_nodes keeps n randomly selected nodes in the graph, and doesn't keep nodes that have too dense relationships
+# filter_exceptions defines types of nodes that are low priority for the filtering but are kept if a related node is kept
+filter_exceptions = ['time', 'authFullName_s', 'keyword_s', 'locations']
+g.filter_nodes(100, filter_exceptions, 200)
 g.update_nodes_edges()
 g.build_relation_matrix()
 

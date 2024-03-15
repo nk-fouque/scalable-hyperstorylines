@@ -5,6 +5,10 @@ from bs4 import BeautifulSoup, Doctype
 import json
 
 UR_LIST = ["Rennes", "Saclay"]
+FIELDS_TO_SQUEEZE = ['title_s', 'abstract_s']
+FIELDS_RENAME = {
+    'publicationLocation_s': 'locations'
+}
 
 
 def get_url(year=2023, team=None):
@@ -94,12 +98,16 @@ def fix_team_name(team_name, from_year, to_year):
 
 
 def post_process_articles(articles):
-    FIELDS_TO_SQUEEZE = ['title_s', 'abstract_s']
     for article in articles:
         for field in FIELDS_TO_SQUEEZE:
             if article.get(field, None) is not None:
                 article[field] = article[field][0]
+        for field in FIELDS_RENAME:
+            if article.get(field, None) is not None:
+                article[FIELDS_RENAME[field]] = article[field]
+                del article[field]
     return articles
+
 
 def get_team_articles(team_name, from_year, to_year, fixed=False):
     query_url = hal_query_url(team_name, from_year, to_year)
