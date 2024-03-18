@@ -18,7 +18,7 @@ def get_aggregator(hypergraph, entity_type):
         return HypergraphDefaultAggregator(hypergraph, entity_type)
 
 
-def get_aggregation(hypergraph, entity_type, aggr_level):
+def apply_aggregation(hypergraph, entity_type, aggr_level):
     aggregator = get_aggregator(hypergraph, entity_type)
     return aggregator.apply(aggr_level)
 

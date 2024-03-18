@@ -49,6 +49,7 @@ export default function dimensions() {
             .attr('id', 'yDimSelects_label')
         const btYDrop = bgY.append('div').attr('class', 'dropdown-menu').attr('id', 'yDimSelects')
 
+
         // Z DIMENSION
         const bgZMain = d3.select('.hsl-zselector').append('div').attr('class', 'btn-group')
         const bgZ = bgZMain.append('div').attr('class', 'btn-group')

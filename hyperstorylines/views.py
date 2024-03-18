@@ -66,6 +66,7 @@ def get_scenes(request):
         dim_y = request.GET.get('yDim', None)
         dim_z = request.GET.get('zDim', None)
         aggr_x = request.GET.get('xAggr', None)
+        aggr_y = request.GET.get('yAggr', None)
         order_x = request.GET.get('xDimOrder', None)
 
         filtered_entities = request.GET.get('filteredEntities', None)
@@ -87,11 +88,11 @@ def get_scenes(request):
         else:
             terms_for_relationships = []
         if name is not None:
-            scenes, nodes_dict = ScenesGenerator().get_scenes(
+            scenes, nodes_dict, color_aggr = ScenesGenerator().get_scenes(
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
-                aggr_x, order_x)
-            return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict}),
+                aggr_x, order_x, aggr_y)
+            return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'color_aggr': color_aggr}),
                                 content_type='application/json')
 
 

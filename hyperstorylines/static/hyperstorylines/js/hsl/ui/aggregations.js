@@ -14,6 +14,7 @@ export default function aggregations() {
         _activeType = undefined
         _active = {}
         _active['x'] = undefined
+        _active['y'] = undefined
         _active['z'] = undefined
         createContainers()
         return aggregations
@@ -41,6 +42,26 @@ export default function aggregations() {
             .append('div')
             .attr('class', 'dropdown-menu')
             .attr('id', 'xAggrSelects')
+
+        // Y DIMENSION
+        const bgYAgg = d3
+            .select('.hsl-yselector')
+            .select('.btn-group')
+            .append('div')
+            .attr('class', 'btn-group')
+        bgYAgg.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary dropdown-toggle')
+            .attr('data-toggle', 'dropdown')
+            .attr('aria-haspopup', 'true')
+            .attr('aria-expanded', 'false')
+            .attr('id', 'yAggrSelects_label')
+            .html('Aggregation')
+
+        const btYAggrDrop = bgYAgg
+            .append('div')
+            .attr('class', 'dropdown-menu')
+            .attr('id', 'yAggrSelects')
 
         // Z DIMENSION
         const bgZAgg = d3
@@ -119,6 +140,30 @@ export default function aggregations() {
         }
         d3.select('#xAggrSelects_label').node().innerHTML =
             'Aggregation (' + _AggrsConfig[activeDim['x']][_active['x']] + ')'
+
+        // Y
+        const yType = activeDim['y']
+        const btYAggrDrop = d3
+            .selectAll('.hsl-yselector')
+            .selectAll('#yAggrSelects')
+        btYAggrDrop.selectAll('.dropdown-item').remove()
+        var first = true
+        for (let a in _AggrsConfig[yType]) {
+            var cssClass = 'dropdown-item'
+            if (first) {
+                cssClass += ' active'
+                _active['y'] = a
+                first = false
+            }
+            btYAggrDrop
+                .append('a')
+                .attr('class', cssClass)
+                .attr('id', a)
+                .html(_AggrsConfig[yType][a])
+        }
+        d3.select('#yAggrSelects_label').node().innerHTML =
+            'Aggregation (' + _AggrsConfig[activeDim['y']][_active['y']] + ')'
+
         // Z
         const zType = activeDim['z']
         const btZAggrDrop = d3

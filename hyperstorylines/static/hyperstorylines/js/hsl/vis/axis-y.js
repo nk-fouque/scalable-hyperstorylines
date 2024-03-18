@@ -53,6 +53,7 @@ export default function yAxis() {
             .attr('class', 'intro')
             .attr('id', d => 'intro_' + d.character.id)
             .on('click', d => entityInteractions.click('chart', d.character, 'yDimName', d.character.name))
+            .on('contextmenu', d3.contextMenu(entityMenu))
             .attr('cursor', 'pointer')
             .style('pointer-events', 'visible')
             .attr('transform', function (d) {

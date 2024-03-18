@@ -418,6 +418,18 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // COLORS
     /////////////////////////////////////////////////////////////////////////////
+    data.colorAggregation = function (raw_data) {
+        let color_aggr = raw_data.color_aggr
+        for (const g_agg of color_aggr) {
+            let group = []
+            for (const nId of g_agg.nodes_ids) {
+                group.push(data.getOriginalEntity(nId))
+            }
+            g_agg.nodes = group
+        }
+        return _coloring.colorAggregation(raw_data.color_aggr)
+    }
+
     data.addColor = function (entity, color) {
         return _coloring.addColor(entity, color)
     }

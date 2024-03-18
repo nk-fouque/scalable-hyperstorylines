@@ -13,7 +13,7 @@ class ScenesGenerator(ScenesGeneratorAbstract):
 
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
                    filtered_entities, terms_for_entities, terms_for_relationships,
-                   aggr_x, order_x):
+                   aggr_x, order_x, aggr_y):
         # 1) LOAD THE DATA & COMPUTE BASIC STATS
         file_data = open(static('hyperstorylines/datasets/storylines/' + dataset_name))
         data = json.load(file_data)
@@ -30,12 +30,14 @@ class ScenesGenerator(ScenesGeneratorAbstract):
         # 3) COMPUTE AGGREGATION
         self._compute_hypergraph(data, dim_x, aggr_x)
 
+        self._compute_color_aggregation(data, dim_y, aggr_y)
+
         # 4) ADD TERM NODES IF NECESSARY
         self._process_searched_terms_for_relationships(
             terms_for_relationships, dim_y, base_node, sources_ids, sources_edges)
 
         # 5) RETURN COMPUTED NESTED SCENES
-        return self._compute_scenes(dim_x, dim_y, dim_z, aggr_x, order_x)
+        return self._compute_scenes(dim_x, dim_y, dim_z, aggr_x, order_x, aggr_y)
 
     def _compute_hypergraph(self, data, dim_x, aggr_x):
         edges_ori_dict = {}
@@ -51,10 +53,20 @@ class ScenesGenerator(ScenesGeneratorAbstract):
         ori_hyp['nodes'] = nodes_ori_dict
         ori_hyp['relations_matrix'] = data['relations_matrix']
         self.original_hyp = ori_hyp
-        self.aggr_hyp = hypergraph_transformer.get_aggregation(
+        self.aggr_hyp = hypergraph_transformer.apply_aggregation(
             data, dim_x, aggr_x)
 
-    def _compute_scenes(self, dim_x, dim_y, dim_z, aggr_x, order_x):
+    def _compute_color_aggregation(self, data, dim_y, aggr_y):
+        color_aggr = hypergraph_transformer.apply_aggregation(data, dim_y, aggr_y)
+        aggregations = []
+        for node in color_aggr['nodes']:
+            if len(node['aggregated_nodes_ids']) > 0:
+                print(node['id'])
+                aggregations.append({'name': node['name'],
+                                     'nodes_ids': node['aggregated_nodes_ids']})
+        self.color_aggr = aggregations
+
+    def _compute_scenes(self, dim_x, dim_y, dim_z, aggr_x, order_x, aggr_y):
         valid_edges = self.aggr_hyp['relations_matrix'][dim_x][dim_y]
         ori_valid_edges = self.original_hyp['relations_matrix'][dim_x][dim_y]
         nodes = self.aggr_hyp['nodes']
@@ -105,7 +117,8 @@ class ScenesGenerator(ScenesGeneratorAbstract):
                         nodes_dict[n_id] = nodes_ori_dict[n_id]
 
         scenes = self._sort_scenes(scenes, order_x)
-        return (scenes, nodes_dict)
+
+        return (scenes, nodes_dict, self.color_aggr)
 
     def _create_scene(self, chtrs, node, date, edge, dim_z, dim_y, valid_edges, edges_dict):
         # ignored_levels = hypergraph_transformer.get_ignored_levels(None, dim_x)

@@ -42,6 +42,7 @@ export default function hsl() {
         _entityInteractions = entityInteractions().hsl(hsl)
         _scenesInteractions = scenesInteractions().hsl(hsl)
         hsl.addSearchByTermListeners()
+        hsl.addColorListener()
         _chart = chart()
         _uiSelectors = uiSelectors().hsl(hsl)
         const url = getDatasetsAvailableURL()
@@ -174,6 +175,7 @@ export default function hsl() {
                 _chart.size(chartDimensions[0], chartDimensions[1])
                 _data.updateNarrative(newScenes, _chart.width, _chart.height)
                 _chart.updateSizeNarrative(_data.narrative())
+                _data.colorAggregation(data)
                 hsl.draw()
                 ready()
             })
@@ -359,10 +361,6 @@ export default function hsl() {
             const text = d3.select('#searchInput').node().value
             hsl.resetFilterAndSearch()
             hsl.updateAfterFilterAndSearch()
-        })
-        d3.selectAll('#clearAllColorsButton').on('click', function () {
-            hsl.resetColors()
-            hsl.updateSelected()
         })
     }
 
@@ -625,6 +623,13 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // COLORS
     //////////////////////////////////////////////////////////////////////////////
+    hsl.addColorListener = function () {
+        d3.selectAll('#clearAllColorsButton').on('click', function () {
+            hsl.resetColors()
+            hsl.updateSelected()
+        })
+    }
+
     hsl.addColor = function (entity, color) {
         return _data.addColor(entity, color)
     }

@@ -8,7 +8,7 @@ import copy
 class HypergraphAggregator:
 
     def __init__(self, hyp, levels, entity_type):
-        self.hypergraph = hyp
+        self.hypergraph = copy.deepcopy(hyp)
         self.levels = levels
         self.entity_type = entity_type
 
