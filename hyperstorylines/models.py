@@ -7,3 +7,10 @@ class City(models.Model):
     name = models.CharField(max_length=200)
     region = models.CharField(max_length=200)
     country = models.CharField(max_length=200)
+
+
+class InriaPeople(models.Model):
+    name = models.CharField(max_length=200)
+    team = models.CharField(max_length=200)
+    center = models.CharField(max_length=200)
+    category = models.CharField(max_length=200)

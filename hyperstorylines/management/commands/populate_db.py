@@ -6,6 +6,7 @@ def populate_db():
     call_command('makemigrations')
     call_command('migrate')
     call_command('create_locations_hierarchy')
+    call_command('create_inria_teams_db')
 
 
 class Command(BaseCommand):
