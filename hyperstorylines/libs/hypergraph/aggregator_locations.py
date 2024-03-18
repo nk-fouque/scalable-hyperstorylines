@@ -17,18 +17,20 @@ class HypergraphLocationsAggregator(HypergraphAggregator):
 
     def aggregate_element(self, elto, aggr_level):
         name = elto['name']
-        if aggr_level == 'aggr_city' or aggr_level == 'aggr_article':
+        if aggr_level in self.ignored_levels():
             return name
         else:
-            records = City.objects.filter(name=name)
-            if not records:
+            try:
+                a_city = City.objects.get(name=name)
+            except City.DoesNotExist as err:
                 return 'NOT AGGR ' + name
+            except City.MultipleObjectsReturned as err:
+                # TODO : Handle when city is not unique in db
+                # print('Warning: City {} not unique'.format(name))
+                a_city = City.objects.filter(name=name)[0]
+            if aggr_level == 'aggr_region':
+                return a_city.region
+            elif aggr_level == 'aggr_country':
+                return a_city.country
             else:
-                # I assume cityies are unique in the DB
-                a_city = records[0]
-                if aggr_level == 'aggr_region':
-                    return a_city.region
-                elif aggr_level == 'aggr_country':
-                    return a_city.country
-                else:
-                    return 'NOT LEVEL ' + name
+                return 'NOT LEVEL ' + name
