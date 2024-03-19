@@ -329,7 +329,7 @@ class Hypergraph:
         extra_new_nodes_ids = []
         for a_new_node in new_nodes:
             for an_et in exceptions_types:
-                for possible_new in a_new_node.related_nodes[an_et]:
+                for possible_new in a_new_node.related_nodes.get(an_et, []):
                     if possible_new not in new_nodes_ids:
                         another_new_node = self.get_node_id(possible_new)
                         extra_new_nodes.append(another_new_node)
