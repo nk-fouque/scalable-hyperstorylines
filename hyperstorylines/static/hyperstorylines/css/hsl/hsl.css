@@ -171,12 +171,12 @@ body {
 }
 
 .searchByTerm-panel {
-    grid-column: 2/7;
+    grid-column: 2/8;
     grid-row: 1;
 }
 
 .searchByTerm-container {
-    grid-column: 7/12;
+    grid-column: 8/12;
     grid-row: 1;
 }
 
@@ -257,4 +257,8 @@ body {
 
 .loading img {
     margin-top: 200px;
+}
+
+.btn {
+    white-space: normal;
 }
