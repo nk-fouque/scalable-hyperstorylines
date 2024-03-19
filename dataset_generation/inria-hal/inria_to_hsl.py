@@ -91,7 +91,7 @@ for f in files:
 
     # A) change correct key for 'time'. Rename all fields
     # Also all values of nodes must be strings
-    hal_e['time'] = str(hal_e[time_field])[:8]
+    hal_e['time'] = str(hal_e[time_field])[:10]
     del hal_e[time_field]
 
     source_id = f.name
@@ -140,8 +140,9 @@ for f in files:
 # 5.- Filter if desired and add relationship matrix$
 # g.filter_nodes keeps n randomly selected nodes in the graph, and doesn't keep nodes that have too dense relationships
 # filter_exceptions defines types of nodes that are low priority for the filtering but are kept if a related node is kept
-filter_exceptions = ['time', 'authFullName_s', 'keyword_s', 'locations']
-g.filter_nodes(100, filter_exceptions, 200)
+filter_exceptions = ['time', 'label_s', 'keyword_s', 'locations', 'title_s']
+g.filter_nodes(150, filter_exceptions, 200)
+g.filter_small_relationships(2, ['authFullName_s'])
 g.update_nodes_edges()
 g.build_relation_matrix()
 
