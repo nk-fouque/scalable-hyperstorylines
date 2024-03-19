@@ -11,10 +11,10 @@
 
 
 <script type="module">
-    import nestedStorylines from "{% static 'hyperstorylines/js/hsl/hsl.js'%}";
+    import hsl from "{% static 'hyperstorylines/js/hsl/hsl.js'%}";
 
-    var ns = nestedStorylines()
-        .init('1')
+    var sl = hsl()
+    sl.init()
 </script>
 <link rel="stylesheet" href="{% static 'hyperstorylines/css/hsl/hsl.css' %}">
 
