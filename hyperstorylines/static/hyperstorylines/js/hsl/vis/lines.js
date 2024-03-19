@@ -206,6 +206,12 @@ export default function lines() {
                 const hasColor = data.isEntityColored(d.character)
                 return style.getLineColor(isSelected, isTerm, hasColor)
             })
+            .style('stroke-width', (d) => {
+                const isSelected = data.isEntitySelected(d.character, selections)
+                const isTerm = (d.character.isTerm)
+                const hasColor = data.isEntityColored(d.character)
+                return style.getLineStrokeWidth(isSelected, isTerm, hasColor)
+            })
         var toRaise = d3
             .select('#hsl-lines-0')
             .selectAll('.link-g')

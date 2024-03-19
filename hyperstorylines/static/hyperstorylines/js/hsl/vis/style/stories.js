@@ -6,9 +6,41 @@ var _dotColor = '#525252'
 var _sceneRectangleColor = 'grey'
 var _termColor = '#d94801'
 
+var _default_stroke_width = 3
+var _selected_stroke_width = 5
 
-export function selectedColor() {
-    return _highlightColor
+// STROKE WIDTH
+function defaultStrokeWidth() {
+    return _default_stroke_width
+}
+
+function selectedStrokeWidth() {
+    return _selected_stroke_width
+}
+
+export function getLineStrokeWidth(isSelected, isTerm, hasColor) {
+    if (isSelected || isTerm) {
+        return selectedStrokeWidth()
+    } else {
+        return defaultStrokeWidth()
+    }
+}
+
+// COLOR UTILS
+function increaseSaturation(color) {
+    let hsl_c = d3.hsl(color)
+    hsl_c.s += 0.2
+    return hsl_c
+}
+
+// COLOR GETTERS
+
+export function selectedColor(color = undefined) {
+    if (color === undefined) {
+        return _highlightColor
+    } else {
+        return increaseSaturation(color)
+    }
 }
 
 export function termColor() {
@@ -29,17 +61,26 @@ export function lineColor() {
 }
 
 export function getLineColor(isSelected, isTerm, hasColor) {
-    if (isSelected) {
-        if (isTerm) {
-            return termColor()
+    if (hasColor) {
+        if (isSelected) {
+            if (isTerm) {
+                return termColor()
+            } else {
+                return selectedColor(hasColor)
+            }
         } else {
-            return selectedColor()
-        }
-    } else {
-        if (hasColor) {
             return hasColor
         }
-        return lineColor()
+    } else {
+        if (isSelected) {
+            if (isTerm) {
+                return termColor()
+            } else {
+                return selectedColor()
+            }
+        } else {
+            return lineColor()
+        }
     }
 }
 
