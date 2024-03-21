@@ -68,6 +68,7 @@ export default function colorManager() {
 
     coloring.colorAggregation = function (aggregations) {
         coloring.resetColors()
+        _coloredAggregations = {}
         let palette = coloring.create_palette(aggregations.length)
         let i = 0
         for (let agg_node of aggregations) {
@@ -78,7 +79,39 @@ export default function colorManager() {
             }
             i++
         }
-        console.log(_coloredAggregations)
+        d3.select('.hsl-legend-color').selectAll('svg').remove()
+        const legend = d3.select('.hsl-legend-color')
+            .append('svg')
+            .attr('height', 20 + aggregations.length * 25)
+            .attr('width', '100%')
+        legend.selectAll('svg')
+            .data(Object.keys(_coloredAggregations))
+            .enter()
+            .append('circle')
+            .attr("cx", '2rem')
+            .attr("cy", function (d, i) {
+                return 20 + i * 25
+            }) // 100 is where the first dot appears. 25 is the distance between dots
+            .attr("r", 6)
+            .style("fill", function (d) {
+                return _coloredAggregations[d]
+            })
+        legend.selectAll('svg')
+            .data(Object.keys(_coloredAggregations))
+            .enter()
+            .append("text")
+            .attr("x", '3rem')
+            .attr("y", function (d, i) {
+                return 24 + i * 25
+            }) // 100 is where the first dot appears. 25 is the distance between dots
+            .style("fill", function (d) {
+                return _coloredAggregations[d]
+            })
+            .text(function (d) {
+                return d
+            })
+            .attr("text-anchor", "left")
+            .attr("alignment-baseline", "middle")
     }
 
     return coloring
