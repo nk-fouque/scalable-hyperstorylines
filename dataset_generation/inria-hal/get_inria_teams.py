@@ -31,13 +31,13 @@ def get_team_urls(year):
     return urls
 
 
-def get_info_for_year(year, team_name):
+def get_members_for_year(year, team_name):
     url = get_url(year, team_name)
     team_page = requests.get(url)
     soup = BeautifulSoup(team_page.text, 'xml')
     doctype = [item for item in soup.contents if isinstance(item, Doctype)]
     if 'html' in doctype:
-        return [], '', '', []
+        return []
     members = []
     for member in soup.find('team').findAll('person'):
         name = member.find('firstname').text + ' ' + member.find('lastname').text
@@ -47,37 +47,16 @@ def get_info_for_year(year, team_name):
             'categoryPro': category
         }
         members.append(m)
-    theme = soup.find('theme-de-recherche')
-    if theme is None:
-        theme = ''
-    else:
-        theme = theme.text
-    domaine = soup.find('domaine-de-recherche')
-    if domaine is None:
-        domaine = ''
-    else:
-        domaine = domaine.text
-    keywords = []
-    if soup.find('keywordsSdN') is not None:
-        for kw in soup.find('keywordsSdN').findAll('term'):
-            keywords.append(kw.text)
-    if soup.find('keywordsSecteurs') is not None:
-        for kw in soup.find('keywordsSecteurs').findAll('term'):
-            keywords.append(kw.text)
-    return members, theme, domaine, keywords
+    return members
 
 
 def get_team_members(team_name, from_year, to_year):
-    team = {}
-    team['members'] = {}
+    team_members = {}
     for year in range(from_year, to_year + 1):
-        members, theme, domaine, keywords = get_info_for_year(year, team_name)
+        members = get_members_for_year(year, team_name)
         for member in members:
-            team['members'][member['name']] = member
-    team['theme'] = theme
-    team['domaine'] = domaine
-    team['keywords'] = keywords
-    return team
+            team_members[member['name']] = member
+    return team_members
 
 
 def hal_request_parameters(team_name, from_year, to_year):
@@ -148,26 +127,41 @@ def get_team_articles(team_name, from_year, to_year, fixed=False):
 
 
 def main(from_year, to_year, file_teams, folder_articles):
-    teams = {ur: {} for ur in UR_LIST}
+    records = {ur: {} for ur in UR_LIST}
     articles = {}
     for u in get_team_urls(to_year):
         url = 'https://radar.inria.fr' + u
         team_page = requests.get(url)
         soup = BeautifulSoup(team_page.text, 'xml')
-        team_name = soup.find('shortname').text
 
         ur = soup.find('UR').get('name')
         if ur in UR_LIST:
+            team_name = soup.find('shortname').text
+            records[ur][team_name] = {}
             print(team_name)
-            teams[ur][team_name] = get_team_members(team_name, from_year, to_year)
+            theme = soup.find('theme-de-recherche').text
+            domaine = soup.find('domaine-de-recherche').text
+            keywords = []
+            if soup.find('keywordsSdN') is not None:
+                for kw in soup.find('keywordsSdN').findAll('term'):
+                    keywords.append(kw.text)
+            if soup.find('keywordsSecteurs') is not None:
+                for kw in soup.find('keywordsSecteurs').findAll('term'):
+                    keywords.append(kw.text)
+
+            records[ur][team_name]['theme'] = theme
+            records[ur][team_name]['domaine'] = domaine
+            records[ur][team_name]['keywords'] = keywords
+
+            records[ur][team_name]['members'] = get_team_members(team_name, from_year, to_year)
             team_articles = get_team_articles(team_name, from_year, to_year)
             for article in team_articles:
                 articles[article['docid']] = article
 
-    print('{} teams, {} articles'.format(sum([len(teams[ur]) for ur in UR_LIST]), len(articles)))
+    print('{} teams, {} articles'.format(sum([len(records[ur]) for ur in UR_LIST]), len(articles)))
 
     with open(file_teams, 'w+') as f:
-        json.dump(teams, f)
+        json.dump(records, f)
     for article_id in articles:
         with open('{}/{}.json'.format(folder_articles, article_id), 'w+') as f:
             json.dump(articles[article_id], f)
