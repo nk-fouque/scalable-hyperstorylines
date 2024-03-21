@@ -62,12 +62,12 @@
 }
 
 .hsl-zselector {
-    grid-column: 7 / 13;
+    grid-column: 8 / -1;
     grid-row: 1;
 }
 
 .hsl-extraselector {
-    grid-column: 13;
+    grid-column: -1;
     grid-row: 1;
 }
 
@@ -176,7 +176,7 @@ body {
 }
 
 .searchByTerm-container {
-    grid-column: 8/12;
+    grid-column: 8/-2;
     grid-row: 1;
 }
 

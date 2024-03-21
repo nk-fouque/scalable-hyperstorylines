@@ -135,8 +135,8 @@ export default function yAxis() {
     axis.updateScroll = function (narrative, animationDuration = 0) {
         var node = d3.selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
-        var scrollLeft = -t.x - 195
-        var yLegendWidth = 195
+        var yLegendWidth = _width
+        var scrollLeft = -t.x - yLegendWidth
         const transition = d3
             .select('#hsl-legend-y-svg')
             .selectAll('.intro')
