@@ -27,10 +27,10 @@ export function getLineStrokeWidth(isSelected, isTerm, hasColor) {
 }
 
 // COLOR UTILS
-function increaseSaturation(color) {
-    let hsl_c = d3.hsl(color)
-    hsl_c.s += 0.2
-    return hsl_c
+function highlightColor(color) {
+    let hcl_c = d3.hcl(color)
+    hcl_c.c += 0.2
+    return hcl_c
 }
 
 // COLOR GETTERS
@@ -39,7 +39,7 @@ export function selectedColor(color = undefined) {
     if (color === undefined) {
         return _highlightColor
     } else {
-        return increaseSaturation(color)
+        return highlightColor(color)
     }
 }
 

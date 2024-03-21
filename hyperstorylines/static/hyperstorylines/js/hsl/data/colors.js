@@ -91,7 +91,7 @@ export default function colorManager() {
             .attr("cx", '2rem')
             .attr("cy", function (d, i) {
                 return 20 + i * 25
-            }) // 100 is where the first dot appears. 25 is the distance between dots
+            }) // 20 is where the first dot appears. 25 is the distance between dots
             .attr("r", 6)
             .style("fill", function (d) {
                 return _coloredAggregations[d]
@@ -102,8 +102,8 @@ export default function colorManager() {
             .append("text")
             .attr("x", '3rem')
             .attr("y", function (d, i) {
-                return 24 + i * 25
-            }) // 100 is where the first dot appears. 25 is the distance between dots
+                return 25 + i * 25
+            }) // 25 is where the first text appears. 25 is the distance between dots
             .style("fill", function (d) {
                 return _coloredAggregations[d]
             })
