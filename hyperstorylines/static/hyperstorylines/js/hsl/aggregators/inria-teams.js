@@ -6,7 +6,9 @@ export default function iriaTeamsAggregator() {
         aggr_person: 'Person',
         aggr_team: 'Inria Team',
         aggr_center: 'Inria Center',
-        aggr_category: 'Professional Category'
+        aggr_category: 'Professional Category',
+        aggr_theme: 'Thème de Recherche',
+        aggr_domain: 'Domaine de Recherche'
     }
 
     const _typeEntity = 'authFullName_s'

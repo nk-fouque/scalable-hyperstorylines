@@ -29,11 +29,13 @@ def create_hierarchy():
 
     for center_name in records:
         for team_name in records[center_name]:
-            for person_name in records[center_name][team_name]:
-                person = records[center_name][team_name][person_name]
+            theme = records[center_name][team_name]['theme']
+            domain = records[center_name][team_name]['domaine']
+            for person_name in records[center_name][team_name]['members']:
+                person = records[center_name][team_name]['members'][person_name]
                 new_person = InriaPeople(
                     name=person_name, team=team_name, center=center_name,
-                    category=person['categoryPro']
+                    category=person['categoryPro'], theme=theme, domain=domain
                 )
                 new_person.save()
 

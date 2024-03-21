@@ -31,14 +31,14 @@ def get_team_urls(year):
     return urls
 
 
-def get_members_for_year(year, team_name):
+def get_info_for_year(year, team_name):
     url = get_url(year, team_name)
     team_page = requests.get(url)
     soup = BeautifulSoup(team_page.text, 'xml')
     doctype = [item for item in soup.contents if isinstance(item, Doctype)]
     if 'html' in doctype:
-        return []
-    res = []
+        return [], '', '', []
+    members = []
     for member in soup.find('team').findAll('person'):
         name = member.find('firstname').text + ' ' + member.find('lastname').text
         category = member.find('categoryPro').text
@@ -46,16 +46,37 @@ def get_members_for_year(year, team_name):
             'name': name,
             'categoryPro': category
         }
-        res.append(m)
-    return res
+        members.append(m)
+    theme = soup.find('theme-de-recherche')
+    if theme is None:
+        theme = ''
+    else:
+        theme = theme.text
+    domaine = soup.find('domaine-de-recherche')
+    if domaine is None:
+        domaine = ''
+    else:
+        domaine = domaine.text
+    keywords = []
+    if soup.find('keywordsSdN') is not None:
+        for kw in soup.find('keywordsSdN').findAll('term'):
+            keywords.append(kw.text)
+    if soup.find('keywordsSecteurs') is not None:
+        for kw in soup.find('keywordsSecteurs').findAll('term'):
+            keywords.append(kw.text)
+    return members, theme, domaine, keywords
 
 
 def get_team_members(team_name, from_year, to_year):
     team = {}
+    team['members'] = {}
     for year in range(from_year, to_year + 1):
-        members = get_members_for_year(year, team_name)
+        members, theme, domaine, keywords = get_info_for_year(year, team_name)
         for member in members:
-            team[member['name']] = member
+            team['members'][member['name']] = member
+    team['theme'] = theme
+    team['domaine'] = domaine
+    team['keywords'] = keywords
     return team
 
 

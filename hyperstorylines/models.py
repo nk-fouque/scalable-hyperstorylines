@@ -14,3 +14,6 @@ class InriaPeople(models.Model):
     team = models.CharField(max_length=200)
     center = models.CharField(max_length=200)
     category = models.CharField(max_length=200)
+    theme = models.CharField(max_length=200)
+    domain = models.CharField(max_length=200)
+

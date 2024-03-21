@@ -9,7 +9,9 @@ class HypergraphInriaTeamAggregator(HypergraphAggregator):
                   'aggr_person': 'Person',
                   'aggr_team': 'Inria Team',
                   'aggr_center': 'Inria Center',
-                  'aggr_category': 'Professional Category'}
+                  'aggr_category': 'Professional Category',
+                  'aggr_theme': 'Thème de recherche',
+                  'aggr_domain' : 'Domaine de recherche'}
         entity_type = 'authFullName_s'
         super().__init__(hyp, levels, entity_type)
 
@@ -22,19 +24,23 @@ class HypergraphInriaTeamAggregator(HypergraphAggregator):
             return name
         else:
             try:
-                a_city = InriaPeople.objects.get(name=name)
+                a_person = InriaPeople.objects.get(name=name)
             except InriaPeople.DoesNotExist as err:
                 # return 'NOT AGGR ' + name
                 return 'NOT AGGR ' + aggr_level
             except InriaPeople.MultipleObjectsReturned as err:
                 # TODO : Handle when city is not unique in db
                 # print('Warning: City {} not unique'.format(name))
-                a_city = InriaPeople.objects.filter(name=name)[0]
+                a_person = InriaPeople.objects.filter(name=name)[0]
             if aggr_level == 'aggr_team':
-                return a_city.team
+                return a_person.team
+            if aggr_level == 'aggr_theme':
+                return a_person.theme
+            if aggr_level == 'aggr_domain':
+                return a_person.domain
             elif aggr_level == 'aggr_center':
-                return a_city.center
+                return a_person.center
             elif aggr_level == 'aggr_category':
-                return a_city.category
+                return a_person.category
             else:
                 return 'NOT LEVEL ' + name
