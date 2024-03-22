@@ -78,6 +78,10 @@ export default function colorManager() {
             }
             i++
         }
+        coloring.createLegend(aggregations)
+    }
+
+    coloring.createLegend = function (aggregations) {
         d3.select('.hsl-legend-color').selectAll('svg').remove()
         const legend = d3.select('.hsl-legend-color')
             .append('svg')
