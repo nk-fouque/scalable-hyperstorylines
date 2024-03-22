@@ -45,14 +45,14 @@ export default function colorManager() {
         _coloredEntities = {}
     }
 
-    coloring.random_color = function () {
+    coloring.randomColor = function () {
         let r = Math.floor(Math.random() * 256); // Random between 0-255
         let g = Math.floor(Math.random() * 256); // Random between 0-255
         let b = Math.floor(Math.random() * 256); // Random between 0-255
         return 'rgb(' + r + ',' + g + ',' + b + ')';
     }
 
-    coloring.create_palette = function (size) {
+    coloring.createPalette = function (size) {
         if (size <= 10) {
             return d3.schemeCategory10
         } else {
@@ -63,13 +63,12 @@ export default function colorManager() {
             }
             return result
         }
-
     }
 
     coloring.colorAggregation = function (aggregations) {
         coloring.resetColors()
         _coloredAggregations = {}
-        let palette = coloring.create_palette(aggregations.length)
+        let palette = coloring.createPalette(aggregations.length)
         let i = 0
         for (let agg_node of aggregations) {
             let color = palette[i]
