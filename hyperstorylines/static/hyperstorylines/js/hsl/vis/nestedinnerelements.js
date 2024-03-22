@@ -155,16 +155,6 @@ export function addInnerElements(
         .style('fill', 'none')
         .style('stroke-width', '3px')
 
-    linkG
-        .append('path')
-        .attr('class', 'link-ghost')
-        .attr('d', openStory.link())
-        .style('stroke', 'red')
-        .style('opacity', 0)
-        .style('fill', 'none')
-        .style('stroke-width', '3px')
-        .style('visibility', 'hidden')
-
     // CREATE SCENES
     sceneG = openStoryGroup
         .select('.openStoryContainer_' + scene.id)

@@ -149,15 +149,6 @@ function createLinkInsideOpenScene(
             entityInteractions.click('chart', d.character, 'yDimInnerLine'),
         )
 
-    linkGroup
-        .append('path')
-        .attr('class', (d) => 'link-ghost')
-        .attr('d', openStory.link())
-        .style('fill', 'none')
-        .style('stroke-width', '3px')
-        .style('opacity', 0)
-        .style('visibility', 'hidden')
-
     // INSIDE RECTANGLE LAYER 1
     sceneGroup = d3
         .select('#hsl-lines-open-inside-1')
@@ -239,14 +230,6 @@ function createLinkOutsideOpenScene(
         .on('click', (d) =>
             entityInteractions.click('chart', d.character, 'yDimInnerLine'),
         )
-
-    linkGOutside
-        .append('path')
-        .attr('class', (d) => 'link-ghost')
-        .attr('visibility', 'hidden')
-        .attr('d', openStory.link())
-        .style('fill', 'none')
-        .style('stroke-width', '3px')
 
     var linkGLayer1 = d3
         .select('#hsl-lines-open-outside-1')
@@ -580,8 +563,6 @@ export function updateExtraLinks(narrative, animationDuration) {
         promises.push(transition.end())
     }
 
-    linksGroups.selectAll('.link-ghost').attr('d', narrative.link()).style('opacity', 1)
-        .style('stroke', 'aqua')
     linksGroups = d3
         .selectAll('#hsl-lines-open-inside-1')
         .selectAll('g.link-substitute')
@@ -640,8 +621,6 @@ export function updateExtraLinks(narrative, animationDuration) {
     if (!transition.empty()) {
         promises.push(transition.end())
     }
-
-    linkGOutside.selectAll('.link-ghost').attr('d', narrative.link())
 
     linksGroups = d3
         .selectAll('#hsl-lines-open-outside-1')

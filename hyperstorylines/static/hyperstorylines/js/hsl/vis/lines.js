@@ -51,14 +51,6 @@ export default function lines() {
             )
             .on('mouseover', (d) => entityInteractions.mouseOver(d.character.name))
             .on('mouseout', (d) => entityInteractions.mouseOut())
-
-        linkG
-            .append('path')
-            .attr('class', 'link-ghost')
-            .attr('d', narrative.link())
-            .style('stroke', 'blue')
-            .style('fill', 'none')
-            .style('visibility', 'hidden')
     }
 
     function drawLayer1(narrative, entityInteractions) {
@@ -128,7 +120,6 @@ export default function lines() {
             .selectAll('#hsl-lines-0')
             .selectAll('.link-g')
             .data(narrative.links().filter((d) => !d.character.isFake))
-        linksGroups.selectAll('.link-ghost').attr('d', narrative.link())
         transition = linksGroups
             .selectAll('.link')
             .transition()
