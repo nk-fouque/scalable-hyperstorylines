@@ -1,6 +1,7 @@
 import axes from './axes.js'
 import stories from './stories.js'
 import scrollbars from './scrollbars.js'
+import {sceneStyle_map_glyph} from "./style/scenes.js";
 import * as style from './style/stories.js'
 
 export default function chart() {
@@ -54,6 +55,15 @@ export default function chart() {
         chart.updateSize(chart.left)
         return chart
     }
+    chart.updateSizeNarrative_map_glyph = function (narrative) {
+        const scenes = narrative.scenes()
+        const nScenes = scenes.length
+        const chartDimensions = chart.getDimensions_map_glyph(nScenes)
+        chart.width = chartDimensions[0]
+        chart.height = narrative.getGreatestYValue()
+        chart.updateSize(chart.left)
+        return chart
+    }
     chart.updateSizeShift = function (narrative, width, height) {
         chart.width += width
         chart.height += height
@@ -70,6 +80,11 @@ export default function chart() {
     }
     chart.getDimensions = function (nScenes) {
         const w = 500 + nScenes * 30
+        const h = 500 + nScenes * 1000
+        return [w, h]
+    }
+    chart.getDimensions_map_glyph = function (nScenes) {
+        const w = 100 + nScenes * (sceneStyle_map_glyph('sceneWidth') + 2 * sceneStyle_map_glyph('leftPadding'))
         const h = 500 + nScenes * 1000
         return [w, h]
     }
@@ -90,6 +105,19 @@ export default function chart() {
             .on('click', d => backgroundInteractions.click())
         _axes.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
         _stories.draw(narrative, entityInteractions, scenesInteractions)
+        return chart
+    }
+    chart.draw_map_glyph = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, map, rotation) {
+        chart.clean()
+        d3
+            .select('#hsl-main')
+            .attr('transform', 'translate(' + (-195) + ',25)')
+        d3
+            .select('#hsl-scene-svg')
+            .style('background-color', '#f7f7f7')
+            .on('click', d => backgroundInteractions.click())
+        _axes.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
+        _stories.draw_map_glyph(narrative, entityInteractions, scenesInteractions, map, rotation)
         return chart
     }
     chart.update = function (narrative, animationDuration) {

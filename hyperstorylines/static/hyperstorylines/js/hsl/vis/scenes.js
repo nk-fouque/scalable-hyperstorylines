@@ -1,5 +1,6 @@
 import * as style from './style/stories.js'
-import sceneStyle from './style/scenes.js'
+import sceneStyle, {sceneStyle_map_glyph} from './style/scenes.js'
+import {cleanName} from "../hsl-utils.js";
 
 export default function scenes() {
     var scenes = {}
@@ -18,6 +19,12 @@ export default function scenes() {
     scenes.draw = function (narrative, scenesInteractions) {
         drawLayer0(narrative)
         drawLayer1(narrative, scenesInteractions)
+        return scenes
+    }
+
+    scenes.draw_map_glyph = function (narrative, scenesInteractions, entityInteractions, map, rotation) {
+        drawLayer0_map_glyph(narrative)
+        drawLayer1_map_glyph(narrative, scenesInteractions, entityInteractions, map, rotation)
         return scenes
     }
 
@@ -312,6 +319,49 @@ export default function scenes() {
             .style('opacity', 0.7)
     }
 
+    function drawLayer0_map_glyph(narrative) {
+        var sceneG = d3
+            .select('#hsl-scenes-0')
+            .selectAll('.scene')
+            .data(narrative.scenes().filter((d) => !d.isFake))
+            .enter()
+            .append('g')
+            .attr('class', 'scene')
+            .attr('id', (d) => 'scene_' + d.id)
+            .attr('transform', function (d) {
+                var x, y
+                x = Math.round(d.x) + sceneStyle_map_glyph('leftPadding')
+                if (d.offsetY) {
+                    y = Math.round(d.y) + 0.5 + d.offsetY
+                } else {
+                    y = Math.round(d.y) + 0.5
+                }
+                return 'translate(' + [x, y] + ')'
+            })
+        sceneG
+            .append('text')
+            .attr('class', 'nNested')
+            .text((d) => {
+                if (d.nNested > 1) {
+                    return d.nNested
+                } else {
+                    return ''
+                }
+            })
+            .attr('transform', 'translate(-5, -3)')
+        sceneG
+            .append('rect')
+            .attr('x', -7)
+            .attr('y', 0)
+            .attr('width', sceneStyle_map_glyph('sceneWidth') + 14)
+            .attr('height', (d) => sceneStyle_map_glyph('sceneHeight'))
+            .attr('rx', 3)
+            .attr('ry', 3)
+            .style('fill', '#f7f7f7')
+            .style('stroke', 'none')
+            .style('opacity', 0.7)
+    }
+
     function drawLayer1(narrative, scenesInteractions) {
         var sceneG = d3
             .select('#hsl-scenes-1')
@@ -333,6 +383,30 @@ export default function scenes() {
             })
         drawRelationshipsContainers(sceneG, scenesInteractions)
         drawRelationshipsInnerMarkers(sceneG)
+        return scenes
+    }
+
+    function drawLayer1_map_glyph(narrative, scenesInteractions, entityInteractions, map, rotation) {
+        var sceneG = d3
+            .select('#hsl-scenes-1')
+            .selectAll('.scene')
+            .data(narrative.scenes().filter((d) => !d.isFake))
+            .enter()
+            .append('g')
+            .attr('class', 'scene')
+            .attr('id', (d) => 'scene_' + d.id)
+            .attr('transform', function (d) {
+                var x, y
+                x = Math.round(d.x) + sceneStyle_map_glyph('leftPadding')
+                if (d.offsetY) {
+                    y = Math.round(d.y) + 0.5 + d.offsetY
+                } else {
+                    y = Math.round(d.y) + 0.5
+                }
+                return 'translate(' + [x, y] + ')'
+            })
+        drawRelationshipsContainers_map_glyph(sceneG, scenesInteractions, entityInteractions, map, rotation)
+        drawRelationshipsInnerMarkers_map_glyph(sceneG)
         return scenes
     }
 
@@ -363,6 +437,118 @@ export default function scenes() {
         return sceneRect
     }
 
+    function drawRelationshipsContainers_map_glyph(sceneG, scenesInteractions, entityInteractions, map, rotation) {
+        var sceneRect = sceneG
+            .append('rect')
+            .attr('class', (d) => 'sceneRect childScene_' + d.id)
+            .attr('id', (d) => 'sceneRect_' + d.id)
+            .attr('sceneId', (d) => d.id)
+            .attr('width', sceneStyle_map_glyph('sceneWidth'))
+            .attr('height', sceneStyle_map_glyph('sceneHeight'))
+            .attr('y', 0)
+            .attr('x', 0)
+            .attr('rx', 3)
+            .attr('ry', 3)
+            .style('fill', 'white')
+            .style('fill-opacity', 1)
+            .style('stroke-dasharray', (d) => {
+                if (d.nNested > 0) {
+                    return null
+                } else {
+                    return '3, 3'
+                }
+            })
+
+        sceneG
+            .append('text')
+            .attr('class', 'nNested')
+            .text((d) => {
+                if (d.nNested > 1) {
+                    return d.nNested
+                } else {
+                    return ''
+                }
+            })
+            .attr('transform', 'translate(' + (sceneStyle_map_glyph('sceneWidth') / 2) + ',-6)')
+
+        const size = sceneStyle_map_glyph('sceneWidth') - 5;
+
+        var projection = d3.geoMercator()
+            .rotate([0, 0, rotation])
+            .fitExtent([[5, 5], [size, size]], map);
+
+        const miniMap = sceneG
+            .append('g')
+            .attr('class', 'mini-map')
+            .attr('id', (d) => {
+                return 'mini-map-' + d.id
+            })
+        miniMap
+            .selectAll('path')
+            .data(() => map.features.filter(f => f.properties.hierarchical_level == 'child'))
+            .enter()
+            .append('path')
+            .attr('d', d3.geoPath().projection(projection))
+            .attr('id', d => cleanName(d.properties.name))
+            .style('stroke', '#bdbdbd')
+            .attr('stroke-width', '1px')
+            .style('stroke-dasharray', 2)
+            .style('fill', '#d9d9d9')
+            .style('cursor', 'pointer')
+            .style('pointer-events', 'visible')
+            .on('mouseover', d => entityInteractions.mouseOver(d.properties.name))
+            .on('mouseout', d => entityInteractions.mouseOut())
+            .on('click', function (d) {
+                entityInteractions.click(d.properties.node, 'map', d.properties.name)
+                d3.select(this).raise()
+            })
+
+        const miniMapParent = sceneG
+            .append('g')
+            .attr('class', 'mini-map-parent')
+            .attr('id', (d) => {
+                return 'mini-map-parent-' + d.id
+            })
+        miniMapParent
+            .selectAll('path')
+            .data(() => map.features.filter(f => f.properties.hierarchical_level == 'parent'))
+            .enter()
+            .append('path')
+            .attr('d', d3.geoPath().projection(projection))
+            .style('stroke', d => d.properties.color)
+            .style('stroke', '#000')
+            .style('stroke-width', '2px')
+            .style('fill', 'none')
+            .style('fill-opacity', 0)
+            .style('stroke-opacity', 1)
+
+
+        sceneG
+            .each(d => {
+                d.locations.forEach(l => {
+                    d3
+                        .select('#mini-map-' + d.id)
+                        .selectAll('path#' + cleanName(l.name))
+                        //.style('fill', '#737373')
+                        //.style('fill', 'url(#circles-1) #000')
+                        .style('fill', '#d94801')
+                        .style('stroke', '#252525')
+                })
+                if (d.locations.length == 0) {
+                    d3
+                        .select('#mini-map-' + d.id)
+                        .selectAll('path')
+                    //.attr('class', 'scene-no-locations')
+                    d3
+                        .select('#mini-map-parent-' + d.id)
+                        .selectAll('path')
+                    //.attr('class', 'scene-no-locations')
+                }
+            })
+
+        return sceneRect
+    }
+
     function drawRelationshipsInnerMarkers(sceneG) {
         sceneG
             .selectAll('.appearance')
@@ -383,6 +569,66 @@ export default function scenes() {
             .attr('typeDom', 'scene')
             .attr('cx', 0)
             .attr('cy', (d) => d.y)
+    }
+
+
+    function drawRelationshipsInnerMarkers_map_glyph(sceneG) {
+        // LEFT
+        sceneG
+            .append('rect')
+            .attr('class', 'sceneRect')
+            .attr('x', -8)
+            .attr('y', d => (sceneStyle_map_glyph('sceneHeight') / 2) - ((d.appearances.length * 25) / 2))
+            .attr('width', 7)
+            .attr('height', d => ((d.appearances.length) * 25) + 25)
+            .style('fill', 'white')
+            .style('stroke', 'grey')
+            .attr('rx', 3)
+            .attr('ry', 3)
+
+        sceneG
+            .selectAll('.appearanceLeft')
+            .data((d) => d.appearances)
+            .enter()
+            .append('circle')
+            .attr('class', 'appearance appearanceLeft')
+            .attr('id', (d) => 'sceneCircle_' + d.character.id)
+            .attr('parentScene', (d) => {
+                return d.scene.id
+            })
+            .attr('typeDom', 'scene')
+            .attr('cx', '-5px')
+            .attr('cy', (d) => d.y)
+            .attr('r', 4)
+
+        // RIGHT
+        sceneG
+            .append('rect')
+            .attr('class', 'sceneRect')
+            .attr('x', sceneStyle_map_glyph('sceneWidth'))
+            .attr('y', d => (sceneStyle_map_glyph('sceneHeight') / 2) - ((d.appearances.length * 25) / 2))
+            .attr('width', 7)
+            .attr('height', d => ((d.appearances.length) * 25) + 25)
+            .style('fill', 'white')
+            .style('stroke', 'grey')
+            .attr('rx', 3)
+            .attr('ry', 3)
+        sceneG
+            .selectAll('.appearanceRight')
+            .data((d) => d.appearances)
+            .enter()
+            .append('circle')
+            .attr('class', 'appearance appearanceRight')
+            .attr('id', (d) => 'sceneCircle_' + d.character.id)
+            .attr('parentScene', (d) => {
+                return d.scene.id
+            })
+            .attr('typeDom', 'scene')
+            .attr('cx', sceneStyle_map_glyph('sceneWidth') + 4)
+            .attr('cy', (d) => d.y)
+            .attr('r', 4)
+
+
     }
 
     return scenes

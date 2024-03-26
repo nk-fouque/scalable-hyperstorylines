@@ -35,7 +35,8 @@ d3.narrative = function () {
     orientation = 'horizontal';
 
     // TODO: MAKE A FUNCTION THAT UPDATES THIS VALUE
-    sceneWidth = 7
+    var sceneWidth = 7
+    var sceneHeight = 0
     //var nested = false
 
     // Public functions (the API)
@@ -44,6 +45,12 @@ d3.narrative = function () {
     narrative = {};
 
 
+    narrative.sceneWidth = function (width) {
+        sceneWidth = width
+    }
+    narrative.sceneHeight = function (width) {
+        sceneWidth = width
+    }
     // Scenes
     // ------
     //

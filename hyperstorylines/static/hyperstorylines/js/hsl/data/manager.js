@@ -1,4 +1,4 @@
-import sceneStyle from '../vis/style/scenes.js'
+import sceneStyle, {sceneStyle_map_glyph} from '../vis/style/scenes.js'
 import aggregatorFactory from '../aggregators/factory.js'
 import filterManager from './filter.js'
 import selectionManager from './selection.js'
@@ -26,6 +26,10 @@ export default function data() {
 
     // AGGREGATION
     var _aggregators = {}
+
+    // GEO INFO
+    var _map
+    var _coords
 
     // COLORS
     var _coloring = {}
@@ -294,6 +298,42 @@ export default function data() {
         return _narrative
     }
 
+    data.createNarrative_map_glyph = function (newScenes, width, height) {
+        const narrative = d3
+            .narrative()
+            .scenes(newScenes)
+            .size([width, height])
+            .pathSpace(sceneStyle_map_glyph('pathSpace'))
+            .groupMargin(sceneStyle_map_glyph('groupMargin'))
+            .labelSize(sceneStyle_map_glyph('labelSize'))
+            .scenePadding([
+                0,
+                sceneStyle_map_glyph('sceneWidth'),
+                0,
+                sceneStyle_map_glyph('sceneWidth'),
+            ])
+            .labelPosition('left')
+            .layout()
+        console.log(narrative.scenes())
+        // Postprocessing for the y position
+        narrative.scenes().forEach(e => {
+            const n = sceneStyle_map_glyph('sceneHeight') / (e.appearances.length + 1)
+            const h = 25 * e.appearances.length
+            const shift = sceneStyle_map_glyph('sceneWidth') / 2 - h / 2
+            e.appearances.forEach((a, i) => {
+                a.y = shift + (i + 1) * 25
+                a.x = 10
+            })
+        })
+        console.log(narrative.scenes())
+        return narrative
+    }
+
+    data.updateNarrative_map_glyph = function (newScenes, width, height) {
+        _narrative = data.createNarrative_map_glyph(newScenes, width, height)
+        return _narrative
+    }
+
     /////////////////////////////////////////////////////////////////////////////
     // SEARCH AND FILTERING COMMON
     /////////////////////////////////////////////////////////////////////////////
@@ -412,6 +452,17 @@ export default function data() {
 
     data.isRelatedSelected = function (entityId) {
         return _selection.isRelatedSelected(entityId)
+    }
+
+    /////////////////////////////////////////////////////////////////////////////
+    // MAP
+    data.map = function (geojson) {
+        if (geojson == undefined) {
+            return _map
+        } else {
+            _map = geojson
+            return data
+        }
     }
 
 

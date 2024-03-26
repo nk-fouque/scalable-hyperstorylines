@@ -18,6 +18,11 @@ export default function stories() {
         _scenes.draw(narrative, scenesInteractions)
         return stories
     }
+    stories.draw_map_glyph = function (narrative, entityInteractions, scenesInteractions, map, rotation) {
+        _lines.draw_map_glyph(narrative, entityInteractions)
+        _scenes.draw_map_glyph(narrative, scenesInteractions, entityInteractions, map, rotation)
+        return stories
+    }
     stories.updateSelected = function (data, selections) {
         _lines.updateSelected(data, selections)
         _scenes.updateSelected(data, selections)

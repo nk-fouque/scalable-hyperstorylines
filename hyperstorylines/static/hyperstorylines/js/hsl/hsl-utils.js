@@ -8,6 +8,15 @@ export function getTranslateCoordinates(node) {
     return result
 }
 
+export function cleanName(string) {
+    var result = string
+    const to_replace = ['-', '(', ')', ' ', '.']
+    to_replace.forEach(c => {
+        result = replaceAll(result, c, '')
+    })
+    return result
+}
+
 export function getLinkGroupId(d, i) {
 
     var result = 'link-S-'

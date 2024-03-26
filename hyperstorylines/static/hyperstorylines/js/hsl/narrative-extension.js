@@ -18,6 +18,17 @@ function collidesWith(introduction, collidables) {
     return (collisions.length) ? collisions : false;
 }
 
+function collidesWithVertically(introduction, collidables) {
+    var i, ii, collisions;
+    collisions = [];
+    for (i = 0, ii = collidables.length; i < ii; i++) {
+        if (introduction !== collidables[i] && collides(introduction.bounds(), collidables[i].bounds())) {
+            collisions.push(collidables[i]);
+        }
+    }
+    return (collisions.length) ? collisions : false;
+}
+
 // Check for overlap between two bounding boxes.
 function collides(a, b) {
     return !(
@@ -89,6 +100,46 @@ function moveForCollisionHorizontal(collisions, collidables, introduction) {
     // Move the colliding nodes.
     function moveCollision(collision) {
         collision.y += introduction.bounds()[1][1] - collision.bounds()[0][1];
+    }
+}
+
+function moveForCollisionVertical(collisions, collidables, introduction, onlyIntros) {
+    var moveOptions, collisionBounds, introBounds, move, _y, movable;
+    // No need to continue if there are no collisions.
+    if (!collisions) {
+        return;
+    }
+    // Move colliding items out of the way if possible.
+    /*movable = collisions.filter(function(collision) {
+        return (collision.character);
+    });
+    console.log(movable)*/
+    collisions.forEach(c => {
+        moveCollision(c, collidables, introduction, onlyIntros)
+    });
+
+    // Move the colliding nodes.
+    function moveCollision(collision, collidables, introduction, onlyIntros) {
+        //collision.y += introduction.bounds()[1][1] - collision.bounds()[0][1];
+        // IF THE COLLITION IS A SCENE
+        if (collision.edge) {
+            if (onlyIntros) {
+                introduction.y += introduction.bounds()[1][1] - collision.bounds()[0][1]
+                return
+            }
+            //introduction.y += 350 + introduction.bounds()[1][1]
+            introduction.y += 350 + introduction.bounds()[1][1]
+            // IF I HAVE TO MOVE THE INTRO -> MOVE ALL RELATED SCENES
+
+            collidables.forEach(e => {
+                if (!('charactersIds' in e)) return
+                if (e.charactersIds.indexOf(introduction.character.id) >= 0) {
+                    e.y += 350 / 2
+                }
+            })
+        } else {
+            //collision.y += introduction.bounds()[1][1] - collision.bounds()[0][1];
+        }
     }
 }
 
