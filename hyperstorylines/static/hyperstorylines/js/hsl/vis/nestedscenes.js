@@ -32,6 +32,7 @@ export default function nestedScenes() {
         createNestedContainer(scene, nestedScenesData, openWidth, openGMargin)
         const openStory = d3
             .narrative()
+            .init()
             .scenes(nestedScenesData)
             .size([openWidth, scene.height * 2])
             .pathSpace(sceneStyle('pathSpace'))

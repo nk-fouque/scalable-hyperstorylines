@@ -18,17 +18,6 @@ function collidesWith(introduction, collidables) {
     return (collisions.length) ? collisions : false;
 }
 
-function collidesWithVertically(introduction, collidables) {
-    var i, ii, collisions;
-    collisions = [];
-    for (i = 0, ii = collidables.length; i < ii; i++) {
-        if (introduction !== collidables[i] && collides(introduction.bounds(), collidables[i].bounds())) {
-            collisions.push(collidables[i]);
-        }
-    }
-    return (collisions.length) ? collisions : false;
-}
-
 // Check for overlap between two bounding boxes.
 function collides(a, b) {
     return !(

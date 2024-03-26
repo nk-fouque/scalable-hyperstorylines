@@ -277,6 +277,7 @@ export default function data() {
     data.createNarrative = function (newScenes, width, height) {
         const narrative = d3
             .narrative()
+            .init()
             .scenes(newScenes)
             .size([width, height])
             .pathSpace(sceneStyle('pathSpace'))
@@ -301,6 +302,7 @@ export default function data() {
     data.createNarrative_map_glyph = function (newScenes, width, height) {
         const narrative = d3
             .narrative()
+            .init('map-glyph')
             .scenes(newScenes)
             .size([width, height])
             .pathSpace(sceneStyle_map_glyph('pathSpace'))

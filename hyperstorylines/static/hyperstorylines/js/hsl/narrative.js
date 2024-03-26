@@ -34,9 +34,9 @@ d3.narrative = function () {
     groupMargin = 0;
     orientation = 'horizontal';
 
-    // TODO: MAKE A FUNCTION THAT UPDATES THIS VALUE
-    var sceneWidth = 7
-    var sceneHeight = 0
+    // HyperStorylines Parameters
+    var _mode, sceneWidth, sceneHeight
+
     //var nested = false
 
     // Public functions (the API)
@@ -44,13 +44,18 @@ d3.narrative = function () {
     // The narrative object which is returned and exposes the public API.
     narrative = {};
 
+    narrative.init = function (mode = 'default') {
+        _mode = mode
+        if (_mode === 'map-glyph') {
+            sceneWidth = 350
+            sceneHeight = 350
+        } else {
+            sceneWidth = 7
+            sceneHeight = 0
+        }
+        return narrative
+    }
 
-    narrative.sceneWidth = function (width) {
-        sceneWidth = width
-    }
-    narrative.sceneHeight = function (width) {
-        sceneWidth = width
-    }
     // Scenes
     // ------
     //
@@ -264,6 +269,14 @@ d3.narrative = function () {
 
 
             x0 += xTranslate
+            if (_mode === 'map-glyph') {
+                if (d.source.scene) {
+                    x0 += 325 + 70 - 5 // + 50
+                }
+                if (d.target.scene) {
+                    x1 += 50
+                }
+            }
             y0 += yTranslate
 
             x1 += xTranslate
@@ -1225,10 +1238,14 @@ d3.narrative = function () {
 
             /*scene.height = getSceneHeight(scene.appearances.length)*/
 
-            scene.height = characterGroupHeight(scene.appearances.length) + scenePadding[0] + scenePadding[2];
+            if (_mode === 'default') {
+                scene.height = characterGroupHeight(scene.appearances.length) + scenePadding[0] + scenePadding[2];
+                scene.width = scenePadding[1] + scenePadding[3] + sceneWidth;
+            } else if (_mode === 'map-glyph') {
+                scene.width = sceneWidth;
+                scene.height = sceneHeight;
+            }
 
-
-            scene.width = scenePadding[1] + scenePadding[3] + sceneWidth;
 
             appearances = scene.appearances.filter(function (appearance) {
                 return appearance.character.group !== scene.group;
@@ -1248,16 +1265,18 @@ d3.narrative = function () {
             if (orientation === 'vertical') {
                 scene.x = scene._x || Math.max(0, Math.min(size[0], avg - scene.width / 2));
                 scene.y = scene._y || Math.max(0, Math.min(size[1], scale * scene.start + labelSize[1]));
-                //ILDA
-                scene.originalY = scene.y
-                scene.originalX = scene.x
             } else {
-                scene.x = scene._x || Math.max(0, Math.min(size[0], scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]));
-                scene.y = scene._y || Math.max(0, Math.min(size[1], avg - scene.height / 2));
-                // ILDA
-                scene.originalY = scene.y
-                scene.originalX = scene.x
+                if (_mode === 'default') {
+                    scene.x = scene._x || Math.max(0, Math.min(size[0], scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]));
+                    scene.y = scene._y || Math.max(0, Math.min(size[1], avg - scene.height / 2));
+                } else if (_mode === 'map-glyph') {
+                    scene.x = scene._x || Math.max(0, scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]);
+                    scene.y = scene._y || Math.max(0, avg - scene.height / 2);
+                }
             }
+            // ILDA
+            scene.originalY = scene.y
+            scene.originalX = scene.x
 
         });
 
@@ -1314,7 +1333,11 @@ d3.narrative = function () {
                 introduction.y = appearance.character._y || Math.max(0, Math.min(size[1] - labelSize[1], y));
             } else {
                 introduction.x = appearance.character._x || Math.max(0, Math.min(size[0] - labelSize[0], x));
-                introduction.y = appearance.character._y || Math.max(0 + labelSize[1] / 2, Math.min(size[1] - labelSize[1] / 2, y));
+                if (_mode === 'default') {
+                    introduction.y = appearance.character._y || Math.max(0 + labelSize[1] / 2, Math.min(size[1] - labelSize[1] / 2, y));
+                } else if (_mode === 'map-glyph') {
+                    introduction.y = appearance.character._y || Math.max(0 + labelSize[1] / 2, Math.min(size[1] - labelSize[1] / 2, y + 20));
+                }
             }
 
             introduction.width = appearance.character._width || labelSize[0];
@@ -1361,11 +1384,11 @@ d3.narrative = function () {
         }
 
         // Resolve collisions with vertical layout.
-        function resolveCollisionsVertical(introduction) {
+        function resolveCollisionsVertical(introduction, onlyIntros) {
             var collisions;
             // Get the full list of items this introduction collides with
             collisions = collidesWith(introduction, collidables);
-            moveForCollisionVertical(collisions, collidables, introduction);
+            moveForCollisionVertical(collisions, collidables, introduction, onlyIntros);
         }
 
 
