@@ -93,9 +93,9 @@ def get_scenes(request):
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, order_x, aggr_y)
-            map_geojson = get_map(name)
+            maps = get_map(name)
             return HttpResponse(json.dumps({
-                'scenes': scenes, 'nodes_dict': nodes_dict, 'map': map_geojson, 'color_aggr': color_aggr
+                'scenes': scenes, 'nodes_dict': nodes_dict, 'maps': maps, 'color_aggr': color_aggr
             }), content_type='application/json')
 
 

@@ -154,7 +154,7 @@ export default function gsl() {
             .then(function (data) {
                 console.log(data)
                 gsl.constructScenes(data)
-                _data.map(data.map)
+                _data.map(data.maps)
                 _data.nodesDict(data.nodes_dict)
                 const newScenes = data.scenes
                 const nScenes = newScenes.length
@@ -208,7 +208,9 @@ export default function gsl() {
                 }
             })
         })
-        data.map.features.forEach(f => {
+        // TODO THIS DIM MIGHT NOT ALWAYS BE Z
+        const activeMapDimension = _uiSelectors.getSingleActiveDimension('z')
+        data.maps[activeMapDimension].features.forEach(f => {
             if (f.properties.name in locations) {
                 f.properties.node = locations[f.properties.name]
             } else {

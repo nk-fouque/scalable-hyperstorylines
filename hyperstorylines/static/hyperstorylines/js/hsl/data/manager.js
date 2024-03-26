@@ -457,8 +457,10 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // MAP
     data.map = function (geojson) {
-        if (geojson == undefined) {
-            return _map
+        if (geojson === undefined) {
+            // TODO : GET ACTIVE VIZ DIMENSION AUTOMATICALLY
+            // let map_dim = _dimensions.active('z')
+            return _map['locations']
         } else {
             _map = geojson
             return data

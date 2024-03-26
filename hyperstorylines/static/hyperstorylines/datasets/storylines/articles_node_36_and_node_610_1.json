@@ -22,7 +22,8 @@
         "y",
         "z"
       ],
-      "default": "z"
+      "default": "z",
+      "mapName": "africa_2c_provinces_1.json"
     },
     "organizations": {
       "available": [
@@ -2005,7 +2006,6 @@
       "first_appearance": "2014-02-26"
     }
   ],
-  "mapName": "africa_2c_provinces_1.json",
   "edges": [
     {
       "py/object": "lib.edge.Edge",

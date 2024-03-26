@@ -45,6 +45,10 @@ export default function uiSelectors() {
         return _dimensions.activeAll()
     }
 
+    uiSelectors.getSingleActiveDimension = function (axis) {
+        return _dimensions.active(axis)
+    }
+
     uiSelectors.getActiveAggregations = function () {
         return _aggregations.activeAll()
     }
