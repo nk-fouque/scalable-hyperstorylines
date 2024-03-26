@@ -16,26 +16,27 @@
     var sl = hsl()
     sl.init()
 </script>
+<link rel="stylesheet" href="{% static 'hyperstorylines/css/hsl/common.css' %}">
 <link rel="stylesheet" href="{% static 'hyperstorylines/css/hsl/hsl.css' %}">
 
 <body>
-<div class="hsl-nav">
-    <div id="mySidebar" class="sidebar">
-        <div class="summary-barchart">
-            <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
-            <div class="btn-group entityselector">
-                <button type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown"
-                        aria-haspopup="true"
-                        aria-expanded="false" id="summarySelect_label"> Type of entity
-                </button>
-                <div class="dropdown-menu" id="summarySelect">
+<div>
+    <div class="hsl-nav">
+        <div id="mySidebar" class="sidebar">
+            <div class="summary-barchart">
+                <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
+                <div class="btn-group entityselector">
+                    <button type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown"
+                            aria-haspopup="true"
+                            aria-expanded="false" id="summarySelect_label"> Type of entity
+                    </button>
+                    <div class="dropdown-menu" id="summarySelect">
+                    </div>
                 </div>
+                <div class="hsl-barchart"></div>
             </div>
-            <div class="hsl-barchart"></div>
         </div>
     </div>
-</div>
-<div style="padding: 16px;">
     <div class="menu-container" id="main-container">
         <div class="toolbar">
             <div class="sidebar-panel" id="sidebar-panel">
@@ -52,17 +53,16 @@
             <div id="searchByTermContainer" class="searchByTerm-container"></div>
         </div>
         <div class="vis-container">
-            <div class='hsl-container'>
-            </div>
+            <div class='hsl-container'></div>
             <div class="loading">
                 <img src="{% static 'hyperstorylines/images/loading.gif' %}" alt="Simply Easy Learning" width="150"
                      height="150">
             </div>
         </div>
     </div>
-    <div class="hsl-legend-color" id="hsl-legend-color"></div>
-    <div class="hsl-article" id="hsl-article"></div>
 </div>
+<div class="hsl-legend-color" id="hsl-legend-color"></div>
+<div class="hsl-article" id="hsl-article"></div>
 <script>
     function openNav() {
         if (document.getElementById("mySidebar").style.width == '250px') {

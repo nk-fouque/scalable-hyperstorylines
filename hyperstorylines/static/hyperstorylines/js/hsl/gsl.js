@@ -1,10 +1,11 @@
 import data from './data/manager.js'
 import chart from './vis/chart.js'
 import uiSelectors from './ui/selectors.js'
-import {getScenesURL} from './hsl-utils.js'
+import {getDatasetsAvailableURL, getScenesURL, loading, ready} from './hsl-utils.js'
 import entityInteractions from './interactions/entity.js'
 import backgroundInteractions from './interactions/background.js'
 import scenesInteractions from './interactions/scenes.js'
+import barchart from "./vis/barchart.js";
 
 export default function gsl() {
     var _data
@@ -13,6 +14,7 @@ export default function gsl() {
     var _entityInteractions
     var _backgroundInteractions
     var _scenesInteractions
+    var _barchart
     var _highlighted_location
     var _rotation = 0
 
@@ -21,17 +23,22 @@ export default function gsl() {
     //////////////////////////////////////////////////////////////////////////////
     var gsl = {}
     gsl.init = function () {
+        _barchart = barchart().hsl(gsl)
         _backgroundInteractions = backgroundInteractions().hsl(gsl)
         _entityInteractions = entityInteractions().hsl(gsl)
         _scenesInteractions = scenesInteractions().hsl(gsl)
+        gsl.addColorListener()
         _chart = chart()
         _uiSelectors = uiSelectors().hsl(gsl)
-        d3.json('/hyperstorylines/datasets-available').then(function (data) {
+        const url = getDatasetsAvailableURL()
+        loading()
+        d3.json(url).then(function (data) {
             _highlighted_location = data.highlighted_location
             _rotation = data.map_rotation
             // PAPER CONF
             //_rotation = 30
             gsl.changeDataset(data.datasets[0])
+            ready()
         })
         return gsl
     }
@@ -43,6 +50,11 @@ export default function gsl() {
             .dimensions(_data.dimensions())
             .aggregations(_data.aggregations())
             .addHelp()
+        _chart.dimensions(_uiSelectors.getAllDimensions())
+        _barchart.dimensions(
+            _uiSelectors.getAllDimensions(),
+            _uiSelectors.getAllSelections(),
+        )
         gsl.updateNarrative()
         return gsl
     }
@@ -65,9 +77,7 @@ export default function gsl() {
         const extraSelectors = selectors
             .append('div')
             .attr('class', 'hsl-extraselector')
-        main
-            .append('div')
-            .attr('class', 'hsl-extraselector')
+        extraSelectors
             .append('button')
             .attr('id', 'help')
             .attr('class', 'btn btn-secondary helpContent_open')
@@ -79,78 +89,6 @@ export default function gsl() {
         main.append('div').attr('class', 'hsl-horizontal-scroll')
         _chart.createContainers()
         d3.select('#hsl-main').select('#hsl-legend-y-g').raise()
-    }
-
-    gsl.addSearchByKeywordsListeners = function () {
-        document
-            .getElementById('searchKeywordButton')
-            .addEventListener('click', function () {
-                const text = d3.select('#searchInput').node().value
-                gsl.searchByKeyword(text)
-            })
-        document
-            .getElementById('searchEntityButton')
-            .addEventListener('click', function () {
-                const text = d3.select('#searchInput').node().value
-                gsl.searchByEntity(text)
-            })
-        d3.selectAll('#clearSearchButton').on('click', function () {
-            const text = d3.select('#searchInput').node().value
-            gsl.clearSearchByKeyword()
-        })
-    }
-
-    gsl.addSearchKeywordBox = function (text, stats, type) {
-        const regex = new RegExp(' ', 'g')
-        const text_no_spaces = text.replace(regex, '-')
-        const div = d3
-            .select('#searchKeywordsContainer')
-            .append('div')
-            .attr('id', 'search-kw-' + text_no_spaces + '_' + type)
-            .style('padding', '3px')
-            .style('margin', '3px')
-            .style('background-color', () => {
-                if (type == 'keyword') {
-                    return '#d94801'
-                } else {
-                    return '#3182bd'
-                }
-            })
-            .style('display', 'inline-block')
-            .style('color', '#fff')
-        div
-            .append('div')
-            .style('float', 'right')
-            .style('display', 'inline-block')
-            .style('margin-left', '3px')
-            .append('a')
-            .attr('id', 'search-kw-x-' + text_no_spaces)
-            .on('click', (d) => gsl.removeSearchKeyword(text, type))
-            .on('mouseover', (d) => {
-                d3.select('#search-kw-x-' + text_no_spaces).style(
-                    'text-decoration',
-                    'underline',
-                )
-            })
-            .on('mouseout', (d) => {
-                d3.select('#search-kw-x-' + text_no_spaces).style(
-                    'text-decoration',
-                    'none',
-                )
-            })
-            .style('color', '#fff')
-            .html('x')
-        var statsString = ''
-        for (let type in stats) {
-            statsString += ', ' + stats[type] + ' ' + type
-        }
-        if (statsString == '') {
-            statsString = '  0 results'
-        }
-        div
-            .append('div')
-            .style('display', 'inline-block')
-            .html(text + ' (' + statsString.substring(2) + ')')
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -170,6 +108,11 @@ export default function gsl() {
                 _rotation
             )
         }
+        _barchart.draw(
+            _data.entitiesDictionary(),
+            _backgroundInteractions,
+            _entityInteractions,
+        )
         gsl.updateSelected()
         _chart.resetScrollbars()
         d3.select('#hsl-scene-svg').attr('visibility', 'visible')
@@ -185,6 +128,16 @@ export default function gsl() {
         return gsl
     }
 
+    gsl.drawSummary = function () {
+        _barchart.draw(
+            _data.entitiesDictionary(),
+            _backgroundInteractions,
+            _entityInteractions,
+        )
+        _barchart.updateAfterFilterAndSearch(_data.filteredEntities())
+        _barchart.updateSelected(_data)
+    }
+
     //////////////////////////////////////////////////////////////////////////////
     // UPDATE
     //////////////////////////////////////////////////////////////////////////////
@@ -196,6 +149,7 @@ export default function gsl() {
             _data.filteredEntities(),
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships())
+        loading()
         d3.json(url)
             .then(function (data) {
                 console.log(data)
@@ -209,6 +163,7 @@ export default function gsl() {
                 _data.updateNarrative_map_glyph(newScenes, _chart.width, _chart.height)
                 _chart.updateSizeNarrative_map_glyph(_data.narrative())
                 gsl.draw()
+                ready()
             })
     }
     gsl.constructScenes = function (data) {
@@ -304,6 +259,82 @@ export default function gsl() {
         _data.resetSelected()
         gsl.updateSelected()
     }
+
+    //////////////////////////////////////////////////////////////////////////////
+    // SEARCH AND FILTER COMMON
+    //////////////////////////////////////////////////////////////////////////////
+    gsl.addSearchKeywordBox = function (text, stats, type) {
+        const regex = new RegExp(' ', 'g')
+        const text_no_spaces = text.replace(regex, '-')
+        const div = d3
+            .select('#searchKeywordsContainer')
+            .append('div')
+            .attr('id', 'search-kw-' + text_no_spaces + '_' + type)
+            .style('padding', '3px')
+            .style('margin', '3px')
+            .style('background-color', () => {
+                if (type == 'keyword') {
+                    return '#d94801'
+                } else {
+                    return '#3182bd'
+                }
+            })
+            .style('display', 'inline-block')
+            .style('color', '#fff')
+        div
+            .append('div')
+            .style('float', 'right')
+            .style('display', 'inline-block')
+            .style('margin-left', '3px')
+            .append('a')
+            .attr('id', 'search-kw-x-' + text_no_spaces)
+            .on('click', (d) => gsl.removeSearchKeyword(text, type))
+            .on('mouseover', (d) => {
+                d3.select('#search-kw-x-' + text_no_spaces).style(
+                    'text-decoration',
+                    'underline',
+                )
+            })
+            .on('mouseout', (d) => {
+                d3.select('#search-kw-x-' + text_no_spaces).style(
+                    'text-decoration',
+                    'none',
+                )
+            })
+            .style('color', '#fff')
+            .html('x')
+        var statsString = ''
+        for (let type in stats) {
+            statsString += ', ' + stats[type] + ' ' + type
+        }
+        if (statsString == '') {
+            statsString = '  0 results'
+        }
+        div
+            .append('div')
+            .style('display', 'inline-block')
+            .html(text + ' (' + statsString.substring(2) + ')')
+    }
+
+    gsl.addSearchByKeywordsListeners = function () {
+        document
+            .getElementById('searchKeywordButton')
+            .addEventListener('click', function () {
+                const text = d3.select('#searchInput').node().value
+                gsl.searchByKeyword(text)
+            })
+        document
+            .getElementById('searchEntityButton')
+            .addEventListener('click', function () {
+                const text = d3.select('#searchInput').node().value
+                gsl.searchByEntity(text)
+            })
+        d3.selectAll('#clearSearchButton').on('click', function () {
+            const text = d3.select('#searchInput').node().value
+            gsl.clearSearchByKeyword()
+        })
+    }
+
 
     //////////////////////////////////////////////////////////////////////////////
     // DATASET SELECTOR
