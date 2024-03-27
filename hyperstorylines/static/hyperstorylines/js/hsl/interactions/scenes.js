@@ -8,10 +8,12 @@ export default function scenesInteractions() {
         _hsl = hsl
         return interaction
     }
-    interaction.click = function (scene) {
+    interaction.click = function (scene, sceneMode) {
         d3.event.stopPropagation();
-        scene.isOpen = !scene.isOpen
-        _hsl.expandScene(scene)
+        if (sceneMode !== 'cluster-glyph') {
+            scene.isOpen = !scene.isOpen
+            _hsl.expandScene(scene)
+        }
     }
     return interaction
 }

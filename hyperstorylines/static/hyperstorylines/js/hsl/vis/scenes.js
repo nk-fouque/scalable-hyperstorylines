@@ -464,7 +464,7 @@ export default function scenes() {
             })
             .style('cursor', 'pointer')
             .style('pointer-events', 'visible')
-            .on('click', (d) => scenesInteractions.click(d))
+            .on('click', (d) => scenesInteractions.click(d, mode))
 
         if (mode === 'cluster-glyph') {
             geometry = geometry.z
