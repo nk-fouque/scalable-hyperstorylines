@@ -1,6 +1,7 @@
 var _highlightColor = '#4292c6'
 var _defaultOpa = 1
 var _obscureOpa = 0.15
+var _obscureOpaMap = 0.5
 var _lineColor = '#bdbdbd'
 var _dotColor = '#525252'
 var _sceneRectangleColor = 'grey'
@@ -55,6 +56,10 @@ export function obscureOpacity() {
     return _obscureOpa
 }
 
+export function obscureOpacityMap() {
+    return _obscureOpa
+}
+
 // LINES
 export function lineColor() {
     return _lineColor
@@ -96,6 +101,18 @@ export function getOpacity(isSelectionActive, isSelected, isRelatedSelected) {
     }
 }
 
+export function getOpacityMap(isSelectionActive, isSelected, isRelatedSelected) {
+    if (isSelectionActive) {
+        if (isSelected) {
+            return defaultOpacity()
+        } else {
+            return obscureOpacityMap()
+        }
+    } else {
+        return defaultOpacity()
+    }
+}
+
 // SCENES RECTS
 export function sceneRectangleColor() {
     return _sceneRectangleColor
@@ -111,7 +128,7 @@ export function getSceneRectColor(isSelected) {
 
 export function getSceneRectStrokeWidth(isSelected) {
     if (isSelected) {
-        return 2
+        return 6
     } else {
         return 1
     }
@@ -137,11 +154,26 @@ export function getSceneCircleStrokeColor() {
     return _dotColor
 }
 
-export function getSceneCircleRadius(scene) {
+export function getSceneCircleRadius(isSelected) {
+    if (isSelected) return 9
     return 3
 }
 
-// TEXT 
+export function getSceneCircleOpacity(isSelectionActive, isSelected, isRelatedSelected) {
+    if (isSelectionActive) {
+        if (isSelected) {
+            return defaultOpacity()
+        } else if (isRelatedSelected) {
+            return defaultOpacity() / 2
+        } else {
+            return obscureOpacity()
+        }
+    } else {
+        return defaultOpacity()
+    }
+}
+
+// TEXT
 export function getTextColor(isSelected, isTerm) {
     if (isSelected) {
         if (isTerm) {
@@ -168,5 +200,18 @@ export function getFilterRectColor(isTerm) {
         return termColor()
     } else {
         return selectedColor()
+    }
+}
+
+// Scrolls
+export function sceneScrollLineColor() {
+    return _sceneScrollLineColor
+}
+
+export function getSceneScrollColor(isSelected) {
+    if (isSelected) {
+        return selectedColor()
+    } else {
+        return sceneScrollLineColor()
     }
 }

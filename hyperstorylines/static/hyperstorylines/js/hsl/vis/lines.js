@@ -1,5 +1,5 @@
 import * as style from './style/stories.js'
-import sceneStyle, {sceneStyle_map_glyph} from './style/scenes.js'
+import * as sceneStyle from './style/scenes.js'
 import {getLinkGroupId} from '../hsl-utils.js'
 import {updateExtraLinks} from './nestedlines.js'
 
@@ -25,11 +25,6 @@ export default function lines() {
     lines.draw = function (narrative, entityInteractions) {
         drawLayer0(narrative, entityInteractions)
         drawLayer1(narrative, entityInteractions)
-    }
-
-    lines.draw_map_glyph = function (narrative, entityInteractions) {
-        drawLayer0(narrative, entityInteractions)
-        drawLayer1_map_glyph(narrative, entityInteractions)
     }
 
     function drawLayer0(narrative, entityInteractions) {
@@ -59,6 +54,7 @@ export default function lines() {
     }
 
     function drawLayer1(narrative, entityInteractions) {
+        const mode = narrative.getMode()
         // GROUP
         var linkG = d3
             .select('#hsl-lines-1')
@@ -74,34 +70,68 @@ export default function lines() {
         var mask = linkG
             .append('clipPath')
             .attr('id', (d, i) => 'mask-' + getLinkGroupId(d, i))
-        // SOURCE
-        mask
-            .append('rect')
-            .attr('id', 'source')
-            .attr('x', (d) => {
-                const x0 = d.source.scene ? d.source.scene.x + d.source.x : d.source.x
-                return x0
-            })
-            .attr('y', (d) => {
-                const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
-                return y0 - 20
-            })
-            .attr('width', 6)
-            .attr('height', 40)
-        // TARGET
-        mask
-            .append('rect')
-            .attr('id', 'target')
-            .attr('x', (d) => {
-                const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
-                return x1 - sceneStyle('sceneWidth') - 6
-            })
-            .attr('y', (d) => {
-                const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
-                return y1 - 20
-            })
-            .attr('width', 6)
-            .attr('height', 40)
+
+        if (mode === 'map-glyph') {
+            // RECTANGLES NOT NECESSARY FOR THE CLIPPATH
+            //     const size = sceneStyle.sceneWidth('map-glyph') + sceneStyle.leftPadding('map-glyph') - 5
+            //     // SOURCE
+            //     mask
+            //         .append('rect')
+            //         .attr('id', 'source')
+            //         .attr('x', (d) => {
+            //             const x0 = d.source.scene ? d.source.scene.x + d.source.x + size : d.source.x
+            //             return x0 - 5 + sceneStyle.leftPadding('map-glyph')
+            //         })
+            //         .attr('y', (d) => {
+            //             const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
+            //             return y0 - 20
+            //         })
+            //         .attr('width', 20)
+            //         .attr('height', 200)
+            //     // TARGET
+            //     mask
+            //         .append('rect')
+            //         .attr('id', 'target')
+            //         .attr('x', (d) => {
+            //             const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
+            //             return x1 + sceneStyle.leftPadding('map-glyph') - 30
+            //         })
+            //         .attr('y', (d) => {
+            //             const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
+            //             return y1 - 20
+            //         })
+            //         .attr('width', 20)
+            //         .attr('height', 200)
+        } else {
+            // SOURCE
+            mask
+                .append('rect')
+                .attr('id', 'source')
+                .attr('x', (d) => {
+                    const x0 = d.source.scene ? d.source.scene.x + d.source.x : d.source.x
+                    return x0
+                })
+                .attr('y', (d) => {
+                    const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
+                    return y0 - 20
+                })
+                .attr('width', 6)
+                .attr('height', 40)
+            // TARGET
+            mask
+                .append('rect')
+                .attr('id', 'target')
+                .attr('x', (d) => {
+                    const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
+                    return x1 - sceneStyle.sceneWidth() - 6
+                })
+                .attr('y', (d) => {
+                    const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
+                    return y1 - 20
+                })
+                .attr('width', 6)
+                .attr('height', 40)
+        }
         // PATH
         linkG
             .append('path')
@@ -114,72 +144,7 @@ export default function lines() {
             .style('opacity', 1)
             .style('fill', 'none')
             .style('stroke-width', '3px')
-    }
 
-    function drawLayer1_map_glyph(narrative, entityInteractions) {
-        console.log(narrative.links())
-        // GROUP
-        var linkG = d3
-            .select('#hsl-lines-1')
-            .selectAll('.link-g')
-            .data(narrative.links().filter((d) => !d.character.isFake))
-            .enter()
-            .append('g')
-            .attr('class', (d) => 'link-g link-g-' + d.character.id)
-            .attr('id', (d, i) => getLinkGroupId(d, i))
-            .attr('active', 'activated')
-
-        // MASK
-        var mask = linkG
-            .append('clipPath')
-            //.append('g')
-            .attr('id', (d, i) => 'mask-' + getLinkGroupId(d, i))
-        const size = sceneStyle_map_glyph('sceneWidth') + sceneStyle_map_glyph('leftPadding') - 5
-        // SOURCE
-        mask
-            .append('rect')
-            .attr('id', 'source')
-            .attr('x', (d) => {
-                const x0 = d.source.scene ? d.source.scene.x + d.source.x + size : d.source.x
-                return x0 - 5 + sceneStyle_map_glyph('leftPadding')
-            })
-            .attr('y', (d) => {
-                const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
-                return y0 - 100
-            })
-            //.attr('width', 6)
-            //.attr('height', 40)
-            .attr('width', 20)
-            .attr('height', 200)
-            .style('fill', 'green')
-        // TARGET
-        mask
-            .append('rect')
-            .attr('id', 'target')
-            .attr('x', (d) => {
-                const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
-                return x1 + sceneStyle_map_glyph('leftPadding') - 30
-            })
-            .attr('y', (d) => {
-                const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
-                return y1 - 100
-            })
-            .attr('width', 20)
-            .attr('height', 200)
-            .style('fill', 'pink')
-
-        // PATH
-        linkG
-            .append('path')
-            .attr('class', 'link')
-            .attr('d', narrative.link())
-            .attr('clip-path', (d, i) => {
-                return 'url(#mask-' + getLinkGroupId(d, i) + ')'
-            })
-            .style('stroke', 'red')
-            .style('opacity', 1)
-            .style('fill', 'none')
-            .style('stroke-width', '3px')
     }
 
     // UPDATE
@@ -227,7 +192,7 @@ export default function lines() {
             .duration(animationDuration)
             .attr('x', (d) => {
                 const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
-                return x1 - sceneStyle('sceneWidth') - 6
+                return x1 - sceneStyle.sceneWidth() - 6
             })
             .attr('y', (d) => {
                 const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y

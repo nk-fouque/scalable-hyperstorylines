@@ -6,6 +6,7 @@ import entityInteractions from './interactions/entity.js'
 import backgroundInteractions from './interactions/background.js'
 import scenesInteractions from './interactions/scenes.js'
 import barchart from "./vis/barchart.js";
+import {getChartDimensions} from "./vis/style/chart.js";
 
 export default function gsl() {
     var _data
@@ -17,6 +18,7 @@ export default function gsl() {
     var _barchart
     var _highlighted_location
     var _rotation = 0
+    var _sceneMode = 'map-glyph'
 
     //////////////////////////////////////////////////////////////////////////////
     // INITIALIZE
@@ -99,7 +101,7 @@ export default function gsl() {
         if (_data.narrative().scenes().length == 0) {
             _chart.drawNoData(_backgroundInteractions)
         } else {
-            _chart.draw_map_glyph(
+            _chart.draw(
                 _data.narrative(),
                 _entityInteractions,
                 _backgroundInteractions,
@@ -152,16 +154,15 @@ export default function gsl() {
         loading()
         d3.json(url)
             .then(function (data) {
-                console.log(data)
                 gsl.constructScenes(data)
                 _data.map(data.maps)
                 _data.nodesDict(data.nodes_dict)
                 const newScenes = data.scenes
                 const nScenes = newScenes.length
-                const chartDimensions = _chart.getDimensions_map_glyph(nScenes)
+                const chartDimensions = getChartDimensions(nScenes, _sceneMode)
                 _chart.size(chartDimensions[0], chartDimensions[1])
-                _data.updateNarrative_map_glyph(newScenes, _chart.width, _chart.height)
-                _chart.updateSizeNarrative_map_glyph(_data.narrative())
+                _data.updateNarrative(newScenes, _chart.width, _chart.height, _sceneMode)
+                _chart.updateSizeNarrative(_data.narrative())
                 gsl.draw()
                 ready()
             })

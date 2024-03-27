@@ -1,4 +1,4 @@
-import sceneStyle from './style/scenes.js'
+import * as sceneStyle from './style/scenes.js'
 import {getTranslateCoordinates, removeSpecialCharacters} from '../hsl-utils.js'
 
 export async function addExtraLinks(
@@ -121,7 +121,7 @@ function createLinkInsideOpenScene(
         .append('rect')
         .attr('width', (d) => d.openSize.width)
         .attr('height', (d) => d.openSize.height)
-        .attr('transform', 'translate(' + sceneStyle('leftPadding') + ',0)')
+        .attr('transform', 'translate(' + sceneStyle.leftPadding() + ',0)')
         .style('fill', 'red')
         .style('opacity', '0.5')
 
@@ -383,7 +383,7 @@ function getExtraLink(
         if (targetType == 'scene') {
             newLink.target.y += target.__data__.y
             newLink.target.extraY = target.__data__.y
-            newLink.target.x += sceneStyle('leftPadding')
+            newLink.target.x += sceneStyle.leftPadding()
         }
     } else {
         newLink.target.id = anAppe.scene.id
@@ -403,7 +403,7 @@ function getExtraLink(
         if (targetType == 'scene') {
             newLink.source.y += target.__data__.y
             newLink.source.extraY = target.__data__.y
-            newLink.target.x += sceneStyle('leftPadding')
+            newLink.target.x += sceneStyle.leftPadding()
         }
     }
     // HIDE ORIGINAL LINK
@@ -464,6 +464,7 @@ export function removeExtraLinks(scene, animationDuration, narrative) {
 }
 
 export function updateExtraLinks(narrative, animationDuration) {
+    const mode = narrative.getMode()
     var extraLinks = []
     var promises = []
     var transition
@@ -482,7 +483,7 @@ export function updateExtraLinks(narrative, animationDuration) {
             }
             var newLink = d
             if (d.next) {
-                newLink.source.x = scene.x + d.source.extraX + sceneStyle('leftPadding') + sceneStyle('sceneWidth') + 5
+                newLink.source.x = scene.x + d.source.extraX + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode) + 5
                 newLink.source.y = scene.y + d.source.extraY
                 // TODO: A TARGET WILL NEVER BE DIFFERENT THAN A SCENE. Is this
                 if (d.targetType == 'scene' && target.isOpen) {
@@ -500,25 +501,25 @@ export function updateExtraLinks(narrative, animationDuration) {
                             }
                         })
                     })
-                    newLink.target.x = target.x + firstAppearancesInside.scene.x + sceneStyle('leftPadding') + 5
+                    newLink.target.x = target.x + firstAppearancesInside.scene.x + sceneStyle.leftPadding(mode) + 5
                     newLink.target.y =
                         target.y + firstAppearancesInside.scene.y + firstAppearancesInside.y
                 } else {
-                    newLink.target.x = target.x + d.target.extraX + sceneStyle('leftPadding') - 2
+                    newLink.target.x = target.x + d.target.extraX + sceneStyle.leftPadding(mode) - 2
                     newLink.target.y = target.y + d.target.extraY
                 }
                 newLink.visibility = 'visible'
             } else {
-                newLink.target.x = scene.x + d.target.extraX + sceneStyle('leftPadding') + 5
+                newLink.target.x = scene.x + d.target.extraX + sceneStyle.leftPadding(mode) + 5
                 newLink.target.y = scene.y + d.target.extraY
 
-                if (d.targetType == 'scene' && target.isOpen) {
+                if (d.targetType === 'scene' && target.isOpen) {
                     var lastAppearancesInside = undefined
                     target.nestedScenes.forEach((e) => {
                         e.appearances.forEach((a) => {
                             var cId = a.character.id
-                            if (cId == d.character.id) {
-                                if (lastAppearancesInside == undefined)
+                            if (cId === d.character.id) {
+                                if (lastAppearancesInside === undefined)
                                     lastAppearancesInside = a
                                 if (a.scene.x > lastAppearancesInside.scene.x) {
                                     lastAppearancesInside = a
@@ -527,13 +528,13 @@ export function updateExtraLinks(narrative, animationDuration) {
                         })
                     })
                     newLink.visibility = 'hidden'
-                    newLink.source.x = target.x + lastAppearancesInside.scene.x + sceneStyle('leftPadding') + sceneStyle('sceneWidth')
+                    newLink.source.x = target.x + lastAppearancesInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode)
                     newLink.source.y =
                         target.y + lastAppearancesInside.scene.y + lastAppearancesInside.y
                 } else {
                     newLink.source.x = target.x + d.source.extraX
-                    if (d.targetType == 'scene') {
-                        newLink.source.x += sceneStyle('leftPadding') + sceneStyle('sceneWidth') - 4
+                    if (d.targetType === 'scene') {
+                        newLink.source.x += sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode) - 3
                     }
                     newLink.source.y = target.y + d.source.extraY
                     newLink.visibility = 'visible'
@@ -587,7 +588,7 @@ export function updateExtraLinks(narrative, animationDuration) {
         .transition()
         .duration(animationDuration)
         .attr('x', (d) => {
-            return d.target.x - sceneStyle('sceneWidth')
+            return d.target.x - sceneStyle.sceneWidth()
         })
         .attr('y', (d) => {
             return d.target.y - 20
@@ -648,7 +649,7 @@ export function updateExtraLinks(narrative, animationDuration) {
         .duration(animationDuration)
         .attr('x', (d) => {
             const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
-            return d.target.x - sceneStyle('sceneWidth')
+            return d.target.x - sceneStyle.sceneWidth()
         })
         .attr('y', (d) => {
             const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
@@ -674,7 +675,7 @@ export function updateExtraLinks(narrative, animationDuration) {
         .selectAll('.link')
         .transition()
         .duration(animationDuration)
-        .attr('d', (d) => narrative.link(d.parentScene.x + sceneStyle('leftPadding'), d.parentScene.y)(d))
+        .attr('d', (d) => narrative.link(d.parentScene.x + sceneStyle.leftPadding(), d.parentScene.y)(d))
     if (!transition.empty()) {
         promises.push(transition.end())
     }

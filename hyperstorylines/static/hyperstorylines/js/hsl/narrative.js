@@ -56,6 +56,10 @@ d3.narrative = function () {
         return narrative
     }
 
+    narrative.getMode = function () {
+        return _mode
+    }
+
     // Scenes
     // ------
     //
@@ -274,7 +278,7 @@ d3.narrative = function () {
                     x0 += 325 + 70 - 5 // + 50
                 }
                 if (d.target.scene) {
-                    x1 += 50
+                    x1 += 55
                 }
             }
             y0 += yTranslate

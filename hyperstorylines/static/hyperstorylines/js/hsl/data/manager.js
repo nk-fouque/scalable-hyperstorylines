@@ -1,4 +1,4 @@
-import sceneStyle, {sceneStyle_map_glyph} from '../vis/style/scenes.js'
+import * as sceneStyle from '../vis/style/scenes.js'
 import aggregatorFactory from '../aggregators/factory.js'
 import filterManager from './filter.js'
 import selectionManager from './selection.js'
@@ -274,65 +274,36 @@ export default function data() {
             return data
         }
     }
-    data.createNarrative = function (newScenes, width, height) {
+    data.createNarrative = function (newScenes, width, height, mode) {
         const narrative = d3
             .narrative()
-            .init()
+            .init(mode)
             .scenes(newScenes)
             .size([width, height])
-            .pathSpace(sceneStyle('pathSpace'))
-            .groupMargin(sceneStyle('groupMargin'))
-            .labelSize(sceneStyle('labelSize'))
-            .scenePadding([
-                5,
-                sceneStyle('sceneWidth') / 2,
-                5,
-                sceneStyle('sceneWidth') / 2 + sceneStyle('leftPadding'),
-            ])
+            .pathSpace(sceneStyle.pathSpace(mode))
+            .groupMargin(sceneStyle.groupMargin(mode))
+            .labelSize(sceneStyle.labelSize(mode))
+            .scenePadding(sceneStyle.scenePadding(mode))
             .labelPosition('left')
             .layout()
-        return narrative
-    }
 
-    data.updateNarrative = function (newScenes, width, height) {
-        _narrative = data.createNarrative(newScenes, width, height)
-        return _narrative
-    }
-
-    data.createNarrative_map_glyph = function (newScenes, width, height) {
-        const narrative = d3
-            .narrative()
-            .init('map-glyph')
-            .scenes(newScenes)
-            .size([width, height])
-            .pathSpace(sceneStyle_map_glyph('pathSpace'))
-            .groupMargin(sceneStyle_map_glyph('groupMargin'))
-            .labelSize(sceneStyle_map_glyph('labelSize'))
-            .scenePadding([
-                0,
-                sceneStyle_map_glyph('sceneWidth'),
-                0,
-                sceneStyle_map_glyph('sceneWidth'),
-            ])
-            .labelPosition('left')
-            .layout()
-        console.log(narrative.scenes())
-        // Postprocessing for the y position
-        narrative.scenes().forEach(e => {
-            const n = sceneStyle_map_glyph('sceneHeight') / (e.appearances.length + 1)
-            const h = 25 * e.appearances.length
-            const shift = sceneStyle_map_glyph('sceneWidth') / 2 - h / 2
-            e.appearances.forEach((a, i) => {
-                a.y = shift + (i + 1) * 25
-                a.x = 10
+        if (mode === 'map-glyph') {
+            // Postprocessing for the y position
+            narrative.scenes().forEach(e => {
+                const n = sceneStyle.sceneHeight(mode) / (e.appearances.length + 1)
+                const h = 25 * e.appearances.length
+                const shift = sceneStyle.sceneWidth(mode) / 2 - h / 2
+                e.appearances.forEach((a, i) => {
+                    a.y = shift + (i + 1) * 25
+                    a.x = 10
+                })
             })
-        })
-        console.log(narrative.scenes())
+        }
         return narrative
     }
 
-    data.updateNarrative_map_glyph = function (newScenes, width, height) {
-        _narrative = data.createNarrative_map_glyph(newScenes, width, height)
+    data.updateNarrative = function (newScenes, width, height, mode) {
+        _narrative = data.createNarrative(newScenes, width, height, mode)
         return _narrative
     }
 

@@ -1,4 +1,4 @@
-import sceneStyle from './style/scenes.js'
+import * as sceneStyle from './style/scenes.js'
 import {
     addExtraLinks,
     getOpenLinksSize,
@@ -35,14 +35,14 @@ export default function nestedScenes() {
             .init()
             .scenes(nestedScenesData)
             .size([openWidth, scene.height * 2])
-            .pathSpace(sceneStyle('pathSpace'))
+            .pathSpace(sceneStyle.pathSpace())
             .labelSize([0, 0])
-            .groupMargin(sceneStyle('groupMargin'))
+            .groupMargin(sceneStyle.groupMargin())
             .scenePadding([
                 5,
-                sceneStyle('sceneWidth') / 2,
+                sceneStyle.sceneWidth() / 2,
                 5,
-                sceneStyle('sceneWidth') / 2,
+                sceneStyle.sceneWidth() / 2,
             ])
             .labelPosition('left')
             .layout()
@@ -114,7 +114,6 @@ export default function nestedScenes() {
 
     nestedScenes.reorderExpandedScenes = function (data, selections) {
         const narrative = data.narrative
-        const activeScenes = _active[xDim][yDim]
         _activeEdges.forEach((edgeId) => {
             var scene = narrative.getSceneByEdgeId(edgeId)
             var nestedScenes = data.getNestedScenes(scene, selections)
@@ -261,7 +260,7 @@ export default function nestedScenes() {
                 if (d.isOpen) {
                     return d.openSize.width
                 } else {
-                    return sceneStyle('sceneWidth')
+                    return sceneStyle.sceneWidth()
                 }
             })
             .attr('height', function (d) {
@@ -282,7 +281,7 @@ export default function nestedScenes() {
         if (scene.isOpen) {
             d3.select('#open-scene-' + scene.id)
                 .selectAll('.relationshipId')
-                .attr('x', bbox.width + getOpenLinksSize() + 20 - 5 + sceneStyle('leftPadding'))
+                .attr('x', bbox.width + getOpenLinksSize() + 20 - 5 + sceneStyle.leftPadding())
                 .attr('y', scene.characters.length * 25 + 35)
                 .style('text-anchor', 'end')
                 .text('ID: ' + scene.edgeId)
@@ -349,7 +348,7 @@ export default function nestedScenes() {
             .selectAll('.open-scene')
             .transition()
             .duration(animationDuration)
-            .attr('transform', d => 'translate(' + (d.x + 5 + sceneStyle('leftPadding')) + ',' + d.y + ')')
+            .attr('transform', d => 'translate(' + (d.x + 5 + sceneStyle.leftPadding()) + ',' + d.y + ')')
         if (!transition.empty()) {
             promises.push(transition.end())
         }
@@ -359,7 +358,7 @@ export default function nestedScenes() {
             .selectAll('.open-scene')
             .transition()
             .duration(animationDuration)
-            .attr('transform', d => 'translate(' + (d.x + 5 + sceneStyle('leftPadding')) + ',' + d.y + ')')
+            .attr('transform', d => 'translate(' + (d.x + 5 + sceneStyle.leftPadding()) + ',' + d.y + ')')
         if (!transition.empty()) {
             promises.push(transition.end())
         }
@@ -369,7 +368,7 @@ export default function nestedScenes() {
             .selectAll('.open-scene')
             .transition()
             .duration(animationDuration)
-            .attr('transform', d => 'translate(' + (d.x + 5 + sceneStyle('leftPadding')) + ',' + (d.y - 100) + ')')
+            .attr('transform', d => 'translate(' + (d.x + 5 + sceneStyle.leftPadding()) + ',' + (d.y - 100) + ')')
         if (!transition.empty()) {
             promises.push(transition.end())
         }

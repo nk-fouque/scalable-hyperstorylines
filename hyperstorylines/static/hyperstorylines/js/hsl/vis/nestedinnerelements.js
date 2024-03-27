@@ -1,4 +1,4 @@
-import sceneStyle from './style/scenes.js'
+import * as sceneStyle from './style/scenes.js'
 import {
     getTranslateCoordinates,
     getLinkGroupId,
@@ -20,7 +20,7 @@ export function addInnerElements(
     const openStoryGroupLines = d3
         .select('#hsl-lines-open-inside-0')
         .select('#links-open-scene-' + scene.id)
-    //.attr('transform', 'translate(' + (sceneStyle('leftPadding')+5)+',0)')
+    //.attr('transform', 'translate(' + (sceneStyle.leftPadding()+5)+',0)')
 
     openStoryGroupLines
         .selectAll('.linkGInner')
@@ -74,7 +74,7 @@ export function addInnerElements(
         .append('rect')
         .attr('x', -5)
         .attr('y', -1)
-        .attr('width', sceneStyle('sceneWidth') + 10)
+        .attr('width', sceneStyle.sceneWidth() + 10)
         .attr('height', (d) => d.height + 2)
         .style('fill', '#f7f7f7')
         .style('stroke', 'none')
@@ -133,7 +133,7 @@ export function addInnerElements(
         .attr('id', 'target')
         .attr('x', (d) => {
             const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
-            return x1 - sceneStyle('sceneWidth') - 4
+            return x1 - sceneStyle.sceneWidth() - 4
         })
         .attr('y', (d) => {
             const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
@@ -183,12 +183,12 @@ export function addInnerElements(
         .attr('x', 0)
         .attr('rx', 3)
         .attr('ry', 3)
-        .attr('width', (d) => sceneStyle('sceneWidth'))
+        .attr('width', (d) => sceneStyle.sceneWidth())
         .attr(
             'height',
             (d) =>
-                sceneStyle('pathSpace') * d.appearances.length +
-                sceneStyle('pathSpace') / 2,
+                sceneStyle.pathSpace() * d.appearances.length +
+                sceneStyle.pathSpace() / 2,
         )
         .style('stroke', 'black')
 
@@ -221,7 +221,7 @@ export function addInnerElements(
         .enter()
         .append('circle')
         .attr('class', 'appearance appearanceNested')
-        .attr('cx', sceneStyle('sceneWidth') / 2)
+        .attr('cx', sceneStyle.sceneWidth() / 2)
         .attr('cy', (d) => d.y)
         .attr('r', 3)
         .style('fill', 'black')
@@ -233,7 +233,7 @@ export function updateInnerElements(openWidth, scene, newNestedScenes) {
         .narrative()
         .scenes(newNestedScenes)
         .size([openWidth, scene.height])
-        .pathSpace(sceneStyle('pathSpace'))
+        .pathSpace(sceneStyle.pathSpace())
         .labelSize([0, 0])
         .scenePadding([5, 0, 0, 0])
         .labelPosition('left')
@@ -275,7 +275,7 @@ export function addInnerXAxis(
         .select('#hsl-lines-open-inside-0')
         .selectAll('#open-scene-' + scene.id)
         .selectAll('#innerXAxis')
-        .attr('transform', 'translate(' + -sceneStyle('leftPadding') + ',0)')
+        .attr('transform', 'translate(' + -sceneStyle.leftPadding() + ',0)')
     openStoryGroupLines
         .selectAll('xDimLegend')
         .data(values)
