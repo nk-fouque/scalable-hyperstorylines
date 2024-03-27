@@ -172,7 +172,7 @@ export default function scenes() {
                     return style.getSceneCircleStrokeColor()
                 } else {
                     const isSelected = data.isEntitySelected(d.character, selections)
-                    const isTerm = (d.character.node_type == 'term')
+                    const isTerm = (d.character.node_type === 'term')
                     return style.getSceneCircleFillColor(isSelected, isTerm)
                 }
 
@@ -495,7 +495,7 @@ export default function scenes() {
                 })
             miniMap
                 .selectAll('path')
-                .data(() => map.features.filter(f => f.properties.hierarchical_level == 'child'))
+                .data(() => map.features.filter(f => f.properties.hierarchical_level === 'child'))
                 .enter()
                 .append('path')
                 .attr('d', d3.geoPath().projection(projection))
@@ -521,7 +521,7 @@ export default function scenes() {
                 })
             miniMapParent
                 .selectAll('path')
-                .data(() => map.features.filter(f => f.properties.hierarchical_level == 'parent'))
+                .data(() => map.features.filter(f => f.properties.hierarchical_level === 'parent'))
                 .enter()
                 .append('path')
                 .attr('d', d3.geoPath().projection(projection))
@@ -545,7 +545,7 @@ export default function scenes() {
                             .style('fill', '#d94801')
                             .style('stroke', '#252525')
                     })
-                    if (d.locations.length == 0) {
+                    if (d.locations.length === 0) {
                         d3
                             .select('#mini-map-' + d.id)
                             .selectAll('path')

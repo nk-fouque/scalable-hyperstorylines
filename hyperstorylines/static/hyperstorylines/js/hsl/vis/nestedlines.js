@@ -17,7 +17,7 @@ export async function addExtraLinks(
             // Get the starting points inside the open scene
             if (cId in firstAppearancesInside) {
                 // Why does this work? Should be firstAppearancesInside[cId].scene.x?
-                if (a.scene.id != scene.id && a.scene.x < firstAppearancesInside[cId].x)
+                if (a.scene.id !== scene.id && a.scene.x < firstAppearancesInside[cId].x)
                     firstAppearancesInside[cId] = a
             } else {
                 firstAppearancesInside[cId] = a
@@ -25,7 +25,7 @@ export async function addExtraLinks(
 
             // Get the ending points inside the open scene
             if (cId in lastAppearancesInside) {
-                if (a.scene.id != scene.id && a.scene.x > lastAppearancesInside[cId].x)
+                if (a.scene.id !== scene.id && a.scene.x > lastAppearancesInside[cId].x)
                     lastAppearancesInside[cId] = a
             } else {
                 lastAppearancesInside[cId] = a
@@ -324,10 +324,10 @@ function getExtraLink(
         })
     // BORDER CASES: NO TARGET -> NO LINK
     if (next) {
-        if (nextX == Number.MAX_SAFE_INTEGER) return undefined
+        if (nextX === Number.MAX_SAFE_INTEGER) return undefined
     } else {
         // THERE IS ALWAYS A PREVIOUS, SHOULD NEVER REACH THIS
-        if (nextX == -Number.MAX_SAFE_INTEGER) {
+        if (nextX === -Number.MAX_SAFE_INTEGER) {
             return undefined
         }
     }
@@ -336,7 +336,7 @@ function getExtraLink(
     var originalPathId
     var targetId
     var targetData
-    if (targetType == 'scene') {
+    if (targetType === 'scene') {
         targetId = target.getAttribute('parentScene')
         if (next) {
             originalPathId = 'S-scene-' + scene.id + '-char-' + anAppe.character.id
@@ -380,7 +380,7 @@ function getExtraLink(
         newLink.target.y = targetData.y
         newLink.target.extraY = 0
         newLink.target.extraX = 0
-        if (targetType == 'scene') {
+        if (targetType === 'scene') {
             newLink.target.y += target.__data__.y
             newLink.target.extraY = target.__data__.y
             newLink.target.x += sceneStyle.leftPadding()
@@ -400,7 +400,7 @@ function getExtraLink(
         newLink.source.extraY = 0
         newLink.source.extraX = 0
 
-        if (targetType == 'scene') {
+        if (targetType === 'scene') {
             newLink.source.y += target.__data__.y
             newLink.source.extraY = target.__data__.y
             newLink.target.x += sceneStyle.leftPadding()
@@ -441,7 +441,7 @@ export function removeExtraLinks(scene, animationDuration, narrative) {
                         .style('active', 'activated')
                 }
             } else {
-                if (d.visibility != 'hidden')
+                if (d.visibility !== 'hidden')
                     d3.selectAll('g#link-' + d.originalPathId)
                         .style('visibility', 'visible')
                         .style('active', 'activated')
@@ -476,7 +476,7 @@ export function updateExtraLinks(narrative, animationDuration) {
             var extraExtraX = 0
             var extraSourceX = 0
             var scene = narrative.getScene(d.sceneId)
-            if (d.targetType == 'scene') {
+            if (d.targetType === 'scene') {
                 target = narrative.getScene(d.targetId)
             } else {
                 target = narrative.getIntroduction(d.targetId)
@@ -486,14 +486,14 @@ export function updateExtraLinks(narrative, animationDuration) {
                 newLink.source.x = scene.x + d.source.extraX + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode) + 5
                 newLink.source.y = scene.y + d.source.extraY
                 // TODO: A TARGET WILL NEVER BE DIFFERENT THAN A SCENE. Is this
-                if (d.targetType == 'scene' && target.isOpen) {
+                if (d.targetType === 'scene' && target.isOpen) {
                     var firstAppearancesInside = undefined
                     if (!target.nestedScenes) return
                     target.nestedScenes.forEach((e) => {
                         e.appearances.forEach((a) => {
                             var cId = a.character.id
-                            if (cId == d.character.id) {
-                                if (firstAppearancesInside == undefined)
+                            if (cId === d.character.id) {
+                                if (firstAppearancesInside === undefined)
                                     firstAppearancesInside = a
                                 if (a.scene.x < firstAppearancesInside.scene.x) {
                                     firstAppearancesInside = a

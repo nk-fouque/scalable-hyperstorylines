@@ -98,7 +98,7 @@ export default function gsl() {
     //////////////////////////////////////////////////////////////////////////////
     gsl.draw = function () {
         d3.select('#hsl-scene-svg').attr('visibility', 'hidden')
-        if (_data.narrative().scenes().length == 0) {
+        if (_data.narrative().scenes().length === 0) {
             _chart.drawNoData(_backgroundInteractions)
         } else {
             _chart.draw(
@@ -189,7 +189,7 @@ export default function gsl() {
             node.aggregated_nodes_ids.forEach(aggrId => {
                 nodes[nId].aggregated_nodes.push(nodes[aggrId])
             })
-            if (nodes[nId].type == 'locations') {
+            if (nodes[nId].type === 'locations') {
                 locations[node.name] = node
             }
         }
@@ -197,14 +197,14 @@ export default function gsl() {
         rawScenes.forEach(e => {
             e.characters = []
             e.charactersIds.forEach(c_id => {
-                if (nodes[c_id] != undefined)
+                if (nodes[c_id] !== undefined)
                     e.characters.push(nodes[c_id])
             })
             e.keyEntity = nodes[e.keyEntity['id']]
             e.locations = []
             e.edge.nodes_ids.forEach(nId => {
                 const node = nodes[nId]
-                if (node.type == 'locations') {
+                if (node.type === 'locations') {
                     e.locations.push(node)
                 }
             })
@@ -225,7 +225,7 @@ export default function gsl() {
                 }
                 f.properties.node = extraNode
             }
-            if (f.properties.name == _highlighted_location) {
+            if (f.properties.name === _highlighted_location) {
                 f.properties.highlighted = true
                 console.log(f.properties.name)
             } else {
@@ -276,7 +276,7 @@ export default function gsl() {
             .style('padding', '3px')
             .style('margin', '3px')
             .style('background-color', () => {
-                if (type == 'keyword') {
+                if (type === 'keyword') {
                     return '#d94801'
                 } else {
                     return '#3182bd'
@@ -310,7 +310,7 @@ export default function gsl() {
         for (let type in stats) {
             statsString += ', ' + stats[type] + ' ' + type
         }
-        if (statsString == '') {
+        if (statsString === '') {
             statsString = '  0 results'
         }
         div

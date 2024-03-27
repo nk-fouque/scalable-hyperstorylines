@@ -1,4 +1,4 @@
-import {sortScenes, addExtraDates} from './utils.js'
+import {sortScenes} from './utils.js'
 
 export function createScenes(data, selections, sceneEdges, sceneNodes, validEdges, orderType) {
     const _nodes = data.nodes()
@@ -34,7 +34,7 @@ export function createScenes(data, selections, sceneEdges, sceneNodes, validEdge
         for (let idIndex in xAxisIds) {
             var xAxisId = xAxisIds[idIndex]
             var aNode = _nodes[xAxisId]
-            if (aNode == undefined) {
+            if (aNode === undefined) {
                 continue
             }
             var newItem = getScene(data, chtrs, aNode, anEdge, zDim, false, validEdges)
@@ -87,7 +87,7 @@ export function createScenesNested(scene, nestedHypergraph, selections, orderTyp
     for (var edgeId in nestedHypergraph.edges) {
         var edge = nestedHypergraph.edges[edgeId]
         // Ignore any edge that doesn't have entities of the Y axis
-        if (edge.node_types_ids[yDim].length == 0) continue
+        if (edge.node_types_ids[yDim].length === 0) continue
         var chtrs = []
         const yAxisIds = edge.node_types_ids[yDim]
         for (const idIndex in yAxisIds) {
@@ -106,7 +106,7 @@ export function createScenesNested(scene, nestedHypergraph, selections, orderTyp
             var xAxisId = xAxisIds[idXIndex]
             var nodeX = nestedHypergraph.nodes[xAxisId]
             var zAxisIds = edge.node_types_ids[zDim]
-            if (zAxisIds.length == 0) {
+            if (zAxisIds.length === 0) {
                 zAxisIds = [extraNodeId]
             }
             for (let idIndex in zAxisIds) {
@@ -122,8 +122,8 @@ export function createScenesNested(scene, nestedHypergraph, selections, orderTyp
 
     var sorted = sortScenes(scenes, orderType)
     sorted = sorted.sort(function (a, b) {
-        if (a.keyX == extraNodeId) return -1
-        if (b.keyX == extraNodeId) return 1
+        if (a.keyX === extraNodeId) return -1
+        if (b.keyX === extraNodeId) return 1
         return -1
     })
     return sorted
@@ -152,7 +152,7 @@ export function getScene(data, chtrs, node, edge, zDim, nested, validEdges) {
     newItem.isFake = false
     newItem.sources = edge.sources
     chtrs.forEach(n => {
-        if (n != undefined) {
+        if (n !== undefined) {
             if (n.isFake) {
                 newItem.isFake = true
             }
@@ -171,7 +171,7 @@ export function getScene(data, chtrs, node, edge, zDim, nested, validEdges) {
             var edgeId = edgesToConsider[index]
             let tmpEdge = data.getOriginalEdge(edgeId)
             let zDimEdge = tmpEdge.node_types_ids[zDim]
-            if (zDimEdge.length == 0) {
+            if (zDimEdge.length === 0) {
                 //zDimToConsider = zDimToConsider.concat(['no-zDim'])
             } else {
                 zDimToConsider = zDimToConsider.concat(zDimEdge)
@@ -218,7 +218,7 @@ export function getSceneNested(chtrs, keyNodeXDim, keyNodeZDim, edge, zDim, nest
     newItem.isFake = false
     newItem.sources = edge.sources
     chtrs.forEach(n => {
-        if (n != undefined) {
+        if (n !== undefined) {
             if (n.isFake) {
                 newItem.isFake = true
             }

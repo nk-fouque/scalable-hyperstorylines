@@ -25,17 +25,13 @@ export default function filterManager() {
         _filterActive = false
     }
     filter.updateFilterActive = function () {
-        if (_filteredEntities.length == 0 && _searchedTermsForRelationships.length == 0 && _searchedTermsForEntities.length == 0) {
-            _filterActive = false
-        } else {
-            _filterActive = true
-        }
+        _filterActive = !(_filteredEntities.length === 0 && _searchedTermsForRelationships.length === 0 && _searchedTermsForEntities.length === 0);
     }
 
     // FILTER BY CLICKING
     filter.filterByEntity = function (data, entity) {
         if (entity.isFake) {
-            return data.searchByEntity(entity.name.substring(0, 7))
+            return data.filterByEntity(entity.name.substring(0, 7))
         }
         const index = _filteredEntities.indexOf(entity.id)
         if (index >= 0) {
@@ -70,7 +66,7 @@ export default function filterManager() {
     }
 
     filter.removeTermForEntities = function (text) {
-        if (text == '') {
+        if (text === '') {
             return
         }
         const index = _searchedTermsForEntities.indexOf(text)
@@ -94,7 +90,7 @@ export default function filterManager() {
     }
 
     filter.removeTermForRelationships = function (text) {
-        if (text == '') {
+        if (text === '') {
             return
         }
         const index = _searchedTermsForRelationships.indexOf(text)

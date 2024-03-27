@@ -107,7 +107,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.draw = function () {
         d3.select('#hsl-scene-svg').attr('visibility', 'hidden')
-        if (_data.narrative().scenes().length == 0) {
+        if (_data.narrative().scenes().length === 0) {
             _chart.drawNoData(_backgroundInteractions)
         } else {
             _chart.draw(
@@ -222,7 +222,7 @@ export default function hsl() {
                 const newNarrative = _data.updateNarrative(newScenes, _chart.width, _chart.height)
                 _chart.transitionFilter(_data.visibleEntities())
                 setTimeout(function () {
-                    if (oldNarrative.scenes().length == 0) {
+                    if (oldNarrative.scenes().length === 0) {
                         _chart.updateSizeNarrative(newNarrative)
                         hsl.draw()
                     } else {
@@ -285,7 +285,7 @@ export default function hsl() {
                 .style('padding', '3px')
                 .style('margin', '3px')
                 .style('background-color', () => {
-                    if (type == 'term_relationship') {
+                    if (type === 'term_relationship') {
                         return '#d94801'
                     } else {
                         return '#3182bd'
@@ -324,7 +324,7 @@ export default function hsl() {
         for (let type in stats) {
             statsString += ', ' + stats[type] + ' ' + type
         }
-        if (statsString == '') {
+        if (statsString === '') {
             statsString = '  0 results'
         }
         box
@@ -399,7 +399,7 @@ export default function hsl() {
     // REACT TO FILTERING
     //////////////////////////////////////////////////////////////////////////////
     hsl.filter = function (entity, reset) {
-        if (entity == undefined) {
+        if (entity === undefined) {
             if (_data.isFilterActive()) {
                 hsl.resetFilterAndSearch()
             } else {
@@ -450,11 +450,11 @@ export default function hsl() {
     // SEARCH HISTORY
     hsl.removeSearchedTerm = function (text, entityId, type) {
         const text_no_spaces = removeSpecialCharacters(text)
-        if (type == 'term_relationship') {
+        if (type === 'term_relationship') {
             _data.removeTermForRelationships(text)
-        } else if (type == 'term_entity') {
+        } else if (type === 'term_entity') {
             _data.removeTermForEntities(text)
-        } else if (type == 'entity') {
+        } else if (type === 'entity') {
             _data.removeFilteredEntity(entityId)
         } else {
             // THERE IS AN ERROR IF THERE IS SOMETHING ELSE
@@ -561,7 +561,7 @@ export default function hsl() {
         const aggregators = _data.getAllAggregators()
         // This is the one in charge of drawing
         // TODO: maybe move somewhere else
-        if (activeEdges.length == 0 || edge_index >= activeEdges.length) {
+        if (activeEdges.length === 0 || edge_index >= activeEdges.length) {
             d3.select('#hsl-scene-svg').attr('visibility', 'visible')
             hsl.updateSelected()
             hsl.updateAfterFilterAndSearch()

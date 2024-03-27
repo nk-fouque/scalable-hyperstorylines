@@ -65,13 +65,13 @@ export default function data() {
         rawScenes.forEach(e => {
             e.characters = []
             e.charactersIds.forEach(cId => {
-                if (nodes[cId] != undefined) {
+                if (nodes[cId] !== undefined) {
                     const node = nodes[cId]
                     e.characters.push(node)
                 }
             })
             e.edge.nodes_ids.forEach(cId => {
-                if (nodes[cId] != undefined) {
+                if (nodes[cId] !== undefined) {
                     const node = nodes[cId]
                     node.related_edges.push(e.edge.id)
                 }
@@ -133,12 +133,12 @@ export default function data() {
         const rawScenes = raw_data.scenes
         rawScenes.forEach(e => {
             e.charactersIds.forEach(cId => {
-                if (nodes[cId] != undefined) {
+                if (nodes[cId] !== undefined) {
                     _visibleEntities.push(cId)
                 }
             })
             e.edge.nodes_ids.forEach(cId => {
-                if (nodes[cId] != undefined) {
+                if (nodes[cId] !== undefined) {
                     const node = nodes[cId]
                     if (node.isTerm && node['name'] in termsStats['relationships']) {
                         termsStats['relationships'][node['name']]['visible_relationships'] += 1
@@ -182,7 +182,7 @@ export default function data() {
     }
 
     data.nodesDict = function (aDict) {
-        if (aDict == undefined) {
+        if (aDict === undefined) {
             return _nodesDict
         }
         _nodesDict = aDict
@@ -207,7 +207,7 @@ export default function data() {
             entitiesNamesperDim[dim] = []
             edge.node_types_ids[dim].forEach(n => {
                 const node = data.getOriginalnode(n)
-                if (node != undefined) {
+                if (node !== undefined) {
                     entitiesNamesperDim[dim].push(node.name)
                 }
             })
@@ -216,7 +216,7 @@ export default function data() {
     }
 
     data.isEdgeVisible = function (edge, yDim) {
-        return edge.node_types_ids[yDim].length == 0
+        return edge.node_types_ids[yDim].length === 0
     }
 
     /////////////////////////////////////////////////////////////////////////////
@@ -267,7 +267,7 @@ export default function data() {
     // NARRATIVE
     /////////////////////////////////////////////////////////////////////////////
     data.narrative = function (newNarrative) {
-        if (newNarrative == undefined) {
+        if (newNarrative === undefined) {
             return _narrative
         } else {
             _narrative = newNarrative

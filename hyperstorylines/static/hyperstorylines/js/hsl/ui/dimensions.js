@@ -83,7 +83,7 @@ export default function dimensions() {
         }
         $('#reorderX').on('click', function (event) {
             var button = d3.select(this).node()
-            if (button.value == 'time') {
+            if (button.value === 'time') {
                 button.value = 'abc'
                 button.innerText = 'Order X by time'
             } else {
@@ -94,7 +94,7 @@ export default function dimensions() {
         })
         $('#reorderZ').on('click', function (event) {
             var button = d3.select(this).node()
-            if (button.value == 'time') {
+            if (button.value === 'time') {
                 button.value = 'abc'
                 button.innerText = 'Order nested entities by time'
             } else {
@@ -156,7 +156,7 @@ export default function dimensions() {
             d3.select('#yDimSelects').select('#' + currentDim).classed('active', false)
             d3.select('#zDimSelects').select('#' + currentDim).classed('active', false)
         }
-        if (_active['z'] == _active['x'] || _active['z'] == _active['y']) {
+        if (_active['z'] === _active['x'] || _active['z'] === _active['y']) {
             _active['z'] = ''
             for (var dimIndex in _allDimensions) {
                 var dim = _allDimensions[dimIndex]

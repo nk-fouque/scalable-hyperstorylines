@@ -449,10 +449,10 @@ d3.narrative = function () {
                 scene.originalX = scene.x
                 scene.originalY = scene.y
             }
-            if (scene.id != openscene.id && scene.x > openscene.x) {
+            if (scene.id !== openscene.id && scene.x > openscene.x) {
                 scene.x = scene.x + foldingWidth;
             }
-            if (scene.id != openscene.id) {
+            if (scene.id !== openscene.id) {
                 scene.y = scene.originalY + foldingHeight;
             } else {
                 scene.y = scene.originalY
@@ -535,7 +535,7 @@ d3.narrative = function () {
     /*narrative.translateScene = function (sceneId, newX, newY) {
       for (var i = 0; i < scenes.length; i++) {
         var aScene = scenes[i];
-        if (aScene.id == sceneId) {
+        if (aScene.id === sceneId) {
           console.log("HOLIII")
           aScene.x = newX
           aScene.y = newY
@@ -548,7 +548,7 @@ d3.narrative = function () {
     narrative.getScene = function (sceneId) {
         for (var i = 0; i < scenes.length; i++) {
             var aScene = scenes[i];
-            if (aScene.id == sceneId) {
+            if (aScene.id === sceneId) {
                 return aScene
             }
         }
@@ -557,7 +557,7 @@ d3.narrative = function () {
     narrative.getSceneByEdgeId = function (edgeId) {
         for (var i = 0; i < scenes.length; i++) {
             var aScene = scenes[i];
-            if (aScene.edgeId == edgeId) {
+            if (aScene.edgeId === edgeId) {
                 return aScene
             }
         }
@@ -578,7 +578,7 @@ d3.narrative = function () {
     narrative.getIntroduction = function (characterId) {
         for (var i = 0; i < introductions.length; i++) {
             var anIntro = introductions[i];
-            if (anIntro.character.id == characterId)
+            if (anIntro.character.id === characterId)
                 return anIntro
         }
         return null
@@ -683,7 +683,7 @@ d3.narrative = function () {
         scenes.forEach(function (scene) {
             scene.characters.forEach(function (character) {
                 // TO FIX!
-                if (character == undefined)
+                if (character === undefined)
                     return
                 // If the character isn't an object assume it's an index from the characters array.
                 character = (typeof character === 'object') ? character : characters[character];
@@ -1124,7 +1124,7 @@ d3.narrative = function () {
 
         scenes.forEach(function (scene) {
           scene.duration = scene.duration || 1;
-          if (!(year == scene.key)) {
+          if (!(year === scene.key)) {
             duration += scene.duration;
             year = scene.key
           }
@@ -1141,7 +1141,7 @@ d3.narrative = function () {
     function computeSceneTiming() {
         // TODO
         aggregationType = "Article"
-        if (aggregationType == "Article") {
+        if (aggregationType === "Article") {
             var duration = 1;
 
             scenes.forEach(function (scene) {
@@ -1163,7 +1163,7 @@ d3.narrative = function () {
 
             scenes.forEach(function (scene) {
                 scene.duration = scene.duration || 1;
-                if (!(year == scene.key)) {
+                if (!(year === scene.key)) {
                     duration += scene.duration;
                     year = scene.key
                 }
@@ -1445,14 +1445,14 @@ d3.narrative = function () {
 
             var index = -1;
             var filteredObj = characters.filter(function (item, i) {
-                return (item.id == id)
+                return (item.id === id)
                 /*var index = -1;
                 if (item.id === id) {
                   index = i;
                   return i;
                 }*/
             });
-            if (filteredObj != undefined) {
+            if (filteredObj !== undefined) {
                 newcharacters.push(filteredObj)
             }
 
@@ -1613,7 +1613,7 @@ d3.narrative = function () {
 
             // Only LR !!!
             minIndex = minIndexesLR[0];
-            /*		if (n == 0) {
+            /*		if (n === 0) {
                   minIndex = minIndexesLR[3];
                 }*/
 
@@ -1865,7 +1865,7 @@ d3.narrative = function () {
 
         for (var i = 0; i < collidables.length; i++) {
             for (var j = i + 1; j < collidables.length; j++) {
-                if (collidables[i].character.key != collidables[j].character.key) {
+                if (collidables[i].character.key !== collidables[j].character.key) {
                     var line1 = collidables[i];
                     var line2 = collidables[j];
 
@@ -1928,7 +1928,7 @@ d3.narrative = function () {
 
         for (var i = 0; i < collidables.length; i++) {
             for (var j = i + 1; j < collidables.length; j++) {
-                if (collidables[i].character.key != collidables[j].character.key) {
+                if (collidables[i].character.key !== collidables[j].character.key) {
                     var line1 = collidables[i];
                     var line2 = collidables[j];
 
@@ -2131,7 +2131,7 @@ d3.narrative = function () {
             for (var j = 0; j < n_segments; j++) {
                 var seg2 = Path2SegArray[j];
                 var pt = line_line_intersect(seg1, seg2);
-                if (typeof (pt) != "string") {
+                if (typeof (pt) !== "string") {
                     pts.push(pt);
                 }
             }
@@ -2168,7 +2168,7 @@ d3.narrative = function () {
         var pt_denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
         var pt_x_num = (x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4);
         var pt_y_num = (x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4);
-        if (pt_denom == 0) {
+        if (pt_denom === 0) {
             return "parallel";
         } else {
             var pt = {

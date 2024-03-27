@@ -27,7 +27,7 @@ export default function barchart() {
             div
                 .append('a')
                 .attr('class', () => {
-                    if (d == yDim) {
+                    if (d === yDim) {
                         return 'dropdown-item active'
                     } else {
                         return 'dropdown-item'
@@ -67,11 +67,11 @@ export default function barchart() {
         for (let entityId in entitiesDict) {
             const entity = entitiesDict[entityId]
             if (entity.isTerm) continue
-            if (entity.type == type) {
+            if (entity.type === type) {
                 data.push(entity)
             }
         }
-        if (type != 'time') {
+        if (type !== 'time') {
             function compareValue(a, b) {
                 if (a.original_edges_ids.length < b.original_edges_ids.length) {
                     return -1
@@ -229,7 +229,7 @@ export default function barchart() {
 
     barchart.updateAfterFilterAndSearch = function (selectedEntities) {
         d3.selectAll('.bar_filtered_rect').remove()
-        if (selectedEntities.length == 0) {
+        if (selectedEntities.length === 0) {
             return barchart
         }
         selectedEntities.forEach(entityId => {

@@ -1,8 +1,8 @@
 export function sortScenes(scenes, orderType) {
     return scenes.sort(function (a, b) {
-        if (orderType == 'time' && a.keyNode.type != 'time') {
-            if ((a.keyFirstAppearance).localeCompare(b.keyFirstAppearance) == 0) {
-                if ((a.key).localeCompare(b.key) == 0) {
+        if (orderType === 'time' && a.keyNode.type !== 'time') {
+            if ((a.keyFirstAppearance).localeCompare(b.keyFirstAppearance) === 0) {
+                if ((a.key).localeCompare(b.key) === 0) {
                     return (a.date).localeCompare(b.date)
                 } else {
                     return (a.key).localeCompare(b.key)
@@ -12,7 +12,7 @@ export function sortScenes(scenes, orderType) {
                 return (a.keyFirstAppearance).localeCompare(b.keyFirstAppearance)
             }
         } else {
-            if ((a.key).localeCompare(b.key) == 0) {
+            if ((a.key).localeCompare(b.key) === 0) {
                 return (a.date).localeCompare(b.date)
             } else {
                 return (a.key).localeCompare(b.key)
@@ -27,7 +27,7 @@ export function addExtraDates() {
     var maxDate = '1000-01'
     for (let id in _nodes) {
         const aNode = _nodes[id]
-        if (aNode == undefined || aNode.type != 'time') {
+        if (aNode === undefined || aNode.type !== 'time') {
             continue
         }
         const monthDate = aNode.name.substring(0, 7)
@@ -45,7 +45,7 @@ export function addExtraDates() {
     while (currentDate <= maxDate) {
         var cdString = currentDate.getFullYear() + '-'
         var m = (currentDate.getMonth() + 1).toString()
-        if (m.length == 1) {
+        if (m.length === 1) {
             m = '0' + m
         }
         cdString += m + '-00'
@@ -60,7 +60,7 @@ export function addExtraDates() {
     }
     const typesEntities = []
     allDims.forEach(dim => {
-        if (dim != 'time') {
+        if (dim !== 'time') {
             typesEntities.push(dim)
         }
     })
@@ -72,7 +72,7 @@ export function addExtraDates() {
         fakeNode.related_edges = allDates
         fakeNode.related_nodes = {}
         allDims.forEach(dim => {
-            if (dim != 'time') {
+            if (dim !== 'time') {
                 fakeNode.related_nodes[dim] = [dim + '_extra']
             }
         })
@@ -90,7 +90,7 @@ export function addExtraDates() {
         fakeNode.related_edges = [d]
         fakeNode.related_nodes = {}
         allDims.forEach(dim => {
-            if (dim != 'time') {
+            if (dim !== 'time') {
                 fakeNode.related_nodes[dim] = [dim + '_extra']
             }
         })
@@ -103,14 +103,14 @@ export function addExtraDates() {
         fakeEdge.id = d
         fakeEdge.node_types_ids = {}
         allDims.forEach(dim => {
-            if (dim != 'time') {
+            if (dim !== 'time') {
                 fakeEdge.node_types_ids[dim] = [dim + '_extra']
             }
         })
         fakeEdge.node_types_ids.time = [d]
         fakeEdge.nodes_ids = []
         allDims.forEach(dim => {
-            if (dim != 'time') {
+            if (dim !== 'time') {
                 fakeEdge.nodes_ids.push(dim + '_extra')
             }
         })
@@ -119,7 +119,7 @@ export function addExtraDates() {
         fakeEdge.isFake = true
         _edges[d] = fakeEdge
         allDims.forEach(dim => {
-            if (dim != 'time') {
+            if (dim !== 'time') {
                 _relations_matrix['time'][dim].push(d)
                 _relations_matrix[dim]['time'].push(d)
             }

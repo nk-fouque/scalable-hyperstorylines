@@ -92,7 +92,7 @@ export default function selectionManager() {
     //////////////////////////////////////////////////////////////////////////////
     // SELECTION QUERIES
     selection.isSelectionActive = function () {
-        return Object.keys(_selectedEntities).length != 0
+        return Object.keys(_selectedEntities).length !== 0
     }
 
     // BASE
@@ -143,12 +143,12 @@ export default function selectionManager() {
         for (let n in _selectedEntities) {
             if (n.includes('No ')) {
                 const t = n.substring(3)
-                if (scene.edge.node_types_ids[t].length == 0) {
+                if (scene.edge.node_types_ids[t].length === 0) {
                     flag = true
                 }
                 if (scene.edge.original_edges) {
                     scene.edge.original_edges.forEach(e => {
-                        if (e.node_types_ids[t].length == 0) {
+                        if (e.node_types_ids[t].length === 0) {
                             flag = true
                         }
                     })
@@ -161,7 +161,7 @@ export default function selectionManager() {
     selection.isSceneRelatedSelected = function (scene) {
         var flag = false
         scene.characters.forEach(function (element) {
-            if (element == undefined)
+            if (element === undefined)
                 return
             if (selection.isRelatedSelected(element.id)) {
                 flag = true

@@ -34,7 +34,7 @@ export default function entityInteractions() {
     }
 
     function doubleClick(source, entity, dim) {
-        if (source == 'barchart') {
+        if (source === 'barchart') {
             _hsl.filter(entity, false)
         } else {
             _hsl.filter(entity, false)

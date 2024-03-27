@@ -65,8 +65,7 @@ export default function hierarchicalAggregator() {
 
             for (var nodeId in tmpNodes) {
                 const node = tmpNodes[nodeId]
-                const name = node.name
-                if (node.type == _typeEntity) {
+                if (node.type === _typeEntity) {
                     const newDate = _aggregatedValues[nodeId]
                     if (!(newDate in _nodesBuiltRawMap)) {
                         _nodesBuiltRawMap[newDate] = []
@@ -153,19 +152,17 @@ export default function hierarchicalAggregator() {
 
     aggregator.isChild = function (parent, node, aggr) {
         //let transformed = aggregator.aggregateElement(node.name, aggr)
-        //return transformed == parent.name
+        //return transformed === parent.name
         return aggregator.areRelated(parent, node)
     }
 
     aggregator.areRelated = function (node1, node2) {
         var related = false
         if (node1.name in _aggregatedValues) {
-            if (_aggregatedValues[node1.name] == node2.name)
-                related = true
+            if (_aggregatedValues[node1.name] === node2.name) related = true
         }
         if (node2.name in _aggregatedValues) {
-            if (_aggregatedValues[node2.name] == node1.name)
-                related = true
+            if (_aggregatedValues[node2.name] === node1.name) related = true
         }
         /*_levels.forEach(l => {
           if (node1.name in _aggregatedValues)

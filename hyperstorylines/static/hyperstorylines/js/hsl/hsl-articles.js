@@ -63,7 +63,7 @@ export function addArticles(_data, scene, yDim) {
 }
 
 export function removeArticles(scene) {
-    if (scene == undefined) {
+    if (scene === undefined) {
         d3.selectAll('.hsl-article').selectAll('*').remove()
         return
     }

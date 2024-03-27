@@ -301,7 +301,7 @@ export default function nestedScenes() {
             .select('#innerXAxis')
             .selectAll('line')
             .attr('y2', () => {
-                if (bbox != undefined) return bbox.height + 15
+                if (bbox !== undefined) return bbox.height + 15
                 else return 15
             })
     }
@@ -385,7 +385,7 @@ export default function nestedScenes() {
                 return elto.node()
             })
         d3.selectAll('.childScene_' + scene.id).sort(function (a, b) {
-            if (a.id != elto.id) return -1
+            if (a.id !== elto.id) return -1
             else return 1
         })
         d3.selectAll('#open-scene-' + scene.id).remove()

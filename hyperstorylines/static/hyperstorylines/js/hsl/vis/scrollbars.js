@@ -14,7 +14,7 @@ export default function scrollbars() {
         function pan() {
             const deltaY = d3.event.deltaY
             const deltaX = d3.event.deltaX
-            if (deltaY != 0) {
+            if (deltaY !== 0) {
                 var move = 40
                 if (Math.abs(deltaY) < 20) {
                     move = 2
@@ -25,7 +25,7 @@ export default function scrollbars() {
                 } else {
                     _vertical.moveDelta(move * sign)
                 }
-            } else if (Math.abs(deltaX) != 0) {
+            } else if (Math.abs(deltaX) !== 0) {
                 var sign = deltaX && deltaX / Math.abs(deltaX)
                 var move = 40
                 if (deltaX < 20) {
@@ -113,7 +113,7 @@ export default function scrollbars() {
                 })
                 scene.characters.forEach(function (element) {
                     // TO FIX!
-                    if (element == undefined)
+                    if (element === undefined)
                         return
                     if (data.isRelatedSelected(element.id)) {
                         isRelatedSelected = true
@@ -146,7 +146,7 @@ export default function scrollbars() {
             .each(d => {
                 if (d.character.isFiltered || d.character.isTerm) {
                     var isTerm = false
-                    if (d.character != undefined && d.character.isTerm)
+                    if (d.character !== undefined && d.character.isTerm)
                         isTerm = true
                     const color = style.getFilterRectColor(isTerm)
                     _vertical.addFilterRect(d.y, color)

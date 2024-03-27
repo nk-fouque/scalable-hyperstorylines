@@ -155,7 +155,7 @@ export default function horizontalScrollbar() {
         _filterRects.push(newRect)
         var svg = d3.select('#svgHorizontalScrollbar')
         var scaledX = _scaleChart(x)
-        if (x == 195) {
+        if (x === 195) {
             scaledX = 0
         }
         svg

@@ -98,7 +98,7 @@ export default function verticalScrollbar() {
             .attr('width', _width)
             .style('fill', '#737373')
             .style('opacity', 0.4)
-        /*if (_size == _range) {
+        /*if (_size === _range) {
           d3
             .select('#svgVerticalScrollbar')
             .select('.slider')
