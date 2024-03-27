@@ -48,36 +48,101 @@ export default function data() {
     }
 
     // TODO: SEPARATE THIS FUNCTION INTO 2 TO AVOID REPETITION WHEN NESTED
-    data.constructScenes = function (raw_data) {
+    data.constructScenes = function (raw_data, mode) {
+        console.log(raw_data)
         const nodes = raw_data.nodes_dict
-        for (let nId in nodes) {
-            const node = nodes[nId]
-            if (!node.aggregated_nodes_ids) continue
-            nodes[nId].aggregated_nodes = []
-            node.aggregated_nodes_ids.forEach(aggrId => {
-                nodes[nId].aggregated_nodes.push(nodes[aggrId])
-            })
-            node.related_edges = []
-        }
-
-        // 3) ASSOCIATE CHARACTERS IN EDGES TO REAL NODES
         const rawScenes = raw_data.scenes
-        rawScenes.forEach(e => {
-            e.characters = []
-            e.charactersIds.forEach(cId => {
-                if (nodes[cId] !== undefined) {
-                    const node = nodes[cId]
-                    e.characters.push(node)
+        if (mode === 'map-glyph') {
+            const firstKey = Object.keys(nodes)[0]
+            const extraNode = JSON.parse(JSON.stringify(nodes[firstKey]))
+            extraNode.id = 'non-mentioned-location'
+            extraNode.name = 'non-mentioned-location'
+            extraNode.type = 'locations'
+            extraNode.related_edges = []
+            for (let dim in extraNode.related_nodes) {
+                extraNode.related_nodes[dim] = []
+            }
+            const locations = {}
+
+            for (let nId in nodes) {
+                const node = nodes[nId]
+                if (!node.aggregated_nodes_ids) continue
+                nodes[nId].aggregated_nodes = []
+                node.aggregated_nodes_ids.forEach(aggrId => {
+                    nodes[nId].aggregated_nodes.push(nodes[aggrId])
+                })
+                if (nodes[nId].type === 'locations') {
+                    locations[node.name] = node
                 }
+            }
+            rawScenes.forEach(e => {
+                e.characters = []
+                e.charactersIds.forEach(c_id => {
+                    if (nodes[c_id] !== undefined)
+                        e.characters.push(nodes[c_id])
+                })
+                e.keyEntity = nodes[e.keyEntity['id']]
+                // TODO NOT ALWAYS LOCATIONS
+                e.locations = []
+                e.edge.nodes_ids.forEach(nId => {
+                    const node = nodes[nId]
+                    if (node.type === 'locations') {
+                        e.locations.push(node)
+                    }
+                })
             })
-            e.edge.nodes_ids.forEach(cId => {
-                if (nodes[cId] !== undefined) {
-                    const node = nodes[cId]
-                    node.related_edges.push(e.edge.id)
+            // TODO THIS DIM MIGHT NOT ALWAYS BE LOCATIONS
+            raw_data.maps['locations'].features.forEach(f => {
+                if (f.properties.name in locations) {
+                    f.properties.node = locations[f.properties.name]
+                } else {
+                    const extraNode = JSON.parse(JSON.stringify(nodes[firstKey]))
+                    extraNode.id = f.properties.name
+                    extraNode.name = f.properties.name
+                    extraNode.type = 'locations'
+                    extraNode.related_edges = []
+                    for (let dim in extraNode.related_nodes) {
+                        extraNode.related_nodes[dim] = []
+                    }
+                    f.properties.node = extraNode
                 }
+                // if (f.properties.name === _highlighted_location) {
+                //     f.properties.highlighted = true
+                //     console.log(f.properties.name)
+                // } else {
+                //     f.properties.highlighted = false
+                // }
             })
-            e.keyEntity = nodes[e.keyEntity['id']]
-        })
+        } else {
+            for (let nId in nodes) {
+                const node = nodes[nId]
+                if (!node.aggregated_nodes_ids) continue
+                nodes[nId].aggregated_nodes = []
+                node.aggregated_nodes_ids.forEach(aggrId => {
+                    nodes[nId].aggregated_nodes.push(nodes[aggrId])
+                })
+                node.related_edges = []
+            }
+
+            // 3) ASSOCIATE CHARACTERS IN EDGES TO REAL NODES
+            rawScenes.forEach(e => {
+                e.characters = []
+                e.charactersIds.forEach(cId => {
+                    if (nodes[cId] !== undefined) {
+                        const node = nodes[cId]
+                        e.characters.push(node)
+                    }
+                })
+                e.edge.nodes_ids.forEach(cId => {
+                    if (nodes[cId] !== undefined) {
+                        const node = nodes[cId]
+                        node.related_edges.push(e.edge.id)
+                    }
+                })
+                e.keyEntity = nodes[e.keyEntity['id']]
+            })
+        }
+        console.log(raw_data)
         return nodes
     }
 
@@ -430,10 +495,15 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // MAP
     data.map = function (geojson) {
+        console.log(_map)
         if (geojson === undefined) {
-            // TODO : GET ACTIVE VIZ DIMENSION AUTOMATICALLY
-            // let map_dim = _dimensions.active('z')
-            return _map['locations']
+            if (_map === undefined) {
+                return undefined
+            } else {
+                // TODO : GET ACTIVE VIZ DIMENSION AUTOMATICALLY
+                // let map_dim = _dimensions.active('z')
+                return _map['locations']
+            }
         } else {
             _map = geojson
             return data

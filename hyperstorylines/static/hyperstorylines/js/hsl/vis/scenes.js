@@ -468,7 +468,6 @@ export default function scenes() {
             .on('click', (d) => scenesInteractions.click(d))
 
         if (mode === 'map-glyph') {
-
             sceneG
                 .append('text')
                 .attr('class', 'nNested')
@@ -533,9 +532,9 @@ export default function scenes() {
                 .style('stroke-opacity', 1)
                 .style('pointer-events', 'none')
 
-
             sceneG
                 .each(d => {
+                    // TODO NOT ALWAYS LOCATIONS
                     d.locations.forEach(l => {
                         d3
                             .select('#mini-map-' + d.id)
@@ -545,6 +544,7 @@ export default function scenes() {
                             .style('fill', '#d94801')
                             .style('stroke', '#252525')
                     })
+                    // TODO NOT ALWAYS LOCATIONS
                     if (d.locations.length === 0) {
                         d3
                             .select('#mini-map-' + d.id)

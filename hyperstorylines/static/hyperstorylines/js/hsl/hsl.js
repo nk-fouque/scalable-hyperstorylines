@@ -17,6 +17,7 @@ import entityInteractions from './interactions/entity.js'
 import backgroundInteractions from './interactions/background.js'
 import scenesInteractions from './interactions/scenes.js'
 import {updateExtraLinks} from './vis/nestedlines.js'
+import {getChartDimensions} from "./vis/style/chart.js";
 
 
 // TODO: this is horrible
@@ -30,6 +31,8 @@ export default function hsl() {
     var _backgroundInteractions
     var _scenesInteractions
     var _barchart
+    var _highlighted_group
+    var _rotation = 0
 
     //////////////////////////////////////////////////////////////////////////////
     // INITIALIZE
@@ -48,6 +51,9 @@ export default function hsl() {
         const url = getDatasetsAvailableURL()
         loading()
         d3.json(url).then(function (data) {
+            // TODO NOT LOCATION
+            _highlighted_group = data.highlighted_location
+            _rotation = data.map_rotation
             hsl.changeDataset(data.datasets[0])
             ready()
         })
@@ -115,9 +121,10 @@ export default function hsl() {
                 _entityInteractions,
                 _backgroundInteractions,
                 _scenesInteractions,
+                _data.map(),
+                _rotation
             )
         }
-
         _barchart.draw(
             _data.entitiesDictionary(),
             _backgroundInteractions,
@@ -165,15 +172,16 @@ export default function hsl() {
         loading()
         d3.json(url)
             .then(function (data) {
+                _data.map(data.maps)
                 const entitiesDict = hsl.constructScenes(data)
                 _data.updateEntitiesDict(entitiesDict)
                 const termsStats = _data.getStats(data)
                 hsl.updateFilterAndSearchBoxes(termsStats)
                 const newScenes = data.scenes
                 const nScenes = newScenes.length
-                const chartDimensions = _chart.getDimensions(nScenes)
+                const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
                 _chart.size(chartDimensions[0], chartDimensions[1])
-                _data.updateNarrative(newScenes, _chart.width, _chart.height)
+                _data.updateNarrative(newScenes, _chart.width, _chart.height, _uiSelectors.getSceneMode())
                 _chart.updateSizeNarrative(_data.narrative())
                 _data.colorAggregation(data)
                 hsl.draw()
@@ -187,7 +195,7 @@ export default function hsl() {
     }
 
     hsl.constructScenes = function (data) {
-        return _data.constructScenes(data)
+        return _data.constructScenes(data, _uiSelectors.getSceneMode())
     }
 
     hsl.updateFilterAndSearchBoxes = function (termsStats) {
@@ -249,6 +257,10 @@ export default function hsl() {
     }
 
     hsl.changeOrder = function () {
+        hsl.updateNarrative()
+    }
+
+    hsl.changeSceneMode = function () {
         hsl.updateNarrative()
     }
 

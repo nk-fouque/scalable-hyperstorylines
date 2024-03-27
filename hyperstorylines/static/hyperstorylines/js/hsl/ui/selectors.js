@@ -3,12 +3,14 @@ import aggregations from './aggregations.js'
 import order from './order.js'
 import datasets from './dataset.js'
 import {helpText} from './help.js'
+import maps from './maps.js'
 
 export default function uiSelectors() {
     var _dimensions
     var _aggregations
     var _order
     var _hsl
+    var _maps
     var uiSelectors = {}
 
     // INIT
@@ -18,11 +20,13 @@ export default function uiSelectors() {
         _aggregations = aggregations().init(uiSelectors)
         _order = order().init()
         datasets().hsl(hsl)
+        _maps = maps().init(uiSelectors)
         return uiSelectors
     }
 
     uiSelectors.dimensions = function (values) {
         _dimensions.setConfig(values)
+        uiSelectors.maps(values)
         return uiSelectors
     }
 
@@ -33,6 +37,11 @@ export default function uiSelectors() {
 
     uiSelectors.updateAggregators = function () {
         _aggregations.updateAggregators()
+        return uiSelectors
+    }
+
+    uiSelectors.maps = function (dims) {
+        _maps.setConfig(dims)
         return uiSelectors
     }
 
@@ -61,8 +70,16 @@ export default function uiSelectors() {
         return r
     }
 
+    uiSelectors.getSceneMode = function () {
+        return _maps.getSceneMode()
+    }
+
     uiSelectors.changeAggregation = function () {
         _hsl.changeAggregation()
+    }
+
+    uiSelectors.changeSceneMode = function () {
+        _hsl.changeSceneMode()
     }
 
     uiSelectors.addHelp = function () {
