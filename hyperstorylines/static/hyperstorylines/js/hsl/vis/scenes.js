@@ -546,8 +546,7 @@ export default function scenes() {
 
             sceneG
                 .each(d => {
-                    // TODO NOT ALWAYS LOCATIONS
-                    d.locations.forEach(l => {
+                    d[geometry.name].forEach(l => {
                         d3
                             .select('#mini-viz-' + d.id)
                             .selectAll('path#' + cleanName(l.name))
@@ -556,8 +555,7 @@ export default function scenes() {
                             .style('fill', '#d94801')
                             .style('stroke', '#252525')
                     })
-                    // TODO NOT ALWAYS LOCATIONS
-                    if (d.locations.length === 0) {
+                    if (d[geometry.name].length === 0) {
                         d3
                             .select('#mini-viz-' + d.id)
                             .selectAll('path')

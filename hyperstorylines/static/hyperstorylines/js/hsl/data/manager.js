@@ -72,17 +72,14 @@ export default function data() {
                         e.characters.push(nodes[c_id])
                 })
                 e.keyEntity = nodes[e.keyEntity['id']]
-                // TODO NOT ALWAYS LOCATIONS
-                e.locations = []
+                e[geometryDim.name] = []
                 e.edge.nodes_ids.forEach(nId => {
                     const node = nodes[nId]
                     if (node.type === geometryDim.name) {
-                        e.locations.push(node)
+                        e[geometryDim.name].push(node)
                     }
                 })
             })
-            // TODO THIS DIM MIGHT NOT ALWAYS BE LOCATIONS
-            console.log(raw_data)
             raw_data.geometry[geometryDim.name]['content'].features.forEach(f => {
                 if (f.properties.name in cluster) {
                     f.properties.node = cluster[f.properties.name]

@@ -96,6 +96,7 @@ export default function geometries() {
         for (let dim of ['x', 'y', 'z']) {
             if (_availableGeometry[dim] !== undefined) {
                 projected[dim] = geometryData[_availableGeometry[dim].name]
+                projected[dim]['name'] = _availableGeometry[dim].name
             }
         }
         return projected
