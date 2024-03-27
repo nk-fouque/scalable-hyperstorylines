@@ -2,7 +2,7 @@ import * as sceneStyle from '../vis/style/scenes.js'
 import aggregatorFactory from '../aggregators/factory.js'
 import filterManager from './filter.js'
 import selectionManager from './selection.js'
-import colorManager from "./colors.js";
+import colorManager from "./colors.js"
 
 export default function data() {
     var data = {}
@@ -28,8 +28,7 @@ export default function data() {
     var _aggregators = {}
 
     // GEO INFO
-    var _map
-    var _coords
+    var _geometry
 
     // COLORS
     var _coloring = {}
@@ -48,21 +47,12 @@ export default function data() {
     }
 
     // TODO: SEPARATE THIS FUNCTION INTO 2 TO AVOID REPETITION WHEN NESTED
-    data.constructScenes = function (raw_data, mode) {
-        console.log(raw_data)
+    data.constructScenes = function (raw_data, mode, geometryDim) {
         const nodes = raw_data.nodes_dict
         const rawScenes = raw_data.scenes
-        if (mode === 'map-glyph') {
+        if (mode === 'cluster-glyph') {
             const firstKey = Object.keys(nodes)[0]
-            const extraNode = JSON.parse(JSON.stringify(nodes[firstKey]))
-            extraNode.id = 'non-mentioned-location'
-            extraNode.name = 'non-mentioned-location'
-            extraNode.type = 'locations'
-            extraNode.related_edges = []
-            for (let dim in extraNode.related_nodes) {
-                extraNode.related_nodes[dim] = []
-            }
-            const locations = {}
+            const cluster = {}
 
             for (let nId in nodes) {
                 const node = nodes[nId]
@@ -71,8 +61,8 @@ export default function data() {
                 node.aggregated_nodes_ids.forEach(aggrId => {
                     nodes[nId].aggregated_nodes.push(nodes[aggrId])
                 })
-                if (nodes[nId].type === 'locations') {
-                    locations[node.name] = node
+                if (nodes[nId].type === geometryDim.name) {
+                    cluster[node.name] = node
                 }
             }
             rawScenes.forEach(e => {
@@ -86,20 +76,21 @@ export default function data() {
                 e.locations = []
                 e.edge.nodes_ids.forEach(nId => {
                     const node = nodes[nId]
-                    if (node.type === 'locations') {
+                    if (node.type === geometryDim.name) {
                         e.locations.push(node)
                     }
                 })
             })
             // TODO THIS DIM MIGHT NOT ALWAYS BE LOCATIONS
-            raw_data.maps['locations'].features.forEach(f => {
-                if (f.properties.name in locations) {
-                    f.properties.node = locations[f.properties.name]
+            console.log(raw_data)
+            raw_data.geometry[geometryDim.name]['content'].features.forEach(f => {
+                if (f.properties.name in cluster) {
+                    f.properties.node = cluster[f.properties.name]
                 } else {
                     const extraNode = JSON.parse(JSON.stringify(nodes[firstKey]))
                     extraNode.id = f.properties.name
                     extraNode.name = f.properties.name
-                    extraNode.type = 'locations'
+                    extraNode.type = geometryDim.name
                     extraNode.related_edges = []
                     for (let dim in extraNode.related_nodes) {
                         extraNode.related_nodes[dim] = []
@@ -142,7 +133,6 @@ export default function data() {
                 e.keyEntity = nodes[e.keyEntity['id']]
             })
         }
-        console.log(raw_data)
         return nodes
     }
 
@@ -352,7 +342,7 @@ export default function data() {
             .labelPosition('left')
             .layout()
 
-        if (mode === 'map-glyph') {
+        if (mode === 'cluster-glyph') {
             // Postprocessing for the y position
             narrative.scenes().forEach(e => {
                 const n = sceneStyle.sceneHeight(mode) / (e.appearances.length + 1)
@@ -493,19 +483,17 @@ export default function data() {
     }
 
     /////////////////////////////////////////////////////////////////////////////
-    // MAP
-    data.map = function (geojson) {
-        console.log(_map)
-        if (geojson === undefined) {
-            if (_map === undefined) {
+    // GEOMETRY
+    data.geometry = function (json) {
+        if (json === undefined) {
+            if (_geometry === undefined) {
                 return undefined
             } else {
                 // TODO : GET ACTIVE VIZ DIMENSION AUTOMATICALLY
-                // let map_dim = _dimensions.active('z')
-                return _map['locations']
+                return _geometry
             }
         } else {
-            _map = geojson
+            _geometry = json
             return data
         }
     }

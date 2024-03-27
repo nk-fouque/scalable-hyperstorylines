@@ -3,14 +3,14 @@ import aggregations from './aggregations.js'
 import order from './order.js'
 import datasets from './dataset.js'
 import {helpText} from './help.js'
-import maps from './maps.js'
+import geometries from './geometries.js'
 
 export default function uiSelectors() {
     var _dimensions
     var _aggregations
     var _order
     var _hsl
-    var _maps
+    var _geometries
     var uiSelectors = {}
 
     // INIT
@@ -20,13 +20,13 @@ export default function uiSelectors() {
         _aggregations = aggregations().init(uiSelectors)
         _order = order().init()
         datasets().hsl(hsl)
-        _maps = maps().init(uiSelectors)
+        _geometries = geometries().init(uiSelectors)
         return uiSelectors
     }
 
     uiSelectors.dimensions = function (values) {
         _dimensions.setConfig(values)
-        uiSelectors.maps(values)
+        uiSelectors.geometries(values)
         return uiSelectors
     }
 
@@ -40,8 +40,8 @@ export default function uiSelectors() {
         return uiSelectors
     }
 
-    uiSelectors.maps = function (dims) {
-        _maps.setConfig(dims)
+    uiSelectors.geometries = function (dims) {
+        _geometries.setConfig(dims)
         return uiSelectors
     }
 
@@ -71,7 +71,15 @@ export default function uiSelectors() {
     }
 
     uiSelectors.getSceneMode = function () {
-        return _maps.getSceneMode()
+        return _geometries.getSceneMode()
+    }
+
+    uiSelectors.getSceneGeometry = function () {
+        return _geometries.getGeometryDimension('z')
+    }
+
+    uiSelectors.projectDimensionsGeometry = function (data) {
+        return _geometries.projectDimensionsGeometry(data)
     }
 
     uiSelectors.changeAggregation = function () {

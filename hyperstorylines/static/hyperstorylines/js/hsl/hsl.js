@@ -32,7 +32,6 @@ export default function hsl() {
     var _scenesInteractions
     var _barchart
     var _highlighted_group
-    var _rotation = 0
 
     //////////////////////////////////////////////////////////////////////////////
     // INITIALIZE
@@ -52,8 +51,7 @@ export default function hsl() {
         loading()
         d3.json(url).then(function (data) {
             // TODO NOT LOCATION
-            _highlighted_group = data.highlighted_location
-            _rotation = data.map_rotation
+            _highlighted_group = data.highlighted_group
             hsl.changeDataset(data.datasets[0])
             ready()
         })
@@ -121,8 +119,7 @@ export default function hsl() {
                 _entityInteractions,
                 _backgroundInteractions,
                 _scenesInteractions,
-                _data.map(),
-                _rotation
+                _data.geometry()
             )
         }
         _barchart.draw(
@@ -171,19 +168,19 @@ export default function hsl() {
             _data.searchedTermsForRelationships())
         loading()
         d3.json(url)
-            .then(function (data) {
-                _data.map(data.maps)
-                const entitiesDict = hsl.constructScenes(data)
+            .then(function (fdata) {
+                _data.geometry(_uiSelectors.projectDimensionsGeometry(fdata.geometry))
+                const entitiesDict = hsl.constructScenes(fdata)
                 _data.updateEntitiesDict(entitiesDict)
-                const termsStats = _data.getStats(data)
+                const termsStats = _data.getStats(fdata)
                 hsl.updateFilterAndSearchBoxes(termsStats)
-                const newScenes = data.scenes
+                const newScenes = fdata.scenes
                 const nScenes = newScenes.length
                 const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
                 _chart.size(chartDimensions[0], chartDimensions[1])
                 _data.updateNarrative(newScenes, _chart.width, _chart.height, _uiSelectors.getSceneMode())
                 _chart.updateSizeNarrative(_data.narrative())
-                _data.colorAggregation(data)
+                _data.colorAggregation(fdata)
                 hsl.draw()
                 ready()
             })
@@ -195,7 +192,7 @@ export default function hsl() {
     }
 
     hsl.constructScenes = function (data) {
-        return _data.constructScenes(data, _uiSelectors.getSceneMode())
+        return _data.constructScenes(data, _uiSelectors.getSceneMode(), _uiSelectors.getSceneGeometry())
     }
 
     hsl.updateFilterAndSearchBoxes = function (termsStats) {

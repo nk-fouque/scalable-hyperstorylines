@@ -71,16 +71,16 @@ export default function lines() {
             .append('clipPath')
             .attr('id', (d, i) => 'mask-' + getLinkGroupId(d, i))
 
-        if (mode === 'map-glyph') {
+        if (mode === 'cluster-glyph') {
             // RECTANGLES NOT NECESSARY FOR THE CLIPPATH
-            //     const size = sceneStyle.sceneWidth('map-glyph') + sceneStyle.leftPadding('map-glyph') - 5
+            //     const size = sceneStyle.sceneWidth('cluster-glyph') + sceneStyle.leftPadding('cluster-glyph') - 5
             //     // SOURCE
             //     mask
             //         .append('rect')
             //         .attr('id', 'source')
             //         .attr('x', (d) => {
             //             const x0 = d.source.scene ? d.source.scene.x + d.source.x + size : d.source.x
-            //             return x0 - 5 + sceneStyle.leftPadding('map-glyph')
+            //             return x0 - 5 + sceneStyle.leftPadding('cluster-glyph')
             //         })
             //         .attr('y', (d) => {
             //             const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
@@ -94,7 +94,7 @@ export default function lines() {
             //         .attr('id', 'target')
             //         .attr('x', (d) => {
             //             const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
-            //             return x1 + sceneStyle.leftPadding('map-glyph') - 30
+            //             return x1 + sceneStyle.leftPadding('cluster-glyph') - 30
             //         })
             //         .attr('y', (d) => {
             //             const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y

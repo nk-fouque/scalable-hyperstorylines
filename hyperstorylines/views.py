@@ -10,7 +10,7 @@ from django.templatetags.static import static
 from hyperstorylines.libs.scenes.generator import ScenesGenerator
 from hyperstorylines.libs.scenes.generator_nested import NestedScenesGenerator
 from hyperstorylines.libs.scenes.ids_cleaner import IdsCleaner
-from hyperstorylines.libs.scenes.maps import get_map
+from hyperstorylines.libs.scenes.geometry import get_geometry
 from pathlib import Path
 
 
@@ -93,9 +93,9 @@ def get_scenes(request):
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, order_x, aggr_y)
-            maps = get_map(name)
+            geometry = get_geometry(name)
             return HttpResponse(json.dumps({
-                'scenes': scenes, 'nodes_dict': nodes_dict, 'maps': maps, 'color_aggr': color_aggr
+                'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': geometry, 'color_aggr': color_aggr
             }), content_type='application/json')
 
 

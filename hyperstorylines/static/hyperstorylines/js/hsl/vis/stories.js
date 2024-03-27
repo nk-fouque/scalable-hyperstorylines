@@ -13,9 +13,9 @@ export default function stories() {
         _nestedScenes = nestedScenes()
         return stories
     }
-    stories.draw = function (narrative, entityInteractions, scenesInteractions, map, rotation) {
+    stories.draw = function (narrative, entityInteractions, scenesInteractions, geometry) {
         _lines.draw(narrative, entityInteractions)
-        _scenes.draw(narrative, scenesInteractions, entityInteractions, map, rotation)
+        _scenes.draw(narrative, scenesInteractions, entityInteractions, geometry)
         return stories
     }
     stories.updateSelected = function (data, selections) {

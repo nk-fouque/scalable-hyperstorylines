@@ -80,7 +80,7 @@ export default function chart() {
     chart.axes = function () {
         return _axes
     }
-    chart.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, map, rotation) {
+    chart.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
         chart.clean()
         d3
             .select('#hsl-main')
@@ -90,7 +90,7 @@ export default function chart() {
             .style('background-color', '#f7f7f7')
             .on('click', d => backgroundInteractions.click())
         _axes.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
-        _stories.draw(narrative, entityInteractions, scenesInteractions, map, rotation)
+        _stories.draw(narrative, entityInteractions, scenesInteractions, geometry)
         return chart
     }
     chart.update = function (narrative, animationDuration) {

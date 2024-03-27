@@ -1,7 +1,6 @@
 import * as style from './style/stories.js'
 import * as sceneStyle from './style/scenes.js'
 import {cleanName} from "../hsl-utils.js";
-import {sceneRectangleX} from "./style/scenes.js";
 
 export default function scenes() {
     var scenes = {}
@@ -17,9 +16,9 @@ export default function scenes() {
             .attr('id', 'hsl-scenes-open-' + level)
     }
 
-    scenes.draw = function (narrative, scenesInteractions, entityInteractions, map, rotation) {
+    scenes.draw = function (narrative, scenesInteractions, entityInteractions, geometry) {
         drawLayer0(narrative)
-        drawLayer1(narrative, scenesInteractions, entityInteractions, map, rotation)
+        drawLayer1(narrative, scenesInteractions, entityInteractions, geometry)
         return scenes
     }
 
@@ -115,22 +114,22 @@ export default function scenes() {
                 return style.getSceneRectStrokeWidth(isSelected)
             })
         d3.selectAll('.scene')
-            .selectAll('.mini-map-parent')
+            .selectAll('.mini-viz-parent')
             .style('opacity', (d) => {
                 const isSelected = data.isSceneSelected(d, selections)
                 const isRelatedSelected = data.isSceneRelatedSelected(d)
-                return style.getOpacityMap(
+                return style.getOpacityGlyph(
                     isSelectionActive,
                     isSelected,
                     isRelatedSelected,
                 )
             })
         d3.selectAll('.scene')
-            .selectAll('.mini-map')
+            .selectAll('.mini-viz')
             .style('opacity', (d) => {
                 const isSelected = data.isSceneSelected(d, selections)
                 const isRelatedSelected = data.isSceneRelatedSelected(d)
-                return style.getOpacityMap(
+                return style.getOpacityGlyph(
                     isSelectionActive,
                     isSelected,
                     isRelatedSelected,
@@ -215,7 +214,7 @@ export default function scenes() {
             })
         // OPEN SCENES INNER MARKERS
         d3.selectAll('.scene')
-            .selectAll('.mini-map')
+            .selectAll('.mini-viz')
             .selectAll('path')
             .style('stroke', (d) => {
                 if (d.properties.highlighted) return 'red'
@@ -261,7 +260,7 @@ export default function scenes() {
 
         d3
             .selectAll('.scene')
-            //.selectAll('.mini-map')
+            //.selectAll('.mini-viz')
             .selectAll('.scene-no-locations')
             .style('stroke', '#f0f0f0')
         // INNER SCENES RECTANGLES
@@ -391,7 +390,7 @@ export default function scenes() {
                 }
                 return 'translate(' + [x, y] + ')'
             })
-        if (mode !== 'map-glyph') {
+        if (mode !== 'cluster-glyph') {
             sceneG
                 .append('text')
                 .attr('class', 'nNested')
@@ -417,7 +416,7 @@ export default function scenes() {
             .style('opacity', 0.7)
     }
 
-    function drawLayer1(narrative, scenesInteractions, entityInteractions, map, rotation) {
+    function drawLayer1(narrative, scenesInteractions, entityInteractions, geometry) {
         const mode = narrative.getMode()
         var sceneG = d3
             .select('#hsl-scenes-1')
@@ -437,12 +436,12 @@ export default function scenes() {
                 }
                 return 'translate(' + [x, y] + ')'
             })
-        drawRelationshipsContainers(sceneG, scenesInteractions, mode, entityInteractions, map, rotation)
+        drawRelationshipsContainers(sceneG, scenesInteractions, mode, entityInteractions, geometry)
         drawRelationshipsInnerMarkers(sceneG, mode)
         return scenes
     }
 
-    function drawRelationshipsContainers(sceneG, scenesInteractions, mode, entityInteractions, map, rotation) {
+    function drawRelationshipsContainers(sceneG, scenesInteractions, mode, entityInteractions, geometry) {
         var sceneRect = sceneG
             .append('rect')
             .attr('class', (d) => 'sceneRect childScene_' + d.id)
@@ -467,7 +466,8 @@ export default function scenes() {
             .style('pointer-events', 'visible')
             .on('click', (d) => scenesInteractions.click(d))
 
-        if (mode === 'map-glyph') {
+        if (mode === 'cluster-glyph') {
+            geometry = geometry.z
             sceneG
                 .append('text')
                 .attr('class', 'nNested')
@@ -482,22 +482,34 @@ export default function scenes() {
 
             const size = sceneStyle.sceneWidth(mode) - 5;
 
-            var projection = d3.geoMercator()
-                .rotate([0, 0, rotation])
-                .fitExtent([[5, 5], [size, size]], map);
+            var groupLower, groupHigher, svgPath
+            if (geometry.type === 'geojson') {
+                var projection = d3.geoMercator()
+                    .rotate([0, 0, geometry.rotation])
+                    .fitExtent([[5, 5], [size, size]], geometry.content);
+                svgPath = d3.geoPath().projection(projection)
+                groupLower = geometry.content.features.filter(f => f.properties.hierarchical_level === 'child')
+                groupHigher = geometry.content.features.filter(f => f.properties.hierarchical_level === 'parent')
+            } else {
+                groupLower = geometry.content.features.filter(f => f.properties.hierarchical_level === 'child')
+                groupHigher = geometry.content.features.filter(f => f.properties.hierarchical_level === 'parent')
+                svgPath = function (path) {
+                    return path
+                }
+            }
 
-            const miniMap = sceneG
+            const miniViz = sceneG
                 .append('g')
-                .attr('class', 'mini-map')
+                .attr('class', 'mini-viz')
                 .attr('id', (d) => {
-                    return 'mini-map-' + d.id
+                    return 'mini-viz-' + d.id
                 })
-            miniMap
+            miniViz
                 .selectAll('path')
-                .data(() => map.features.filter(f => f.properties.hierarchical_level === 'child'))
+                .data(groupLower)
                 .enter()
                 .append('path')
-                .attr('d', d3.geoPath().projection(projection))
+                .attr('d', svgPath)
                 .attr('id', d => cleanName(d.properties.name))
                 .style('stroke', '#bdbdbd')
                 .attr('stroke-width', '1px')
@@ -508,22 +520,22 @@ export default function scenes() {
                 .on('mouseover', d => entityInteractions.mouseOver(d.properties.name))
                 .on('mouseout', d => entityInteractions.mouseOut())
                 .on('click', function (d) {
-                    entityInteractions.click('map', d.properties.node, 'zDim', d.properties.name)
+                    entityInteractions.click('mini', d.properties.node, 'zDim', d.properties.name)
                     d3.select(this).raise()
                 })
 
-            const miniMapParent = sceneG
+            const miniVizParent = sceneG
                 .append('g')
-                .attr('class', 'mini-map-parent')
+                .attr('class', 'mini-viz-parent')
                 .attr('id', (d) => {
-                    return 'mini-map-parent-' + d.id
+                    return 'mini-viz-parent-' + d.id
                 })
-            miniMapParent
+            miniVizParent
                 .selectAll('path')
-                .data(() => map.features.filter(f => f.properties.hierarchical_level === 'parent'))
+                .data(groupHigher)
                 .enter()
                 .append('path')
-                .attr('d', d3.geoPath().projection(projection))
+                .attr('d', svgPath)
                 .style('stroke', d => d.properties.color)
                 .style('stroke', '#000')
                 .style('stroke-width', '2px')
@@ -537,7 +549,7 @@ export default function scenes() {
                     // TODO NOT ALWAYS LOCATIONS
                     d.locations.forEach(l => {
                         d3
-                            .select('#mini-map-' + d.id)
+                            .select('#mini-viz-' + d.id)
                             .selectAll('path#' + cleanName(l.name))
                             //.style('fill', '#737373')
                             //.style('fill', 'url(#circles-1) #000')
@@ -547,11 +559,11 @@ export default function scenes() {
                     // TODO NOT ALWAYS LOCATIONS
                     if (d.locations.length === 0) {
                         d3
-                            .select('#mini-map-' + d.id)
+                            .select('#mini-viz-' + d.id)
                             .selectAll('path')
                         //.attr('class', 'scene-no-locations')
                         d3
-                            .select('#mini-map-parent-' + d.id)
+                            .select('#mini-viz-parent-' + d.id)
                             .selectAll('path')
                         //.attr('class', 'scene-no-locations')
                     }
@@ -562,7 +574,7 @@ export default function scenes() {
     }
 
     function drawRelationshipsInnerMarkers(sceneG, mode) {
-        if (mode === 'map-glyph') {
+        if (mode === 'cluster-glyph') {
             // LEFT
             sceneG
                 .append('rect')

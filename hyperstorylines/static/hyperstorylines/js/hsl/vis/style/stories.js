@@ -1,7 +1,6 @@
 var _highlightColor = '#4292c6'
 var _defaultOpa = 1
 var _obscureOpa = 0.15
-var _obscureOpaMap = 0.5
 var _lineColor = '#bdbdbd'
 var _dotColor = '#525252'
 var _sceneRectangleColor = 'grey'
@@ -56,7 +55,7 @@ export function obscureOpacity() {
     return _obscureOpa
 }
 
-export function obscureOpacityMap() {
+export function obscureOpacityGlyph() {
     return _obscureOpa
 }
 
@@ -101,12 +100,12 @@ export function getOpacity(isSelectionActive, isSelected, isRelatedSelected) {
     }
 }
 
-export function getOpacityMap(isSelectionActive, isSelected, isRelatedSelected) {
+export function getOpacityGlyph(isSelectionActive, isSelected, isRelatedSelected) {
     if (isSelectionActive) {
         if (isSelected) {
             return defaultOpacity()
         } else {
-            return obscureOpacityMap()
+            return obscureOpacityGlyph()
         }
     } else {
         return defaultOpacity()

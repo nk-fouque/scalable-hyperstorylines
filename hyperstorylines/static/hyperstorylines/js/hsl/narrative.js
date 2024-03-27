@@ -46,7 +46,7 @@ d3.narrative = function () {
 
     narrative.init = function (mode = 'default') {
         _mode = mode
-        if (_mode === 'map-glyph') {
+        if (_mode === 'cluster-glyph') {
             sceneWidth = 350
             sceneHeight = 350
         } else {
@@ -273,7 +273,7 @@ d3.narrative = function () {
 
 
             x0 += xTranslate
-            if (_mode === 'map-glyph') {
+            if (_mode === 'cluster-glyph') {
                 if (d.source.scene) {
                     x0 += 325 + 70 - 5 // + 50
                 }
@@ -1245,7 +1245,7 @@ d3.narrative = function () {
             if (_mode === 'default') {
                 scene.height = characterGroupHeight(scene.appearances.length) + scenePadding[0] + scenePadding[2];
                 scene.width = scenePadding[1] + scenePadding[3] + sceneWidth;
-            } else if (_mode === 'map-glyph') {
+            } else if (_mode === 'cluster-glyph') {
                 scene.width = sceneWidth;
                 scene.height = sceneHeight;
             }
@@ -1273,7 +1273,7 @@ d3.narrative = function () {
                 if (_mode === 'default') {
                     scene.x = scene._x || Math.max(0, Math.min(size[0], scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]));
                     scene.y = scene._y || Math.max(0, Math.min(size[1], avg - scene.height / 2));
-                } else if (_mode === 'map-glyph') {
+                } else if (_mode === 'cluster-glyph') {
                     scene.x = scene._x || Math.max(0, scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]);
                     scene.y = scene._y || Math.max(0, avg - scene.height / 2);
                 }
@@ -1339,7 +1339,7 @@ d3.narrative = function () {
                 introduction.x = appearance.character._x || Math.max(0, Math.min(size[0] - labelSize[0], x));
                 if (_mode === 'default') {
                     introduction.y = appearance.character._y || Math.max(0 + labelSize[1] / 2, Math.min(size[1] - labelSize[1] / 2, y));
-                } else if (_mode === 'map-glyph') {
+                } else if (_mode === 'cluster-glyph') {
                     introduction.y = appearance.character._y || Math.max(0 + labelSize[1] / 2, Math.min(size[1] - labelSize[1] / 2, y + 20));
                 }
             }

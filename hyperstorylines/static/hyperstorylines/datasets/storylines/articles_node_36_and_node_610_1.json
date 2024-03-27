@@ -23,7 +23,11 @@
         "z"
       ],
       "default": "z",
-      "mapName": "africa_2c_provinces_1.json"
+      "geometry": {
+        "type": "geojson",
+        "file": "africa_2c_provinces_1.json",
+        "rotation": 0
+      }
     },
     "organizations": {
       "available": [
