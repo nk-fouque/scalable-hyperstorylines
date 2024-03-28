@@ -67,6 +67,7 @@ export default function uiSelectors() {
         r['dim'] = _dimensions.activeAll()
         r['aggr'] = _aggregations.activeAll()
         r['order'] = _order.activeAll()
+        r['geometries'] = _geometries.getAvailableGeometry()
         return r
     }
 

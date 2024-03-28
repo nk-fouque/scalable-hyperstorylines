@@ -124,6 +124,57 @@ export default function scenes() {
                     isRelatedSelected,
                 )
             })
+
+        // OPEN SCENES INNER MARKERS
+        d3.selectAll('.scene')
+            .selectAll('.mini-viz')
+            .selectAll('path')
+            .style('stroke', (d) => {
+                if (d.properties.highlighted) return 'red'
+                const isSelected = data.isEntitySelected(d.properties.node, selections)
+                return style.getSceneCircleFillColor(isSelected)
+            })
+            .style('fill-opacity', (d) => {
+                //if (d.properties.highlighted) return 1
+                const isSelected = data.isEntitySelected(d.properties.node, selections)
+                const isRelatedSelected = data.isEntityRelatedSelected(
+                    d.properties.node,
+                    selections,
+                )
+                return style.getOpacity(
+                    isSelectionActive,
+                    isSelected,
+                    isRelatedSelected,
+                )
+            })
+            .style('stroke-opacity', d => {
+                if (d.properties.highlighted) return 'red'
+                const isSelected = data.isEntitySelected(d.properties.node, selections)
+                const isRelatedSelected = data.isEntityRelatedSelected(
+                    d.properties.node,
+                    selections,
+                )
+                return style.getOpacity(
+                    isSelectionActive,
+                    isSelected,
+                    isRelatedSelected,
+                )
+            })
+            .style('stroke-width', (d) => {
+                if (d.properties.highlighted) return '3'
+                const isSelected = data.isEntitySelected(d.properties.node, selections)
+                const isRelatedSelected = data.isEntityRelatedSelected(
+                    d.properties.node,
+                    selections,
+                )
+                if (isSelectionActive && isSelected) return 3
+                return 1
+            })
+            .style('fill', (d) => {
+                const hasColor = data.isEntityColored(d.properties.node)
+                const isSelected = data.isEntitySelected(d.properties.node, selections)
+                return style.getGlyphColor(isSelected, hasColor)
+            })
         d3.selectAll('.scene')
             .selectAll('.mini-viz')
             .style('opacity', (d) => {
@@ -135,6 +186,19 @@ export default function scenes() {
                     isRelatedSelected,
                 )
             })
+            .each(d => {
+                    d[selections.geometries.z.name].forEach(l => {
+                        d3
+                            .select('#mini-viz-' + d.id)
+                            .selectAll('path#' + cleanName(l.name))
+                            .style('fill', (p) => {
+                                const hasColor = data.isEntityColored(p.properties.node)
+                                return style.getGlyphColor(true, hasColor)
+                            })
+                            .style('stroke', '#252525')
+                        l.isInScene = true
+                    })
+                })
         d3.selectAll('.scene')
             .selectAll('text')
             .style('opacity', (d) => {
@@ -211,51 +275,6 @@ export default function scenes() {
             .style('stroke-width', (d) => {
                 const isSelected = data.isSceneSelected(d, selections)
                 return style.getSceneRectStrokeWidth(isSelected)
-            })
-        // OPEN SCENES INNER MARKERS
-        d3.selectAll('.scene')
-            .selectAll('.mini-viz')
-            .selectAll('path')
-            .style('stroke', (d) => {
-                if (d.properties.highlighted) return 'red'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                return style.getSceneCircleFillColor(isSelected)
-            })
-            .style('fill-opacity', (d) => {
-                //if (d.properties.highlighted) return 1
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
-                return style.getOpacity(
-                    isSelectionActive,
-                    isSelected,
-                    isRelatedSelected,
-                )
-            })
-            .style('stroke-opacity', d => {
-                if (d.properties.highlighted) return 'red'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
-                return style.getOpacity(
-                    isSelectionActive,
-                    isSelected,
-                    isRelatedSelected,
-                )
-            })
-            .style('stroke-width', (d) => {
-                if (d.properties.highlighted) return '3'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
-                if (isSelectionActive && isSelected) return 3
-                return 1
             })
 
         d3
@@ -514,7 +533,7 @@ export default function scenes() {
                 .style('stroke', style.getLineColor())
                 .attr('stroke-width', '1px')
                 .style('stroke-dasharray', 2)
-                .style('fill', style.glyphColor(false))
+                .style('fill', style.getGlyphColor(false))
                 .style('cursor', 'pointer')
                 .style('pointer-events', 'visible')
                 .on('mouseover', d => entityInteractions.mouseOver(d.properties.name))
@@ -522,6 +541,10 @@ export default function scenes() {
                 .on('click', function (d) {
                     entityInteractions.click('mini', d.properties.node, 'zDim', d.properties.name)
                     d3.select(this).raise()
+                })
+                .on('contextmenu', function (d) {
+                    const entityMenu = entityInteractions.contextMenu('mini', d.properties.node, 'zDim', d.properties.name)
+                    d3.contextMenu(entityMenu)()
                 })
 
             const miniVizParent = sceneG
@@ -544,26 +567,18 @@ export default function scenes() {
                 .style('stroke-opacity', 1)
                 .style('pointer-events', 'none')
 
-            sceneG
-                .each(d => {
-                    d[geometry.name].forEach(l => {
-                        d3
-                            .select('#mini-viz-' + d.id)
-                            .selectAll('path#' + cleanName(l.name))
-                            .style('fill', style.glyphColor(true))
-                            .style('stroke', '#252525')
-                    })
-                    if (d[geometry.name].length === 0) {
-                        d3
-                            .select('#mini-viz-' + d.id)
-                            .selectAll('path')
-                        //.attr('class', 'scene-no-locations')
-                        d3
-                            .select('#mini-viz-parent-' + d.id)
-                            .selectAll('path')
-                        //.attr('class', 'scene-no-locations')
-                    }
-                })
+            // sceneG
+            //     .each(d => {
+            //         d[geometry.name].forEach(l => {
+            //             console.log(l)
+            //             d3
+            //                 .select('#mini-viz-' + d.id)
+            //                 .selectAll('path#' + cleanName(l.name))
+            //                 .style('fill', style.getGlyphColor(true))
+            //                 .style('stroke', '#252525')
+            //             l.isInScene = true
+            //         })
+            //     })
         }
 
         return sceneRect

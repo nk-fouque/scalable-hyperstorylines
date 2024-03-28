@@ -27,10 +27,14 @@ export function getLineStrokeWidth(isSelected, isTerm, hasColor) {
     }
 }
 
+function glyphColor() {
+    return _glyphColor
+}
+
 // COLOR UTILS
 function highlightColor(color) {
     let hcl_c = d3.hcl(color)
-    hcl_c.c += 0.2
+    hcl_c.c += 150
     return hcl_c
 }
 
@@ -47,11 +51,19 @@ export function termColor() {
     return _termColor
 }
 
-export function glyphColor(isIncluded) {
-    if (isIncluded) {
-    return termColor()
+export function getGlyphColor(isIncluded, hasColor) {
+    if (hasColor) {
+        if (isIncluded) {
+            return selectedColor(hasColor)
+        } else {
+            return hasColor
+        }
     } else {
-        return _glyphColor
+        if (isIncluded) {
+            return termColor()
+        } else {
+            return glyphColor()
+        }
     }
 }
 
