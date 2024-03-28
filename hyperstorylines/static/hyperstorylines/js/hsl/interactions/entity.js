@@ -57,6 +57,72 @@ export default function entityInteractions() {
             .duration(500)
             .style('opacity', 0)
     }
+
+    interaction.contextMenu = function (source, entity, dim, toCopy) {
+        const entityMenu = [
+            {
+                title: function () {
+                    if (_hsl.isEntitySelected(entity)) {
+                        return 'Deselect'
+                    } else {
+                        return 'Select'
+                    }
+                },
+                action: function () {
+                    _hsl.select(entity)
+                },
+                disabled: false // optional, defaults to false
+            },
+            {
+                title: function () {
+                    if (_hsl.isEntityFiltered(entity)) {
+                        return 'Remove From Filter'
+                    } else {
+                        return 'Add to Filter'
+                    }
+                },
+                action: function () {
+                    _hsl.filter(entity)
+                }
+            },
+            {
+                title: 'Change Color',
+                children: [
+                    {
+                        title: 'Reset Color',
+                        action: function () {
+                            _hsl.removeColor(entity)
+                            _hsl.updateSelected()
+                        }
+                    },
+                    {
+                        title: 'Green',
+                        action: function () {
+                            _hsl.addColor(entity, 'green')
+                            _hsl.updateSelected()
+                        }
+                    },
+                    {
+                        title: 'Blue',
+                        action: function () {
+                            _hsl.addColor(entity, 'blue')
+                            _hsl.updateSelected()
+                        }
+                    },
+                    {
+                        title: 'Red',
+                        action: function () {
+                            _hsl.addColor(entity, 'red')
+                            _hsl.updateSelected()
+                        }
+                    }
+                ]
+            }
+        ]
+        return entityMenu
+    }
+
+
     interaction.getHsl = function () {
         return _hsl
     }
