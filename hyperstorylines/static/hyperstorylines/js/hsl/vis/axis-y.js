@@ -156,22 +156,25 @@ export default function yAxis() {
                     xPos = yLegendWidth
                 }
                 var y = Math.round(d.y)
-                var charPaths = d3.selectAll('#hsl-lines-open-outside-0').selectAll('.link-g-' + d.character.id).selectAll('.link').nodes()
-                charPaths = charPaths.concat(d3.selectAll('#hsl-lines-0').selectAll('.link-g-' + d.character.id + '[active=activated]').selectAll('.link').nodes())
-                charPaths = charPaths.concat(d3.selectAll('#hsl-lines-open-inside-0').selectAll('g.link-' + d.character.id).selectAll('.link').nodes())
                 var maxYPath = 0
+                // var charPaths = d3.selectAll('#hsl-lines-open-outside-0').selectAll('.link-g-' + d.character.id).selectAll('.link').nodes()
+                // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-0').selectAll('.link-g-' + d.character.id + '[active=activated]').selectAll('.link').nodes())
+                // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-open-inside-0').selectAll('g.link-' + d.character.id).selectAll('.link').nodes())
+                var charPaths = d3.selectAll('.link-g-' + d.character.id) //TODO PERFORMANCE CHOKEPOINT
+                    .selectAll('.link')
+                    .nodes()
                 charPaths.forEach(function (p) {
                     var bbox = p.getBBox()
                     maxYPath = Math.max(maxYPath, bbox.x + bbox.width)
                     var startPoint = scrollLeft + yLegendWidth
                     var beginning = 0
-                    var end = p.getTotalLength()
+                    var end = p.getTotalLength() //TODO PERFORMANCE CHOKEPOINT
                     var target = 0
                     var pos
                     if (startPoint <= (bbox.x + bbox.width) && startPoint >= bbox.x) {
                         while (true) {
                             target = Math.floor((beginning + end) / 2)
-                            pos = p.getPointAtLength(target)
+                            pos = p.getPointAtLength(target) //TODO PERFORMANCE CHOKEPOINT
                             if ((target === end || target === beginning) && pos.x !== startPoint) {
                                 break
                             }
@@ -185,7 +188,6 @@ export default function yAxis() {
                         }
                         yPos = pos.y
                     }
-                    return
                 })
                 if (maxYPath < scrollLeft + yLegendWidth) {
                     xPos = -2000
