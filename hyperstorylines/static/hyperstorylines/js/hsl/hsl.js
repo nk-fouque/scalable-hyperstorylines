@@ -517,7 +517,7 @@ export default function hsl() {
                     Promise.all(promises).then(() => {
                         hsl.updateSelected()
                         hsl.updateAfterFilterAndSearch()
-                        _chart.axes().yAxis().updateScroll()
+                        // _chart.axes().yAxis().updateScroll()
                     })
                     hsl.addArticles(scene)
                     // I really don't like this:
