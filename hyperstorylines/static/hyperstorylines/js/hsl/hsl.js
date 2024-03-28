@@ -214,17 +214,18 @@ export default function hsl() {
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships())
         d3.json(url)
-            .then(function (data) {
-                const entitiesDict = hsl.constructScenes(data)
+            .then(function (fdata) {
+                _data.geometry(_uiSelectors.projectDimensionsGeometry(fdata.geometry))
+                const entitiesDict = hsl.constructScenes(fdata)
                 _data.updateEntitiesDict(entitiesDict)
-                const termsStats = _data.getStats(data)
+                const termsStats = _data.getStats(fdata)
                 hsl.updateFilterAndSearchBoxes(termsStats)
-                const newScenes = data.scenes
+                const newScenes = fdata.scenes
                 const nScenes = newScenes.length
-                const chartDimensions = _chart.getDimensions(nScenes)
+                const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
                 _chart.size(chartDimensions[0], chartDimensions[1])
                 const oldNarrative = _data.narrative()
-                const newNarrative = _data.updateNarrative(newScenes, _chart.width, _chart.height)
+                const newNarrative = _data.updateNarrative(newScenes, _chart.width, _chart.height, _uiSelectors.getSceneMode())
                 _chart.transitionFilter(_data.visibleEntities())
                 setTimeout(function () {
                     if (oldNarrative.scenes().length === 0) {
