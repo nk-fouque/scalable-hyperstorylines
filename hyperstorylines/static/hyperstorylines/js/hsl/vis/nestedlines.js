@@ -91,7 +91,7 @@ function createLinkInsideOpenScene(
         .select('.openStoryContainer')
         .selectAll('.introNested')
         .each(function (event) {
-            var thisB = d3.select(event.target).node().getBBox()
+            var thisB = d3.select(this).node().getBBox()
             maxHTextBBox = Math.max(maxHTextBBox, thisB.height)
         })
 
@@ -302,8 +302,8 @@ function getExtraLink(
     // SEARCH FOR THE TARGET DOM ELEMENT TO BE LINKED TO
     d3.select('#hsl-main')
         .selectAll('.entityDom_' + anAppe.character.id)
-        .each(function (event) {
-            var d = d3.select(event.target).node()
+        .each(function () {
+            var d = d3.select(this).node()
             var m = getTranslateCoordinates(d.parentNode)
             var mX = m.x
             if (next) {
