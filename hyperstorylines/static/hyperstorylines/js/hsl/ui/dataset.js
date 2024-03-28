@@ -21,7 +21,7 @@ export default function datasets() {
             .append('button')
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary dropdown-toggle')
-            .attr('data-toggle', 'dropdown')
+            .attr('data-bs-toggle', 'dropdown')
             .attr('aria-haspopup', 'true')
             .attr('aria-expanded', 'false')
             .attr('id', 'dataset-selector-label')
