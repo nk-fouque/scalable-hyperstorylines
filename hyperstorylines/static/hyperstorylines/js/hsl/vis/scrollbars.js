@@ -11,16 +11,16 @@ export default function scrollbars() {
         _vertical = verticalScrollbar()
         _horizontal = horizontalScrollbar()
 
-        function pan() {
-            const deltaY = d3.event.deltaY
-            const deltaX = d3.event.deltaX
+        function pan(event) {
+            const deltaY = event.deltaY
+            const deltaX = event.deltaX
             if (deltaY !== 0) {
                 var move = 40
                 if (Math.abs(deltaY) < 20) {
                     move = 2
                 }
                 var sign = deltaY && deltaY / Math.abs(deltaY)
-                if (d3.event.shiftKey) {
+                if (event.shiftKey) {
                     _horizontal.moveDelta(move * sign)
                 } else {
                     _vertical.moveDelta(move * sign)
@@ -33,7 +33,7 @@ export default function scrollbars() {
                 }
                 _horizontal.moveDelta(move * sign)
             }
-            d3.event.stopPropagation()
+            event.stopPropagation()
         }
 
         var zoomer = d3.zoom()

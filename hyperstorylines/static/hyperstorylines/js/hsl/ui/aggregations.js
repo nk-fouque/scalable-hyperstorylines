@@ -89,13 +89,13 @@ export default function aggregations() {
         for (let d in _active) {
             d3.select('#' + d + 'AggrSelects')
                 .selectAll('.dropdown-item')
-                .on('click', function () {
+                .on('click', (event) => {
                     const activeDim = _uiSelectors.getActiveDimensions()
                     d3.select('#' + d + 'AggrSelects')
                         .selectAll('.dropdown-item')
                         .classed('active', false)
-                    d3.select(this).classed('active', true)
-                    _active[d] = d3.select(this).node().id
+                    d3.select(event.target).classed('active', true)
+                    _active[d] = d3.select(event.target).node().id
                     d3.select('#' + d + 'AggrSelects_label').node().innerHTML =
                         'Aggregation (' + _AggrsConfig[activeDim[d]][_active[d]] + ')'
                     _uiSelectors.changeAggregation()

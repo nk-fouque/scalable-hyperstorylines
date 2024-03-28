@@ -46,11 +46,11 @@ export default function lines() {
             .style('stroke-width', '3px')
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
-            .on('click', (d) =>
-                entityInteractions.click('chart', d.character, 'yDimLine'),
+            .on('click', (event) =>
+                entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimLine'),
             )
-            .on('mouseover', (d) => entityInteractions.mouseOver(d.character.name))
-            .on('mouseout', (d) => entityInteractions.mouseOut())
+            .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+            .on('mouseout', () => entityInteractions.mouseOut())
     }
 
     function drawLayer1(narrative, entityInteractions) {

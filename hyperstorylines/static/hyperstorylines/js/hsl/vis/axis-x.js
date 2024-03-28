@@ -151,7 +151,7 @@ export default function xAxis() {
             .attr('y2', function (d) {
                 return 20000 //height
             })
-            .on('click', (d) => backgroundInteractions.click())
+            .on('click', (event) => backgroundInteractions.click(event))
     }
 
     function drawLabels(entityInteractions) {
@@ -177,10 +177,10 @@ export default function xAxis() {
             .attr('transform', function () {
                 return 'rotate(-45)'
             })
-            .on('mouseover', (d) => entityInteractions.mouseOver(d.label))
-            .on('mouseout', (d) => entityInteractions.mouseOut())
-            .on('click', (d) =>
-                entityInteractions.click('chart', d.keyEntity, 'xDim', d.label),
+            .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__, event))
+            .on('mouseout', () => entityInteractions.mouseOut())
+            .on('click', (event) =>
+                entityInteractions.click(event, 'chart', event.target.__data__.keyEntity, 'xDim', event.target.__data__.label),
             )
     }
 

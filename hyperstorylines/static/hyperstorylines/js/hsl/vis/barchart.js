@@ -35,15 +35,15 @@ export default function barchart() {
                 })
                 .attr('id', d)
                 .html(d.charAt(0).toUpperCase() + d.slice(1))
-                .on('click', function () {
+                .on('click', (event) => {
                     d3
                         .select('#summarySelect')
                         .selectAll('.dropdown-item')
                         .classed('active', false)
                     d3
-                        .select(this)
+                        .select(event.target)
                         .classed('active', true)
-                    const type = d3.select(this).node().id
+                    const type = d3.select(event.target).node().id
                     d3
                         .select('#summarySelect_label')
                         .html('Type of entity (' + type + ')')
@@ -129,7 +129,7 @@ export default function barchart() {
             .append('svg')
             .attr('height', height + 50)
             .attr('width', width + 10)
-            .on('click', d => backgroundInteractions.click())
+            .on('click', (event) => backgroundInteractions.click(event))
             .append('g')
             .attr('transform',
                 'translate(' + margin.left + ',' + margin.top + ')')
@@ -142,15 +142,15 @@ export default function barchart() {
         d3
             .select('.yAxisLabel')
             .selectAll('.tick')
-            .on('mouseover', i => {
-                const entity = data[i]
+            .on('mouseover', (event) => {
+                const entity = data[event.target.__data__]
                 const text = barchart.entityDescriptionText(entity)
-                entityInteractions.mouseOver(text)
+                entityInteractions.mouseOver(text, event)
             })
-            .on('mouseout', d => {
+            .on('mouseout', () => {
                 entityInteractions.mouseOut()
             })
-            .on('click', i => entityInteractions.click('barchart', data[i], 'barchart'))
+            .on('click', (event) => entityInteractions.click(event, 'barchart', data[event.target.__data__], 'barchart'))
         const groups = svg.append('g')
             .selectAll('.bar_g')
             .data(data)
@@ -169,14 +169,14 @@ export default function barchart() {
             .style('stroke', '#3182bd')
             .style('stroke-width', 0)
             .style('opacity', 0.3)
-            .on('mouseover', d => {
-                const text = barchart.entityDescriptionText(d)
-                entityInteractions.mouseOver(text)
+            .on('mouseover', (event) => {
+                const text = barchart.entityDescriptionText(event.target.__data__)
+                entityInteractions.mouseOver(text, event)
             })
-            .on('mouseout', d => {
+            .on('mouseout', () => {
                 entityInteractions.mouseOut()
             })
-            .on('click', d => entityInteractions.click('barchart', d, 'barchart'))
+            .on('click', (event) => entityInteractions.click(event, 'barchart', event.target.__data__, 'barchart'))
         groups.append('rect')
             .attr('class', 'bar_entity')
             .attr('x', _x(0))
@@ -186,14 +186,14 @@ export default function barchart() {
             .style('fill', color)
             .style('stroke', '#3182bd')
             .style('stroke-width', 0)
-            .on('mouseover', d => {
-                const text = barchart.entityDescriptionText(d)
-                entityInteractions.mouseOver(text)
+            .on('mouseover', (event) => {
+                const text = barchart.entityDescriptionText(event.target.__data__)
+                entityInteractions.mouseOver(text, event)
             })
-            .on('mouseout', d => {
+            .on('mouseout', () => {
                 entityInteractions.mouseOut()
             })
-            .on('click', d => entityInteractions.click('barchart', d, 'barchart'))
+            .on('click', (event) => entityInteractions.click(event, 'barchart', event.target.__data__, 'barchart'))
         //})
     }
 

@@ -42,16 +42,18 @@ export default function horizontalScrollbar() {
             .attr('width', _range)
             .attr('height', _height)
 
-        var dragHandler = d3.drag()
-            .on('start', function () {
-                var current = d3.select(this)
-                _delta = current.attr('x') - d3.event.x
-            })
-            .on('drag', function () {
-                var x = d3.event.x + _delta
-                scrollbar.move(x)
-            })
-        dragHandler(d3.select('#svgHorizontalScrollbar').select('.slider'))
+        d3.select('#svgHorizontalScrollbar')
+            .select('.slider')
+            .call(d3.drag()
+                .on('start', (event) => {
+                    var current = d3.select(event.sourceEvent.target).attr('x')
+                    _delta = current - event.x
+                })
+                .on('drag', (event) => {
+                    var x = event.x + _delta
+                    scrollbar.move(x)
+                })
+            )
         return scrollbar
     }
     scrollbar.move = function (x) {

@@ -73,16 +73,16 @@ export default function dimensions() {
     function addListeners() {
         for (let d in _active) {
             d3.select('#' + d + 'DimSelects').selectAll('.dropdown-item')
-                .on('click', function () {
+                .on('click', (event) => {
                     d3.select('#' + d + 'DimSelects').selectAll('.dropdown-item').classed('active', false)
-                    d3.select(this).classed('active', true)
-                    _active[d] = d3.select(this).node().id
+                    d3.select(event.target).classed('active', true)
+                    _active[d] = d3.select(event.target).node().id
                     updateAllDimensions()
                     _hsl.changeDimension()
                 })
         }
-        $('#reorderX').on('click', function (event) {
-            var button = d3.select(this).node()
+        $('#reorderX').on('click', (event) => {
+            var button = d3.select(event.target).node()
             if (button.value === 'time') {
                 button.value = 'abc'
                 button.innerText = 'Order X by time'
@@ -92,8 +92,8 @@ export default function dimensions() {
             }
             _hsl.changeOrder()
         })
-        $('#reorderZ').on('click', function (event) {
-            var button = d3.select(this).node()
+        $('#reorderZ').on('click', (event) => {
+            var button = d3.select(event.target).node()
             if (button.value === 'time') {
                 button.value = 'abc'
                 button.innerText = 'Order nested entities by time'

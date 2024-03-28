@@ -42,7 +42,7 @@ export default function datasets() {
                 .attr('class', 'dropdown-item')
                 .attr('id', d => d)
                 .html(d => d)
-                .on('click', d => _hsl.changeDataset(d))
+                .on('click', (event) => _hsl.changeDataset(event.target.__data__))
         })
     }
 

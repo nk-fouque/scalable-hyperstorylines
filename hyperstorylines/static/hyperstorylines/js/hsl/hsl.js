@@ -310,14 +310,14 @@ export default function hsl() {
                 .style('margin-left', '3px')
                 .append('a')
                 .attr('id', 'search-kw-x-' + clean_text)
-                .on('click', (d) => hsl.removeSearchedTerm(text, entityId, type))
-                .on('mouseover', (d) => {
+                .on('click', () => hsl.removeSearchedTerm(text, entityId, type))
+                .on('mouseover', () => {
                     d3.select('#search-kw-x-' + clean_text).style(
                         'text-decoration',
                         'underline',
                     )
                 })
-                .on('mouseout', (d) => {
+                .on('mouseout', () => {
                     d3.select('#search-kw-x-' + clean_text).style(
                         'text-decoration',
                         'none',
@@ -367,7 +367,7 @@ export default function hsl() {
                 const text = d3.select('#searchInput').node().value
                 hsl.searchRelationshipsByTerm(text)
             })
-        d3.selectAll('#clearAllSearchsButton').on('click', function () {
+        d3.selectAll('#clearAllSearchsButton').on('click', () => {
             const text = d3.select('#searchInput').node().value
             hsl.resetFilterAndSearch()
             hsl.updateAfterFilterAndSearch()
@@ -634,7 +634,7 @@ export default function hsl() {
     // COLORS
     //////////////////////////////////////////////////////////////////////////////
     hsl.addColorListener = function () {
-        d3.selectAll('#clearAllColorsButton').on('click', function () {
+        d3.selectAll('#clearAllColorsButton').on('click', () => {
             hsl.resetColors()
             hsl.updateSelected()
         })

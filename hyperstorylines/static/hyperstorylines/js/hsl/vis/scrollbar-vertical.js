@@ -40,16 +40,18 @@ export default function verticalScrollbar() {
             .attr('height', _range)
             .attr('y', 0)
 
-        var dragHandler = d3.drag()
-            .on('start', function () {
-                var current = d3.select(this)
-                _delta = current.attr('y') - d3.event.y
-            })
-            .on('drag', function () {
-                var y = d3.event.y + _delta
-                scrollbar.move(y)
-            })
-        dragHandler(d3.select('#svgVerticalScrollbar').selectAll('rect'))
+        d3.select('#svgVerticalScrollbar')
+            .selectAll('.slider')
+            .call(d3.drag()
+                .on('start', (event) => {
+                    var current = d3.select(event.sourceEvent.target).attr('y')
+                    _delta = current - event.y
+                })
+                .on('drag', (event) => {
+                    var y = event.y + _delta
+                    scrollbar.move(y)
+                })
+            )
     }
     scrollbar.move = function (y) {
         y = Math.max(-(_size / 4), y)

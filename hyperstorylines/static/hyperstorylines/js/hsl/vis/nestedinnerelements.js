@@ -45,10 +45,10 @@ export function addInnerElements(
         .style('opacity', 0)
         .style('stroke-width', '3px')
         .style('cursor', 'pointer')
-        .on('mouseover', (d) => entityInteractions.mouseOver(d.character.name))
-        .on('mouseout', (d) => entityInteractions.mouseOut())
-        .on('click', (d) =>
-            entityInteractions.click('chart', d.character, 'yDimInnerLine'),
+        .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+        .on('mouseout', () => entityInteractions.mouseOut())
+        .on('click', (event) =>
+            entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimInnerLine'),
         )
 
     // DRAW WHITE SQUARES
@@ -205,13 +205,13 @@ export function addInnerElements(
         .style('fill', (d) => {
             return 'black'
         })
-        .on('mouseover', (d) => entityInteractions.mouseOver(d.keyEntity.name))
-        .on('mouseout', (d) => entityInteractions.mouseOut())
-        .on('click', (d) => {
+        .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.keyEntity.name, event))
+        .on('mouseout', () => entityInteractions.mouseOut())
+        .on('click', (event) => {
             if (isXDimAggr) {
-                entityInteractions.click('chart', d.keyEntityX, 'yDimInnerLine')
+                entityInteractions.click(event, 'chart', event.target.__data__.keyEntityX, 'yDimInnerLine')
             } else {
-                entityInteractions.click('chart', d.keyEntityZ, 'yDimInnerLine')
+                entityInteractions.click(event, 'chart', event.target.__data__.keyEntityZ, 'yDimInnerLine')
             }
         })
 
@@ -315,10 +315,10 @@ export function addInnerXAxis(
         .append('text')
         .text((d) => nameCutter(d.label))
         .attr('transform', 'rotate(-45)')
-        .on('mouseover', (d) => entityInteractions.mouseOver(d.label))
-        .on('mouseout', (d) => entityInteractions.mouseOut())
-        .on('click', (d) =>
-            entityInteractions.click('chart', d.keyEntityZ, 'zDim', d.label),
+        .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.label, event))
+        .on('mouseout', () => entityInteractions.mouseOut())
+        .on('click', (event) =>
+            entityInteractions.click(event, 'chart', event.target.__data__.keyEntityZ, 'zDim', event.target.__data__.label),
         )
 }
 

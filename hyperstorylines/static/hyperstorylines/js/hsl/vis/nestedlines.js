@@ -90,8 +90,8 @@ function createLinkInsideOpenScene(
     openStoryGroup
         .select('.openStoryContainer')
         .selectAll('.introNested')
-        .each(function (d) {
-            var thisB = d3.select(this).node().getBBox()
+        .each(function (event) {
+            var thisB = d3.select(event.target).node().getBBox()
             maxHTextBBox = Math.max(maxHTextBBox, thisB.height)
         })
 
@@ -141,12 +141,10 @@ function createLinkInsideOpenScene(
         .style('stroke-width', '3px')
         .style('opacity', 0)
         .style('cursor', 'pointer')
-        .on('mouseover', (d) => {
-            return entityInteractions.mouseOver(d.character.name)
-        })
-        .on('mouseout', (d) => entityInteractions.mouseOut())
-        .on('click', (d) =>
-            entityInteractions.click('chart', d.character, 'yDimInnerLine'),
+        .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+        .on('mouseout', () => entityInteractions.mouseOut())
+        .on('click', (event) =>
+            entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimInnerLine'),
         )
 
     // INSIDE RECTANGLE LAYER 1
@@ -223,12 +221,10 @@ function createLinkOutsideOpenScene(
         .style('stroke-width', '3px')
         .style('opacity', 0)
         .style('cursor', 'pointer')
-        .on('mouseover', (d) => {
-            return entityInteractions.mouseOver(d.character.name)
-        })
-        .on('mouseout', (d) => entityInteractions.mouseOut())
-        .on('click', (d) =>
-            entityInteractions.click('chart', d.character, 'yDimInnerLine'),
+        .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+        .on('mouseout', () => entityInteractions.mouseOut())
+        .on('click', (event) =>
+            entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimInnerLine'),
         )
 
     var linkGLayer1 = d3
@@ -306,8 +302,8 @@ function getExtraLink(
     // SEARCH FOR THE TARGET DOM ELEMENT TO BE LINKED TO
     d3.select('#hsl-main')
         .selectAll('.entityDom_' + anAppe.character.id)
-        .each(function (e) {
-            var d = d3.select(this).node()
+        .each(function (event) {
+            var d = d3.select(event.target).node()
             var m = getTranslateCoordinates(d.parentNode)
             var mX = m.x
             if (next) {

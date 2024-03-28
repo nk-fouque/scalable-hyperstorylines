@@ -8,8 +8,8 @@ export default function entityInteractions() {
         _hsl = hsl
         return interaction
     }
-    interaction.click = function (source, entity, dim, toCopy = undefined) {
-        d3.event.stopPropagation();
+    interaction.click = function (event, source, entity, dim, toCopy = undefined) {
+        event.stopPropagation();
         if (interaction.clickedOnce) {
             interaction.runDoubleClick(source, entity, dim)
         } else {
@@ -41,15 +41,15 @@ export default function entityInteractions() {
         }
     }
 
-    interaction.mouseOver = function (text) {
+    interaction.mouseOver = function (text, event) {
         d3.select('.tooltip')
             .transition()
             .duration(200)
             .style('opacity', 0.9)
         d3.select('.tooltip')
             .html(text)
-            .style('left', d3.event.pageX + 'px')
-            .style('top', d3.event.pageY - 28 + 'px')
+            .style('left', event.pageX + 'px')
+            .style('top', event.pageY - 28 + 'px')
     }
     interaction.mouseOut = function () {
         d3.select('.tooltip')

@@ -88,7 +88,7 @@ export default function chart() {
         d3
             .select('#hsl-scene-svg')
             .style('background-color', '#f7f7f7')
-            .on('click', d => backgroundInteractions.click())
+            .on('click', (event) => backgroundInteractions.click(event))
         _axes.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
         _stories.draw(narrative, entityInteractions, scenesInteractions, geometry)
         return chart

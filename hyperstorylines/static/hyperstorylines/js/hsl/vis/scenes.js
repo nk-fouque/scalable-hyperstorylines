@@ -187,18 +187,18 @@ export default function scenes() {
                 )
             })
             .each(d => {
-                    d[selections.geometries.z.name].forEach(l => {
-                        d3
-                            .select('#mini-viz-' + d.id)
-                            .selectAll('path#' + cleanName(l.name))
-                            .style('fill', (p) => {
-                                const hasColor = data.isEntityColored(p.properties.node)
-                                return style.getGlyphColor(true, hasColor)
-                            })
-                            .style('stroke', '#252525')
-                        l.isInScene = true
-                    })
+                d[selections.geometries.z.name].forEach(l => {
+                    d3
+                        .select('#mini-viz-' + d.id)
+                        .selectAll('path#' + cleanName(l.name))
+                        .style('fill', (p) => {
+                            const hasColor = data.isEntityColored(p.properties.node)
+                            return style.getGlyphColor(true, hasColor)
+                        })
+                        .style('stroke', '#252525')
+                    l.isInScene = true
                 })
+            })
         d3.selectAll('.scene')
             .selectAll('text')
             .style('opacity', (d) => {
@@ -483,7 +483,7 @@ export default function scenes() {
             })
             .style('cursor', 'pointer')
             .style('pointer-events', 'visible')
-            .on('click', (d) => scenesInteractions.click(d, mode))
+            .on('click', (event) => scenesInteractions.click(event, event.target.__data__, mode))
 
         if (mode === 'cluster-glyph') {
             geometry = geometry.z
@@ -536,15 +536,15 @@ export default function scenes() {
                 .style('fill', style.getGlyphColor(false))
                 .style('cursor', 'pointer')
                 .style('pointer-events', 'visible')
-                .on('mouseover', d => entityInteractions.mouseOver(d.properties.name))
-                .on('mouseout', d => entityInteractions.mouseOut())
-                .on('click', function (d) {
-                    entityInteractions.click('mini', d.properties.node, 'zDim', d.properties.name)
-                    d3.select(this).raise()
+                .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.properties.name, event))
+                .on('mouseout', () => entityInteractions.mouseOut())
+                .on('click', (event) => {
+                    entityInteractions.click(event, 'mini', event.target.__data__.properties.node, 'zDim', event.target.__data__.properties.name)
+                    d3.select(event.target).raise()
                 })
-                .on('contextmenu', function (d) {
-                    const entityMenu = entityInteractions.contextMenu('mini', d.properties.node, 'zDim', d.properties.name)
-                    d3.contextMenu(entityMenu)()
+                .on('contextmenu', (event) => {
+                    const entityMenu = entityInteractions.contextMenu('mini', event.target.__data__.properties.node, 'zDim', event.target.__data__.properties.name)
+                    d3.contextMenu(entityMenu)(event)
                 })
 
             const miniVizParent = sceneG

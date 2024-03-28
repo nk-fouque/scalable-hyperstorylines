@@ -32,14 +32,14 @@ export default function geometries() {
 
     function addListeners() {
         d3.select('#geometryZ')
-            .on('click', function () {
+            .on('click', (event) => {
                 if (_sceneMode === 'default') {
                     _sceneMode = 'cluster-glyph'
-                    d3.select(this)
+                    d3.select(event.target)
                         .html('Deactivate Cluster Glyphs')
                 } else {
                     _sceneMode = 'default'
-                    d3.select(this)
+                    d3.select(event.target)
                         .html('Activate Cluster Glyphs')
                 }
                 _uiSelectors.changeSceneMode()
