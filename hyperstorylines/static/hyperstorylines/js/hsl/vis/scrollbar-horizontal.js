@@ -41,8 +41,6 @@ export default function horizontalScrollbar() {
             .attr('y', 0)
             .attr('width', _range)
             .attr('height', _height)
-            .style('fill', '#737373')
-            .style('opacity', 0.4)
 
         var dragHandler = d3.drag()
             .on('start', function () {
@@ -108,8 +106,6 @@ export default function horizontalScrollbar() {
             .attr('y', 2)
             .attr('height', _height - 4)
             .attr('width', _size)
-            .style('fill', '#737373')
-            .style('opacity', 0.4)
         return scrollbar
     }
     scrollbar.addLine = function (x, color) {

@@ -511,10 +511,10 @@ export default function scenes() {
                 .append('path')
                 .attr('d', svgPath)
                 .attr('id', d => cleanName(d.properties.name))
-                .style('stroke', '#bdbdbd')
+                .style('stroke', style.getLineColor())
                 .attr('stroke-width', '1px')
                 .style('stroke-dasharray', 2)
-                .style('fill', '#d9d9d9')
+                .style('fill', style.glyphColor(false))
                 .style('cursor', 'pointer')
                 .style('pointer-events', 'visible')
                 .on('mouseover', d => entityInteractions.mouseOver(d.properties.name))
@@ -550,9 +550,7 @@ export default function scenes() {
                         d3
                             .select('#mini-viz-' + d.id)
                             .selectAll('path#' + cleanName(l.name))
-                            //.style('fill', '#737373')
-                            //.style('fill', 'url(#circles-1) #000')
-                            .style('fill', '#d94801')
+                            .style('fill', style.glyphColor(true))
                             .style('stroke', '#252525')
                     })
                     if (d[geometry.name].length === 0) {

@@ -5,6 +5,7 @@ var _lineColor = '#bdbdbd'
 var _dotColor = '#525252'
 var _sceneRectangleColor = 'grey'
 var _termColor = '#d94801'
+var _glyphColor = '#d9d9d9'
 
 var _default_stroke_width = 3
 var _selected_stroke_width = 5
@@ -34,7 +35,6 @@ function highlightColor(color) {
 }
 
 // COLOR GETTERS
-
 export function selectedColor(color = undefined) {
     if (color === undefined) {
         return _highlightColor
@@ -45,6 +45,14 @@ export function selectedColor(color = undefined) {
 
 export function termColor() {
     return _termColor
+}
+
+export function glyphColor(isIncluded) {
+    if (isIncluded) {
+    return termColor()
+    } else {
+        return _glyphColor
+    }
 }
 
 export function defaultOpacity() {

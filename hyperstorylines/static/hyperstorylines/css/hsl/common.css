@@ -35,6 +35,13 @@ div.tooltip {
     color: #d94801
 }
 
+.slider {
+    fill: #737373;
+    opacity: 0.4;
+}
+
+
+
 .popup_content {
     margin: 10px;
     padding: 0 10px;
