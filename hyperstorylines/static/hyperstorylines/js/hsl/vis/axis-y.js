@@ -4,6 +4,7 @@ import {getTranslateCoordinates} from '../hsl-utils.js'
 export default function yAxis() {
     var axis = {}
     var _width
+    var _updateDelay = Date.now()
     axis.init = function () {
         _width = 200
         return axis
@@ -134,6 +135,13 @@ export default function yAxis() {
         }
 
         return promises
+    }
+    // TODO THIS IS A HOTFIX FOR PERFORMANCE ISSUES
+    axis.updateScrollDelayed = function (narrative, animationDuration) {
+        if (Date.now() - _updateDelay > 100) {
+            _updateDelay = Date.now()
+            axis.updateScroll(narrative, animationDuration)
+        }
     }
     axis.updateScroll = function (narrative, animationDuration = 0) {
         var node = d3.selectAll('#hsl-main').node()

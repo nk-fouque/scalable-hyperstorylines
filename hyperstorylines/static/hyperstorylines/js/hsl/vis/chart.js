@@ -69,11 +69,6 @@ export default function chart() {
         _scrollbars.updateSize(chart.width + chart.padding, chart.height + chart.padding + 100, left)
         return chart
     }
-    chart.getDimensions = function (nScenes) {
-        const w = 500 + nScenes * 30
-        const h = 500 + nScenes * 1000
-        return [w, h]
-    }
     chart.stories = function () {
         return _stories
     }

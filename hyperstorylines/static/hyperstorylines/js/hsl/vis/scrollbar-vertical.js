@@ -13,7 +13,6 @@ export default function verticalScrollbar() {
     var _lines = []
     var _openSceneRects = []
     var _filterRects = []
-    var _timer = Date.now()
     scrollbar.domain = function (value) {
         _domain = value
         return scrollbar
@@ -52,6 +51,9 @@ export default function verticalScrollbar() {
                     var y = event.y + _delta
                     scrollbar.move(y)
                 })
+                .on('end', () =>  {
+                    _chart.axes().yAxis().updateScroll()
+                })
             )
     }
     scrollbar.move = function (y) {
@@ -71,12 +73,6 @@ export default function verticalScrollbar() {
             .attr('transform', 'translate(' + t.x + ',' + -_scaleContainer(y) + ')')
         // scrollbar.updateScroll()
         return scrollbar
-    }
-    scrollbar.updateScroll = function () {
-        if (Date.now() - _timer > 1000) {
-            _timer = Date.now()
-            _chart.axes().yAxis().updateScroll()
-        }
     }
     scrollbar.moveDelta = function (delta) {
         const y = d3.selectAll('#svgVerticalScrollbar')

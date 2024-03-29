@@ -14,10 +14,8 @@ export default function horizontalScrollbar() {
     var _lines = []
     var _openSceneRects = []
     var _filterRects = []
-    var _timer = Date.now()
     scrollbar.domain = function (value) {
         _domain = value
-
         return scrollbar
     }
     scrollbar.chart = function (chart) {
@@ -54,6 +52,9 @@ export default function horizontalScrollbar() {
                     var x = event.x + _delta
                     scrollbar.move(x)
                 })
+                .on('end', () =>  {
+                    _chart.axes().yAxis().updateScroll()
+                })
             )
         return scrollbar
     }
@@ -72,15 +73,8 @@ export default function horizontalScrollbar() {
         d3
             .selectAll('#hsl-main')
             .attr('transform', 'translate(' + -_scaleContainer(x) + ',' + t.y + ')')
-        scrollbar.updateScroll()
+        _chart.axes().yAxis().updateScrollDelayed()
         return scrollbar
-    }
-    // TODO THIS IS A HOTFIX FOR PERFORMANCE ISSUES
-    scrollbar.updateScroll = function () {
-        if (Date.now() - _timer > 100) {
-            _timer = Date.now()
-            _chart.axes().yAxis().updateScroll()
-        }
     }
     scrollbar.moveDelta = function (delta) {
         const x = d3.selectAll('#svgHorizontalScrollbar')
