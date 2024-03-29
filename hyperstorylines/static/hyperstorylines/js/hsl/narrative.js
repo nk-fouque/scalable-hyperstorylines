@@ -35,6 +35,7 @@ d3.narrative = function () {
     orientation = 'horizontal';
 
     // HyperStorylines Parameters
+    var outliers, outlierLinks
     var _mode, sceneWidth, sceneHeight
 
     //var nested = false
@@ -137,7 +138,8 @@ d3.narrative = function () {
     // provide a `[width,height]` array of the layout extent *after* the layout has
     // run.
     narrative.extent = function () {
-        return scenes.concat(introductions).reduce(function (max, d) {
+        //ILDA
+        return scenes.concat(introductions).concat(outliers).reduce(function (max, d) {
             var bounds = d.bounds();
             if (bounds[1][1] > max[1]) {
                 max[1] = bounds[1][1];
@@ -576,8 +578,9 @@ d3.narrative = function () {
         return result
     }
     narrative.getIntroduction = function (characterId) {
-        for (var i = 0; i < introductions.length; i++) {
-            var anIntro = introductions[i];
+        const iterable = introductions.concat(outliers)
+        for (var i = 0; i < iterable.length; i++) {
+            var anIntro = iterable[i];
             if (anIntro.character.id === characterId)
                 return anIntro
         }
@@ -612,19 +615,20 @@ d3.narrative = function () {
     function collidesWithLinks(scene) {
         var i, ii, collisions;
         var collidables = links;
+        const introToConsider = introductions.concat(outliers)
         collisions = [];
 
         var introsToMove = [];
         var sceneBottom = scene.y + scene.height;
 
-        for (i = 0, ii = introductions.length; i < ii; i++) {
+        for (i = 0, ii = introToConsider.length; i < ii; i++) {
 
-            var introY = introductions[i].y;
+            var introY = introToConsider[i].y;
 
             /*	var sceneBounds = [[scene.x, scene.y], [scene.x + scene.width, scene.y + scene.height]];
              */
             if (introY < sceneBottom) {
-                introsToMove.push(introductions[i]);
+                introsToMove.push(introToConsider[i]);
 
             }
         }
@@ -1300,6 +1304,8 @@ d3.narrative = function () {
         });
 
         introductions = [];
+        //ILDA
+        outliers = [];
         appearances.forEach(function (appearance) {
 
             var introduction, x, y;
@@ -1348,7 +1354,13 @@ d3.narrative = function () {
             introduction.height = appearance.character._height || labelSize[1];
 
             appearance.character.introduction = introduction;
-            introductions.push(introduction);
+            //ILDA
+            if (appearance.character.appearances.length > 1) {
+                introductions.push(introduction);
+            } else {
+                appearance.character.outlier = true
+                outliers.push(introduction)
+            }
 
         });
 
@@ -1364,11 +1376,11 @@ d3.narrative = function () {
         var collidables, intros;
 
         // Get a list of things introductions can collide with.
-        collidables = introductions.concat(scenes);
+        collidables = introductions.concat(scenes).concat(outliers);
 
         // Use a copy of the introductions array so we can sort it without changing
         // the main array's order.
-        intros = introductions.slice();
+        intros = introductions.concat(outliers).slice();
 
         // Sort by y-axis position top to bottom.
         intros.sort(function (a, b) {
@@ -1405,19 +1417,26 @@ d3.narrative = function () {
     function createLinks() {
 
         links = [];
+        outlierLinks = []
         var linkID = -1;
 
         characters.forEach(function (character) {
+            // ILDA
             var i;
 
             linkID = linkID + 1;
             // Links to intro nodes.
-            links.push({
+            var linkToIntro = {
                 linkID: linkID,
                 character: character,
                 source: character.introduction,
                 target: character.appearances[0]
-            });
+            }
+            if (character.outlier) {
+                outlierLinks.push(linkToIntro)
+            } else {
+                links.push(linkToIntro)
+            }
 
             // Standard appearance links.
             for (i = 1; i < character.appearances.length; i++) {

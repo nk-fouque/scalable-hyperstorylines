@@ -168,7 +168,7 @@ export default function yAxis() {
                 // var charPaths = d3.selectAll('#hsl-lines-open-outside-0').selectAll('.link-g-' + d.character.id).selectAll('.link').nodes()
                 // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-0').selectAll('.link-g-' + d.character.id + '[active=activated]').selectAll('.link').nodes())
                 // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-open-inside-0').selectAll('g.link-' + d.character.id).selectAll('.link').nodes())
-                var charPaths = d3.selectAll('.link-g-' + d.character.id) //TODO PERFORMANCE CHOKEPOINT
+                var charPaths = d3.selectAll('.link-g-' + d.character.id + ', g.link-' + d.character.id) //TODO PERFORMANCE CHOKEPOINT
                     .selectAll('.link')
                     .nodes()
                 charPaths.forEach(function (p) {

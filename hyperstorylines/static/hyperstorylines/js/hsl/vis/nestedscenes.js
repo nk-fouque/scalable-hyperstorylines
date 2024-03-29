@@ -13,6 +13,7 @@ import {
 export default function nestedScenes() {
     var nestedScenes = {}
     var _activeEdges = []
+    var _activeOutliers = []
     var _verticalShifts = {}
     nestedScenes.dimensions = function (dimensions) {
         return nestedScenes
@@ -55,13 +56,14 @@ export default function nestedScenes() {
         )
         if (isXDimAggr)
             addInnerXAxis(scene, nestedScenesData, openStory, entityInteractions)
+        addOutliers(scene, nestedScenesData, openStory, entityInteractions)
         scene.edge.original_edges_ids.forEach((edgeId) => {
             var index = _activeEdges.indexOf(edgeId)
             if (index < 0) {
                 _activeEdges.push(edgeId)
             }
         })
-        updateOuterElement(scene, animationDuration, nestedScenesData)
+        updateOuterElement(scene, animationDuration, nestedScenesData, entityInteractions)
         addExtraLinks(scene, nestedScenesData, openStory, entityInteractions, narrative)
     }
     nestedScenes.fold = function (
@@ -77,12 +79,74 @@ export default function nestedScenes() {
             }
         })
         removeExtraLinks(scene, animationDuration, narrative)
+        removeOutliers(scene)
         removeOpenScene(scene)
         updateOuterElement(scene, animationDuration)
         d3.select('#hsl-scenes-1')
             .select('#scene_' + scene.id)
             .selectAll('.appearance')
             .attr('visibility', 'visible')
+        var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
+        outsideOutliers.forEach(d => {
+            d3.selectAll('#intro_' + d.character.id)
+                .remove()
+        })
+    }
+
+    function removeOutliers(scene) {
+        var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
+        outsideOutliers.forEach((edgeId) => {
+            var index = _activeOutliers.indexOf(edgeId)
+            if (index > -1) {
+                _activeOutliers.splice(index, 1)
+            }
+        })
+    }
+
+    function addOutliers(scene, nestedScenes, openStory, entityInteractions) {
+        var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
+        outsideOutliers.forEach((edgeId) => {
+            var index = _activeEdges.indexOf(edgeId)
+            if (index < 0) {
+                _activeOutliers.push(edgeId)
+            }
+        })
+
+        var introG = d3.select('#hsl-lines-open-outside-1')
+            .select('#intros-open-scene-' + scene.id)
+            .selectAll('.innerIntro')
+            .data(outsideOutliers)
+            .enter()
+            .append('g')
+            .attr('class', 'intro innerIntro')
+            .attr('id', d => 'intro_' + d.character.id)
+            .on('click', (event) => entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name))
+            .on('contextmenu', (event) => {
+                const entityMenu = entityInteractions.contextMenu('chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name)
+                d3.contextMenu(entityMenu)(event)
+            })
+            .attr('cursor', 'pointer')
+            .style('pointer-events', 'visible')
+            .attr('transform', function (d) {
+                var x = Math.round(d.x)
+                var y = Math.round(d.y)
+                return 'translate(' + [x, y] + ')'
+            })
+        introG.append('rect')
+            .attr('class', d => 'entityDom_' + d.character.id)
+            .attr('typeDom', 'char')
+            .attr('y', -4)
+            .attr('x', -4)
+            .attr('width', 4)
+            .attr('height', 8)
+        introG
+            .append('text')
+            .attr('text-anchor', 'end')
+            .attr('y', '4px')
+            .attr('x', '-8px')
+            .text(d => d.character.name)
+            .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+            .on('mouseout', () => entityInteractions.mouseOut())
     }
 
     nestedScenes.getShiftValues = function (scene, direction) {
@@ -220,13 +284,21 @@ export default function nestedScenes() {
         d3.select('#hsl-lines-open-inside-1')
             .append('g')
             .attr('id', 'links-open-scene-' + scene.id)
+
+        d3.select('#hsl-lines-open-outside-0')
+            .append('g')
+            .attr('id', 'intros-open-scene-' + scene.id)
+
+        d3.select('#hsl-lines-open-outside-1')
+            .append('g')
+            .attr('id', 'intros-open-scene-' + scene.id)
     }
 
     function updateOuterElement(
         scene,
         animationDuration,
         nestedScenes,
-        equalAggr,
+        entityInteractions,
     ) {
         if (scene.isOpen) {
             var bbox = d3
@@ -277,6 +349,39 @@ export default function nestedScenes() {
                     return 0
                 }
             })
+
+        var introLegend = d3.select('#hsl-legend-y-g')
+            .selectAll('.innerIntro')
+            .data(_activeOutliers)
+            .enter()
+            .append('g')
+            .attr('class', 'intro innerIntro')
+            .attr('id', d => 'intro_' + d.character.id)
+            .on('click', (event) => entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name))
+            .on('contextmenu', (event) => {
+                const entityMenu = entityInteractions.contextMenu('chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name)
+                d3.contextMenu(entityMenu)(event)
+            })
+            .attr('cursor', 'pointer')
+            .style('pointer-events', 'visible')
+            .attr('transform', function (d) {
+                var x = Math.round(d.x)
+                var y = Math.round(d.y)
+                return 'translate(' + [x, y] + ')'
+            })
+        introLegend.append('rect')
+            .attr('y', -4)
+            .attr('x', -4)
+            .attr('width', 4)
+            .attr('height', 8)
+        introLegend
+            .append('text')
+            .attr('text-anchor', 'end')
+            .attr('y', '4px')
+            .attr('x', '-8px')
+            .text(d => d.character.name)
+            .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+            .on('mouseout', () => entityInteractions.mouseOut())
 
         if (scene.isOpen) {
             d3.select('#open-scene-' + scene.id)
