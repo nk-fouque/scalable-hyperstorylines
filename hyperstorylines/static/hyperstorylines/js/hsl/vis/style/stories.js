@@ -33,9 +33,11 @@ function glyphColor() {
 
 // COLOR UTILS
 function highlightColor(color) {
-    let hcl_c = d3.hcl(color)
-    hcl_c.c += 150
-    return hcl_c
+    // let hcl_c = d3.hcl(color)
+    // hcl_c.c += 150
+    let hsl_c = d3.hsl(color)
+    hsl_c.s = 1
+    return hsl_c
 }
 
 // COLOR GETTERS
