@@ -550,6 +550,27 @@ export default function hsl() {
         }
     }
 
+    hsl.expandGlyph = function (scene) {
+        const selections = _uiSelectors.getAllSelections()
+        if (scene.isOpen) {
+            const datasetName = _data.datasetName()
+            const url = getNestedScenesURL(scene,
+                selections,
+                datasetName,
+                _data.filteredEntities(),
+                _data.searchedTermsForEntities(),
+                _data.searchedTermsForRelationships())
+            d3.json(url)
+                .then(function (data) {
+                    scene.nestedScenes = data.scenes
+                    hsl.addArticles(scene)
+                })
+        } else {
+            scene.nestedScenes = undefined
+            hsl.removeArticles(scene)
+        }
+    }
+
     function updateAfterExpandScene(scene, shiftDirection, animationDuration) {
         const shift = _chart.getShiftValuesExpandedScene(scene, shiftDirection)
         _data.narrative().unfoldOriginLayout(scene, shift[0], shift[1])
@@ -612,6 +633,14 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // ADD ARTICLES TEXT
     //////////////////////////////////////////////////////////////////////////////
+    hsl.toggleArticle = function (scene) {
+        if (scene.isOpen) {
+            hsl.addArticles(scene)
+        } else {
+            hsl.removeArticles(scene)
+        }
+    }
+
     hsl.addArticles = function (scene) {
         const dims = _uiSelectors.getActiveDimensions()
         addArticles(_data, scene, dims.y)

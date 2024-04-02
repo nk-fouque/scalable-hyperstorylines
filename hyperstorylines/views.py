@@ -137,7 +137,8 @@ def get_nested_scenes(request):
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_z, order_z,
                 scene_edges, scene_keynode_name)
+            geometry = get_geometry(name)
             # TODO: TEST THIS:
             # scenes, nodes_dict = IdsCleaner.clean(scenes, nodes_dict)
-            return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict}),
+            return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': geometry}),
                                 content_type='application/json')
