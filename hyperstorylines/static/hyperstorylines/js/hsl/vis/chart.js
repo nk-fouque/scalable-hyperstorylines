@@ -44,6 +44,9 @@ export default function chart() {
         _axes.createContainers()
         _stories.createContainers()
         _scrollbars.createContainers()
+
+        d3.select('#hsl-scene-svg')
+            .call(_scrollbars.drag)
         return chart
     }
     chart.updateSizeNarrative = function (narrative) {
