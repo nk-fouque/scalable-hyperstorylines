@@ -483,7 +483,7 @@ export default function scenes() {
             })
             .style('cursor', 'pointer')
             .style('pointer-events', 'visible')
-            .on('click', (event) => scenesInteractions.click(event, event.target.__data__, mode))
+            .on('click', (event, d) => scenesInteractions.click(event, d, mode))
 
         if (mode === 'cluster-glyph') {
             geometry = geometry.z
@@ -536,15 +536,15 @@ export default function scenes() {
                 .style('fill', style.getGlyphColor(false))
                 .style('cursor', 'pointer')
                 .style('pointer-events', 'visible')
-                .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.properties.name, event))
+                .on('mouseover', (event, d) => entityInteractions.mouseOver(d.properties.name, event))
                 .on('mouseout', () => entityInteractions.mouseOut())
-                .on('click', (event) => {
-                    entityInteractions.click(event, 'mini', event.target.__data__.properties.node, 'zDim', event.target.__data__.properties.name)
+                .on('click', (event, d) => {
+                    entityInteractions.click(event, 'mini', d.properties.node, 'zDim', d.properties.name)
                     d3.select(event.target).raise()
                 })
-                .on('contextmenu', (event) => {
-                    const entityMenu = entityInteractions.contextMenu('mini', event.target.__data__.properties.node, 'zDim', event.target.__data__.properties.name)
-                    d3.contextMenu(entityMenu)(event)
+                .on('contextmenu', (event, d) => {
+                    const entityMenu = entityInteractions.contextMenu('mini', d.properties.node, 'zDim', d.properties.name)
+                    d3.contextMenu(entityMenu)(event, d)
                 })
 
             const miniVizParent = sceneG

@@ -120,9 +120,9 @@ export default function nestedScenes() {
             .append('g')
             .attr('class', 'intro innerIntro')
             .attr('id', d => 'intro_' + d.character.id)
-            .on('click', (event) => entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name))
-            .on('contextmenu', (event) => {
-                const entityMenu = entityInteractions.contextMenu('chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name)
+            .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
+            .on('contextmenu', (event, d) => {
+                const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
                 d3.contextMenu(entityMenu)(event)
             })
             .attr('cursor', 'pointer')
@@ -145,7 +145,7 @@ export default function nestedScenes() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => d.character.name)
-            .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', () => entityInteractions.mouseOut())
     }
 
@@ -357,10 +357,10 @@ export default function nestedScenes() {
             .append('g')
             .attr('class', 'intro innerIntro')
             .attr('id', d => 'intro_' + d.character.id)
-            .on('click', (event) => entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name))
-            .on('contextmenu', (event) => {
-                const entityMenu = entityInteractions.contextMenu('chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name)
-                d3.contextMenu(entityMenu)(event)
+            .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
+            .on('contextmenu', (event, d) => {
+                const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
+                d3.contextMenu(entityMenu)(event, d)
             })
             .attr('cursor', 'pointer')
             .style('pointer-events', 'visible')
@@ -380,7 +380,7 @@ export default function nestedScenes() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => d.character.name)
-            .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', () => entityInteractions.mouseOut())
 
         if (scene.isOpen) {

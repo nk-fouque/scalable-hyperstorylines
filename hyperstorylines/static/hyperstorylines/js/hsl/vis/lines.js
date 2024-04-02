@@ -46,10 +46,10 @@ export default function lines() {
             .style('stroke-width', '3px')
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
-            .on('click', (event) =>
-                entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimLine'),
+            .on('click', (event, d) =>
+                entityInteractions.click(event, 'chart', d.character, 'yDimLine'),
             )
-            .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', () => entityInteractions.mouseOut())
     }
 

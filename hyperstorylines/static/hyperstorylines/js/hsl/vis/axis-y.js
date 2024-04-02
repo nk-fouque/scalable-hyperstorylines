@@ -50,9 +50,9 @@ export default function yAxis() {
             .append('g')
             .attr('class', 'intro')
             .attr('id', d => 'intro_' + d.character.id)
-            .on('click', (event) => entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name))
-            .on('contextmenu', (event) => {
-                const entityMenu = entityInteractions.contextMenu('chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name)
+            .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
+            .on('contextmenu', (event, d) => {
+                const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
                 d3.contextMenu(entityMenu)(event)
             })
             .attr('cursor', 'pointer')
@@ -75,7 +75,7 @@ export default function yAxis() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => d.character.name)
-            .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', () => entityInteractions.mouseOut())
 
         // LEFT RECT
@@ -90,9 +90,9 @@ export default function yAxis() {
             .append('g')
             .attr('class', 'intro')
             .attr('id', d => 'intro_' + d.character.id)
-            .on('click', (event) => entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name))
-            .on('contextmenu', (event) => {
-                const entityMenu = entityInteractions.contextMenu('chart', event.target.__data__.character, 'yDimName', event.target.__data__.character.name)
+            .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
+            .on('contextmenu', (event, d) => {
+                const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
                 d3.contextMenu(entityMenu)(event)
             })
             .attr('cursor', 'pointer')
@@ -115,7 +115,7 @@ export default function yAxis() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => d.character.name)
-            .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', () => entityInteractions.mouseOut())
         return axis
     }

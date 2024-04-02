@@ -142,15 +142,15 @@ export default function barchart() {
         d3
             .select('.yAxisLabel')
             .selectAll('.tick')
-            .on('mouseover', (event) => {
-                const entity = data[event.target.__data__]
+            .on('mouseover', (event, d) => {
+                const entity = data[d]
                 const text = barchart.entityDescriptionText(entity)
                 entityInteractions.mouseOver(text, event)
             })
             .on('mouseout', () => {
                 entityInteractions.mouseOut()
             })
-            .on('click', (event) => entityInteractions.click(event, 'barchart', data[event.target.__data__], 'barchart'))
+            .on('click', (event, d) => entityInteractions.click(event, 'barchart', data[d], 'barchart'))
         const groups = svg.append('g')
             .selectAll('.bar_g')
             .data(data)
@@ -169,14 +169,14 @@ export default function barchart() {
             .style('stroke', '#3182bd')
             .style('stroke-width', 0)
             .style('opacity', 0.3)
-            .on('mouseover', (event) => {
-                const text = barchart.entityDescriptionText(event.target.__data__)
+            .on('mouseover', (event, d) => {
+                const text = barchart.entityDescriptionText(d)
                 entityInteractions.mouseOver(text, event)
             })
             .on('mouseout', () => {
                 entityInteractions.mouseOut()
             })
-            .on('click', (event) => entityInteractions.click(event, 'barchart', event.target.__data__, 'barchart'))
+            .on('click', (event, d) => entityInteractions.click(event, 'barchart', d, 'barchart'))
         groups.append('rect')
             .attr('class', 'bar_entity')
             .attr('x', _x(0))
@@ -186,14 +186,14 @@ export default function barchart() {
             .style('fill', color)
             .style('stroke', '#3182bd')
             .style('stroke-width', 0)
-            .on('mouseover', (event) => {
-                const text = barchart.entityDescriptionText(event.target.__data__)
+            .on('mouseover', (event, d) => {
+                const text = barchart.entityDescriptionText(d)
                 entityInteractions.mouseOver(text, event)
             })
             .on('mouseout', () => {
                 entityInteractions.mouseOut()
             })
-            .on('click', (event) => entityInteractions.click(event, 'barchart', event.target.__data__, 'barchart'))
+            .on('click', (event, d) => entityInteractions.click(event, 'barchart', d, 'barchart'))
         //})
     }
 

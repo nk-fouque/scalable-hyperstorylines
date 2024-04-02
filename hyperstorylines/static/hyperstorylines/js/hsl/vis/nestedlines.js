@@ -141,10 +141,10 @@ function createLinkInsideOpenScene(
         .style('stroke-width', '3px')
         .style('opacity', 0)
         .style('cursor', 'pointer')
-        .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
         .on('mouseout', () => entityInteractions.mouseOut())
-        .on('click', (event) =>
-            entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimInnerLine'),
+        .on('click', (event, d) =>
+            entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
         )
 
     // INSIDE RECTANGLE LAYER 1
@@ -221,10 +221,10 @@ function createLinkOutsideOpenScene(
         .style('stroke-width', '3px')
         .style('opacity', 0)
         .style('cursor', 'pointer')
-        .on('mouseover', (event) => entityInteractions.mouseOver(event.target.__data__.character.name, event))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
         .on('mouseout', () => entityInteractions.mouseOut())
-        .on('click', (event) =>
-            entityInteractions.click(event, 'chart', event.target.__data__.character, 'yDimInnerLine'),
+        .on('click', (event, d) =>
+            entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
         )
 
     var linkGLayer1 = d3
