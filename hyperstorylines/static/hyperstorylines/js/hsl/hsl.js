@@ -224,6 +224,7 @@ export default function hsl() {
                 const nScenes = newScenes.length
                 const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
                 _chart.size(chartDimensions[0], chartDimensions[1])
+                _data.colorAggregation(fdata)
                 const oldNarrative = _data.narrative()
                 const newNarrative = _data.updateNarrative(newScenes, _chart.width, _chart.height, _uiSelectors.getSceneMode())
                 _chart.transitionFilter(_data.visibleEntities())
@@ -371,6 +372,7 @@ export default function hsl() {
             const text = d3.select('#searchInput').node().value
             hsl.resetFilterAndSearch()
             hsl.updateAfterFilterAndSearch()
+            hsl.animatedTransition()
         })
     }
 

@@ -73,8 +73,7 @@ class ScenesGeneratorAbstract:
                     break
             if add_edge:
                 new_edges.append(edge)
-                other_nodes = other_nodes + edge['node_types_ids'][dim_x] + edge['node_types_ids'][dim_y] + \
-                              edge['node_types_ids'][dim_z]
+                other_nodes = other_nodes + edge['nodes_ids']
         nodes_ids_to_consider = filtered_entities + list(set(other_nodes))
 
         for node in data['nodes']:
