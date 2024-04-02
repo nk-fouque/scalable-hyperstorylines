@@ -130,7 +130,7 @@ function createLinkInsideOpenScene(
         .data(extraLinks)
         .enter()
         .append('g')
-        .attr('class', (d) => 'link-substitute link-' + d.character.id)
+        .attr('class', (d) => 'link-substitute link-g-' + d.character.id)
 
     linkGroup
         .append('path')
@@ -157,7 +157,7 @@ function createLinkInsideOpenScene(
         .data(extraLinks)
         .enter()
         .append('g')
-        .attr('class', (d) => 'link-substitute link-' + d.character.id)
+        .attr('class', (d) => 'link-substitute link-g-' + d.character.id)
 
     // MASK
     var mask = linkG
@@ -211,7 +211,7 @@ function createLinkOutsideOpenScene(
         .data(extraLinks)
         .enter()
         .append('g')
-        .attr('class', (d) => 'link-substitute link-' + d.character.id)
+        .attr('class', (d) => 'link-substitute link-g-' + d.character.id)
 
     linkGOutside
         .append('path')

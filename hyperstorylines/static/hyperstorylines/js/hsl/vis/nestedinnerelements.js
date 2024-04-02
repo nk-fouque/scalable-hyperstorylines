@@ -37,7 +37,7 @@ export function addInnerElements(
         })
         .enter()
         .append('g')
-        .attr('class', (d) => 'link-inner link-' + d.character.id)
+        .attr('class', (d) => 'link-inner link-g-' + d.character.id)
         .append('path')
         .attr('class', 'link')
         .attr('d', openStory.link(scene.x, scene.y))
@@ -104,7 +104,7 @@ export function addInnerElements(
         })
         .enter()
         .append('g')
-        .attr('class', (d) => 'link link-' + d.character.id)
+        .attr('class', (d) => 'link link-g-' + d.character.id)
 
     // MASK
     var mask = linkG
