@@ -67,12 +67,12 @@ export default function horizontalScrollbar() {
         d3
             .select('#hsl-legend-x-svg')
             .selectAll('#hsl-legend-x-g')
-            .attr('transform', 'translate(' + -_scaleContainer(x) + ',' + t.y + ')')
+            .attr('transform', 'translate(' + (-_scaleContainer(x)-_left) + ',' + t.y + ')')
         var node = d3.selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
         d3
             .selectAll('#hsl-main')
-            .attr('transform', 'translate(' + -_scaleContainer(x) + ',' + t.y + ')')
+            .attr('transform', 'translate(' + (-_scaleContainer(x)-_left) + ',' + t.y + ')')
         _chart.axes().yAxis().updateScrollDelayed()
         return scrollbar
     }
