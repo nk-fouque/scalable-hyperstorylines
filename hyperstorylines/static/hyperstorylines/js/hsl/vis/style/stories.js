@@ -6,6 +6,7 @@ var _dotColor = '#525252'
 var _sceneRectangleColor = 'grey'
 var _termColor = '#d94801'
 var _glyphColor = '#d9d9d9'
+var _sceneScrollLineColor = '#bdbdbd'
 
 var _default_stroke_width = 3
 var _selected_stroke_width = 5

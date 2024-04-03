@@ -25,9 +25,9 @@ export default function axes() {
         _xAxis.clean()
         _yAxis.clean()
     }
-    axes.draw = function (narrative, chartHeight, entityInteractions, backgroundInteractions) {
+    axes.draw = function (narrative, chartHeight, entityInteractions, backgroundInteractions, geometry) {
         _xAxis.draw(narrative, chartHeight, entityInteractions, backgroundInteractions)
-        _yAxis.draw(narrative, chartHeight, entityInteractions, backgroundInteractions)
+        _yAxis.draw(narrative, chartHeight, entityInteractions, backgroundInteractions, geometry)
         return axes
     }
     axes.update = function (narrative, animationDuration) {
@@ -52,6 +52,10 @@ export default function axes() {
     }
     axes.drawNoData = function (width, height, left, backgroundInteractions) {
         _yAxis.drawNoData(left, height, backgroundInteractions)
+    }
+
+    axes.dataAndSelectors = function (data, uiselectors) {
+        _yAxis.dataAndSelectors(data, uiselectors)
     }
 
     return axes.init()

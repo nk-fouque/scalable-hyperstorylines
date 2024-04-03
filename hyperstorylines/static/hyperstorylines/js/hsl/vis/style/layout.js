@@ -1,4 +1,5 @@
 import * as sceneStyle from "./scenes.js";
+import {labelSize} from "./scenes.js";
 
 export function getChartDimensions(nScenes, mode) {
     var w = 500 + nScenes * 30
@@ -10,10 +11,13 @@ export function getChartDimensions(nScenes, mode) {
     return [w, h]
 }
 
-export function layout(characteristic) {
-    var hslBbox = d3.select('.hsl-container').node().getBoundingClientRect()
-    var style = {
-        yAxisSize: ((hslBbox.width) / 7) * 3,
+export function layout(characteristic, mode) {
+    var style = {}
+    if (mode === 'coordinated-view') {
+        var hslBbox = d3.select('.hsl-container').node().getBoundingClientRect()
+        style['yAxisSize'] = ((hslBbox.width) / sceneStyle.sceneWidth()) * 3
+    } else {
+        style['yAxisSize'] = sceneStyle.labelSize()[0]
     }
     return style[characteristic]
 }

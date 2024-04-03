@@ -17,7 +17,7 @@ import entityInteractions from './interactions/entity.js'
 import backgroundInteractions from './interactions/background.js'
 import scenesInteractions from './interactions/scenes.js'
 import {updateExtraLinks} from './vis/nestedlines.js'
-import {getChartDimensions} from "./vis/style/chart.js";
+import {getChartDimensions} from "./vis/style/layout.js";
 
 
 // TODO: this is horrible
@@ -63,6 +63,7 @@ export default function hsl() {
             .aggregations(_data.aggregations())
             .addHelp()
         _chart.dimensions(_uiSelectors.getAllDimensions())
+        _chart.dataAndSelectors(_data, _uiSelectors)
         _barchart.dimensions(
             _uiSelectors.getAllDimensions(),
             _uiSelectors.getAllSelections(),
@@ -257,6 +258,10 @@ export default function hsl() {
     }
 
     hsl.changeSceneMode = function () {
+        hsl.updateNarrative()
+    }
+
+    hsl.changeViewMode = function () {
         hsl.updateNarrative()
     }
 

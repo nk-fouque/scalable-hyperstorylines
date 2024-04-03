@@ -1,8 +1,10 @@
 .hsl-container {
+    grid-column: 1;
+    grid-row: 1;
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr minmax(15px, 15px);
-    grid-template-rows: minmax(50px, 50px) minmax(100px, 100px) 1fr 1fr 1fr 1fr minmax(15px, 15px);
-    height: calc(97vh);
+    grid-auto-rows: minmax(50px, 50px) minmax(100px, 100px) 1fr 1fr 1fr 1fr minmax(15px, 15px);
+    height: calc(90vh - 10px);
 }
 
 .hsl-legend-x {

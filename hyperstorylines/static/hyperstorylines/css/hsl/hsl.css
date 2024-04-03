@@ -2,13 +2,13 @@
     grid-column: 1;
     grid-row: 1;
     display: grid;
-    grid-template-columns: minmax(195px, 195px) 1fr 1fr 1fr 1fr 1fr minmax(15px, 15px);
+    grid-template-columns: minmax(195px, 195px) 0fr 1fr 1fr 1fr 1fr 1fr minmax(15px, 15px);
     grid-auto-rows: minmax(50px, 50px) minmax(100px, 100px) 1fr 1fr 1fr 1fr minmax(15px, 15px);
-    height: calc(80vh - 10px);
+    height: calc(90vh - 10px);
 }
 
 .hsl-legend-x {
-    grid-column: 2 / 7;
+    grid-column: 2 / -2;
     grid-row: 2;
     overflow: hidden;
 }
@@ -20,31 +20,31 @@
 }
 
 .hsl-barchart {
-    grid-column: 1 / 7;
+    grid-column: 1 / -1;
     grid-row: 1 / 7;
 }
 
 /* MAIN SCENE */
 
 .hsl-scene {
-    grid-column: 2 / 7;
+    grid-column: 2 / -1;
     grid-row: 3 / 7;
     overflow: hidden;
 }
 
 .hsl-vertical-scroll {
-    grid-column: 7;
+    grid-column: 8;
     grid-row: 3 / 7;
 }
 
 .hsl-horizontal-scroll {
-    grid-column: 2 / 7;
+    grid-column: 2 / -1;
     grid-row: 7;
 }
 
 /* SELECTORS */
 .hsl-selectors {
-    grid-column: 1 / 7;
+    grid-column: 1 / 8;
     grid-row: 1;
     display: grid;
     grid-template-columns: repeat(12, 1fr);
@@ -57,12 +57,12 @@
 }
 
 .hsl-xselector {
-    grid-column: 2 / 8;
+    grid-column: 2 / 7;
     grid-row: 1;
 }
 
 .hsl-zselector {
-    grid-column: 8 / -1;
+    grid-column: 7 / -1;
     grid-row: 1;
 }
 

@@ -159,7 +159,7 @@ export default function yAxis() {
     axis.updateScroll = function (narrative, animationDuration = 0, addExtraMarkers = true) {
         var node = d3.selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
-        var scrollLeft = -t.x - layout('yAxisSize') + 5
+        var scrollLeft = -t.x - layout('yAxisSize', 'coordinated-view') + 5
         var scrollTop = t.y
         //console.log('###$$$')
         //console.log(scrollLeft)
@@ -176,7 +176,7 @@ export default function yAxis() {
 
         })
 
-        var yLegendWidth = layout('yAxisSize')
+        var yLegendWidth = layout('yAxisSize', 'coordinated-view')
         const linksScenes = {}
         const transition = d3
             .select('#hsl-legend-y-svg')
@@ -377,7 +377,6 @@ export default function yAxis() {
     }
 
     function drawMap(geometry, entityInteractions) {
-        console.log(geometry)
         var rotation = 0
         var map = geometry
         _projection = d3.geoMercator()
@@ -480,7 +479,7 @@ export default function yAxis() {
                 d.yPositions.forEach((p, i) => {
                     const tmp = {}
                     tmp.character = d.characters[i]
-                    tmp.point = [middlePoint, [layout('yAxisSize') - d.xPositions[i], p]]
+                    tmp.point = [middlePoint, [layout('yAxisSize', 'coordinated-view') - d.xPositions[i], p]]
                     tmp.scene = d.scene
                     newData.push(tmp)
                 })

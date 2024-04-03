@@ -2,7 +2,7 @@ import axes from './axes.js'
 import stories from './stories.js'
 import scrollbars from './scrollbars.js'
 import * as style from './style/stories.js'
-import {getChartDimensions} from "./style/chart.js";
+import {getChartDimensions} from "./style/layout.js";
 
 export default function chart() {
     var chart = {
@@ -19,6 +19,9 @@ export default function chart() {
         _stories = stories()
         _scrollbars = scrollbars().chart(chart)
         return chart
+    }
+    chart.dataAndSelectors = function (data, uiSelectors) {
+        _axes.dataAndSelectors(data, uiSelectors)
     }
     chart.size = function (width, height) {
         chart.width = width
@@ -65,6 +68,8 @@ export default function chart() {
         return chart
     }
     chart.updateSize = function (left) {
+        const height = $('.hsl-scene').height()
+        chart.height = Math.max(chart.height, height)
         d3.select('#hsl-scene-svg')
             .attr('width', chart.width + chart.padding)
             .attr('height', chart.height + chart.padding)
@@ -87,7 +92,8 @@ export default function chart() {
             .select('#hsl-scene-svg')
             .style('background-color', '#f7f7f7')
             .on('click', (event) => backgroundInteractions.click(event))
-        _axes.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
+        _axes.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions, geometry)
+        _scrollbars.updateSize(chart.width + chart.padding, chart.height + chart.padding + 100, chart.left)
         _stories.draw(narrative, entityInteractions, scenesInteractions, geometry)
         return chart
     }
@@ -106,7 +112,7 @@ export default function chart() {
     chart.updateSelected = function (data, selections) {
         _stories.updateSelected(data, selections)
         _axes.updateSelected(data, selections)
-        _scrollbars.updateSelected(data)
+        _scrollbars.updateSelected(data, selections)
         return chart
     }
     chart.updateAfterFilterAndSearch = function (filteredEntities, termsForRelationships) {

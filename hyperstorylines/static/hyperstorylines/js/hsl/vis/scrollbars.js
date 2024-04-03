@@ -114,7 +114,7 @@ export default function scrollbars() {
         }, 1)
 
     }
-    scrollbars.updateSelected = function (data) {
+    scrollbars.updateSelected = function (data, selections) {
         _vertical.clean()
         _horizontal.clean()
         d3
