@@ -10,9 +10,9 @@ urlpatterns = (
         [
             path('', TemplateView.as_view(template_name='geostorylines/index.html'), name='home'),
             path('gsl-base', TemplateView.as_view(template_name='geostorylines/gsl-base.html'), name='home'),
-            path('map-glyphs', TemplateView.as_view(template_name='geostorylines/gsl.html'),
+            path('map-glyphs', TemplateView.as_view(template_name='geostorylines/A-map_glyphs.html'),
                  name='map-glyphs'),
-            path('coordinated-views', TemplateView.as_view(template_name='geostorylines/B-coordinated_views.html'),
+            path('coordinated-views', TemplateView.as_view(template_name='geostorylines/gsl.html'),
                  name='coordinated-views'),
             path('time-glyphs', TemplateView.as_view(template_name='geostorylines/C-time_glyphs.html'),
                  name='time-glyphs'),
