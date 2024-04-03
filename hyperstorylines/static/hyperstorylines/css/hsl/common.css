@@ -75,14 +75,6 @@ div.tooltip {
     grid-auto-rows: minmax(70px, 70px) 1fr;
 }
 
-.vis-container {
-    display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-rows: 1fr;
-    grid-column: 1;
-    grid-row: 2;
-}
-
 .summary-barchart {
     grid-column: 1;
     grid-row: 2;

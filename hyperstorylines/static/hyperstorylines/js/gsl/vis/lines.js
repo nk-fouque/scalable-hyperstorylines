@@ -46,9 +46,9 @@ export default function lines() {
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
             .on('click', (event, d) =>
-                entityInteractions.click(event, d.character, 'yDimLine'),
+                entityInteractions.click(event, 'chart', d.character, 'yDimLine'),
             )
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', (event, d) => entityInteractions.mouseOut())
 
         linkG

@@ -50,7 +50,7 @@ export default function data() {
     data.constructScenes = function (raw_data, mode, geometryDim) {
         const nodes = raw_data.nodes_dict
         const rawScenes = raw_data.scenes
-        if (mode === 'cluster-glyph') {
+        if (geometryDim !== undefined) {
             const firstKey = Object.keys(nodes)[0]
             const cluster = {}
 
@@ -219,14 +219,14 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // GETTERS ORIGINAL DATA
     /////////////////////////////////////////////////////////////////////////////
-    data.getOriginalnode = function (id) {
+    data.getOriginalNode = function (id) {
         if (id in _nodesDict) {
             return _nodesDict[id]
         }
         return undefined
     }
     data.getOriginalEntity = function (id) {
-        return data.getOriginalnode(id)
+        return data.getOriginalNode(id)
     }
 
     data.datasetName = function () {
@@ -258,7 +258,7 @@ export default function data() {
         for (let dim in edge.node_types_ids) {
             entitiesNamesperDim[dim] = []
             edge.node_types_ids[dim].forEach(n => {
-                const node = data.getOriginalnode(n)
+                const node = data.getOriginalNode(n)
                 if (node !== undefined) {
                     entitiesNamesperDim[dim].push(node.name)
                 }

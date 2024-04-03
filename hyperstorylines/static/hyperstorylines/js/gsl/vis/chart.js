@@ -3,6 +3,7 @@ import stories from './stories.js'
 import scrollbars from './scrollbars.js'
 import layout from './style/layout.js'
 import sceneStyle from './style/scenes.js'
+import * as style from "../../hsl/vis/style/stories.js";
 
 export default function chart() {
     var chart = {
@@ -115,6 +116,80 @@ export default function chart() {
         _scrollbars.updateSelected(data, selections)
         return chart
     }
+    chart.updateAfterFilterAndSearch = function (filteredEntities, termsForRelationships) {
+        filteredEntities.forEach(entityId => {
+            var g = d3.selectAll('#intro_' + entityId)
+            if (!g.empty() && g.select('.filteredFrame').empty()) {
+                const entityNode = g.selectAll('text').node()
+                const bbox = entityNode.getBBox()
+                const rect = g
+                    .append('rect')
+                    .attr('x', -bbox.width - 10)
+                    .attr('y', -bbox.height / 2 - 2)
+                    .attr('class', 'filteredFrame')
+                    .attr('width', bbox.width + 4)
+                    .attr('height', bbox.height + 4)
+                    .style('fill', 'none')
+                    .style('stroke-width', 2)
+                    .style('stroke', style.getFilterRectColor(false))
+                if (g.classed('introNested')) {
+                    rect.attr('transform', 'rotate(135), translate(5, 0)')
+                }
+            }
+            g = d3.selectAll('#xaxis_' + entityId)
+            if (!g.empty() && g.select('.filteredFrame').empty()) {
+                const entityNode = g.selectAll('text').node()
+                const bbox = entityNode.getBBox()
+                const rect = g
+                    .append('rect')
+                    .attr('class', 'filteredFrame')
+                    .attr('x', -bbox.width - 7)
+                    .attr('y', -bbox.height / 2 + 5)
+                    .attr('width', bbox.width + 4)
+                    .attr('height', bbox.height + 4)
+                    .style('fill', 'none')
+                    .style('stroke-width', 2)
+                    .style('stroke', style.getFilterRectColor(false))
+
+                rect.attr('transform', 'rotate(135), translate(5, 0)')
+            }
+        })
+        termsForRelationships.forEach(entityId => {
+            var g = d3.selectAll('#intro_' + entityId)
+            if (!g.empty() && g.select('.filteredFrame').empty()) {
+                const entityNode = g.selectAll('text').node()
+                const bbox = entityNode.getBBox()
+                const rect = g
+                    .append('rect')
+                    .attr('x', -bbox.width - 10)
+                    .attr('y', -bbox.height / 2 - 2)
+                    .attr('class', 'filteredFrame')
+                    .attr('width', bbox.width + 4)
+                    .attr('height', bbox.height + 4)
+                    .style('fill', 'none')
+                    .style('stroke-width', 2)
+                    .style('stroke', style.getFilterRectColor(true))
+                if (g.classed('introNested')) {
+                    rect.attr('transform', 'rotate(135), translate(5, 0)')
+                }
+            }
+        })
+        return chart
+    }
+    chart.transitionFilter = function (visibleEntities) {
+        d3.select('#hsl-scene-svg')
+            .attr('width', 2000)
+            .attr('height', 2000)
+        d3.select('#hsl-legend-y-svg')
+            .attr('height', 2000)
+        _stories.transitionFilter(visibleEntities)
+        _axes.transitionFilter(visibleEntities)
+        return chart
+    }
+    chart.updateShift = function (narrative, animationDuration, width, height) {
+        chart.updateSizeShift(narrative, width, height)
+        return chart.update(narrative, animationDuration)
+    }
     chart.drawNoData = function (backgroundInteractions) {
         chart.clean()
         const width = $('.hsl-scene').width()
@@ -145,5 +220,36 @@ export default function chart() {
     chart.resetScrollbars = function () {
         _scrollbars.reset()
     }
+
+    // OPEN SCENES
+    chart.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
+        return _stories.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr)
+    }
+
+    chart.collapseScene = function (scene, animationDuration, narrative, selections) {
+        _stories.collapseScene(scene, animationDuration, narrative, selections)
+    }
+
+    chart.getShiftValuesExpandedScene = function (scene, direction) {
+        return _stories.getShiftValuesExpandedScene(scene, direction)
+    }
+
+    chart.getAllExpandedScenes = function () {
+        return _stories.getAllExpandedScenes()
+    }
+
+    chart.reorderExpandedScenes = function (data, selections) {
+        _stories.reorderExpandedScenes(data, selections)
+    }
+
+    chart.dimensions = function (dimensions) {
+        _stories.dimensions(dimensions)
+    }
+
+    chart.reset = function () {
+        _stories.reset()
+        return chart
+    }
+
     return chart.init()
 }

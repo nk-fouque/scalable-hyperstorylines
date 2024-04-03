@@ -31,7 +31,6 @@ export default function hsl() {
     var _backgroundInteractions
     var _scenesInteractions
     var _barchart
-    var _highlighted_group
 
     //////////////////////////////////////////////////////////////////////////////
     // INITIALIZE
@@ -50,8 +49,6 @@ export default function hsl() {
         const url = getDatasetsAvailableURL()
         loading()
         d3.json(url).then(function (data) {
-            // TODO NOT LOCATION
-            _highlighted_group = data.highlighted_group
             hsl.changeDataset(data.datasets[0])
             ready()
         })

@@ -71,9 +71,15 @@
     grid-row: 1;
 }
 
-
-
 body {
     overflow: scroll;
+}
+
+.vis-container {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-rows: 1fr;
+    grid-column: 1;
+    grid-row: 2;
 }
 

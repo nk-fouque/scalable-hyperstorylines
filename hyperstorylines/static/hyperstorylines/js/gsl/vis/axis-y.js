@@ -70,7 +70,7 @@ export default function yAxis() {
             .append('g')
             .attr('class', 'intro')
             .attr('id', d => 'intro_' + d.character.id)
-            .on('click', (event, d) => entityInteractions.click(event, d.character, 'yDimName', d.character.name))
+            .on('click', (event, d) => entityInteractions.click(event, 'map', d.character, 'yDimName', d.character.name))
             .attr('cursor', 'pointer')
             .style('pointer-events', 'visible')
             .attr('transform', function (d) {
@@ -91,7 +91,7 @@ export default function yAxis() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => d.character.name)
-            .on('mouseover', (event, d) =>entityInteractions.mouseOver(event, d.character.name))
+            .on('mouseover', (event, d) =>entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', (event, d) =>entityInteractions.mouseOut())
 
         // LEFT RECT
@@ -106,7 +106,7 @@ export default function yAxis() {
             .append('g')
             .attr('class', 'intro')
             .attr('id', d => 'intro_' + d.character.id)
-            .on('click', (event, d) =>entityInteractions.click(event, d.character, 'yDimName', d.character.name))
+            .on('click', (event, d) =>entityInteractions.click(event, 'map', d.character, 'yDimName', d.character.name))
             .attr('cursor', 'pointer')
             .style('pointer-events', 'visible')
             .attr('transform', function (d) {
@@ -127,7 +127,7 @@ export default function yAxis() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => nameCutter(d.character.name, 15))
-            .on('mouseover', (event, d) =>entityInteractions.mouseOver(event, d.character.name))
+            .on('mouseover', (event, d) =>entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', (event, d) =>entityInteractions.mouseOut())
         drawMap(map, entityInteractions, rotation)
         return axis
@@ -405,10 +405,10 @@ export default function yAxis() {
             // COMMENT NEXT LINE FOR PAPER CONF
             .style('stroke-dasharray', 2)
             .style('fill', '#d9d9d9')
-            .on('mouseover', (event, d) =>entityInteractions.mouseOver(event, d.properties.name))
+            .on('mouseover', (event, d) =>entityInteractions.mouseOver(d.properties.name, event))
             .on('mouseout', (event, d) =>entityInteractions.mouseOut())
             .on('click', function (event, d) {
-                entityInteractions.click(event, d.properties.node, 'yDimName', d.properties.name)
+                entityInteractions.click(event, 'map', d.properties.node, 'yDimName', d.properties.name)
                 d3.select(this).raise()
             })
         d3
@@ -498,9 +498,9 @@ export default function yAxis() {
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
             .on('click', (event, d) =>
-                _entityInteractions.click(event, d.character, 'yDimLine'),
+                _entityInteractions.click(event, 'map', d.character, 'yDimLine'),
             )
-            .on('mouseover', (event, d) => _entityInteractions.mouseOver(event, d.character.name))
+            .on('mouseover', (event, d) => _entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', (event, d) => _entityInteractions.mouseOut())
 
         // TO THE LOCATIONS
@@ -546,9 +546,9 @@ export default function yAxis() {
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
             .on('click', (event, d) =>
-                _entityInteractions.click(event, d.character, 'yDimLine'),
+                _entityInteractions.click(event, 'map', d.character, 'yDimLine'),
             )
-            .on('mouseover', (event, d) => _entityInteractions.mouseOver(event, d.character.name))
+            .on('mouseover', (event, d) => _entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', (event, d) => _entityInteractions.mouseOut())
         locs
             .append('circle')
@@ -623,7 +623,7 @@ export default function yAxis() {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 return style.getSceneRectStrokeWidth(isSelected)
             })
-            .on('mouseover', (event, d) =>_entityInteractions.mouseOver(event, d.name))
+            .on('mouseover', (event, d) =>_entityInteractions.mouseOver(d.name, event))
             .on('mouseout', (event, d) =>_entityInteractions.mouseOut())
 
         linksScenes.forEach(linkE => {
