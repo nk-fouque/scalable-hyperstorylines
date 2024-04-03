@@ -1,6 +1,6 @@
-import * as style from './style/stories.js'
-import {getTranslateCoordinates, narrativeLink, cleanName, nameCutter} from '../hsl-utils.js'
-import layout from './style/layout.js'
+import * as style from '../../hsl/vis/style/stories.js'
+import {getTranslateCoordinates, narrativeLink, cleanName, nameCutter} from '../../hsl/hsl-utils.js'
+import {layout} from '../../hsl/vis/style/layout.js'
 
 export default function yAxis() {
     var axis = {}
@@ -14,7 +14,7 @@ export default function yAxis() {
     // TODO: This is a bit ugly
     var _entityInteractions
     var _data
-    _uiSelectors
+    var _updateDelay = Date.now()
     axis.init = function () {
         return axis
     }
@@ -148,6 +148,13 @@ export default function yAxis() {
         }
 
         return promises
+    }
+    // TODO THIS IS A HOTFIX FOR PERFORMANCE ISSUES
+    axis.updateScrollDelayed = function (narrative, animationDuration) {
+        if (Date.now() - _updateDelay > 100) {
+            _updateDelay = Date.now()
+            axis.updateScroll(narrative, animationDuration)
+        }
     }
     axis.updateScroll = function (narrative, animationDuration = 0, addExtraMarkers = true) {
         var node = d3.selectAll('#hsl-main').node()
@@ -369,7 +376,10 @@ export default function yAxis() {
         return mixIntroX
     }
 
-    function drawMap(map, entityInteractions, rotation) {
+    function drawMap(geometry, entityInteractions) {
+        console.log(geometry)
+        var rotation = 0
+        var map = geometry
         _projection = d3.geoMercator()
             .rotate([0, 0, rotation])
             // PAPER CONF

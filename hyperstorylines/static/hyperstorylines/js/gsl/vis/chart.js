@@ -1,8 +1,8 @@
 import axes from './axes.js'
 import stories from './stories.js'
-import scrollbars from './scrollbars.js'
-import layout from './style/layout.js'
-import sceneStyle from './style/scenes.js'
+import scrollbars from '../../hsl/vis/scrollbars.js'
+import {layout} from '../../hsl/vis/style/layout.js'
+import * as sceneStyle from '../../hsl/vis/style/scenes.js'
 import * as style from "../../hsl/vis/style/stories.js";
 
 export default function chart() {
@@ -89,7 +89,7 @@ export default function chart() {
         chart.clean()
         d3
             .select('#hsl-main')
-            .attr('transform', 'translate(' + (-sceneStyle('labelSize')[0]) + ',25)')
+            .attr('transform', 'translate(' + (-sceneStyle.labelSize()[0]) + ',25)')
         d3
             .select('#hsl-scene-svg')
             .style('background-color', '#f7f7f7')

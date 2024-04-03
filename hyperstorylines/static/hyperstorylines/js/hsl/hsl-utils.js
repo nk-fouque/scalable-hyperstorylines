@@ -167,6 +167,24 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
     return url
 }
 
+export function narrativeLink(d) {
+    var curvature = 0.5;
+    var x0, x1, y0, y1, cx0, cy0, cx1, cy1, ci;
+    x0 = d[0][0]
+    y0 = d[0][1]
+    x1 = d[1][0]
+    y1 = d[1][1]
+    ci = d3.interpolateNumber(x0, x1);
+    cx0 = ci(curvature);
+    cy0 = y0;
+    cx1 = ci(1 - curvature);
+    cy1 = y1;
+    return "M" + x0 + "," + y0 +
+        "C" + cx0 + "," + cy0 +
+        " " + cx1 + "," + cy1 +
+        " " + x1 + "," + y1;
+}
+
 export function getBarchartDataURL(datasetName, dim) {
     var url = '/hyperstorylines/get_barchart_data/?name=' + datasetName
     url += '&dim=' + dim

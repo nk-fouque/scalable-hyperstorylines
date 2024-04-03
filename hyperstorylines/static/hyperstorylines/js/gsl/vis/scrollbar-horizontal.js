@@ -1,6 +1,6 @@
-import {getTranslateCoordinates} from '../hsl-utils.js'
-import layout from './style/layout.js'
-import logInteraction from '../interactions/log.js'
+import {getTranslateCoordinates} from '../../hsl/hsl-utils.js'
+import {layout} from '../../hsl/vis/style/layout.js'
+import logInteraction from '../../hsl/interactions/log.js'
 
 export default function horizontalScrollbar() {
     var scrollbar = {}

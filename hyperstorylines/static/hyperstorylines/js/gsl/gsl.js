@@ -15,7 +15,7 @@ import entityInteractions from '../hsl/interactions/entity.js'
 import backgroundInteractions from '../hsl/interactions/background.js'
 import scenesInteractions from '../hsl/interactions/scenes.js'
 import barchart from "../hsl/vis/barchart.js";
-import {getChartDimensions} from "../hsl/vis/style/chart.js";
+import {getChartDimensions} from "../hsl/vis/style/layout.js";
 
 export default function hsl() {
     var _data

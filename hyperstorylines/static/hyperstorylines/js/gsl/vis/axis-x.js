@@ -1,5 +1,5 @@
-import * as style from './style/stories.js'
-import sceneStyle from './style/scenes.js'
+import * as style from '../../hsl/vis/style/stories.js'
+import * as sceneStyle from '../../hsl/vis//style/scenes.js'
 
 
 export default function xAxis() {
@@ -33,7 +33,7 @@ export default function xAxis() {
     ) {
         d3.selectAll('#hsl-legend-x-svg')
             .select('#hsl-legend-x-g')
-            .attr('transform', 'translate(' + (-sceneStyle('labelSize')[0]) + ',90)')
+            .attr('transform', 'translate(' + (-sceneStyle.labelSize()[0]) + ',90)')
         computeValues(narrative)
         drawLines(backgroundInteractions, chartHeight)
         drawLabels(entityInteractions)

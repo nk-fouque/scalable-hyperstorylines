@@ -1,5 +1,5 @@
-import {getTranslateCoordinates} from '../hsl-utils.js'
-import logInteraction from '../interactions/log.js'
+import {getTranslateCoordinates} from '../../hsl/hsl-utils.js'
+import logInteraction from '../../hsl/interactions/log.js'
 
 export default function verticalScrollbar() {
     var scrollbar = {}
