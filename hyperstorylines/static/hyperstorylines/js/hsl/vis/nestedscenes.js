@@ -31,6 +31,7 @@ export default function nestedScenes() {
         const openWidth = getOpenWidth(nestedScenesData, isXDimAggr)
         const openGMargin = 5
         createNestedContainer(scene, nestedScenesData, openWidth, openGMargin)
+        injectCharacterPositions(scene, nestedScenesData)
         const openStory = d3
             .narrative()
             .init()
@@ -90,6 +91,15 @@ export default function nestedScenes() {
         outsideOutliers.forEach(d => {
             d3.selectAll('#intro_' + d.character.id)
                 .remove()
+        })
+    }
+
+    function injectCharacterPositions(outerScene, nestedScenes) {
+        nestedScenes.forEach((scene) => {
+            scene.characters.forEach((character) => {
+                var charInOuterScene = outerScene.appearances.filter(d => d.character.id === character.id)[0]
+                character.forcedPos = charInOuterScene.y
+            })
         })
     }
 

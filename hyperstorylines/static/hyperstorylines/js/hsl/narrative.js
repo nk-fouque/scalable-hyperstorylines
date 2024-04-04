@@ -685,6 +685,13 @@ d3.narrative = function () {
         // Create a map of scenes to characters (i.e. appearances).
         appearances = [];
         scenes.forEach(function (scene) {
+            scene.characters.sort((a, b) => {
+                if (a.forcedPos && b.forcedPos) {
+                    return a.forcedPos - b.forcedPos
+                } else {
+                    return 0
+                }
+            })
             scene.characters.forEach(function (character) {
                 // TO FIX!
                 if (character === undefined)
@@ -709,6 +716,7 @@ d3.narrative = function () {
                 scene.bounds = getSceneBounds;
                 character.appearances = [];
             });
+            console.log(JSON.parse(JSON.stringify(scene)))
 
             // note forces scene positions.
             scene._x = scene.x || false;
