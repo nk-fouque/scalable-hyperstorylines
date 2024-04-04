@@ -9,7 +9,7 @@ export default function yAxis() {
     var _data
     var _uiSelectors
     var _centroids = {}
-    var _mapSize
+    var _geometrySize
     // TODO: This is a bit ugly
     var _entityInteractions
     var _updateDelay = Date.now()
@@ -31,7 +31,7 @@ export default function yAxis() {
             .attr('transform', 'translate(0, 25)')
         svg
             .append('g')
-            .attr('id', 'hsl-legend-y-map')
+            .attr('id', 'hsl-legend-y-geometry')
         d3
             .selectAll('#hsl-main')
             .append('g')
@@ -135,9 +135,9 @@ export default function yAxis() {
             .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', () => entityInteractions.mouseOut())
         if (_uiSelectors.getViewMode() === 'coordinated-view') {
-            drawMap(geometry, entityInteractions)
+            drawGeometry(geometry, entityInteractions)
         } else {
-            removeMap()
+            removeGeometry()
         }
         return axis
     }
@@ -178,17 +178,20 @@ export default function yAxis() {
             const scenes = d3.select('#hsl-main').select('#hsl-scenes-1').selectAll('.scene, .open-scene')
             var min = 40000000000
             scenes.each(s => {
-                const dif = s.x - scrollLeft
+                var size = 0
+                if (s.isOpen) {
+                    size += s.openSize.width
+                }
+                const dif = s.x + size - scrollLeft
                 if (dif > _closerSceneDistance && dif < min) {
                     min = dif
                     closerScene = s
                 }
             })
-
         }
         const linksScenes = {}
         const transition = d3
-            .select('#hsl-legend-y-svg')
+            .selectAll('#hsl-legend-y-svg')
             .selectAll('.intro')
             .transition()
             .duration(animationDuration)
@@ -244,32 +247,42 @@ export default function yAxis() {
                     path = undefined
                 }
                 if (yPos === undefined) {
-                    path = undefined
                     yPos = y
+                    path = undefined
                 }
 
                 if (viewMode === 'coordinated-view' && path !== undefined) {
-                    const scene = path.__data__.target.scene
-
-                    if (scene !== undefined && scene.id === closerScene.id && scene.locations.length > 0) {
-                        const isSelectionActive = _data.isSelectionActive()
-                        const selections = _uiSelectors.getAllSelections()
-                        var flag = true
-                        if (isSelectionActive && !_data.isSceneSelected(closerScene, selections)) flag = false
-                        if (flag) {
-                            if (!(scene.id in linksScenes)) {
-                                linksScenes[scene.id] = {}
-                                linksScenes[scene.id]['scene'] = scene
-                                linksScenes[scene.id]['yPositions'] = []
-                                linksScenes[scene.id]['xPositions'] = []
-                                linksScenes[scene.id]['characters'] = []
+                    var scene = path.__data__.target.scene
+                    if (closerScene.isOpen) {
+                         if (closerScene.id === path.__data__.sceneId) {
+                             scene = closerScene
+                         }
+                    }
+                    if (path.__data__.parentScene) {
+                        scene = path.__data__.parentScene
+                    }
+                    if (scene !== undefined) {
+                        var sameId = scene.id === closerScene.id
+                        if (sameId && scene.locations.length > 0) {
+                            const isSelectionActive = _data.isSelectionActive()
+                            const selections = _uiSelectors.getAllSelections()
+                            var flag = true
+                            if (isSelectionActive && !_data.isSceneSelected(closerScene, selections)) flag = false
+                            if (flag) {
+                                if (!(scene.id in linksScenes)) {
+                                    linksScenes[scene.id] = {}
+                                    linksScenes[scene.id]['scene'] = scene
+                                    linksScenes[scene.id]['yPositions'] = []
+                                    linksScenes[scene.id]['xPositions'] = []
+                                    linksScenes[scene.id]['characters'] = []
+                                }
+                                linksScenes[scene.id]['yPositions'].push(yPos + scrollTop)
+                                var l = d3.select('.hsl-legend-y').select("#intro_" + path.__data__.character.id).select('text').node().getBoundingClientRect().width + 25
+                                linksScenes[scene.id]['xPositions'].push(l)
+                                linksScenes[scene.id]['characters'].push(path.__data__.character)
                             }
-                            linksScenes[scene.id]['yPositions'].push(yPos + scrollTop)
-                            var l = d3.select('.hsl-legend-y').select("#intro_" + path.__data__.character.id).select('text').node().getBoundingClientRect().width + 25
-                            console.log(l)
-                            linksScenes[scene.id]['xPositions'].push(l)
-                            linksScenes[scene.id]['characters'].push(path.__data__.character)
                         }
+
                     }
                 }
                 d.yDiff = d.y - yPos
@@ -318,7 +331,7 @@ export default function yAxis() {
             })
         if (_uiSelectors.getViewMode() === 'coordinated-view') {
             d3
-                .selectAll('.map-path')
+                .selectAll('.geometry-path')
                 .style('stroke', (d) => {
                     if (d.properties.highlighted) return 'red'
                     const isSelected = data.isEntitySelected(d.properties.node, selections)
@@ -402,7 +415,7 @@ export default function yAxis() {
         return mixIntroX
     }
 
-    function drawMap(geometry, entityInteractions) {
+    function drawGeometry(geometry, entityInteractions) {
         console.log(geometry)
         //TODO UGLY HACK
         // DON'T KNOW WHY I NEED THIS EMPTY COLUMN
@@ -419,7 +432,7 @@ export default function yAxis() {
         const labelSize = 80
         const startCorner = bboxW < bboxH ? [setMargin, autoMargin] : [autoMargin, setMargin]
         const endCorner = bboxW < bboxH ? [bboxW - setMargin - labelSize, bboxH - autoMargin] : [bboxW - autoMargin - labelSize, bboxH - setMargin]
-        _mapSize = endCorner[0]
+        _geometrySize = endCorner[0]
 
         var map = geometry.z.content
         var rotation = geometry.z.rotation
@@ -441,15 +454,15 @@ export default function yAxis() {
 
         const mapLayout = d3
             .select('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-map')
+            .selectAll('#hsl-legend-y-geometry')
             .append('g')
             .attr('class', 'map-features')
-            .selectAll('.map-path')
+            .selectAll('.geometry-path')
             .data(() => map.features.filter(f => f.properties.hierarchical_level == 'child'))
             .enter()
             .append('path')
-            .attr('class', 'map-path')
-            .attr('id', d => 'map-path-' + cleanName(d.properties.name, ' ', '-'))
+            .attr('class', 'geometry-path')
+            .attr('id', d => 'geometry-path-' + cleanName(d.properties.name, ' ', '-'))
             .attr('d', path)
             .style('stroke', '#d9d9d9')
             .style('stroke-width', '1px')
@@ -464,14 +477,14 @@ export default function yAxis() {
             })
         d3
             .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-map')
+            .selectAll('#hsl-legend-y-geometry')
             .append('g')
             .attr('class', 'map-features-parent')
-            .selectAll('.map-path-parent')
+            .selectAll('.geometry-path-parent')
             .data(() => map.features.filter(f => f.properties.hierarchical_level == 'parent'))
             .enter()
             .append('path')
-            .attr('class', 'map-path-parent')
+            .attr('class', 'geometry-path-parent')
             .attr('d', path)
             .style('stroke', d => d.properties.color)
             .style('stroke', '#000')
@@ -482,13 +495,13 @@ export default function yAxis() {
             .style('pointer-events', 'none')
     }
 
-    function removeMap() {
+    function removeGeometry() {
         //TODO VERY UGLY HACK
         d3.select('.hsl-container').style('grid-template-columns', 'minmax(195px,195px) 0fr 1fr 1fr 1fr 1fr 1fr minmax(15px, 15px)')
         d3.select('.hsl-legend-y').style('grid-column', '1')
         d3
             .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-map')
+            .selectAll('#hsl-legend-y-geometry')
             .selectAll('*')
             .remove()
     }
@@ -498,20 +511,20 @@ export default function yAxis() {
         const isSelectionActive = _data.isSelectionActive()
         d3
             .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-map')
+            .selectAll('#hsl-legend-y-geometry')
             .selectAll('.scene-circle')
             .remove()
         d3
             .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-map')
+            .selectAll('#hsl-legend-y-geometry')
             .selectAll('.link-scene-map')
             .remove()
         d3
-            .selectAll('.map-path')
+            .selectAll('.geometry-path')
             .style('fill', '#d9d9d9')
         const locs = d3
             .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-map')
+            .selectAll('#hsl-legend-y-geometry')
             .selectAll('.appearance')
             .data(linksScenes)
             .enter()
@@ -520,14 +533,13 @@ export default function yAxis() {
         locs
             .selectAll('.link-scenes')
             .data(d => {
-                console.log(d)
                 const newData = []
                 var min = 100000
                 d.yPositions.forEach(p => {
                     min = Math.min(min, p)
                 })
                 const mean = min
-                const middlePoint = [_mapSize, mean]
+                const middlePoint = [_geometrySize, mean]
                 d.yPositions.forEach((p, i) => {
                     const tmp = {}
                     tmp.character = d.characters[i]
@@ -574,7 +586,7 @@ export default function yAxis() {
                     min = Math.min(min, p)
                 })
                 const mean = min
-                const middlePoint = [_mapSize, mean]
+                const middlePoint = [_geometrySize, mean]
                 d.scene.locations.forEach(l => {
                     const tmp = {}
                     tmp.character = l
@@ -615,7 +627,7 @@ export default function yAxis() {
             .append('circle')
             .attr('class', 'scene-circle')
             .attr('r', 5)
-            .attr('cx', d => _mapSize - 2)
+            .attr('cx', d => _geometrySize - 2)
             .attr('cy', d => {
                 var min = 100000
                 d.yPositions.forEach(p => {
@@ -690,7 +702,7 @@ export default function yAxis() {
         linksScenes.forEach(linkE => {
             linkE.scene.locations.forEach(l => {
                 d3
-                    .select('#map-path-' + cleanName(l.name, ' ', '-'))
+                    .select('#geometry-path-' + cleanName(l.name, ' ', '-'))
                     .style('fill', '#d94801')
             })
         })
