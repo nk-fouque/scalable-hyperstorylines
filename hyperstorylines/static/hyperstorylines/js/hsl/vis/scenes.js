@@ -173,7 +173,7 @@ export default function scenes() {
             .style('fill', (d) => {
                 const hasColor = data.isEntityColored(d.properties.node)
                 const isSelected = data.isEntitySelected(d.properties.node, selections)
-                return style.getGlyphColor(isSelected, hasColor)
+                return style.getGlyphColor(false, isSelected, hasColor)
             })
         d3.selectAll('.scene')
             .selectAll('.mini-viz')
@@ -193,7 +193,8 @@ export default function scenes() {
                         .selectAll('path#' + cleanName(l.name))
                         .style('fill', (p) => {
                             const hasColor = data.isEntityColored(p.properties.node)
-                            return style.getGlyphColor(true, hasColor)
+                            const isSelected = data.isEntitySelected(p.properties.node, selections)
+                            return style.getGlyphColor(true, isSelected, hasColor)
                         })
                         .style('stroke', '#252525')
                     l.isInScene = true

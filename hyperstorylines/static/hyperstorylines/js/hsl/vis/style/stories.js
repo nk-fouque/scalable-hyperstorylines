@@ -54,18 +54,26 @@ export function termColor() {
     return _termColor
 }
 
-export function getGlyphColor(isIncluded, hasColor) {
+export function getGlyphColor(isIncluded, isSelected, hasColor) {
     if (hasColor) {
-        if (isIncluded) {
+        if (isIncluded || isSelected) {
             return selectedColor(hasColor)
         } else {
             return hasColor
         }
     } else {
-        if (isIncluded) {
-            return termColor()
+        if (isSelected) {
+            if (isIncluded) {
+                return termColor()
+            } else {
+                return selectedColor()
+            }
         } else {
-            return glyphColor()
+            if (isIncluded) {
+                return termColor()
+            } else {
+                return glyphColor()
+            }
         }
     }
 }
