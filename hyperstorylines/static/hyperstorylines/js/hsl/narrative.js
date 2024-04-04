@@ -716,7 +716,6 @@ d3.narrative = function () {
                 scene.bounds = getSceneBounds;
                 character.appearances = [];
             });
-            console.log(JSON.parse(JSON.stringify(scene)))
 
             // note forces scene positions.
             scene._x = scene.x || false;
