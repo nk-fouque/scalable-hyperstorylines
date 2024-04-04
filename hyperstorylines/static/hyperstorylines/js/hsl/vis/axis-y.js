@@ -9,11 +9,9 @@ export default function yAxis() {
     var _data
     var _uiSelectors
     var _centroids = {}
-    var _mapSize = parseInt(window.screen.width * 0.33)
-    var _closerSceneDistance = parseInt(window.screen.width * 0.41) // This could be better, probably
+    var _mapSize
     // TODO: This is a bit ugly
     var _entityInteractions
-    var _data
     var _updateDelay = Date.now()
     axis.init = function () {
         _width = 200
@@ -176,6 +174,7 @@ export default function yAxis() {
         var scrollTop = t.y
         var closerScene
         if (viewMode === 'coordinated-view') {
+            var _closerSceneDistance = parseInt(window.innerWidth * 0.41) // This could be better, probably
             const scenes = d3.select('#hsl-main').select('#hsl-scenes-1').selectAll('.scene, .open-scene')
             var min = 40000000000
             scenes.each(s => {
@@ -405,34 +404,40 @@ export default function yAxis() {
 
     function drawMap(geometry, entityInteractions) {
         console.log(geometry)
-        var map = geometry.z.content
-        var rotation = geometry.z.rotation
-        _projection = d3.geoMercator()
-            .rotate([0, 0, rotation])
-            // PAPER CONF
-            //.fitExtent([[200, 0], [_mapSize+200, _mapSize-200]], map);
-            .fitExtent([[10, 100], [_mapSize + 10, _mapSize + 100]], map);
-        const path = d3.geoPath().projection(_projection)
-        map.features.forEach(f => {
-            if (f.properties.hierarchical_level == 'parent') return
-            const c = path.centroid(f)
-            _centroids[f.properties.name] = c
-            if (f.properties.name == "United States")
-                _centroids[f.properties.name] = _projection([-101.68, 41.08])
-            if (f.properties.name == "Argentina")
-                _centroids[f.properties.name] = _projection([-65.62, -36.25])
-            if (f.properties.name == "Canada")
-                _centroids[f.properties.name] = _projection([-102.66, 59.37])
-        })
-
         //TODO UGLY HACK
         // DON'T KNOW WHY I NEED THIS EMPTY COLUMN
         d3.select('.hsl-container').style('grid-template-columns', '3fr 0fr 1fr 1fr 1fr 1fr minmax(15px, 15px)')
         d3.select('.hsl-legend-y').style('grid-column', '1/3')
         d3.select('#hsl-legend-y-g')
             .attr('transform', 'translate(-13, 25)')
-        const bbox = $('.hsl-legend-y').width()
-        d3.select('#hsl-legend-y-svg').attr('width', bbox)
+        const bboxW = $('.hsl-legend-y').width()
+        const bboxH = $('.hsl-legend-y').height()
+        d3.select('#hsl-legend-y-svg').attr('width', bboxW)
+
+        const autoMargin = Math.abs(bboxH - bboxW) / 2
+        const setMargin = layout('yAxisMargin', 'coordinated-view')
+        const labelSize = 80
+        const startCorner = bboxW < bboxH ? [setMargin, autoMargin] : [autoMargin, setMargin]
+        const endCorner = bboxW < bboxH ? [bboxW - setMargin - labelSize, bboxH - autoMargin] : [bboxW - autoMargin - labelSize, bboxH - setMargin]
+        _mapSize = endCorner[0]
+
+        var map = geometry.z.content
+        var rotation = geometry.z.rotation
+        _projection = d3.geoMercator()
+            .rotate([0, 0, rotation])
+            .fitExtent([startCorner, endCorner], map);
+        const path = d3.geoPath().projection(_projection)
+        map.features.forEach(f => {
+            if (f.properties.hierarchical_level === 'parent') return
+            const c = path.centroid(f)
+            _centroids[f.properties.name] = c
+            // if (f.properties.name === "United States")
+            //     _centroids[f.properties.name] = _projection([-101.68, 41.08])
+            // if (f.properties.name === "Argentina")
+            //     _centroids[f.properties.name] = _projection([-65.62, -36.25])
+            // if (f.properties.name === "Canada")
+            //     _centroids[f.properties.name] = _projection([-102.66, 59.37])
+        })
 
         const mapLayout = d3
             .select('.hsl-legend-y')
@@ -522,7 +527,7 @@ export default function yAxis() {
                     min = Math.min(min, p)
                 })
                 const mean = min
-                const middlePoint = [_mapSize + 50 - 2, mean]
+                const middlePoint = [_mapSize, mean]
                 d.yPositions.forEach((p, i) => {
                     const tmp = {}
                     tmp.character = d.characters[i]
@@ -569,7 +574,7 @@ export default function yAxis() {
                     min = Math.min(min, p)
                 })
                 const mean = min
-                const middlePoint = [_mapSize + 50 + 2, mean]
+                const middlePoint = [_mapSize, mean]
                 d.scene.locations.forEach(l => {
                     const tmp = {}
                     tmp.character = l
@@ -610,7 +615,7 @@ export default function yAxis() {
             .append('circle')
             .attr('class', 'scene-circle')
             .attr('r', 5)
-            .attr('cx', d => _mapSize + 50)
+            .attr('cx', d => _mapSize - 2)
             .attr('cy', d => {
                 var min = 100000
                 d.yPositions.forEach(p => {

@@ -16,8 +16,10 @@ export function layout(characteristic, mode) {
     if (mode === 'coordinated-view') {
         var hslBbox = d3.select('.hsl-container').node().getBoundingClientRect()
         style['yAxisSize'] = ((hslBbox.width) / sceneStyle.sceneWidth()) * 3
+        style['yAxisMargin'] = 30
     } else {
         style['yAxisSize'] = sceneStyle.labelSize()[0]
+        style['yAxisMargin'] = 0
     }
     return style[characteristic]
 }
