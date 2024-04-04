@@ -253,36 +253,39 @@ export default function yAxis() {
 
                 if (viewMode === 'coordinated-view' && path !== undefined) {
                     var scene = path.__data__.target.scene
-                    if (closerScene.isOpen) {
-                         if (closerScene.id === path.__data__.sceneId) {
-                             scene = closerScene
-                         }
-                    }
                     if (path.__data__.parentScene) {
                         scene = path.__data__.parentScene
                     }
-                    if (scene !== undefined) {
-                        var sameId = scene.id === closerScene.id
-                        if (sameId && scene.locations.length > 0) {
-                            const isSelectionActive = _data.isSelectionActive()
-                            const selections = _uiSelectors.getAllSelections()
-                            var flag = true
-                            if (isSelectionActive && !_data.isSceneSelected(closerScene, selections)) flag = false
-                            if (flag) {
-                                if (!(scene.id in linksScenes)) {
-                                    linksScenes[scene.id] = {}
-                                    linksScenes[scene.id]['scene'] = scene
-                                    linksScenes[scene.id]['yPositions'] = []
-                                    linksScenes[scene.id]['xPositions'] = []
-                                    linksScenes[scene.id]['characters'] = []
-                                }
-                                linksScenes[scene.id]['yPositions'].push(yPos + scrollTop)
-                                var l = d3.select('.hsl-legend-y').select("#intro_" + path.__data__.character.id).select('text').node().getBoundingClientRect().width + 25
-                                linksScenes[scene.id]['xPositions'].push(l)
-                                linksScenes[scene.id]['characters'].push(path.__data__.character)
-                            }
+                    if (closerScene.isOpen) {
+                        if (closerScene.id === path.__data__.sceneId) {
+                            scene = closerScene
                         }
-
+                    }
+                    var sceneId
+                    if (scene !== undefined) {
+                        sceneId = scene.id
+                    } else if (path.__data__.targetId) {
+                        sceneId = path.__data__.targetId
+                    }
+                    //TODO doesn't work for links open outside
+                    if (sceneId === closerScene.id && scene.locations.length > 0) {
+                        const isSelectionActive = _data.isSelectionActive()
+                        const selections = _uiSelectors.getAllSelections()
+                        var flag = true
+                        if (isSelectionActive && !_data.isSceneSelected(closerScene, selections)) flag = false
+                        if (flag) {
+                            if (!(sceneId in linksScenes)) {
+                                linksScenes[sceneId] = {}
+                                linksScenes[sceneId]['scene'] = scene
+                                linksScenes[sceneId]['yPositions'] = []
+                                linksScenes[sceneId]['xPositions'] = []
+                                linksScenes[sceneId]['characters'] = []
+                            }
+                            linksScenes[sceneId]['yPositions'].push(yPos + scrollTop)
+                            var l = d3.select('.hsl-legend-y').select("#intro_" + path.__data__.character.id).select('text').node().getBoundingClientRect().width + 25
+                            linksScenes[sceneId]['xPositions'].push(l)
+                            linksScenes[sceneId]['characters'].push(path.__data__.character)
+                        }
                     }
                 }
                 d.yDiff = d.y - yPos
