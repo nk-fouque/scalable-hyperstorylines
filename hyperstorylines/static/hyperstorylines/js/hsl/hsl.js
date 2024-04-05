@@ -18,6 +18,7 @@ import backgroundInteractions from './interactions/background.js'
 import scenesInteractions from './interactions/scenes.js'
 import {updateExtraLinks} from './vis/nestedlines.js'
 import {getChartDimensions} from "./vis/style/layout.js";
+import sidebar from "./ui/sidebar.js";
 
 
 // TODO: this is horrible
@@ -31,6 +32,7 @@ export default function hsl() {
     var _backgroundInteractions
     var _scenesInteractions
     var _barchart
+    var _sidebar
 
     //////////////////////////////////////////////////////////////////////////////
     // INITIALIZE
@@ -38,10 +40,12 @@ export default function hsl() {
     var hsl = {}
     hsl.init = function () {
         // SETUP INTERNAL VARIABLES
+        _sidebar = sidebar().hsl(hsl)
         _barchart = barchart().hsl(hsl)
         _backgroundInteractions = backgroundInteractions().hsl(hsl)
         _entityInteractions = entityInteractions().hsl(hsl)
         _scenesInteractions = scenesInteractions().hsl(hsl)
+        hsl.addSidebarListener()
         hsl.addSearchByTermListeners()
         hsl.addColorListener()
         _chart = chart()
@@ -102,6 +106,13 @@ export default function hsl() {
         main.append('div').attr('class', 'hsl-horizontal-scroll')
         _chart.createContainers()
         d3.select('#hsl-main').select('#hsl-legend-y-g').raise()
+    }
+
+    hsl.addSidebarListener = function () {
+        d3.selectAll('.sidebar-btn')
+            .on('click', function () {
+                _sidebar.toggle()
+            })
     }
 
     //////////////////////////////////////////////////////////////////////////////

@@ -12,7 +12,6 @@
 
 <script type="module">
     import hsl from "{% static 'hyperstorylines/js/hsl/hsl.js'%}";
-
     var sl = hsl()
     sl.init()
 </script>
@@ -24,7 +23,7 @@
     <div class="hsl-nav">
         <div id="mySidebar" class="sidebar">
             <div class="summary-barchart">
-                <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
+                <a class="sidebar-btn closebtn">×</a>
                 <div class="btn-group entityselector">
                     <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
                             aria-haspopup="true"
@@ -40,7 +39,7 @@
     <div class="menu-container" id="main-container">
         <div class="toolbar">
             <div class="sidebar-panel" id="sidebar-panel">
-                <button class="openbtn" onclick="openNav()">☰ Overview</button>
+                <button class="sidebar-btn openbtn">☰ Overview</button>
             </div>
             <div class="searchByTerm-panel" id="searchByTerm-panel">
                 <input id="searchInput" name="filter" type="text" placeholder="">
@@ -63,32 +62,6 @@
 </div>
 <div class="hsl-legend-color" id="hsl-legend-color"></div>
 <div class="hsl-article" id="hsl-article"></div>
-<script>
-    function openNav() {
-        if (document.getElementById("mySidebar").style.width == '250px') {
-            closeNav()
-        } else {
-            document.getElementById("mySidebar").style.width = "250px";
-            document.getElementById("main-container").style.marginLeft = "250px";
-            document.getElementById("hsl-article").style.marginLeft = "250px";
-            document.getElementById("sidebar-panel").style.visibility = "hidden";
-            document.getElementById("searchByTerm-panel").style.marginLeft = "-120px"
-            var w = Number(document.getElementById("svgHorizontalScrollbar").getAttribute("width")) - 250
-            document.getElementById("svgHorizontalScrollbar").setAttribute("width", w)
-        }
-    }
-
-    function closeNav() {
-        document.getElementById("mySidebar").style.width = "0";
-        document.getElementById("main-container").style.marginLeft = "0";
-        document.getElementById("hsl-article").style.marginLeft = "0";
-        document.getElementById("sidebar-panel").style.visibility = "visible";
-        document.getElementById("searchByTerm-panel").style.marginLeft = "0px"
-        var w = Number(document.getElementById("svgHorizontalScrollbar").getAttribute("width")) + 250
-        document.getElementById("svgHorizontalScrollbar").setAttribute("width", w)
-
-    }
-</script>
 <script src="{% static 'hyperstorylines/js/libraries/d3-context-menu.js'%}"></script>
 <link rel="stylesheet" href="{% static 'hyperstorylines/css/d3-context-menu.css' %}">
 </body>
