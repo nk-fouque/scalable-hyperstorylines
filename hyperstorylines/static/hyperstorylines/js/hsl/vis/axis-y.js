@@ -174,7 +174,7 @@ export default function yAxis() {
         var scrollTop = t.y
         var closerScene
         if (viewMode === 'coordinated-view') {
-            var _closerSceneDistance = parseInt(window.innerWidth * 0.41) // This could be better, probably
+            var _closerSceneDistance = 0
             const scenes = d3.select('#hsl-main').select('#hsl-scenes-1').selectAll('.scene, .open-scene')
             var min = 40000000000
             scenes.each(s => {
@@ -182,7 +182,7 @@ export default function yAxis() {
                 if (s.isOpen) {
                     size += s.openSize.width
                 }
-                const dif = s.x + size - scrollLeft
+                const dif = s.x + size + t.x + 20
                 if (dif > _closerSceneDistance && dif < min) {
                     min = dif
                     closerScene = s
