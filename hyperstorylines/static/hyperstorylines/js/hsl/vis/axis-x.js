@@ -8,6 +8,7 @@ export default function xAxis() {
         _height = 100
         return axis
     }
+
     axis.createContainers = function () {
         d3.select('.hsl-legend-x')
             .append('svg')
@@ -17,12 +18,14 @@ export default function xAxis() {
         d3.select('#hsl-main').append('g').attr('id', 'hsl-legend-x-g')
         return axis
     }
+
     axis.updateSize = function (chartWidth, left) {
         d3.selectAll('#hsl-legend-x-svg')
             .attr('width', chartWidth + 17)
             .attr('height', _height)
         return axis
     }
+
     axis.draw = function (
         narrative,
         chartHeight,
@@ -37,10 +40,12 @@ export default function xAxis() {
         drawLabels(entityInteractions)
         return axis
     }
+
     axis.clean = function () {
         d3.selectAll('#hsl-legend-x-g').selectAll('*').remove()
         return axis
     }
+
     axis.update = function (narrative, animationDuration) {
         computeValues(narrative)
         const promises = []
@@ -50,6 +55,7 @@ export default function xAxis() {
         promises.push(p_la)
         return promises
     }
+
     axis.updateSelected = function (data, selections) {
         const isSelectionActive = data.isSelectionActive()
         d3.select('#hsl-legend-x-svg')
@@ -77,6 +83,7 @@ export default function xAxis() {
                 )
             })
     }
+
     axis.transitionFilter = function (visibleEntities) {
         const selection = d3
             .selectAll('#hsl-main')

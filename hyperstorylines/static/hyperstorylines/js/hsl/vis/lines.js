@@ -15,6 +15,7 @@ export default function lines() {
             .append('g')
             .attr('id', 'hsl-lines-open-outside-' + level)
     }
+
     lines.createContainersOpenScenes = function (level) {
         d3.select('#hsl-main')
             .append('g')
@@ -254,6 +255,7 @@ export default function lines() {
             })
         toRaise.raise()
     }
+
     lines.transitionFilter = function () {
         d3.selectAll('.link').style('opacity', 0)
     }

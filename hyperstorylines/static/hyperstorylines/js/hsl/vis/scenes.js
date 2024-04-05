@@ -10,6 +10,7 @@ export default function scenes() {
             .append('g')
             .attr('id', 'hsl-scenes-' + level)
     }
+
     scenes.createContainersOpenScenes = function (level) {
         d3.select('#hsl-main')
             .append('g')
@@ -85,6 +86,7 @@ export default function scenes() {
 
         return promises
     }
+
     scenes.updateSelected = function (data, selections) {
         // TODO: THE UPDATE OF THE OPEN SCENES SHOULD BE SOMEWHERE ELSE
         // TODO: KNOWING WHEN IF THERE ARE LEVELS TO IGNORE SHOULD NOT BE HERE
@@ -362,6 +364,7 @@ export default function scenes() {
             })
         return scenes
     }
+
     scenes.transitionFilter = function (visibleEntities) {
         // SCENES
         var selection = d3.selectAll('.scene').filter(function (d) {

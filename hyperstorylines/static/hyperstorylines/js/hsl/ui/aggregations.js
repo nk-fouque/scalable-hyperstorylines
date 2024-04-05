@@ -197,6 +197,7 @@ export default function aggregations() {
     aggregations.active = function (axis) {
         return _active[axis]
     }
+
     aggregations.activeAll = function () {
         return _active
     }

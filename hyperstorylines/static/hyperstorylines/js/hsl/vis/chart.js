@@ -20,9 +20,11 @@ export default function chart() {
         _scrollbars = scrollbars().chart(chart)
         return chart
     }
+
     chart.dataAndSelectors = function (data, uiSelectors) {
         _axes.dataAndSelectors(data, uiSelectors)
     }
+
     chart.size = function (width, height) {
         chart.width = width
         chart.height = height
@@ -31,6 +33,7 @@ export default function chart() {
             .horizontalDomain(chart.width + chart.padding)
         return chart
     }
+
     chart.createContainers = function () {
         d3.select('.hsl-scene')
             .append('svg')
@@ -52,6 +55,7 @@ export default function chart() {
             .call(_scrollbars.drag)
         return chart
     }
+
     chart.updateSizeNarrative = function (narrative) {
         const scenes = narrative.scenes()
         const nScenes = scenes.length
@@ -61,12 +65,14 @@ export default function chart() {
         chart.updateSize(chart.left)
         return chart
     }
+
     chart.updateSizeShift = function (narrative, width, height) {
         chart.width += width
         chart.height += height
         chart.updateSize(chart.left)
         return chart
     }
+
     chart.updateSize = function (left) {
         const height = $('.hsl-scene').height()
         chart.height = Math.max(chart.height, height)
@@ -77,12 +83,15 @@ export default function chart() {
         _scrollbars.updateSize(chart.width + chart.padding, chart.height + chart.padding + 100, left)
         return chart
     }
+
     chart.stories = function () {
         return _stories
     }
+
     chart.axes = function () {
         return _axes
     }
+
     chart.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
         chart.clean()
         d3
@@ -97,11 +106,13 @@ export default function chart() {
         _stories.draw(narrative, entityInteractions, scenesInteractions, geometry)
         return chart
     }
+
     chart.update = function (narrative, animationDuration) {
         const promises_stories = _stories.update(narrative, animationDuration)
         const promises_axes = _axes.update(narrative, animationDuration)
         return promises_stories.concat(promises_axes)
     }
+
     chart.clean = function () {
         _stories.clean()
         _axes.clean()
@@ -109,12 +120,14 @@ export default function chart() {
         d3.select('#hsl-main').selectAll('.no-data').remove()
         return chart
     }
+
     chart.updateSelected = function (data, selections) {
         _stories.updateSelected(data, selections)
         _axes.updateSelected(data, selections)
         _scrollbars.updateSelected(data, selections)
         return chart
     }
+
     chart.updateAfterFilterAndSearch = function (filteredEntities, termsForRelationships) {
         filteredEntities.forEach(entityId => {
             var g = d3.selectAll('#intro_' + entityId)
@@ -175,6 +188,7 @@ export default function chart() {
         })
         return chart
     }
+
     chart.transitionFilter = function (visibleEntities) {
         d3.select('#hsl-scene-svg')
             .attr('width', 2000)
@@ -185,10 +199,12 @@ export default function chart() {
         _axes.transitionFilter(visibleEntities)
         return chart
     }
+
     chart.updateShift = function (narrative, animationDuration, width, height) {
         chart.updateSizeShift(narrative, width, height)
         return chart.update(narrative, animationDuration)
     }
+
     chart.drawNoData = function (backgroundInteractions) {
         chart.clean()
         const width = $('.hsl-scene').width()
@@ -216,6 +232,7 @@ export default function chart() {
             .style('font-size', '20px')
 
     }
+
     chart.resetScrollbars = function () {
         _scrollbars.reset()
     }

@@ -17,10 +17,12 @@ export default function verticalScrollbar() {
         _domain = value
         return scrollbar
     }
+
     scrollbar.chart = function (chart) {
         _chart = chart
         return scrollbar
     }
+
     scrollbar.createContainers = function () {
         var w = $('.hsl-vertical-scroll').width()
         var h = $('.hsl-vertical-scroll').height()
@@ -56,6 +58,7 @@ export default function verticalScrollbar() {
                 })
             )
     }
+
     scrollbar.move = function (y) {
         y = Math.max(-(_size / 4), y)
         y = Math.min(_range - (_size / 4), y)
@@ -74,6 +77,7 @@ export default function verticalScrollbar() {
         // scrollbar.updateScroll()
         return scrollbar
     }
+
     scrollbar.moveDelta = function (delta) {
         const y = d3.selectAll('#svgVerticalScrollbar')
             .selectAll('.slider')
@@ -81,6 +85,7 @@ export default function verticalScrollbar() {
         scrollbar.move(Number(y) + delta)
         return scrollbar
     }
+
     scrollbar.updateSize = function () {
         _range = $('.hsl-vertical-scroll').height()
         _width = $('.hsl-vertical-scroll').width()
@@ -112,6 +117,7 @@ export default function verticalScrollbar() {
         }*/
         return scrollbar
     }
+
     scrollbar.addLine = function (y, color) {
         const newLine = {}
         newLine.y = y
@@ -130,6 +136,7 @@ export default function verticalScrollbar() {
             .style('stroke-width', 2)
         return scrollbar
     }
+
     scrollbar.addOpenSceneRect = function (y, height, color) {
         const newRect = {}
         newRect.y = y
@@ -177,11 +184,13 @@ export default function verticalScrollbar() {
         scrollbar.cleanSVG()
         return scrollbar
     }
+
     scrollbar.cleanSVG = function () {
         d3.selectAll('.vScrollLine').remove()
         d3.selectAll('.vScrollRect').remove()
         return scrollbar
     }
+
     scrollbar.reDrawSelected = function () {
         scrollbar.cleanSVG()
         _lines.forEach(l => {
@@ -195,6 +204,7 @@ export default function verticalScrollbar() {
         })
         return scrollbar
     }
+
     scrollbar.reset = function () {
         d3.select('#svgVerticalScrollbar').select('.slider').attr('y', 0)
         _delta = 0

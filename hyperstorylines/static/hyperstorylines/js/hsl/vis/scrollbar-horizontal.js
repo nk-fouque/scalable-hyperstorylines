@@ -18,10 +18,12 @@ export default function horizontalScrollbar() {
         _domain = value
         return scrollbar
     }
+
     scrollbar.chart = function (chart) {
         _chart = chart
         return scrollbar
     }
+
     scrollbar.createContainers = function () {
         d3
             .select('.hsl-horizontal-scroll')
@@ -58,6 +60,7 @@ export default function horizontalScrollbar() {
             )
         return scrollbar
     }
+
     scrollbar.move = function (x) {
         x = Math.max(-(_size / 4), x)
         x = Math.min(_range - (_size / 4), x)
@@ -76,12 +79,14 @@ export default function horizontalScrollbar() {
         _chart.axes().yAxis().updateScrollDelayed()
         return scrollbar
     }
+
     scrollbar.moveDelta = function (delta) {
         const x = d3.selectAll('#svgHorizontalScrollbar')
             .selectAll('.slider')
         scrollbar.move(Number(x) + delta)
         return scrollbar
     }
+
     scrollbar.updateSize = function () {
         _range = $('.hsl-horizontal-scroll').width()
         _height = $('.hsl-horizontal-scroll').height()
@@ -113,6 +118,7 @@ export default function horizontalScrollbar() {
             .attr('width', _size)
         return scrollbar
     }
+
     scrollbar.addLine = function (x, color) {
         const newLine = {}
         newLine.x = x
@@ -131,6 +137,7 @@ export default function horizontalScrollbar() {
             .style('stroke-width', 2)
         return scrollbar
     }
+
     scrollbar.addOpenSceneRect = function (x, width, color) {
         const newRect = {}
         newRect.x = x
@@ -149,6 +156,7 @@ export default function horizontalScrollbar() {
             .style('fill', color)
         return scrollbar
     }
+
     scrollbar.addFilterRect = function (x, color) {
         const newRect = {}
         newRect.x = x
@@ -172,17 +180,20 @@ export default function horizontalScrollbar() {
             .style('stroke-width', 1)
         return scrollbar
     }
+
     scrollbar.clean = function () {
         _lines = []
         _openSceneRects = []
         _filterRects = []
         scrollbar.cleanSVG()
     }
+
     scrollbar.cleanSVG = function () {
         d3.selectAll('.hScrollLine').remove()
         d3.selectAll('.hScrollRect').remove()
         return scrollbar
     }
+
     scrollbar.reDrawSelected = function () {
         scrollbar.cleanSVG()
         _lines.forEach(l => {
@@ -196,6 +207,7 @@ export default function horizontalScrollbar() {
         })
         return scrollbar
     }
+
     scrollbar.reset = function () {
         d3.select('#svgHorizontalScrollbar').select('.slider').attr('x', 0)
         _delta = 0

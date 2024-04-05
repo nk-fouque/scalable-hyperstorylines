@@ -71,6 +71,7 @@ export async function addExtraLinks(
             extraLinks.push(nextExtraLink)
         }
     }
+
     createLinkInsideOpenScene(scene, extraLinks, openStory, entityInteractions)
     createLinkOutsideOpenScene(scene, extraLinks, openStory, entityInteractions)
 }

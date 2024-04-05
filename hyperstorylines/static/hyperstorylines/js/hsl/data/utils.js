@@ -38,6 +38,7 @@ export function addExtraDates() {
             maxDate = monthDate
         }
     }
+
     minDate = new Date(minDate)
     maxDate = new Date(maxDate)
     const allDates = []
@@ -52,12 +53,14 @@ export function addExtraDates() {
         allDates.push(cdString)
         currentDate = new Date(currentDate.setMonth(currentDate.getMonth() + 1));
     }
+
     allDates.sort()
     // Create entities fakeNodes
     const allDims = []
     for (let dim in _dimensions) {
         allDims.push(dim)
     }
+
     const typesEntities = []
     allDims.forEach(dim => {
         if (dim !== 'time') {

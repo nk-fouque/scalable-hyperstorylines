@@ -658,6 +658,7 @@ export default function hsl() {
         const dims = _uiSelectors.getActiveDimensions()
         addArticles(_data, scene, dims.y)
     }
+
     hsl.removeArticles = function (scene) {
         removeArticles(scene)
     }

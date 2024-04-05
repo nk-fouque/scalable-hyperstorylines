@@ -29,6 +29,7 @@ export default function coordinatedView() {
     view.getViewMode = function () {
         return _uiSelectors.getViewMode()
     }
+
     view.active = function () {
         return view.getViewMode() === 'coordinated-view'
     }

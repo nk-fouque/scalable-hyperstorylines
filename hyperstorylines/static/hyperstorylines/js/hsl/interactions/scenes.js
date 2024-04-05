@@ -8,6 +8,7 @@ export default function scenesInteractions() {
         _hsl = hsl
         return interaction
     }
+
     interaction.click = function (event, scene, sceneMode) {
         event.stopPropagation();
         scene.isOpen = !scene.isOpen

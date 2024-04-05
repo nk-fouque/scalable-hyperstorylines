@@ -14,9 +14,11 @@ export default function yAxis() {
         _coordinatedView = coordinatedView()
         return axis
     }
+
     axis.dataAndSelectors = function (data, uiselectors) {
         _coordinatedView.init(data, uiselectors)
     }
+
     axis.createContainers = function () {
         const svg = d3.select('.hsl-legend-y')
             .append('svg')
@@ -32,6 +34,7 @@ export default function yAxis() {
         _coordinatedView.createContainers()
         return axis
     }
+
     axis.updateSize = function (chartHeight, width) {
         const bbox = $('.hsl-legend-y').width()
         d3.select('#hsl-legend-y-svg')
@@ -39,9 +42,11 @@ export default function yAxis() {
             .attr('height', chartHeight)
         return axis
     }
+
     axis.clean = function () {
         d3.selectAll('#hsl-legend-y-g').selectAll('*').remove()
     }
+
     axis.draw = function (narrative, height, entityInteractions, backgroundInteractions, geometry) {
         _entityInteractions = entityInteractions
         d3
@@ -130,9 +135,11 @@ export default function yAxis() {
         _coordinatedView.draw(narrative, height, entityInteractions, backgroundInteractions, geometry)
         return axis
     }
+
     axis.drawNoData = function (width, height, backgroundInteractions) {
 
     }
+
     axis.update = function (narrative, animationDuration) {
         const transition = d3.selectAll('#hsl-legend-y-g')
             .selectAll('.intro')
@@ -155,6 +162,7 @@ export default function yAxis() {
             axis.updateScroll(narrative, animationDuration)
         }
     }
+
     axis.updateScroll = function (narrative, animationDuration = 0) {
         const viewMode = _coordinatedView.getViewMode()
         var node = d3.selectAll('#hsl-main').node()
@@ -235,6 +243,7 @@ export default function yAxis() {
             return undefined
         }
     }
+
     axis.updateSelected = function (data, selections) {
         const isSelectionActive = data.isSelectionActive()
         d3

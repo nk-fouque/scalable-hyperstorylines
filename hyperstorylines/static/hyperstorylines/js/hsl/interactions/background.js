@@ -8,6 +8,7 @@ export default function backgroundInteractions() {
         _hsl = hsl
         return interaction
     }
+
     interaction.click = function (event) {
         event.stopPropagation();
         if (interaction.clickedOnce) {

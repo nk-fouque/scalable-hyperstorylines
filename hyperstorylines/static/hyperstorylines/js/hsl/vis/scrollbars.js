@@ -81,23 +81,28 @@ export default function scrollbars() {
         _vertical.domain(value)
         return scrollbars
     }
+
     scrollbars.horizontalDomain = function (value) {
         _horizontal.domain(value)
         return scrollbars
     }
+
     scrollbars.verticalRange = function (value) {
         _vertical.range(value)
         return scrollbars
     }
+
     scrollbars.horizontalRange = function (value) {
         _horizontal.range(value)
         return scrollbars
     }
+
     scrollbars.createContainers = function () {
         _vertical.createContainers()
         _horizontal.createContainers()
         return scrollbars
     }
+
     scrollbars.updateSize = function (domainWidth, domainHeight, left) {
         _horizontal
             .domain(domainWidth)
@@ -107,6 +112,7 @@ export default function scrollbars() {
             .updateSize()
         return scrollbars
     }
+
     scrollbars.updateRange = function () {
         setTimeout(() => {
             _vertical.updateSize().reDrawSelected()
@@ -114,6 +120,7 @@ export default function scrollbars() {
         }, 1)
 
     }
+
     scrollbars.updateSelected = function (data, selections) {
         _vertical.clean()
         _horizontal.clean()
@@ -184,6 +191,7 @@ export default function scrollbars() {
 
             })
     }
+
     scrollbars.reset = function () {
         _horizontal.reset()
         _vertical.reset()

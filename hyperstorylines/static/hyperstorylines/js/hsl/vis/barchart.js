@@ -252,6 +252,7 @@ export default function barchart() {
         })
         return barchart
     }
+
     barchart.entityDescriptionText = function (entity) {
         const visibleEdges = entity.related_edges.length
         const originalEdges = entity.original_edges_ids.length

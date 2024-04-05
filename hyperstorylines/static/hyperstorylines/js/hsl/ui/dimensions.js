@@ -176,6 +176,7 @@ export default function dimensions() {
     dimensions.active = function (axis) {
         return _active[axis]
     }
+
     dimensions.activeAll = function () {
         return _active
     }

@@ -67,6 +67,7 @@ export default function nestedScenes() {
         updateOuterElement(scene, animationDuration, nestedScenesData, entityInteractions)
         addExtraLinks(scene, nestedScenesData, openStory, entityInteractions, narrative)
     }
+
     nestedScenes.fold = function (
         scene,
         animationDuration,

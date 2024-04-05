@@ -24,6 +24,7 @@ export default function filterManager() {
         _searchedTermsForEntities = []
         _filterActive = false
     }
+
     filter.updateFilterActive = function () {
         _filterActive = !(_filteredEntities.length === 0 && _searchedTermsForRelationships.length === 0 && _searchedTermsForEntities.length === 0);
     }

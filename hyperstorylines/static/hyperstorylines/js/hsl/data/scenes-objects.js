@@ -14,6 +14,7 @@ export function createScenes(data, selections, sceneEdges, sceneNodes, validEdge
         var aNodeRelated = aNode.related_nodes[yDim]
         relatedNodesY = relatedNodesY.concat(aNodeRelated)
     }
+
     var scenes = []
     for (let index in sceneEdges) {
         const anEdgeId = sceneEdges[index]
