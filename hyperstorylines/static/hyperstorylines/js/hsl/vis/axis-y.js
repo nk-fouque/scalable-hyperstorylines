@@ -170,8 +170,6 @@ export default function yAxis() {
         var node = d3.selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
         var yLegendWidth = layout('yAxisSize', viewMode)
-        var scrollLeft = -t.x - yLegendWidth
-        var scrollTop = t.y
         var closerScene
         if (viewMode === 'coordinated-view') {
             var _closerSceneDistance = 0
@@ -200,8 +198,8 @@ export default function yAxis() {
                 var xPos
                 var yPos
                 var x = Math.round(d.x)
-                if (x - scrollLeft >= yLegendWidth) {
-                    xPos = d.x - scrollLeft
+                if (x + t.x >= 0) {
+                    xPos = d.x + t.x + yLegendWidth
                 } else {
                     xPos = yLegendWidth
                 }
@@ -217,12 +215,12 @@ export default function yAxis() {
                 charPaths.forEach(function (p) {
                     var bbox = p.getBBox()
                     maxYPath = Math.max(maxYPath, bbox.x + bbox.width)
-                    var startPoint = scrollLeft + yLegendWidth
+                    var startPoint = -t.x
                     if (startPoint <= (bbox.x + bbox.width) && startPoint >= bbox.x) {
                         var beginning = 0
                         var end = p.getTotalLength() //TODO PERFORMANCE CHOKEPOINT
                         var target = 0
-                        var pos = p.getPointAtLength(target) //TODO PERFORMANCE CHOKEPOINT
+                        var pos
                         while (true) {
                             target = Math.floor((beginning + end) / 2)
                             pos = p.getPointAtLength(target) //TODO PERFORMANCE CHOKEPOINT
@@ -242,7 +240,7 @@ export default function yAxis() {
                     }
                 })
                 // When the introduction dissapears because there no more scenes for it
-                if (maxYPath < scrollLeft + yLegendWidth) {
+                if (maxYPath < -t.x) {
                     xPos = -2000
                     path = undefined
                 }
@@ -269,11 +267,8 @@ export default function yAxis() {
                     }
                     //TODO doesn't work for links open outside
                     if (sceneId === closerScene.id && scene.locations.length > 0) {
-                        const isSelectionActive = _data.isSelectionActive()
                         const selections = _uiSelectors.getAllSelections()
-                        var flag = true
-                        if (isSelectionActive && !_data.isSceneSelected(closerScene, selections)) flag = false
-                        if (flag) {
+                        if (!_data.isSelectionActive() || _data.isSceneSelected(closerScene, selections))  {
                             if (!(sceneId in linksScenes)) {
                                 linksScenes[sceneId] = {}
                                 linksScenes[sceneId]['scene'] = scene
@@ -281,7 +276,7 @@ export default function yAxis() {
                                 linksScenes[sceneId]['xPositions'] = []
                                 linksScenes[sceneId]['characters'] = []
                             }
-                            linksScenes[sceneId]['yPositions'].push(yPos + scrollTop)
+                            linksScenes[sceneId]['yPositions'].push(yPos + t.y)
                             var l = d3.select('.hsl-legend-y').select("#intro_" + path.__data__.character.id).select('text').node().getBoundingClientRect().width + 25
                             linksScenes[sceneId]['xPositions'].push(l)
                             linksScenes[sceneId]['characters'].push(path.__data__.character)
