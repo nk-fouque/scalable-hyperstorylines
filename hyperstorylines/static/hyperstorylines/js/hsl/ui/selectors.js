@@ -83,6 +83,10 @@ export default function uiSelectors() {
         return _geometries.getGeometryDimension('z')
     }
 
+    uiSelectors.getViewGeometry = function () {
+        return _geometries.getGeometryDimension('z')
+    }
+
     uiSelectors.projectDimensionsGeometry = function (data) {
         return _geometries.projectDimensionsGeometry(data)
     }

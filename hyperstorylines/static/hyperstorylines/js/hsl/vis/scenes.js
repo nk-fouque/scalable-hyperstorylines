@@ -281,7 +281,7 @@ export default function scenes() {
         d3
             .selectAll('.scene')
             //.selectAll('.mini-viz')
-            .selectAll('.scene-no-locations')
+            .selectAll('.scene-no-cluster')
             .style('stroke', '#f0f0f0')
         // INNER SCENES RECTANGLES
         d3.selectAll('.open-scene')

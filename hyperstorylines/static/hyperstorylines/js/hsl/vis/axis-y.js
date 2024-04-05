@@ -167,6 +167,7 @@ export default function yAxis() {
     }
     axis.updateScroll = function (narrative, animationDuration = 0) {
         const viewMode = _uiSelectors.getViewMode()
+        const geometryDim = _uiSelectors.getViewGeometry()
         var node = d3.selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
         var yLegendWidth = layout('yAxisSize', viewMode)
@@ -266,7 +267,7 @@ export default function yAxis() {
                         sceneId = path.__data__.targetId
                     }
                     //TODO doesn't work for links open outside
-                    if (sceneId === closerScene.id && scene.locations.length > 0) {
+                    if (sceneId === closerScene.id && scene[geometryDim.name].length > 0) {
                         const selections = _uiSelectors.getAllSelections()
                         if (!_data.isSelectionActive() || _data.isSceneSelected(closerScene, selections))  {
                             if (!(sceneId in linksScenes)) {
@@ -292,7 +293,7 @@ export default function yAxis() {
             var linkScenesValues = Object.keys(linksScenes).map(function (key) {
                 return linksScenes[key];
             });
-            addLocationsMarkers(linkScenesValues)
+            addGeometryMarkers(linkScenesValues)
         }
         if (!transition.empty()) {
             return transition.end()
@@ -374,7 +375,7 @@ export default function yAxis() {
                 })
 
             d3
-                .selectAll('.link-scene-map')
+                .selectAll('.link-scene-geometry')
                 .style('opacity', (d) => {
                     const isSelected = _data.isSceneSelected(d.scene, selections)
                     const isRelatedSelected = _data.isSceneRelatedSelected(d.scene)
@@ -415,6 +416,7 @@ export default function yAxis() {
 
     function drawGeometry(geometry, entityInteractions) {
         console.log(geometry)
+        const viewGeometry = geometry.z
         //TODO UGLY HACK
         // DON'T KNOW WHY I NEED THIS EMPTY COLUMN
         d3.select('.hsl-container').style('grid-template-columns', '3fr 0fr 1fr 1fr 1fr 1fr minmax(15px, 15px)')
@@ -432,36 +434,38 @@ export default function yAxis() {
         const endCorner = bboxW < bboxH ? [bboxW - setMargin - labelSize, bboxH - autoMargin] : [bboxW - autoMargin - labelSize, bboxH - setMargin]
         _geometrySize = endCorner[0]
 
-        var map = geometry.z.content
-        var rotation = geometry.z.rotation
-        _projection = d3.geoMercator()
-            .rotate([0, 0, rotation])
-            .fitExtent([startCorner, endCorner], map);
-        const path = d3.geoPath().projection(_projection)
-        map.features.forEach(f => {
-            if (f.properties.hierarchical_level === 'parent') return
-            const c = path.centroid(f)
-            _centroids[f.properties.name] = c
-            // if (f.properties.name === "United States")
-            //     _centroids[f.properties.name] = _projection([-101.68, 41.08])
-            // if (f.properties.name === "Argentina")
-            //     _centroids[f.properties.name] = _projection([-65.62, -36.25])
-            // if (f.properties.name === "Canada")
-            //     _centroids[f.properties.name] = _projection([-102.66, 59.37])
-        })
+        var groupLower, groupHigher, svgPath
+        if (viewGeometry.type === 'geojson') {
+            var projection = d3.geoMercator()
+                .rotate([0, 0, viewGeometry.rotation])
+                .fitExtent([startCorner, endCorner], viewGeometry.content);
+            svgPath = d3.geoPath().projection(projection)
+            groupLower = viewGeometry.content.features.filter(f => f.properties.hierarchical_level === 'child')
+            groupLower.forEach(f => _centroids[f.properties.name] = svgPath.centroid(f))
+            groupHigher = viewGeometry.content.features.filter(f => f.properties.hierarchical_level === 'parent')
+        } else {
+            groupLower = viewGeometry.content.features.filter(f => f.properties.hierarchical_level === 'child')
+            groupLower.forEach(f => _centroids[f.properties.name] = svgPath.centroid(f))
+            groupHigher = viewGeometry.content.features.filter(f => f.properties.hierarchical_level === 'parent')
+            svgPath = function (path) {
+                return path
+            }
 
-        const mapLayout = d3
+        }
+
+
+        const geometryLayout = d3
             .select('.hsl-legend-y')
             .selectAll('#hsl-legend-y-geometry')
             .append('g')
-            .attr('class', 'map-features')
+            .attr('class', 'geometry-features')
             .selectAll('.geometry-path')
-            .data(() => map.features.filter(f => f.properties.hierarchical_level == 'child'))
+            .data(() => groupLower)
             .enter()
             .append('path')
             .attr('class', 'geometry-path')
             .attr('id', d => 'geometry-path-' + cleanName(d.properties.name, ' ', '-'))
-            .attr('d', path)
+            .attr('d', svgPath)
             .style('stroke', '#d9d9d9')
             .style('stroke-width', '1px')
             // COMMENT NEXT LINE FOR PAPER CONF
@@ -470,20 +474,20 @@ export default function yAxis() {
             .on('mouseover', (event, d) => entityInteractions.mouseOver(d.properties.name, event))
             .on('mouseout', (event, d) => entityInteractions.mouseOut())
             .on('click', function (event, d) {
-                entityInteractions.click(event, 'map', d.properties.node, 'yDimName', d.properties.name)
+                entityInteractions.click(event, 'view', d.properties.node, 'yDimName', d.properties.name)
                 d3.select(this).raise()
             })
         d3
             .selectAll('.hsl-legend-y')
             .selectAll('#hsl-legend-y-geometry')
             .append('g')
-            .attr('class', 'map-features-parent')
+            .attr('class', 'geometry-features-parent')
             .selectAll('.geometry-path-parent')
-            .data(() => map.features.filter(f => f.properties.hierarchical_level == 'parent'))
+            .data(() => groupHigher)
             .enter()
             .append('path')
             .attr('class', 'geometry-path-parent')
-            .attr('d', path)
+            .attr('d', svgPath)
             .style('stroke', d => d.properties.color)
             .style('stroke', '#000')
             .style('stroke-width', '2px')
@@ -504,7 +508,8 @@ export default function yAxis() {
             .remove()
     }
 
-    function addLocationsMarkers(linksScenes) {
+    function addGeometryMarkers(linksScenes) {
+        const geometryDim = _uiSelectors.getViewGeometry()
         const selections = _uiSelectors.getAllSelections()
         const isSelectionActive = _data.isSelectionActive()
         d3
@@ -515,12 +520,12 @@ export default function yAxis() {
         d3
             .selectAll('.hsl-legend-y')
             .selectAll('#hsl-legend-y-geometry')
-            .selectAll('.link-scene-map')
+            .selectAll('.link-scene-geometry')
             .remove()
         d3
             .selectAll('.geometry-path')
             .style('fill', '#d9d9d9')
-        const locs = d3
+        const clusters = d3
             .selectAll('.hsl-legend-y')
             .selectAll('#hsl-legend-y-geometry')
             .selectAll('.appearance')
@@ -528,7 +533,7 @@ export default function yAxis() {
             .enter()
 
         // TO THE INTROS
-        locs
+        clusters
             .selectAll('.link-scenes')
             .data(d => {
                 const newData = []
@@ -549,7 +554,7 @@ export default function yAxis() {
             })
             .enter()
             .append('path')
-            .attr('class', 'link-scene-map')
+            .attr('class', 'link-scene-geometry')
             .attr('d', d => narrativeLink(d.point))
             .style('fill', 'none')
             .style('opacity', (d) => {
@@ -569,14 +574,14 @@ export default function yAxis() {
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
             .on('click', (event, d) =>
-                _entityInteractions.click(event, 'map', d.character, 'yDimLine'),
+                _entityInteractions.click(event, 'view', d.character, 'yDimLine'),
             )
             .on('mouseover', (event, d) => _entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', (event, d) => _entityInteractions.mouseOut())
 
-        // TO THE LOCATIONS
-        locs
-            .selectAll('.link-map')
+        // TO THE VIEW
+        clusters
+            .selectAll('.link-geometry')
             .data(d => {
                 const newData = []
                 var min = 100000
@@ -585,7 +590,7 @@ export default function yAxis() {
                 })
                 const mean = min
                 const middlePoint = [_geometrySize, mean]
-                d.scene.locations.forEach(l => {
+                d.scene[geometryDim.name].forEach(l => {
                     const tmp = {}
                     tmp.character = l
                     const coords = _centroids[l.name]
@@ -597,7 +602,7 @@ export default function yAxis() {
             })
             .enter()
             .append('path')
-            .attr('class', 'link-scene-map')
+            .attr('class', 'link-scene-geometry')
             .attr('d', d => narrativeLink(d.point))
             .style('fill', 'none')
             .style('opacity', (d) => {
@@ -617,11 +622,11 @@ export default function yAxis() {
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
             .on('click', (event, d) =>
-                _entityInteractions.click(event, 'map', d.character, 'yDimLine'),
+                _entityInteractions.click(event, 'view', d.character, 'yDimLine'),
             )
             .on('mouseover', (event, d) => _entityInteractions.mouseOver(d.character.name, event))
             .on('mouseout', (event, d) => _entityInteractions.mouseOut())
-        locs
+        clusters
             .append('circle')
             .attr('class', 'scene-circle')
             .attr('r', 5)
@@ -655,11 +660,11 @@ export default function yAxis() {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 return style.getSceneRectStrokeWidth(isSelected)
             })
-        locs
-            .selectAll('.app-locations')
+        clusters
+            .selectAll('.app-cluster')
             .data(d => {
                 const result = []
-                d.scene.locations.forEach(l => {
+                d.scene[geometryDim.name].forEach(l => {
                     const tmp = {}
                     tmp.location = l
                     tmp.scene = d.scene
@@ -698,7 +703,7 @@ export default function yAxis() {
             .on('mouseout', (event, d) => _entityInteractions.mouseOut())
 
         linksScenes.forEach(linkE => {
-            linkE.scene.locations.forEach(l => {
+            linkE.scene[geometryDim.name].forEach(l => {
                 d3
                     .select('#geometry-path-' + cleanName(l.name, ' ', '-'))
                     .style('fill', '#d94801')
