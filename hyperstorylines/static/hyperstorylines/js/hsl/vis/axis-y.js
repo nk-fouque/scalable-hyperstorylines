@@ -90,7 +90,7 @@ export default function yAxis() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => d.character.name)
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', () => entityInteractions.mouseOut())
 
         // LEFT RECT
@@ -130,7 +130,7 @@ export default function yAxis() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => d.character.name)
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', () => entityInteractions.mouseOut())
         _coordinatedView.draw(narrative, height, entityInteractions, backgroundInteractions, geometry)
         return axis

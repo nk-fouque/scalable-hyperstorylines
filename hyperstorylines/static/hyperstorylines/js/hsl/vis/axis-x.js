@@ -98,7 +98,6 @@ export default function xAxis() {
 
     function computeValues(narrative) {
         const scenes = narrative.scenes()
-        console.log(scenes)
         _values = []
         var listXDict = {}
         for (var index in scenes) {
@@ -185,7 +184,7 @@ export default function xAxis() {
             .attr('transform', function () {
                 return 'rotate(-45)'
             })
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(d, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d))
             .on('mouseout', () => entityInteractions.mouseOut())
             .on('click', (event, d) =>
                 entityInteractions.click(event, 'chart', d.keyEntity, 'xDim', d.label),

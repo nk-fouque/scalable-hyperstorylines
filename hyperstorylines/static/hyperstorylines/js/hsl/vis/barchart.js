@@ -145,7 +145,7 @@ export default function barchart() {
             .on('mouseover', (event, d) => {
                 const entity = data[d]
                 const text = barchart.entityDescriptionText(entity)
-                entityInteractions.mouseOver(text, event)
+                entityInteractions.mouseOver(event, text)
             })
             .on('mouseout', () => {
                 entityInteractions.mouseOut()
@@ -171,7 +171,7 @@ export default function barchart() {
             .style('opacity', 0.3)
             .on('mouseover', (event, d) => {
                 const text = barchart.entityDescriptionText(d)
-                entityInteractions.mouseOver(text, event)
+                entityInteractions.mouseOver(event, text)
             })
             .on('mouseout', () => {
                 entityInteractions.mouseOut()
@@ -188,7 +188,7 @@ export default function barchart() {
             .style('stroke-width', 0)
             .on('mouseover', (event, d) => {
                 const text = barchart.entityDescriptionText(d)
-                entityInteractions.mouseOver(text, event)
+                entityInteractions.mouseOver(event, text)
             })
             .on('mouseout', () => {
                 entityInteractions.mouseOut()

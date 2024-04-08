@@ -236,7 +236,7 @@ export default function coordinatedView() {
                 const isSelected = _data.isEntitySelected(d.properties.node)
                 return '#d9d9d9'
             })
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.properties.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.properties.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut())
             .on('click', function (event, d) {
                 entityInteractions.click(event, 'view', d.properties.node, 'yDimName', d.properties.name)
@@ -360,7 +360,7 @@ export default function coordinatedView() {
             .on('click', (event, d) =>
                 entityInteractions.click(event, 'view', d.character, 'yDimLine'),
             )
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut())
 
         // TO THE VIEW
@@ -408,7 +408,7 @@ export default function coordinatedView() {
             .on('click', (event, d) =>
                 entityInteractions.click(event, 'view', d.character, 'yDimLine'),
             )
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut())
         clusters
             .append('circle')
@@ -482,7 +482,7 @@ export default function coordinatedView() {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 return style.getSceneRectStrokeWidth(isSelected)
             })
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut())
     }
 

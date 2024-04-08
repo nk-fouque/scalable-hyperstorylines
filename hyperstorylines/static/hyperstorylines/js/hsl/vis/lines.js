@@ -50,7 +50,7 @@ export default function lines() {
             .on('click', (event, d) =>
                 entityInteractions.click(event, 'chart', d.character, 'yDimLine'),
             )
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', () => entityInteractions.mouseOut())
     }
 

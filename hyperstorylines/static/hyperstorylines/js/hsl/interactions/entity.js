@@ -41,7 +41,7 @@ export default function entityInteractions() {
         }
     }
 
-    interaction.mouseOver = function (text, event) {
+    interaction.mouseOver = function (event, text) {
         d3.select('.tooltip')
             .transition()
             .duration(200)

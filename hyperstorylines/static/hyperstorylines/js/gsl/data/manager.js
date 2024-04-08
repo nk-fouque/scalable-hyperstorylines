@@ -1,5 +1,5 @@
 import sceneStyle from '../vis/style/scenes.js'
-import aggregatorFactory from '../aggregators/factory.js'
+import aggregatorFactory from '../../hsl/aggregators/factory.js'
 import selectionManager from './selection.js'
 
 export default function data() {

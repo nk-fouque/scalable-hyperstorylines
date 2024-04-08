@@ -142,7 +142,7 @@ function createLinkInsideOpenScene(
         .style('stroke-width', '3px')
         .style('opacity', 0)
         .style('cursor', 'pointer')
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
@@ -222,7 +222,7 @@ function createLinkOutsideOpenScene(
         .style('stroke-width', '3px')
         .style('opacity', 0)
         .style('cursor', 'pointer')
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),

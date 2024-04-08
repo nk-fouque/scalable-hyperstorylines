@@ -1,6 +1,5 @@
 import {getTranslateCoordinates} from '../hsl-utils.js'
 import layout from './style/layout.js'
-import logInteraction from '../interactions/log.js'
 
 export default function horizontalScrollbar() {
     var scrollbar = {}
@@ -55,7 +54,6 @@ export default function horizontalScrollbar() {
                 const interaction = {}
                 interaction.type = 'scroll-start'
                 interaction.argument = 'horizontal'
-                logInteraction(interaction)
             })
             .on('drag', function (event) {
                 var x = event.x + _delta
@@ -65,7 +63,6 @@ export default function horizontalScrollbar() {
                 const interaction = {}
                 interaction.type = 'scroll-end'
                 interaction.argument = 'horizontal'
-                logInteraction(interaction)
             })
         dragHandler(d3.select('#svgHorizontalScrollbar').select('.slider'))
         return scrollbar

@@ -1,14 +1,14 @@
 import data from './data/manager.js'
 import chart from './vis/chart.js'
-import uiSelectors from './ui/selectors.js'
-import {getScenesURL, narrativeLink, cleanName} from './hsl-utils.js'
-import entityInteractions from './interactions/entity.js'
-import backgroundInteractions from './interactions/background.js'
-import scenesInteractions from './interactions/scenes.js'
-import * as style from './vis/style/stories.js'
+import uiSelectors from '../hsl/ui/selectors.js'
+import {getScenesURL} from './hsl-utils.js'
+import entityInteractions from '../hsl/interactions/entity.js'
+import backgroundInteractions from '../hsl/interactions/background.js'
+import scenesInteractions from '../hsl/interactions/scenes.js'
+import * as style from '../hsl/vis/style/stories.js'
 import xAxis from './vis/axis-x.js'
 import scrollbars from './vis/scrollbars.js'
-import {loading, ready, getDatasetsAvailableURL} from "../hsl/hsl-utils.js";
+import {loading, ready, getDatasetsAvailableURL, narrativeLink, cleanName} from "../hsl/hsl-utils.js";
 
 
 export default function hsl() {
@@ -436,7 +436,7 @@ export default function hsl() {
             .on('mouseover', (event, d) => _entityInteractions.mouseOver(event, d.properties.name))
             .on('mouseout', d => _entityInteractions.mouseOut())
             .on('click', function (event, d) {
-                _entityInteractions.click(event, d.properties.node, 'map')
+                _entityInteractions.click(event, 'map', d.properties.node)
                 d3.select(this).raise()
             })
         d3
@@ -550,7 +550,7 @@ export default function hsl() {
 
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
-            .on('mouseover', (event, d) => _entityInteractions.mouseOver(d.name))
+            .on('mouseover', (event, d) => _entityInteractions.mouseOver(event, d.name))
             .on('mouseout', d => _entityInteractions.mouseOut())
             .on('click', (event, d) => _entityInteractions.click(event, d.node, 'map'))
 

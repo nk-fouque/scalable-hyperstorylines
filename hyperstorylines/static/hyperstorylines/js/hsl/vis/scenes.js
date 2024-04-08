@@ -540,7 +540,7 @@ export default function scenes() {
                 .style('fill', style.getGlyphColor(false))
                 .style('cursor', 'pointer')
                 .style('pointer-events', 'visible')
-                .on('mouseover', (event, d) => entityInteractions.mouseOver(d.properties.name, event))
+                .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.properties.name))
                 .on('mouseout', () => entityInteractions.mouseOut())
                 .on('click', (event, d) => {
                     entityInteractions.click(event, 'mini', d.properties.node, 'zDim', d.properties.name)

@@ -45,7 +45,7 @@ export function addInnerElements(
         .style('opacity', 0)
         .style('stroke-width', '3px')
         .style('cursor', 'pointer')
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name, event))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
@@ -205,7 +205,7 @@ export function addInnerElements(
         .style('fill', (d) => {
             return 'black'
         })
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(d.keyEntity.name, event))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.keyEntity.name))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) => {
             if (isXDimAggr) {
@@ -315,7 +315,7 @@ export function addInnerXAxis(
         .append('text')
         .text((d) => nameCutter(d.label))
         .attr('transform', 'rotate(-45)')
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(d.label, event))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.label))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.keyEntityZ, 'zDim', d.label),
