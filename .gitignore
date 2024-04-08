@@ -8,3 +8,4 @@ dataset_generation/lib/__pycache__/
 /hyperstorylines/static/node_modules/
 .idea/*
 git-filter-repo
+.gitmoji-changelogrc
