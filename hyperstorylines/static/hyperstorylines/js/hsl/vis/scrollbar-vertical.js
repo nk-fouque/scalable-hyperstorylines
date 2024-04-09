@@ -54,7 +54,7 @@ export default function verticalScrollbar() {
                     scrollbar.move(y)
                 })
                 .on('end', () =>  {
-                    _chart.axes().yAxis().updateScroll()
+                    _chart.axes().updateScroll()
                 })
             )
     }

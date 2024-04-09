@@ -1,22 +1,11 @@
 import * as style from './style/stories.js'
 import {getTranslateCoordinates} from '../hsl-utils.js'
-import {layout} from "./style/layout.js";
-import coordinatedView from "./coordinated-view.js";
 
 export default function yAxis() {
     var axis = {}
-    var _coordinatedView
-    // TODO: This is a bit ugly
-    var _entityInteractions
-    var _updateDelay = Date.now()
 
     axis.init = function () {
-        _coordinatedView = coordinatedView()
         return axis
-    }
-
-    axis.dataAndSelectors = function (data, uiselectors) {
-        _coordinatedView.init(data, uiselectors)
     }
 
     axis.createContainers = function () {
@@ -31,7 +20,6 @@ export default function yAxis() {
             .selectAll('#hsl-main')
             .append('g')
             .attr('id', 'hsl-legend-y-g')
-        _coordinatedView.createContainers()
         return axis
     }
 
@@ -48,7 +36,6 @@ export default function yAxis() {
     }
 
     axis.draw = function (narrative, height, entityInteractions, backgroundInteractions, geometry) {
-        _entityInteractions = entityInteractions
         d3
             .select('#hsl-legend-y-svg')
             .style('background-color', '#f7f7f7')
@@ -132,7 +119,6 @@ export default function yAxis() {
             .text(d => d.character.name)
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', () => entityInteractions.mouseOut())
-        _coordinatedView.draw(narrative, height, entityInteractions, backgroundInteractions, geometry)
         return axis
     }
 
@@ -155,20 +141,10 @@ export default function yAxis() {
 
         return promises
     }
-    // TODO THIS IS A HOTFIX FOR PERFORMANCE ISSUES
-    axis.updateScrollDelayed = function (narrative, animationDuration) {
-        if (Date.now() - _updateDelay > 100) {
-            _updateDelay = Date.now()
-            axis.updateScroll(narrative, animationDuration)
-        }
-    }
 
-    axis.updateScroll = function (narrative, animationDuration = 0) {
-        const viewMode = _coordinatedView.getViewMode()
+    axis.updateScroll = function (narrative, animationDuration = 0, yLegendWidth = 195, coordinatedView) {
         var node = d3.selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
-        var yLegendWidth = layout('yAxisSize', viewMode)
-        _coordinatedView.closerScene(t)
         const transition = d3
             .selectAll('#hsl-legend-y-svg')
             .selectAll('.intro')
@@ -229,14 +205,15 @@ export default function yAxis() {
                     yPos = y
                     path = undefined
                 }
-                _coordinatedView.pushLinks(path, yPos, t)
+                if (coordinatedView !== undefined && path !== undefined) {
+                    coordinatedView.pushLinks(path, yPos, t)
+                }
 
                 d.yDiff = d.y - yPos
                 d.xDiff = d.x - xPos
                 d.maxYPath = maxYPath
                 return 'translate(' + xPos + ',' + yPos + ')'
             })
-        _coordinatedView.addGeometryMarkers(_entityInteractions)
         if (!transition.empty()) {
             return transition.end()
         } else {
@@ -271,7 +248,6 @@ export default function yAxis() {
                 const isRelatedSelected = data.isEntityRelatedSelected(d.character, selections)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
             })
-        _coordinatedView.updateSelected(data, selections)
     }
 
     axis.transitionFilter = function (visibleEntities) {

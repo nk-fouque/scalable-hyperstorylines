@@ -532,7 +532,7 @@ export default function hsl() {
                     Promise.all(promises).then(() => {
                         hsl.updateSelected()
                         hsl.updateAfterFilterAndSearch()
-                        _chart.axes().yAxis().updateScroll(_data.narrative())
+                        _chart.axes().updateScroll(_data.narrative())
                     })
                     hsl.addArticles(scene)
                     // I really don't like this:
@@ -558,7 +558,7 @@ export default function hsl() {
             Promise.all(promises).then(() => {
                 hsl.updateSelected()
                 hsl.updateAfterFilterAndSearch()
-                _chart.axes().yAxis().updateScroll()
+                _chart.axes().updateScroll()
             })
         }
     }
@@ -613,7 +613,7 @@ export default function hsl() {
             hsl.updateAfterFilterAndSearch()
             updateExtraLinks(narrative, 0)
             setTimeout(() => {
-                _chart.axes().yAxis().updateScroll()
+                _chart.axes().updateScroll()
             }, 100);
             return
         }
