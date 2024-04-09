@@ -8,7 +8,7 @@ function getStyle(style, mode) {
     return style[mode]
 }
 
-function appearanceWidth() {
+export function appearanceWidth() {
     return _appearanceWidth
 }
 

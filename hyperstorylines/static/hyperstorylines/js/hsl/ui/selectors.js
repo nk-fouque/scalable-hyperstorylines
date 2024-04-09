@@ -79,6 +79,10 @@ export default function uiSelectors() {
         return _geometries.getViewMode()
     }
 
+    uiSelectors.getChartMode = function () {
+        return _geometries.getChartMode()
+    }
+
     uiSelectors.getSceneGeometry = function () {
         return _geometries.getGeometryDimension('z')
     }
@@ -101,6 +105,10 @@ export default function uiSelectors() {
 
     uiSelectors.changeViewMode = function () {
         _hsl.changeViewMode()
+    }
+
+    uiSelectors.changeChartMode = function () {
+        _hsl.changeChartMode()
     }
 
     uiSelectors.addHelp = function () {

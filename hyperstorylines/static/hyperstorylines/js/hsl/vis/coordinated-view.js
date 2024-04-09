@@ -29,6 +29,10 @@ export default function coordinatedView() {
         _geometryDim = geometry
     }
 
+    view.clean = function () {
+
+    }
+
     view.updateSelected = function (data, selections) {
         const isSelectionActive = _data.isSelectionActive()
         d3.selectAll('.geometry-path')
@@ -207,7 +211,7 @@ export default function coordinatedView() {
                 d.yPositions.forEach((p, i) => {
                     const tmp = {}
                     tmp.character = d.characters[i]
-                    tmp.point = [middlePoint, [layout('yAxisSize', 'coordinated-view') - d.xPositions[i], p]]
+                    tmp.point = [middlePoint, [layout('yAxisSize', true) - d.xPositions[i], p]]
                     tmp.scene = d.scene
                     newData.push(tmp)
                 })

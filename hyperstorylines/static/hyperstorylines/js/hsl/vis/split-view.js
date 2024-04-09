@@ -46,13 +46,7 @@ export default function splitView() {
     }
 
     view.isSplit = function () {
-        const mode = _uiSelectors.getViewMode()
-        const splitModes = {
-            'default': false,
-            'coordinated-view': true,
-            'time-glyph': true
-        }
-        return splitModes[mode]
+        return _uiSelectors.getViewMode() === 'coordinated-view' || _uiSelectors.getChartMode() === 'time-glyph'
     }
 
     view.getViewMode = function () {
@@ -60,14 +54,15 @@ export default function splitView() {
     }
 
     view.updateScroll = function (axes, narrative, animationDuration) {
-        if (view.isSplit()) {
+
+        if (view.getViewMode() === 'coordinated-view') {
             var node = d3.select('#hsl-main').node()
             var t = getTranslateCoordinates(node)
             _splitScreenView.closerScene(t)
-            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', _uiSelectors.getViewMode()), _splitScreenView)
+            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', view.isSplit()), _splitScreenView)
             _splitScreenView.addGeometryMarkers(_entityInteractions, _uiSelectors.getAllSelections(), _geometrySize, _centroids)
         } else {
-            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', _uiSelectors.getViewMode()))
+            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', view.isSplit()))
         }
     }
 
@@ -75,6 +70,10 @@ export default function splitView() {
         if (view.isSplit()) {
             _splitScreenView.updateSelected(data, selections)
         }
+    }
+
+    view.clean = function () {
+        _splitScreenView.clean()
     }
 
     function resizeView() {
@@ -105,7 +104,7 @@ export default function splitView() {
         var groupLower, groupHigher, svgPath
         if (_geometryDim.type === 'geojson') {
             const autoMargin = Math.abs(bboxH - bboxW) / 2
-            const setMargin = layout('yAxisMargin', 'coordinated-view')
+            const setMargin = layout('yAxisMargin', true)
             const labelSize = 80
             const startCorner = bboxW < bboxH ? [setMargin, autoMargin] : [autoMargin, setMargin]
             const endCorner = bboxW < bboxH ? [bboxW - setMargin - labelSize, bboxH - autoMargin] : [bboxW - autoMargin - labelSize, bboxH - setMargin]

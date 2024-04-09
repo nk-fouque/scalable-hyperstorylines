@@ -11,11 +11,11 @@ export function getChartDimensions(nScenes, mode) {
     return [w, h]
 }
 
-export function layout(characteristic, mode) {
+export function layout(characteristic, split) {
     var style = {}
-    if (mode === 'coordinated-view') {
+    if (split) {
         var hslBbox = d3.select('.hsl-container').node().getBoundingClientRect()
-        style['yAxisSize'] = ((hslBbox.width) / sceneStyle.sceneWidth()) * 3
+        style['yAxisSize'] = ((hslBbox.width) / sceneStyle.appearanceWidth()) * 3
         style['yAxisMargin'] = 30
     } else {
         style['yAxisSize'] = sceneStyle.labelSize()[0]

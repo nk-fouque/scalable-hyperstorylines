@@ -137,6 +137,7 @@ export default function chart() {
     chart.clean = function () {
         _stories.clean()
         _axes.clean()
+        _splitView.clean()
         d3.select('#hsl-main').selectAll('.intro').remove()
         d3.select('#hsl-main').selectAll('.no-data').remove()
         return chart
