@@ -4,11 +4,13 @@ export default function geometries() {
     var _availableGeometry
     var _sceneMode
     var _viewMode
+    var _chartMode
 
     geometries.init = function (uiSelectors) {
         _uiSelectors = uiSelectors
         _sceneMode = 'default'
         _viewMode = 'default'
+        _chartMode = 'default'
         _availableGeometry = {}
         _availableGeometry['x'] = undefined
         _availableGeometry['y'] = undefined
@@ -36,6 +38,12 @@ export default function geometries() {
             .attr('id', 'geometryY')
             .attr('disabled', true)
             .html('Activate Coordinated View')
+        bgZGeometry
+            .append('button')
+            .attr('class', 'btn btn-secondary')
+            .attr('id', 'geometryTime')
+            .attr('disabled', true)
+            .html('Activate Time Glyph')
     }
 
     function addListeners() {
@@ -65,20 +73,38 @@ export default function geometries() {
                 }
                 _uiSelectors.changeViewMode()
             })
+        d3.select('#geometryTime')
+            .on('click', (event) => {
+                if (_chartMode === 'default') {
+                    _chartMode = 'time-glyph'
+                    d3.select(event.target)
+                        .html('Deactivate Time Glyph')
+                } else {
+                    _chartMode = 'default'
+                    d3.select(event.target)
+                        .html('Activate Time Glyph')
+                }
+                _uiSelectors.changeViewMode()
+            })
     }
 
     function initActive() {
         const bgZGeometry = d3.select('#geometryZ')
         const bgYGeometry = d3.select('#geometryY')
+        const bgTimeGeometry = d3.select('#geometryTime')
         if (_availableGeometry['z'] !== undefined) {
             bgZGeometry
                 .attr('disabled', null)
             bgYGeometry
                 .attr('disabled', null)
+            bgTimeGeometry
+                .attr('disabled', null)
         } else {
             bgZGeometry
                 .attr('disabled', true)
             bgYGeometry
+                .attr('disabled', true)
+            bgTimeGeometry
                 .attr('disabled', true)
         }
         addListeners()
@@ -134,6 +160,10 @@ export default function geometries() {
 
     geometries.getViewMode = function () {
         return _viewMode
+    }
+
+    geometries.getChartMode = function () {
+        return _chartMode
     }
 
     return geometries

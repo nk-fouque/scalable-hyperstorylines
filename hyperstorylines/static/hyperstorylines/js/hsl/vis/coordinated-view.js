@@ -118,13 +118,14 @@ export default function coordinatedView() {
     view.closerScene = function (t) {
         var _closerSceneDistance = 0
         const scenes = d3.select('#hsl-main').select('#hsl-scenes-1').selectAll('.scene, .open-scene')
+        const sceneMode = _uiSelectors.getSceneMode()
         var min = 40000000000
         scenes.each(s => {
             var size = 0
             if (s.isOpen) {
                 size += s.openSize.width
             }
-            const dif = s.x + size + t.x + (sceneStyle.sceneWidth(_uiSelectors.getSceneMode()))
+            const dif = s.x + size + t.x + sceneStyle.sceneWidth(sceneMode) + sceneStyle.leftPadding(sceneMode)
             if (dif > _closerSceneDistance && dif < min) {
                 min = dif
                 _closerScene = s

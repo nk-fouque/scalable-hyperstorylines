@@ -59,15 +59,15 @@ export default function splitView() {
         return _uiSelectors.getViewMode()
     }
 
-    view.updateScroll = function (yAxis, narrative, animationDuration) {
+    view.updateScroll = function (axes, narrative, animationDuration) {
         if (view.isSplit()) {
             var node = d3.select('#hsl-main').node()
             var t = getTranslateCoordinates(node)
             _splitScreenView.closerScene(t)
-            yAxis.updateScroll(narrative, animationDuration, layout('yAxisSize', _uiSelectors.getViewMode()), _splitScreenView)
+            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', _uiSelectors.getViewMode()), _splitScreenView)
             _splitScreenView.addGeometryMarkers(_entityInteractions, _uiSelectors.getAllSelections(), _geometrySize, _centroids)
         } else {
-            yAxis.updateScroll(narrative, animationDuration, layout('yAxisSize', _uiSelectors.getViewMode()))
+            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', _uiSelectors.getViewMode()))
         }
     }
 

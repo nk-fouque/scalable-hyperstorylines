@@ -35,7 +35,7 @@ export default function yAxis() {
         d3.selectAll('#hsl-legend-y-g').selectAll('*').remove()
     }
 
-    axis.draw = function (narrative, height, entityInteractions, backgroundInteractions, geometry) {
+    axis.draw = function (narrative, height, entityInteractions, backgroundInteractions) {
         d3
             .select('#hsl-legend-y-svg')
             .style('background-color', '#f7f7f7')

@@ -3,6 +3,7 @@ import stories from './stories.js'
 import scrollbars from './scrollbars.js'
 import * as style from './style/stories.js'
 import {getChartDimensions} from "./style/layout.js";
+import splitView from "./split-view.js";
 
 export default function chart() {
     var chart = {
@@ -14,15 +15,20 @@ export default function chart() {
     var _axes
     var _stories
     var _scrollbars
+    var _splitView
+    // TODO: This is a bit ugly
+    var _updateDelay = Date.now()
+
     chart.init = function () {
         _axes = axes()
         _stories = stories()
         _scrollbars = scrollbars().chart(chart)
+        _splitView = splitView().init()
         return chart
     }
 
     chart.dataAndSelectors = function (data, uiSelectors) {
-        _axes.dataAndSelectors(data, uiSelectors)
+        _splitView.dataAndSelectors(data, uiSelectors)
     }
 
     chart.size = function (width, height) {
@@ -50,6 +56,7 @@ export default function chart() {
         _axes.createContainers()
         _stories.createContainers()
         _scrollbars.createContainers()
+        _splitView.createContainers()
 
         d3.select('#hsl-scene-svg')
             .call(_scrollbars.drag)
@@ -101,7 +108,8 @@ export default function chart() {
             .select('#hsl-scene-svg')
             .style('background-color', '#f7f7f7')
             .on('click', (event) => backgroundInteractions.click(event))
-        _axes.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions, geometry)
+        _axes.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
+        _splitView.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions, geometry)
         _scrollbars.updateSize(chart.width + chart.padding, chart.height + chart.padding + 100, chart.left)
         _stories.draw(narrative, entityInteractions, scenesInteractions, geometry)
         return chart
@@ -111,6 +119,19 @@ export default function chart() {
         const promises_stories = _stories.update(narrative, animationDuration)
         const promises_axes = _axes.update(narrative, animationDuration)
         return promises_stories.concat(promises_axes)
+    }
+
+    // TODO THIS IS A HOTFIX FOR PERFORMANCE ISSUES
+    chart.updateScrollDelayed = function (narrative, animationDuration) {
+        if (Date.now() - _updateDelay > 100) {
+            _updateDelay = Date.now()
+            chart.updateScroll(narrative, animationDuration)
+        }
+    }
+
+    chart.updateScroll = function (narrative, animationDuration) {
+        _splitView.updateScroll(_axes, narrative, animationDuration)
+        return axes
     }
 
     chart.clean = function () {
@@ -125,6 +146,7 @@ export default function chart() {
         _stories.updateSelected(data, selections)
         _axes.updateSelected(data, selections)
         _scrollbars.updateSelected(data, selections)
+        _splitView.updateSelected(data, selections)
         return chart
     }
 

@@ -55,7 +55,7 @@ export default function horizontalScrollbar() {
                     scrollbar.move(x)
                 })
                 .on('end', () =>  {
-                    _chart.axes().updateScroll()
+                    _chart.updateScroll()
                 })
             )
         return scrollbar
@@ -76,7 +76,7 @@ export default function horizontalScrollbar() {
         d3
             .selectAll('#hsl-main')
             .attr('transform', 'translate(' + (-_scaleContainer(x)-_left) + ',' + t.y + ')')
-        _chart.axes().updateScrollDelayed()
+        _chart.updateScrollDelayed()
         return scrollbar
     }
 

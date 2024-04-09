@@ -67,7 +67,7 @@ export default function scrollbars() {
             _horizontal.move(x)
         })
         .on('end', () => {
-            _chart.axes().updateScroll()
+            _chart.updateScroll()
         })
 
     scrollbars.chart = function (chart) {
