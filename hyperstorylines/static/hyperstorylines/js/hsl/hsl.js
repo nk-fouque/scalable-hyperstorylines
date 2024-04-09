@@ -18,6 +18,7 @@ import scenesInteractions from './interactions/scenes.js'
 import {updateExtraLinks} from './vis/nestedlines.js'
 import {getChartDimensions} from "./vis/style/layout.js";
 import sidebar from "./ui/sidebar.js";
+import splitPanel from "./view/split-panel.js";
 
 
 // TODO: this is horrible
@@ -26,7 +27,7 @@ import sidebar from "./ui/sidebar.js";
 export default function hsl() {
     var _data
     var _uiSelectors
-    var _chart
+    var _view
     var _entityInteractions
     var _backgroundInteractions
     var _scenesInteractions
@@ -45,7 +46,7 @@ export default function hsl() {
         hsl.addSidebarListener()
         hsl.addSearchByTermListeners()
         hsl.addColorListener()
-        _chart = chart()
+        _view = splitPanel().init().defaultChart()
         _uiSelectors = uiSelectors().hsl(hsl)
         const url = getDatasetsAvailableURL()
         loading()
@@ -63,8 +64,8 @@ export default function hsl() {
             .dimensions(_data.dimensions())
             .aggregations(_data.aggregations())
             .addHelp()
-        _chart.dimensions(_uiSelectors.getAllDimensions())
-        _chart.dataAndSelectors(_data, _uiSelectors)
+        _view.dataAndSelectors(_data, _uiSelectors)
+        _view.dimensions(_uiSelectors.getAllDimensions())
         _sidebar.dimensions(_uiSelectors)
         hsl.updateNarrative()
         return hsl
@@ -98,7 +99,7 @@ export default function hsl() {
         main.append('div').attr('class', 'hsl-scene')
         main.append('div').attr('class', 'hsl-vertical-scroll')
         main.append('div').attr('class', 'hsl-horizontal-scroll')
-        _chart.createContainers()
+        _view.createContainers()
         d3.select('#hsl-main').select('#hsl-legend-y-g').raise()
     }
 
@@ -115,9 +116,9 @@ export default function hsl() {
     hsl.draw = function () {
         d3.select('#hsl-scene-svg').attr('visibility', 'hidden')
         if (_data.narrative().scenes().length === 0) {
-            _chart.drawNoData(_backgroundInteractions)
+            _view.drawNoData(_backgroundInteractions)
         } else {
-            _chart.draw(
+            _view.draw(
                 _data.narrative(),
                 _entityInteractions,
                 _backgroundInteractions,
@@ -132,7 +133,7 @@ export default function hsl() {
         )
         hsl.updateAfterFilterAndSearch()
         hsl.updateSelected()
-        _chart.resetScrollbars()
+        _view.resetScrollbars()
         // TODO: when reopen scenes open those articles too
         hsl.removeArticles()
         hsl.expandAllScenes()
@@ -144,7 +145,7 @@ export default function hsl() {
         d3.select('#searchByTermContainer').selectAll('*').remove()
         _sidebar.reset()
         _uiSelectors.reset()
-        _chart.reset()
+        _view.reset()
         return hsl
     }
 
@@ -180,9 +181,9 @@ export default function hsl() {
                 const newScenes = fdata.scenes
                 const nScenes = newScenes.length
                 const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
-                _chart.size(chartDimensions[0], chartDimensions[1])
-                _data.updateNarrative(newScenes, _chart.width, _chart.height, _uiSelectors.getSceneMode())
-                _chart.updateSizeNarrative(_data.narrative())
+                _view.size(chartDimensions[0], chartDimensions[1])
+                _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode())
+                _view.updateSizeNarrative(_data.narrative())
                 _data.colorAggregation(fdata)
                 hsl.draw()
                 ready()
@@ -191,7 +192,7 @@ export default function hsl() {
 
     hsl.update = function (narrative) {
         const animationDuration = 1000
-        return _chart.update(narrative, animationDuration)
+        return _view.update(narrative, animationDuration)
     }
 
     hsl.constructScenes = function (data) {
@@ -226,19 +227,19 @@ export default function hsl() {
                 const newScenes = fdata.scenes
                 const nScenes = newScenes.length
                 const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
-                _chart.size(chartDimensions[0], chartDimensions[1])
+                _view.size(chartDimensions[0], chartDimensions[1])
                 _data.colorAggregation(fdata)
                 const oldNarrative = _data.narrative()
-                const newNarrative = _data.updateNarrative(newScenes, _chart.width, _chart.height, _uiSelectors.getSceneMode())
-                _chart.transitionFilter(_data.visibleEntities())
+                const newNarrative = _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode())
+                _view.transitionFilter(_data.visibleEntities())
                 setTimeout(function () {
                     if (oldNarrative.scenes().length === 0) {
-                        _chart.updateSizeNarrative(newNarrative)
+                        _view.updateSizeNarrative(newNarrative)
                         hsl.draw()
                     } else {
                         oldNarrative.translateAll(newNarrative)
                         Promise.all(hsl.update(oldNarrative)).then(() => {
-                            _chart.updateSizeNarrative(newNarrative)
+                            _view.updateSizeNarrative(newNarrative)
                             hsl.draw()
                         })
                     }
@@ -283,7 +284,7 @@ export default function hsl() {
     }
 
     hsl.updateSelected = function () {
-        _chart.updateSelected(_data, _uiSelectors.getAllSelections())
+        _view.updateSelected(_data, _uiSelectors.getAllSelections())
         _sidebar.updateSelected(_data)
     }
 
@@ -355,7 +356,7 @@ export default function hsl() {
     }
 
     hsl.updateAfterFilterAndSearch = function () {
-        _chart.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities(), _data.termEntities())
+        _view.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities(), _data.termEntities())
         _sidebar.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities())
     }
 
@@ -514,7 +515,7 @@ export default function hsl() {
                     const nestedScenes = data.scenes
                     scene.nestedScenes = nestedScenes
                     const isXDimAggr = _data.isXDimAggregated(selections.dim.x, selections.aggr.x)
-                    _chart.expandScene(
+                    _view.expandScene(
                         scene,
                         animationDuration,
                         nestedScenes,
@@ -530,7 +531,7 @@ export default function hsl() {
                     Promise.all(promises).then(() => {
                         hsl.updateSelected()
                         hsl.updateAfterFilterAndSearch()
-                        _chart.updateScroll(_data.narrative())
+                        _view.updateScroll(_data.narrative())
                     })
                     hsl.addArticles(scene)
                     // I really don't like this:
@@ -546,7 +547,7 @@ export default function hsl() {
                 shiftDirection,
                 animationDuration,
             )
-            _chart.collapseScene(
+            _view.collapseScene(
                 scene,
                 animationDuration,
                 _data.narrative(),
@@ -556,7 +557,7 @@ export default function hsl() {
             Promise.all(promises).then(() => {
                 hsl.updateSelected()
                 hsl.updateAfterFilterAndSearch()
-                _chart.updateScroll()
+                _view.updateScroll()
             })
         }
     }
@@ -583,9 +584,9 @@ export default function hsl() {
     }
 
     function updateAfterExpandScene(scene, shiftDirection, animationDuration) {
-        const shift = _chart.getShiftValuesExpandedScene(scene, shiftDirection)
+        const shift = _view.getShiftValuesExpandedScene(scene, shiftDirection)
         _data.narrative().unfoldOriginLayout(scene, shift[0], shift[1])
-        const promises = _chart.updateShift(
+        const promises = _view.updateShift(
             _data.narrative(),
             animationDuration,
             shift[0],
@@ -600,7 +601,7 @@ export default function hsl() {
 
     hsl.expandSceneRecursive = function (edge_index, scene_index) {
         const narrative = _data.narrative()
-        const activeEdges = _chart.getAllExpandedScenes()
+        const activeEdges = _view.getAllExpandedScenes()
         const selections = _uiSelectors.getAllSelections()
         const aggregators = _data.getAllAggregators()
         // This is the one in charge of drawing
@@ -611,7 +612,7 @@ export default function hsl() {
             hsl.updateAfterFilterAndSearch()
             updateExtraLinks(narrative, 0)
             setTimeout(() => {
-                _chart.updateScroll()
+                _view.updateScroll()
             }, 100);
             return
         }
@@ -638,7 +639,7 @@ export default function hsl() {
 
     hsl.reorderExpandedScenes = function () {
         const selections = _uiSelectors.getAllSelections()
-        _chart.reorderExpandedScenes(_data, selections)
+        _view.reorderExpandedScenes(_data, selections)
     }
 
     //////////////////////////////////////////////////////////////////////////////

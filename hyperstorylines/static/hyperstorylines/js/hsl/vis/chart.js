@@ -290,5 +290,5 @@ export default function chart() {
         return chart
     }
 
-    return chart.init()
+    return chart
 }
