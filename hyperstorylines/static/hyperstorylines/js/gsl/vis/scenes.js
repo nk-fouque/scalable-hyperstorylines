@@ -1,4 +1,4 @@
-import * as style from './style/stories.js'
+import * as style from '../../hsl/vis/style/stories.js'
 import sceneStyle from './style/scenes.js'
 
 export default function scenes() {

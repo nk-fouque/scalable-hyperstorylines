@@ -1,8 +1,8 @@
 import axes from './axes.js'
 import stories from './stories.js'
 import scrollbars from './scrollbars.js'
-import layout from './style/layout.js'
-import * as style from './style/stories.js'
+import {layout} from '../../hsl/vis/style/layout.js'
+import * as style from '../../hsl/vis/style/stories.js'
 
 export default function chart(locationNode, scenes) {
     var chart = {

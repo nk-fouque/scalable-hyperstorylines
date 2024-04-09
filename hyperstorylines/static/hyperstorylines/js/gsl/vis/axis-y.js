@@ -1,6 +1,6 @@
-import * as style from './style/stories.js'
-import {getTranslateCoordinates} from '../hsl-utils.js'
-import layout from './style/layout.js'
+import * as style from '../../hsl/vis/style/stories.js'
+import {getTranslateCoordinates} from '../../hsl/hsl-utils.js'
+import {layout} from '../../hsl/vis/style/layout.js'
 
 export default function yAxis() {
     var axis = {}

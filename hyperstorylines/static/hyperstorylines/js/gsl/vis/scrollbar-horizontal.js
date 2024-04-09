@@ -1,5 +1,5 @@
-import {getTranslateCoordinates} from '../hsl-utils.js'
-import layout from './style/layout.js'
+import {getTranslateCoordinates} from '../../hsl/hsl-utils.js'
+import {layout} from '../../hsl/vis/style/layout.js'
 
 export default function horizontalScrollbar() {
     var scrollbar = {}

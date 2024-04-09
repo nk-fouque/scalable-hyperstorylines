@@ -1,6 +1,6 @@
-import * as style from './style/stories.js'
+import * as style from '../../hsl/vis/style/stories.js'
 import sceneStyle from './style/scenes.js'
-import {getLinkGroupId} from '../hsl-utils.js'
+import {getLinkGroupId} from '../../hsl/hsl-utils.js'
 
 export default function lines() {
     var lines = {}
@@ -50,9 +50,9 @@ export default function lines() {
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
             .on('click', (event, d) =>
-                entityInteractions.click(d.character, 'yDimLine'),
+                entityInteractions.click(event, 'chart', d.character, 'yDimLine'),
             )
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(d.character.name))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', (d) => entityInteractions.mouseOut())
 
         linkG
@@ -132,7 +132,6 @@ export default function lines() {
             .selectAll('#hsl-lines-0')
             .selectAll('.link-g')
             .data(narrative.links().filter((d) => !d.character.isFake))
-        linksGroups.selectAll('.link-ghost').attr('d', narrative.link())
         transition = linksGroups
             .selectAll('.link')
             .transition()
@@ -205,7 +204,15 @@ export default function lines() {
             })
             .style('stroke', (d) => {
                 const isSelected = data.isEntitySelected(d.character, selections)
-                return style.getLineColor(isSelected, d.character.isTerm)
+                const isTerm = (d.character.isTerm)
+                const hasColor = data.isEntityColored(d.character)
+                return style.getLineColor(isSelected, isTerm, hasColor)
+            })
+            .style('stroke-width', (d) => {
+                const isSelected = data.isEntitySelected(d.character, selections)
+                const isTerm = (d.character.isTerm)
+                const hasColor = data.isEntityColored(d.character)
+                return style.getLineStrokeWidth(isSelected, isTerm, hasColor)
             })
         var toRaise = d3
             .select('#hsl-lines-0')

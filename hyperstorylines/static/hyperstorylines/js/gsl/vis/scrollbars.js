@@ -1,6 +1,6 @@
 import verticalScrollbar from './scrollbar-vertical.js'
 import horizontalScrollbar from './scrollbar-horizontal.js'
-import * as style from './style/stories.js'
+import * as style from '../../hsl/vis/style/stories.js'
 
 export default function scrollbars() {
     var scrollbars = {}

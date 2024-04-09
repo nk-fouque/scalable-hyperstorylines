@@ -43,6 +43,17 @@ d3.narrative = function () {
     // The narrative object which is returned and exposes the public API.
     narrative = {};
 
+    narrative.init = function (mode = 'default') {
+        _mode = mode
+        if (_mode === 'cluster-glyph') {
+            sceneWidth = 350
+            sceneHeight = 350
+        } else {
+            sceneWidth = 7
+            sceneHeight = 0
+        }
+        return narrative
+    }
 
     // ILDA
     /*narrative.nested = function (value){

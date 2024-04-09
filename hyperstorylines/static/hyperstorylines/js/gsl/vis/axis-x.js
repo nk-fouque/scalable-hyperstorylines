@@ -1,5 +1,5 @@
-import * as style from './style/stories.js'
-import layout from './style/layout.js'
+import * as style from '../../hsl/vis/style/stories.js'
+import {layout} from '../../hsl/vis/style/layout.js'
 
 export default function xAxis() {
     var axis = {}
