@@ -1,6 +1,5 @@
 import data from './data/manager.js'
 import chart from './vis/chart.js'
-import barchart from './vis/barchart.js'
 import uiSelectors from './ui/selectors.js'
 import {addArticles, removeArticles} from './hsl-articles.js'
 import {
@@ -31,7 +30,6 @@ export default function hsl() {
     var _entityInteractions
     var _backgroundInteractions
     var _scenesInteractions
-    var _barchart
     var _sidebar
 
     //////////////////////////////////////////////////////////////////////////////
@@ -41,7 +39,6 @@ export default function hsl() {
     hsl.init = function () {
         // SETUP INTERNAL VARIABLES
         _sidebar = sidebar().hsl(hsl)
-        _barchart = barchart().hsl(hsl)
         _backgroundInteractions = backgroundInteractions().hsl(hsl)
         _entityInteractions = entityInteractions().hsl(hsl)
         _scenesInteractions = scenesInteractions().hsl(hsl)
@@ -68,10 +65,7 @@ export default function hsl() {
             .addHelp()
         _chart.dimensions(_uiSelectors.getAllDimensions())
         _chart.dataAndSelectors(_data, _uiSelectors)
-        _barchart.dimensions(
-            _uiSelectors.getAllDimensions(),
-            _uiSelectors.getAllSelections(),
-        )
+        _sidebar.dimensions(_uiSelectors)
         hsl.updateNarrative()
         return hsl
     }
@@ -131,7 +125,7 @@ export default function hsl() {
                 _data.geometry()
             )
         }
-        _barchart.draw(
+        _sidebar.draw(
             _data.entitiesDictionary(),
             _backgroundInteractions,
             _entityInteractions,
@@ -148,20 +142,20 @@ export default function hsl() {
     hsl.reset = function () {
         d3.select('.hsl-container').selectAll('*').remove()
         d3.select('#searchByTermContainer').selectAll('*').remove()
-        _barchart.reset()
+        _sidebar.reset()
         _uiSelectors.reset()
         _chart.reset()
         return hsl
     }
 
     hsl.drawSummary = function () {
-        _barchart.draw(
+        _sidebar.draw(
             _data.entitiesDictionary(),
             _backgroundInteractions,
             _entityInteractions,
         )
-        _barchart.updateAfterFilterAndSearch(_data.filteredEntities())
-        _barchart.updateSelected(_data)
+        _sidebar.updateAfterFilterAndSearch(_data.filteredEntities())
+        _sidebar.updateSelected(_data)
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -290,7 +284,7 @@ export default function hsl() {
 
     hsl.updateSelected = function () {
         _chart.updateSelected(_data, _uiSelectors.getAllSelections())
-        _barchart.updateSelected(_data)
+        _sidebar.updateSelected(_data)
     }
 
     hsl.resetSelected = function () {
@@ -362,7 +356,7 @@ export default function hsl() {
 
     hsl.updateAfterFilterAndSearch = function () {
         _chart.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities(), _data.termEntities())
-        _barchart.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities())
+        _sidebar.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities())
     }
 
     hsl.resetFilterAndSearch = function () {

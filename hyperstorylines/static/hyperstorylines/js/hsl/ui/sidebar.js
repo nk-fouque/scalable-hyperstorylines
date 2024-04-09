@@ -1,10 +1,14 @@
+import barchart from "../vis/barchart.js";
+
 export default function sidebar() {
     var sidebar = {}
     var _hsl
+    var _barchart
     var _opened = false
 
     sidebar.hsl = function (hsl) {
         _hsl = hsl
+        _barchart = barchart().hsl()
         return sidebar
     }
 
@@ -15,6 +19,21 @@ export default function sidebar() {
         } else {
             close()
         }
+    }
+
+    sidebar.reset = function () {
+        _barchart.reset()
+    }
+
+    sidebar.dimensions = function (uiSelectors) {
+        return _barchart.dimensions(
+            uiSelectors.getAllDimensions(),
+            uiSelectors.getAllSelections(),
+        )
+    }
+
+    sidebar.draw = function (entitiesDict, backgroundInteractions, entityInteractions) {
+        return _barchart.draw(entitiesDict, backgroundInteractions, entityInteractions)
     }
 
     function open() {
@@ -35,6 +54,18 @@ export default function sidebar() {
         document.getElementById("searchByTerm-panel").style.marginLeft = "0px"
         var w = Number(document.getElementById("svgHorizontalScrollbar").getAttribute("width")) + 250
         document.getElementById("svgHorizontalScrollbar").setAttribute("width", w)
+    }
+
+    sidebar.updateSelected = function (data) {
+        _barchart.updateSelected(data)
+    }
+
+    sidebar.updateAfterFilterAndSearch = function (selectedEntities) {
+        _barchart.updateAfterFilterAndSearch(selectedEntities)
+    }
+
+    sidebar.updateSelected = function (data) {
+        _barchart.updateSelected(data)
     }
 
     return sidebar
