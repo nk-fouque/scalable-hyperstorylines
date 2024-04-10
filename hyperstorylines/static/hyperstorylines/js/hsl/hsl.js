@@ -46,7 +46,7 @@ export default function hsl() {
         hsl.addSidebarListener()
         hsl.addSearchByTermListeners()
         hsl.addColorListener()
-        _view = splitPanel().init().defaultChart()
+        _view = splitPanel().defaultChart()
         _uiSelectors = uiSelectors().hsl(hsl)
         const url = getDatasetsAvailableURL()
         loading()

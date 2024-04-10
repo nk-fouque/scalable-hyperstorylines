@@ -175,8 +175,5 @@ export default function splitView() {
             .style('pointer-events', 'none')
     }
 
-
-    return view
-
-
+    return view.init()
 }

@@ -23,13 +23,13 @@ export default function splitPanel() {
         _geometries = []
         _viewMode = 'default'
         _axes = axes()
-        _splitView = splitView().init()
+        _splitView = splitView()
         _scrollbars = scrollbars().chart(split)
         return split
     }
 
     split.defaultChart = function () {
-        var newChart = chart().init()
+        var newChart = chart()
         _storylines.push(newChart)
         return split
     }
@@ -241,5 +241,5 @@ export default function splitPanel() {
     }
 
 
-    return split
+    return split.init()
 }
