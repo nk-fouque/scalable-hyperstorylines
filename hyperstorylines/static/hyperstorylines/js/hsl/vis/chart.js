@@ -12,54 +12,21 @@ export default function chart() {
         padding: 100,
         left: 195
     }
-    var _axes
     var _stories
-    var _scrollbars
-    var _splitView
-    // TODO: This is a bit ugly
-    var _updateDelay = Date.now()
 
     chart.init = function () {
-        _axes = axes()
         _stories = stories()
-        _scrollbars = scrollbars().chart(chart)
-        _splitView = splitView().init()
         return chart
-    }
-
-    chart.dataAndSelectors = function (data, uiSelectors) {
-        _splitView.dataAndSelectors(data, uiSelectors)
     }
 
     chart.size = function (width, height) {
         chart.width = width
         chart.height = height
-        _scrollbars
-            .verticalDomain(chart.height + chart.padding)
-            .horizontalDomain(chart.width + chart.padding)
         return chart
     }
 
     chart.createContainers = function () {
-        d3.select('.hsl-scene')
-            .append('svg')
-            .attr('id', 'hsl-scene-svg')
-            .attr('width', chart.width + chart.padding)
-            .attr('height', chart.height + chart.padding)
-            .append('g')
-            .attr('id', 'hsl-main')
-        d3
-            .select('body')
-            .append('div')
-            .attr('class', 'tooltip')
-            .style('opacity', 0)
-        _axes.createContainers()
         _stories.createContainers()
-        _scrollbars.createContainers()
-        _splitView.createContainers()
-
-        d3.select('#hsl-scene-svg')
-            .call(_scrollbars.drag)
         return chart
     }
 
@@ -86,8 +53,6 @@ export default function chart() {
         d3.select('#hsl-scene-svg')
             .attr('width', chart.width + chart.padding)
             .attr('height', chart.height + chart.padding)
-        _axes.updateSize(chart.width, chart.height + chart.padding, left)
-        _scrollbars.updateSize(chart.width + chart.padding, chart.height + chart.padding + 100, left)
         return chart
     }
 
@@ -95,49 +60,18 @@ export default function chart() {
         return _stories
     }
 
-    chart.axes = function () {
-        return _axes
-    }
-
     chart.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
         chart.clean()
-        d3
-            .select('#hsl-main')
-            .attr('transform', 'translate(' + (-195) + ',25)')
-        d3
-            .select('#hsl-scene-svg')
-            .style('background-color', '#f7f7f7')
-            .on('click', (event) => backgroundInteractions.click(event))
-        _axes.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
-        _splitView.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions, geometry)
-        _scrollbars.updateSize(chart.width + chart.padding, chart.height + chart.padding + 100, chart.left)
         _stories.draw(narrative, entityInteractions, scenesInteractions, geometry)
         return chart
     }
 
     chart.update = function (narrative, animationDuration) {
-        const promises_stories = _stories.update(narrative, animationDuration)
-        const promises_axes = _axes.update(narrative, animationDuration)
-        return promises_stories.concat(promises_axes)
-    }
-
-    // TODO THIS IS A HOTFIX FOR PERFORMANCE ISSUES
-    chart.updateScrollDelayed = function (narrative, animationDuration) {
-        if (Date.now() - _updateDelay > 100) {
-            _updateDelay = Date.now()
-            chart.updateScroll(narrative, animationDuration)
-        }
-    }
-
-    chart.updateScroll = function (narrative, animationDuration) {
-        _splitView.updateScroll(_axes, narrative, animationDuration)
-        return axes
+        return _stories.update(narrative, animationDuration)
     }
 
     chart.clean = function () {
         _stories.clean()
-        _axes.clean()
-        _splitView.clean()
         d3.select('#hsl-main').selectAll('.intro').remove()
         d3.select('#hsl-main').selectAll('.no-data').remove()
         return chart
@@ -145,9 +79,6 @@ export default function chart() {
 
     chart.updateSelected = function (data, selections) {
         _stories.updateSelected(data, selections)
-        _axes.updateSelected(data, selections)
-        _scrollbars.updateSelected(data, selections)
-        _splitView.updateSelected(data, selections)
         return chart
     }
 
@@ -219,7 +150,6 @@ export default function chart() {
         d3.select('#hsl-legend-y-svg')
             .attr('height', 2000)
         _stories.transitionFilter(visibleEntities)
-        _axes.transitionFilter(visibleEntities)
         return chart
     }
 
@@ -244,7 +174,6 @@ export default function chart() {
             .attr('width', chart.left)
         d3.select('#scene_yLegend_noreal')
             .attr('width', chart.left)
-        _axes.drawNoData(width, height, chart.left, backgroundInteractions)
         d3
             .select('#hsl-main')
             .append('text')
@@ -254,10 +183,6 @@ export default function chart() {
             .attr('y', height / 2)
             .style('font-size', '20px')
 
-    }
-
-    chart.resetScrollbars = function () {
-        _scrollbars.reset()
     }
 
     // OPEN SCENES
