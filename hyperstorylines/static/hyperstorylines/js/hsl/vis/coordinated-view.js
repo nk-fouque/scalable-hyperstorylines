@@ -148,13 +148,15 @@ export default function coordinatedView() {
                 scene = _closerScene
             }
         }
+        if (scene === undefined && path.__data__.target.sceneData !== undefined) {
+            scene = path.__data__.target.sceneData
+        }
         var sceneId
         if (scene !== undefined) {
             sceneId = scene.id
-        } else if (path.__data__.targetId) {
-            sceneId = path.__data__.targetId
+        } else {
+            return
         }
-        //TODO doesn't work for links open outside
         if (sceneId === _closerScene.id && scene[_geometryDim.name].length > 0) {
             const selections = _uiSelectors.getAllSelections()
             if (!_data.isSelectionActive() || _data.isSceneSelected(_closerScene, selections)) {

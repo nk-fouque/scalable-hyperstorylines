@@ -54,7 +54,6 @@ export default function splitView() {
     }
 
     view.updateScroll = function (axes, narrative, animationDuration) {
-
         if (view.getViewMode() === 'coordinated-view') {
             var node = d3.select('#hsl-main').node()
             var t = getTranslateCoordinates(node)

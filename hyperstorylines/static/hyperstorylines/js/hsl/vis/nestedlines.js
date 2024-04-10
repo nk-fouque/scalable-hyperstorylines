@@ -377,10 +377,12 @@ function getExtraLink(
         newLink.target.y = targetData.y
         newLink.target.extraY = 0
         newLink.target.extraX = 0
+        newLink.target.test = target
         if (targetType === 'scene') {
             newLink.target.y += target.__data__.y
             newLink.target.extraY = target.__data__.y
             newLink.target.x += sceneStyle.leftPadding()
+            newLink.target.sceneData = targetData
         }
     } else {
         newLink.target.id = anAppe.scene.id
@@ -389,6 +391,7 @@ function getExtraLink(
         newLink.target.y = scene.y + anAppe.scene.y + anAppe.y
         newLink.target.extraY = anAppe.scene.y + anAppe.y
         newLink.target.extraX = anAppe.scene.x
+        newLink.target.test = target
 
         newLink.source.id = target.id
         newLink.source.character = anAppe.character
@@ -401,6 +404,7 @@ function getExtraLink(
             newLink.source.y += target.__data__.y
             newLink.source.extraY = target.__data__.y
             newLink.target.x += sceneStyle.leftPadding()
+            newLink.target.sceneData = targetData
         }
     }
     // HIDE ORIGINAL LINK
