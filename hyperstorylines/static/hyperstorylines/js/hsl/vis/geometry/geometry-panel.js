@@ -5,6 +5,7 @@ export default function geometryPanel() {
     var panel = {}
 
     var _specificView
+    var _divId
 
     var _uiSelectors
     var _geometryDim
@@ -12,19 +13,22 @@ export default function geometryPanel() {
     var _centroids
     var _entityInteractions
 
-    panel.init = function (view) {
+    panel.init = function (view, divId) {
         _centroids = {}
         _specificView = view
+        _divId = divId
         return panel
     }
 
     panel.dataAndSelectors = function (data, uiselectors) {
         _uiSelectors = uiselectors
-        _specificView.init(data, uiselectors)
+        _specificView.init(data, uiselectors, _divId)
     }
 
     panel.createContainers = function () {
-        _specificView.createContainers()
+        d3.select('#hsl-legend-y-svg')
+            .append('g')
+            .attr('id', _divId)
         return panel
     }
 

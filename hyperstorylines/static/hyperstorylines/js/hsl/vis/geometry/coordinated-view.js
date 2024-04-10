@@ -7,21 +7,18 @@ export default function coordinatedView() {
     var view = {}
     var _data
     var _uiSelectors
+
     var _geometryDim
     var _closerScene
     var _linksScenes
 
-    view.init = function (data, uiselectors) {
+    var _divId
+
+    view.init = function (data, uiselectors, divId) {
         _data = data
         _uiSelectors = uiselectors
         _linksScenes = {}
-        return view
-    }
-
-    view.createContainers = function () {
-        d3.select('#hsl-legend-y-svg')
-            .append('g')
-            .attr('id', 'hsl-legend-y-geometry')
+        _divId = divId
         return view
     }
 
@@ -30,7 +27,6 @@ export default function coordinatedView() {
     }
 
     view.clean = function () {
-
     }
 
     view.prepareScroll = function () {
@@ -49,7 +45,8 @@ export default function coordinatedView() {
 
     view.updateSelected = function (data, selections) {
         const isSelectionActive = _data.isSelectionActive()
-        d3.selectAll('.geometry-path')
+        d3.select('#' + _divId)
+            .selectAll('.geometry-path')
             .style('stroke', (d) => {
                 if (d.properties.highlighted) return 'red'
                 const isSelected = data.isEntitySelected(d.properties.node, selections)
@@ -94,7 +91,8 @@ export default function coordinatedView() {
             })
         view.includedPaths(selections)
 
-        d3.selectAll('.link-scene-geometry')
+        d3.select('#' + _divId)
+            .selectAll('.link-scene-geometry')
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 const isRelatedSelected = _data.isSceneRelatedSelected(d.scene)
@@ -111,7 +109,8 @@ export default function coordinatedView() {
     }
 
     view.includedPaths = function (selections) {
-        d3.selectAll('.geometry-path')
+        d3.select('#' + _divId)
+            .selectAll('.geometry-path')
             .style('fill', d => {
                 const isSelected = _data.isEntitySelected(d.properties.node, selections)
                 const hasColor = _data.isEntityColored(d.properties.node)
@@ -122,7 +121,7 @@ export default function coordinatedView() {
         });
         linkScenesValues.forEach(linkE => {
             linkE.scene[_geometryDim.name].forEach(l => {
-                d3
+                d3.select('#' + _divId)
                     .select('#geometry-path-' + cleanName(l.name, ' ', '-'))
                     .style('fill', d => {
                         const isSelected = _data.isEntitySelected(d.properties.node, selections)
@@ -135,7 +134,9 @@ export default function coordinatedView() {
 
     view.closerScene = function (t) {
         var _closerSceneDistance = 0
-        const scenes = d3.select('#hsl-main').select('#hsl-scenes-1').selectAll('.scene, .open-scene')
+        const scenes = d3.select('#hsl-main')
+            .select('#hsl-scenes-1')
+            .selectAll('.scene, .open-scene')
         const sceneMode = _uiSelectors.getSceneMode()
         var min = 40000000000
         scenes.each(s => {
@@ -198,18 +199,18 @@ export default function coordinatedView() {
         const isSelectionActive = _data.isSelectionActive()
         d3
             .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-geometry')
+            .select('#' + _divId)
             .selectAll('.scene-circle')
             .remove()
         d3
             .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-geometry')
+            .select('#' + _divId)
             .selectAll('.link-scene-geometry')
             .remove()
         view.includedPaths(selections)
         const clusters = d3
             .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-geometry')
+            .select('#' + _divId)
             .selectAll('.appearance')
             .data(linkScenesValues)
             .enter()
