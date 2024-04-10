@@ -31,44 +31,6 @@ export default function splitPanel() {
         return split
     }
 
-    split.dimensions = function (dimensions) {
-        _storylines.forEach(c => {
-            c.dimensions(dimensions)
-        })
-        return split
-    }
-
-    split.createContainers = function () {
-        _storylines.forEach(c => {
-            c.createContainers()
-        })
-        return split
-    }
-
-    split.drawNoData = function (backgroundInteractions) {
-        _storylines.forEach(c => {
-            c.drawNoData(backgroundInteractions)
-        })
-    }
-
-    split.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
-        _storylines.forEach(c => {
-            c.draw(narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry)
-        })
-    }
-
-    split.resetScrollbars = function () {
-        _storylines.forEach(c => {
-            c.resetScrollbars()
-        })
-    }
-
-    split.reset = function () {
-        _storylines.forEach(c => {
-            c.reset()
-        })
-    }
-
     split.size = function (width, height) {
         _storylines.forEach(c => {
             c.size(width, height)
@@ -83,9 +45,22 @@ export default function splitPanel() {
         return _storylines[0].height
     }
 
+    split.createContainers = function () {
+        _storylines.forEach(c => {
+            c.createContainers()
+        })
+        return split
+    }
+
     split.updateSizeNarrative = function (narrative) {
         _storylines.forEach(c => {
             c.updateSizeNarrative(narrative)
+        })
+    }
+
+    split.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
+        _storylines.forEach(c => {
+            c.draw(narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry)
         })
     }
 
@@ -97,9 +72,9 @@ export default function splitPanel() {
         return promises
     }
 
-    split.transitionFilter = function (visibleEntities) {
+    split.updateScroll = function (narrative) {
         _storylines.forEach(c => {
-            c.transitionFilter(visibleEntities)
+            c.updateScroll(narrative)
         })
     }
 
@@ -115,6 +90,32 @@ export default function splitPanel() {
         })
     }
 
+    split.transitionFilter = function (visibleEntities) {
+        _storylines.forEach(c => {
+            c.transitionFilter(visibleEntities)
+        })
+    }
+
+    split.updateShift = function (narrative, animationDuration, width, height) {
+        var promises = []
+        _storylines.forEach(c => {
+            promises.concat(c.updateShift(narrative, animationDuration, width, height))
+        })
+        return promises
+    }
+
+    split.drawNoData = function (backgroundInteractions) {
+        _storylines.forEach(c => {
+            c.drawNoData(backgroundInteractions)
+        })
+    }
+
+    split.resetScrollbars = function () {
+        _storylines.forEach(c => {
+            c.resetScrollbars()
+        })
+    }
+
     split.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
         _storylines.forEach(c => {
             c.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr)
@@ -127,22 +128,8 @@ export default function splitPanel() {
         })
     }
 
-    split.updateScroll = function (narrative) {
-        _storylines.forEach(c => {
-            c.updateScroll(narrative)
-        })
-    }
-
     split.getShiftValuesExpandedScene = function (scene, shiftDirection) {
         return _storylines[0].getShiftValuesExpandedScene(scene, shiftDirection)
-    }
-
-    split.updateShift = function (narrative, animationDuration, width, height) {
-        var promises = []
-        _storylines.forEach(c => {
-            promises.concat(c.updateShift(narrative, animationDuration, width, height))
-        })
-        return promises
     }
 
     split.getAllExpandedScenes = function () {
@@ -155,6 +142,19 @@ export default function splitPanel() {
     split.reorderExpandedScenes = function (data, selections) {
         _storylines.forEach(c => {
             c.reorderExpandedScenes(data, selections)
+        })
+    }
+
+    split.dimensions = function (dimensions) {
+        _storylines.forEach(c => {
+            c.dimensions(dimensions)
+        })
+        return split
+    }
+
+    split.reset = function () {
+        _storylines.forEach(c => {
+            c.reset()
         })
     }
 
