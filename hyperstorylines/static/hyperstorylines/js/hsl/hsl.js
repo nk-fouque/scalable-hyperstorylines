@@ -18,7 +18,7 @@ import scenesInteractions from './interactions/scenes.js'
 import {updateExtraLinks} from './vis/nestedlines.js'
 import {getChartDimensions} from "./vis/style/layout.js";
 import sidebar from "./ui/sidebar.js";
-import splitPanel from "./view/split-panel.js";
+import splitView from "./view/split-view.js";
 
 
 // TODO: this is horrible
@@ -46,8 +46,8 @@ export default function hsl() {
         hsl.addSidebarListener()
         hsl.addSearchByTermListeners()
         hsl.addColorListener()
-        _view = splitPanel().defaultChart()
         _uiSelectors = uiSelectors().hsl(hsl)
+        _view = splitView().setView(_uiSelectors)
         const url = getDatasetsAvailableURL()
         loading()
         d3.json(url).then(function (data) {

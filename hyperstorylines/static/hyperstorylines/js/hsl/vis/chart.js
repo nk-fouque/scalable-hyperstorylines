@@ -3,7 +3,7 @@ import stories from './stories.js'
 import scrollbars from './scrollbars.js'
 import * as style from './style/stories.js'
 import {getChartDimensions} from "./style/layout.js";
-import splitView from "./split-view.js";
+import splitPanel from "./split-panel.js";
 
 export default function chart() {
     var chart = {

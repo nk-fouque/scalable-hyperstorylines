@@ -2,11 +2,10 @@ import coordinatedView from "./coordinated-view.js";
 import {layout} from "./style/layout.js";
 import {cleanName, getTranslateCoordinates} from "../hsl-utils.js";
 
-export default function splitView() {
-    var view = {}
+export default function splitPanel() {
+    var panel = {}
 
     var _splitScreenView
-    var _splitTimelineView
 
     var _data
     var _uiSelectors
@@ -15,27 +14,27 @@ export default function splitView() {
     var _centroids
     var _entityInteractions
 
-    view.init = function () {
+    panel.init = function () {
         _centroids = {}
         _splitScreenView = coordinatedView()
-        return view
+        return panel
     }
 
-    view.dataAndSelectors = function (data, uiselectors) {
+    panel.dataAndSelectors = function (data, uiselectors) {
         _data = data
         _uiSelectors = uiselectors
         _splitScreenView.init(data, uiselectors)
     }
 
-    view.createContainers = function () {
+    panel.createContainers = function () {
         _splitScreenView.createContainers()
         // _splitTimelineView.createContainers()
-        return view
+        return panel
     }
 
-    view.draw = function (narrative, height, entityInteractions, backgroundInteractions, geometry) {
+    panel.draw = function (narrative, height, entityInteractions, backgroundInteractions, geometry) {
         _entityInteractions = entityInteractions
-        if (view.isSplit()) {
+        if (panel.isSplit()) {
             _geometryDim = geometry.z
             _splitScreenView.geometry(geometry.z)
             resizeView()
@@ -45,33 +44,34 @@ export default function splitView() {
         }
     }
 
-    view.isSplit = function () {
+    panel.isSplit = function () {
         return _uiSelectors.getViewMode() === 'coordinated-view' || _uiSelectors.getChartMode() === 'time-glyph'
     }
 
-    view.getViewMode = function () {
+    panel.getViewMode = function () {
         return _uiSelectors.getViewMode()
     }
 
-    view.updateScroll = function (axes, narrative, animationDuration) {
-        if (view.getViewMode() === 'coordinated-view') {
+    panel.updateScroll = function (axes, narrative, animationDuration) {
+        if (panel.getViewMode() === 'coordinated-view') {
             var node = d3.select('#hsl-main').node()
             var t = getTranslateCoordinates(node)
             _splitScreenView.closerScene(t)
-            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', view.isSplit()), _splitScreenView)
+            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', panel.isSplit()), _splitScreenView)
             _splitScreenView.addGeometryMarkers(_entityInteractions, _uiSelectors.getAllSelections(), _geometrySize, _centroids)
         } else {
-            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', view.isSplit()))
+            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', panel.isSplit()))
         }
+        return panel
     }
 
-    view.updateSelected = function (data, selections) {
-        if (view.isSplit()) {
+    panel.updateSelected = function (data, selections) {
+        if (panel.isSplit()) {
             _splitScreenView.updateSelected(data, selections)
         }
     }
 
-    view.clean = function () {
+    panel.clean = function () {
         _splitScreenView.clean()
     }
 
@@ -175,5 +175,5 @@ export default function splitView() {
             .style('pointer-events', 'none')
     }
 
-    return view.init()
+    return panel.init()
 }
