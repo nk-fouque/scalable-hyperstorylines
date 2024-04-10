@@ -1,6 +1,6 @@
-import * as style from './style/stories.js'
-import * as sceneStyle from './style/scenes.js'
-import {cleanName} from "../hsl-utils.js";
+import * as style from '../style/stories.js'
+import * as sceneStyle from '../style/scenes.js'
+import {cleanName} from "../../hsl-utils.js";
 
 export default function scenes() {
     var scenes = {}

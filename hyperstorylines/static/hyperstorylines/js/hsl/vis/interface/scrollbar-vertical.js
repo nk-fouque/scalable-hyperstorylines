@@ -1,4 +1,4 @@
-import {getTranslateCoordinates} from '../hsl-utils.js'
+import {getTranslateCoordinates} from '../../hsl-utils.js'
 
 export default function verticalScrollbar() {
     var scrollbar = {}

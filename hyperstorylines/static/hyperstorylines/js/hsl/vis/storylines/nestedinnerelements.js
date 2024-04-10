@@ -1,9 +1,9 @@
-import * as sceneStyle from './style/scenes.js'
+import * as sceneStyle from '../style/scenes.js'
 import {
     getTranslateCoordinates,
     getLinkGroupId,
     nameCutter,
-} from '../hsl-utils.js'
+} from '../../hsl-utils.js'
 
 export function addInnerElements(
     scene,

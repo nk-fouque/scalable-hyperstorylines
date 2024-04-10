@@ -1,9 +1,9 @@
-import axes from "../vis/axes.js";
-import chart from "../vis/chart.js";
-import geometryPanel from "../vis/geometry-panel.js";
-import scrollbars from "../vis/scrollbars.js";
-import {layout} from "../vis/style/layout.js";
-import coordinatedView from "../vis/coordinated-view.js";
+import axes from "./axes.js";
+import chart from "../storylines/chart.js";
+import geometryPanel from "../geometry/geometry-panel.js";
+import scrollbars from "./scrollbars.js";
+import {layout} from "../style/layout.js";
+import coordinatedView from "../geometry/coordinated-view.js";
 
 export default function splitView() {
     var view = {}

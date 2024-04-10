@@ -1,5 +1,5 @@
 import data from './data/manager.js'
-import chart from './vis/chart.js'
+import chart from './vis/storylines/chart.js'
 import uiSelectors from './ui/selectors.js'
 import {addArticles, removeArticles} from './hsl-articles.js'
 import {
@@ -15,10 +15,10 @@ import {
 import entityInteractions from './interactions/entity.js'
 import backgroundInteractions from './interactions/background.js'
 import scenesInteractions from './interactions/scenes.js'
-import {updateExtraLinks} from './vis/nestedlines.js'
+import {updateExtraLinks} from './vis/storylines/nestedlines.js'
 import {getChartDimensions} from "./vis/style/layout.js";
 import sidebar from "./ui/sidebar.js";
-import splitView from "./view/split-view.js";
+import splitView from "./vis/interface/split-view.js";
 
 
 // TODO: this is horrible

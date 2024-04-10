@@ -1,7 +1,7 @@
-import {layout} from "./style/layout.js";
-import {cleanName, getTranslateCoordinates, narrativeLink} from "../hsl-utils.js";
-import * as sceneStyle from './style/scenes.js'
-import * as style from "./style/stories.js";
+import {layout} from "../style/layout.js";
+import {cleanName, getTranslateCoordinates, narrativeLink} from "../../hsl-utils.js";
+import * as sceneStyle from '../style/scenes.js'
+import * as style from "../style/stories.js";
 
 export default function coordinatedView() {
     var view = {}
@@ -125,7 +125,6 @@ export default function coordinatedView() {
                 d3
                     .select('#geometry-path-' + cleanName(l.name, ' ', '-'))
                     .style('fill', d => {
-                        console.log(d)
                         const isSelected = _data.isEntitySelected(d.properties.node, selections)
                         const hasColor = _data.isEntityColored(d.properties.node)
                         return style.getGlyphColor(true, isSelected, hasColor)

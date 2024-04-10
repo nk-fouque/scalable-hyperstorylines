@@ -1,5 +1,5 @@
-import * as sceneStyle from './style/scenes.js'
-import {getTranslateCoordinates, removeSpecialCharacters} from '../hsl-utils.js'
+import * as sceneStyle from '../style/scenes.js'
+import {getTranslateCoordinates, removeSpecialCharacters} from '../../hsl-utils.js'
 
 export async function addExtraLinks(
     scene,

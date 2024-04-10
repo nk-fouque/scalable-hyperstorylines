@@ -1,6 +1,6 @@
-import * as style from './style/stories.js'
-import * as sceneStyle from './style/scenes.js'
-import {getLinkGroupId} from '../hsl-utils.js'
+import * as style from '../style/stories.js'
+import * as sceneStyle from '../style/scenes.js'
+import {getLinkGroupId} from '../../hsl-utils.js'
 import {updateExtraLinks} from './nestedlines.js'
 
 export default function lines() {

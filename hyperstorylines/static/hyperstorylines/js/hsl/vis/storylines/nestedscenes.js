@@ -1,4 +1,4 @@
-import * as sceneStyle from './style/scenes.js'
+import * as sceneStyle from '../style/scenes.js'
 import {
     addExtraLinks,
     getOpenLinksSize,

@@ -1,4 +1,4 @@
-import * as style from './style/stories.js'
+import * as style from '../style/stories.js'
 
 export default function xAxis() {
     var axis = {}

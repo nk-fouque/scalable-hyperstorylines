@@ -1,9 +1,9 @@
-import axes from './axes.js'
+import axes from '../interface/axes.js'
 import stories from './stories.js'
-import scrollbars from './scrollbars.js'
-import * as style from './style/stories.js'
-import {getChartDimensions} from "./style/layout.js";
-import geometryPanel from "./geometry-panel.js";
+import scrollbars from '../interface/scrollbars.js'
+import * as style from '../style/stories.js'
+import {getChartDimensions} from "../style/layout.js";
+import geometryPanel from "../geometry/geometry-panel.js";
 
 export default function chart() {
     var chart = {
