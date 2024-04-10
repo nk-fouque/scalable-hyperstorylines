@@ -268,6 +268,8 @@ export default function hsl() {
     }
 
     hsl.changeViewMode = function () {
+        _view.setView(_uiSelectors)
+        _view.dataAndSelectors(_data, _uiSelectors)
         hsl.updateNarrative()
     }
 

@@ -142,9 +142,12 @@ export default function yAxis() {
         return promises
     }
 
-    axis.updateScroll = function (narrative, animationDuration = 0, yLegendWidth = 195, coordinatedView) {
+    axis.updateScroll = function (narrative, animationDuration = 0, yLegendWidth = 195, panels) {
         var node = d3.selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
+        panels.forEach(p => {
+            p.prepareScroll()
+        })
         const transition = d3
             .selectAll('#hsl-legend-y-svg')
             .selectAll('.intro')
@@ -205,10 +208,11 @@ export default function yAxis() {
                     yPos = y
                     path = undefined
                 }
-                if (coordinatedView !== undefined && path !== undefined) {
-                    coordinatedView.pushLinks(path, yPos, t)
+                if (path !== undefined) {
+                    panels.forEach(p => {
+                        p.handleScrollLinks(path, yPos, t)
+                    })
                 }
-
                 d.yDiff = d.y - yPos
                 d.xDiff = d.x - xPos
                 d.maxYPath = maxYPath

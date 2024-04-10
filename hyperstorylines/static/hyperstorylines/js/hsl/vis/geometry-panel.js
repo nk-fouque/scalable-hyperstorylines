@@ -1,102 +1,62 @@
-import coordinatedView from "./coordinated-view.js";
 import {layout} from "./style/layout.js";
-import {cleanName, getTranslateCoordinates} from "../hsl-utils.js";
+import {cleanName} from "../hsl-utils.js";
 
-export default function splitPanel() {
+export default function geometryPanel() {
     var panel = {}
 
-    var _splitScreenView
+    var _specificView
 
-    var _data
     var _uiSelectors
     var _geometryDim
     var _geometrySize
     var _centroids
     var _entityInteractions
 
-    panel.init = function () {
+    panel.init = function (view) {
         _centroids = {}
-        _splitScreenView = coordinatedView()
+        _specificView = view
         return panel
     }
 
     panel.dataAndSelectors = function (data, uiselectors) {
-        _data = data
         _uiSelectors = uiselectors
-        _splitScreenView.init(data, uiselectors)
+        _specificView.init(data, uiselectors)
     }
 
     panel.createContainers = function () {
-        _splitScreenView.createContainers()
-        // _splitTimelineView.createContainers()
+        _specificView.createContainers()
         return panel
     }
 
     panel.draw = function (narrative, height, entityInteractions, backgroundInteractions, geometry) {
         _entityInteractions = entityInteractions
-        if (panel.isSplit()) {
-            _geometryDim = geometry.z
-            _splitScreenView.geometry(geometry.z)
-            resizeView()
-            drawSplit(entityInteractions)
-        } else {
-            resizeNoView()
-        }
+        _geometryDim = geometry.z
+        _specificView.geometry(geometry.z)
+        panel.createContainers()
+        drawGeometry(entityInteractions)
     }
 
-    panel.isSplit = function () {
-        return _uiSelectors.getViewMode() === 'coordinated-view' || _uiSelectors.getChartMode() === 'time-glyph'
+    panel.prepareScroll = function () {
+        _specificView.prepareScroll()
     }
 
-    panel.getViewMode = function () {
-        return _uiSelectors.getViewMode()
+    panel.handleScrollLinks = function (path, yPos, t) {
+        _specificView.handleScrollLinks(path, yPos, t)
     }
 
-    panel.updateScroll = function (axes, narrative, animationDuration) {
-        if (panel.getViewMode() === 'coordinated-view') {
-            var node = d3.select('#hsl-main').node()
-            var t = getTranslateCoordinates(node)
-            _splitScreenView.closerScene(t)
-            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', panel.isSplit()), _splitScreenView)
-            _splitScreenView.addGeometryMarkers(_entityInteractions, _uiSelectors.getAllSelections(), _geometrySize, _centroids)
-        } else {
-            axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', panel.isSplit()))
-        }
-        return panel
+    panel.updateScroll = function () {
+        _specificView.updateScroll(_entityInteractions, _uiSelectors.getAllSelections(), _geometrySize, _centroids)
     }
 
     panel.updateSelected = function (data, selections) {
-        if (panel.isSplit()) {
-            _splitScreenView.updateSelected(data, selections)
-        }
+        _specificView.updateSelected(data, selections)
     }
 
     panel.clean = function () {
-        _splitScreenView.clean()
+        _specificView.clean()
     }
 
-    function resizeView() {
-        //TODO UGLY HACK
-        // DON'T KNOW WHY I NEED THIS EMPTY COLUMN
-        d3.select('.hsl-container').style('grid-template-columns', '3fr 0fr 1fr 1fr 1fr 1fr minmax(15px, 15px)')
-        d3.select('#hsl-legend-y-g')
-            .attr('transform', 'translate(-7, 25)')
-        const bboxW = $('.hsl-legend-y').width()
-        const bboxH = $('.hsl-legend-y').height()
-        d3.select('#hsl-legend-y-svg').attr('width', bboxW)
-    }
-
-    function resizeNoView() {
-        //TODO VERY UGLY HACK
-        d3.select('.hsl-container').style('grid-template-columns', 'minmax(195px,195px) 1fr 1fr 1fr 1fr 1fr minmax(15px, 15px)')
-        d3
-            .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-geometry')
-            .selectAll('*')
-            .remove()
-    }
-
-    function drawSplit(entityInteractions) {
+    function drawGeometry(entityInteractions) {
         const bboxW = $('.hsl-legend-y').width()
         const bboxH = $('.hsl-legend-y').height()
 
@@ -142,7 +102,6 @@ export default function splitPanel() {
             // COMMENT NEXT LINE FOR PAPER CONF
             .style('stroke-dasharray', 2)
             .style('fill', (d) => {
-                const isSelected = _data.isEntitySelected(d.properties.node)
                 return '#d9d9d9'
             })
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.properties.name))
@@ -175,5 +134,5 @@ export default function splitPanel() {
             .style('pointer-events', 'none')
     }
 
-    return panel.init()
+    return panel
 }

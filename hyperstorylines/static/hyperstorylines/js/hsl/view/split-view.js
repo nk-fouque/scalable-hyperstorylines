@@ -1,7 +1,9 @@
 import axes from "../vis/axes.js";
 import chart from "../vis/chart.js";
-import splitPanel from "../vis/split-panel.js";
+import geometryPanel from "../vis/geometry-panel.js";
 import scrollbars from "../vis/scrollbars.js";
+import {layout} from "../vis/style/layout.js";
+import coordinatedView from "../vis/coordinated-view.js";
 
 export default function splitView() {
     var view = {}
@@ -27,13 +29,18 @@ export default function splitView() {
 
     view.setView = function (uiSelectors) {
         _uiSelectors = uiSelectors
+        _panels = {
+            storylines: [],
+            geometries: []
+        }
         const mode = _uiSelectors.getViewMode()
         if (mode === 'default') {
             _panels.storylines.push(chart()) // Create default single chart
-            _panels.geometries.push(splitPanel())
+            resizeNoSplit()
         } else if (mode === 'coordinated-view') {
             _panels.storylines.push(chart()) // Create default single chart
-            _panels.geometries.push(splitPanel())
+            _panels.geometries.push(geometryPanel().init(coordinatedView()))
+            resizeSplitLeft()
         } else {
         }
         return view
@@ -136,6 +143,10 @@ export default function splitView() {
         return view
     }
 
+    view.isSplit = function () {
+        return _uiSelectors.getViewMode() === 'coordinated-view' || _uiSelectors.getChartMode() === 'time-glyph'
+    }
+
     view.clean = function () {
         _axes.clean()
         _panels.geometries.forEach(c => c.clean())
@@ -160,8 +171,9 @@ export default function splitView() {
     }
 
     view.updateScroll = function (narrative, animationDuration) {
+        _axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', view.isSplit()), _panels.geometries)
         _panels.geometries.forEach(c => {
-            c.updateScroll(_axes, narrative, animationDuration)
+            c.updateScroll()
         })
         return view
     }
@@ -257,6 +269,25 @@ export default function splitView() {
         })
     }
 
+    function resizeSplitLeft() {
+        //TODO UGLY HACK
+        // DON'T KNOW WHY I NEED THIS EMPTY COLUMN
+        d3.select('.hsl-container').style('grid-template-columns', '3fr 0fr 1fr 1fr 1fr 1fr minmax(15px, 15px)')
+        d3.select('#hsl-legend-y-g')
+            .attr('transform', 'translate(-7, 25)')
+        const bboxW = $('.hsl-legend-y').width()
+        const bboxH = $('.hsl-legend-y').height()
+        d3.select('#hsl-legend-y-svg').attr('width', bboxW)
+    }
+
+    function resizeNoSplit() {
+        //TODO VERY UGLY HACK
+        d3.select('.hsl-container').style('grid-template-columns', 'minmax(195px,195px) 1fr 1fr 1fr 1fr 1fr minmax(15px, 15px)')
+        d3
+            .selectAll('.hsl-legend-y')
+            .selectAll('#hsl-legend-y-geometry')
+            .remove()
+    }
 
     return view.init()
 }
