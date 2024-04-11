@@ -13,8 +13,11 @@ export default function geometryTimeGlyph() {
         return view
     }
 
-    view.createContainers = function (divId) {
+    view.setDiv = function (divId) {
         _divId = divId
+    }
+
+    view.createContainers = function () {
         return view
     }
 

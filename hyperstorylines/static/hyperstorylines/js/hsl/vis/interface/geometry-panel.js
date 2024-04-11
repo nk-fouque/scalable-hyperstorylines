@@ -21,12 +21,13 @@ export default function geometryPanel() {
 
     panel.setDiv = function (divId) {
         _divId = divId
+        _specificView.setDiv(divId)
         return panel
     }
 
     panel.dataAndSelectors = function (data, uiselectors) {
         _uiSelectors = uiselectors
-        _specificView.init(data, uiselectors, _divId)
+        _specificView.init(data, uiselectors)
         return panel
     }
 
@@ -110,6 +111,7 @@ export default function geometryPanel() {
                 return path
             }
         }
+        console.log(groupLower)
 
         const geometryLayout = geometryDiv
             .selectAll('#' + _divId + '-geometry-svg')
@@ -126,7 +128,7 @@ export default function geometryPanel() {
             .attr('class', 'geometry-path')
             .attr('id', d => 'geometry-path-' + cleanName(d.properties.name, ' ', '-'))
             .attr('d', svgPath)
-            .style('stroke', '#d9d9d9')
+            .style('stroke', '#000')
             .style('stroke-width', '1px')
             // COMMENT NEXT LINE FOR PAPER CONF
             .style('stroke-dasharray', 2)
@@ -145,7 +147,7 @@ export default function geometryPanel() {
             })
 
         geometryLayout
-            .select('.geometry-features')
+            .select('.geometry-features-parent')
             .selectAll('.geometry-path-parent')
             .data(() => groupHigher)
             .enter()

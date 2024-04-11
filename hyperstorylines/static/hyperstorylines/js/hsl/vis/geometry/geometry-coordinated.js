@@ -14,12 +14,15 @@ export default function geometryCoordinated() {
 
     var _divId
 
-    view.init = function (data, uiselectors, divId) {
+    view.init = function (data, uiselectors) {
         _data = data
         _uiSelectors = uiselectors
         _linksScenes = {}
-        _divId = divId
         return view
+    }
+
+    view.setDiv = function (divId) {
+        _divId = divId
     }
 
     view.createContainers = function () {

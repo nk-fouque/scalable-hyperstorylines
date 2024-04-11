@@ -132,7 +132,7 @@ export default function splitView() {
     }
 
     view.isSplit = function () {
-        return _uiSelectors.getViewMode() === 'coordinated-view' || _uiSelectors.getChartMode() === 'time-glyph'
+        return _uiSelectors.getViewMode() === 'coordinated-view' || _uiSelectors.getViewMode() === 'time-glyph'
     }
 
     view.clean = function () {
