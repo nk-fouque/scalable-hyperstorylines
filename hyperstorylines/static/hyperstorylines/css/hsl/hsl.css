@@ -44,7 +44,7 @@
 
 /* SELECTORS */
 .hsl-selectors {
-    grid-column: 1 / 7;
+    grid-column: 1 / 8;
     grid-row: 1 / 2;
     display: grid;
     grid-template-columns: repeat(12, 1fr);

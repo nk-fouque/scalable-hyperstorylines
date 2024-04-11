@@ -46,44 +46,62 @@ export default function geometries() {
             .html('Activate Time Glyph')
     }
 
+    function buttonsText() {
+        d3.select('#geometryZ')
+            .html(() => {
+                if (_sceneMode === 'cluster-glyph') {
+                    return 'Deactivate Cluster Glyphs'
+                } else {
+                    return 'Activate Cluster Glyphs'
+                }
+            })
+        d3.select('#geometryY')
+            .html(() => {
+                if (_viewMode === 'coordinated-view') {
+                    return 'Deactivate Coordinated View'
+                } else {
+                    return 'Activate Coordinated View'
+                }
+            })
+        d3.select('#geometryTime')
+            .html(() => {
+                if (_viewMode === 'time-glyph') {
+                    return 'Deactivate Time Glyph'
+                } else {
+                    return 'Activate Time Glyph'
+                }
+            })
+    }
+
     function addListeners() {
         d3.select('#geometryZ')
             .on('click', (event) => {
                 if (_sceneMode === 'default') {
                     _sceneMode = 'cluster-glyph'
-                    d3.select(event.target)
-                        .html('Deactivate Cluster Glyphs')
                 } else {
                     _sceneMode = 'default'
-                    d3.select(event.target)
-                        .html('Activate Cluster Glyphs')
                 }
+                buttonsText()
                 _uiSelectors.changeSceneMode()
             })
         d3.select('#geometryY')
             .on('click', (event) => {
                 if (_viewMode !== 'coordinated-view') {
                     _viewMode = 'coordinated-view'
-                    d3.select(event.target)
-                        .html('Deactivate Coordinated View')
                 } else {
                     _viewMode = 'default'
-                    d3.select(event.target)
-                        .html('Activate Coordinated View')
                 }
+                buttonsText()
                 _uiSelectors.changeViewMode()
             })
         d3.select('#geometryTime')
             .on('click', (event) => {
                 if (_viewMode !== 'time-glyph') {
                     _viewMode = 'time-glyph'
-                    d3.select(event.target)
-                        .html('Deactivate Time Glyph')
                 } else {
                     _viewMode = 'default'
-                    d3.select(event.target)
-                        .html('Activate Time Glyph')
                 }
+                buttonsText()
                 _uiSelectors.changeViewMode()
             })
     }
