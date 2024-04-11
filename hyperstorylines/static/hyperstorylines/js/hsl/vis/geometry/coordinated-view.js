@@ -23,6 +23,9 @@ export default function coordinatedView() {
     }
 
     view.createContainers = function () {
+        d3.selectAll('#hsl-legend-y-svg')
+            .append('g')
+            .attr('id', 'hsl-legend-y-geometry')
         return view
     }
 
@@ -96,7 +99,7 @@ export default function coordinatedView() {
             })
         view.includedPaths(selections)
 
-        d3.select('#' + _divId)
+        d3.select('.' + _divId)
             .selectAll('.link-scene-geometry')
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
@@ -114,7 +117,7 @@ export default function coordinatedView() {
     }
 
     view.includedPaths = function (selections) {
-        d3.select('#' + _divId)
+        d3.select('.' + _divId)
             .selectAll('.geometry-path')
             .style('fill', d => {
                 const isSelected = _data.isEntitySelected(d.properties.node, selections)
@@ -126,7 +129,7 @@ export default function coordinatedView() {
         });
         linkScenesValues.forEach(linkE => {
             linkE.scene[_geometryDim.name].forEach(l => {
-                d3.select('#' + _divId)
+                d3.select('.' + _divId)
                     .select('#geometry-path-' + cleanName(l.name, ' ', '-'))
                     .style('fill', d => {
                         const isSelected = _data.isEntitySelected(d.properties.node, selections)
@@ -203,25 +206,20 @@ export default function coordinatedView() {
 
         const isSelectionActive = _data.isSelectionActive()
         d3
-            .selectAll('.hsl-legend-y')
-            .select('#' + _divId)
-            .selectAll('.scene-circle')
+            .selectAll('.scene-circle-geometry')
             .remove()
         d3
-            .selectAll('.hsl-legend-y')
-            .select('#' + _divId)
             .selectAll('.link-scene-geometry')
             .remove()
         view.includedPaths(selections)
-        const clusters = d3
-            .selectAll('.hsl-legend-y')
-            .select('#' + _divId)
+
+
+        const clustersIntros = d3.selectAll('#hsl-legend-y-geometry')
             .selectAll('.appearance')
             .data(linkScenesValues)
             .enter()
-
         // TO THE INTROS
-        clusters
+        clustersIntros
             .selectAll('.link-scenes')
             .data(d => {
                 const newData = []
@@ -230,11 +228,11 @@ export default function coordinatedView() {
                     min = Math.min(min, p)
                 })
                 const mean = min
-                const middlePoint = [geometrySize, mean]
+                const middlePoint = [0, mean]
                 d.yPositions.forEach((p, i) => {
                     const tmp = {}
                     tmp.character = d.characters[i]
-                    tmp.point = [middlePoint, [layout('yAxisSize', true) - d.xPositions[i], p]]
+                    tmp.point = [middlePoint, [layout('yAxisSize') - d.xPositions[i], p]]
                     tmp.scene = d.scene
                     newData.push(tmp)
                 })
@@ -266,9 +264,48 @@ export default function coordinatedView() {
             )
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut())
+        // Big circle link
+        clustersIntros
+            .append('circle')
+            .attr('class', 'scene-circle-geometry')
+            .attr('r', 5)
+            .attr('cx', 0)
+            .attr('cy', d => {
+                var min = 100000
+                d.yPositions.forEach(p => {
+                    min = Math.min(min, p)
+                })
+                return min
+            })
+            .style('fill', '#bdbdbd')
+            .style('opacity', (d) => {
+                const isSelected = _data.isSceneSelected(d.scene, selections)
+                const isRelatedSelected = _data.isSceneRelatedSelected(
+                    d.scene,
+                    selections,
+                )
+                return style.getOpacity(
+                    isSelectionActive,
+                    isSelected,
+                    isRelatedSelected,
+                )
+            })
+            .style('stroke', (d) => {
+                const isSelected = _data.isSceneSelected(d.scene, selections)
+                return style.getSceneRectColor(isSelected)
+            })
+            .style('stroke-width', (d) => {
+                const isSelected = _data.isSceneSelected(d.scene, selections)
+                return style.getSceneRectStrokeWidth(isSelected)
+            })
 
         // TO THE VIEW
-        clusters
+        const clustersGeometry = d3
+            .select('#' + _divId + '-geometry-svg')
+            .selectAll('.appearance')
+            .data(linkScenesValues)
+            .enter()
+        clustersGeometry
             .selectAll('.link-geometry')
             .data(d => {
                 const newData = []
@@ -314,11 +351,12 @@ export default function coordinatedView() {
             )
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut())
-        clusters
+        // Big circle link
+        clustersGeometry
             .append('circle')
-            .attr('class', 'scene-circle')
+            .attr('class', 'scene-circle-geometry')
             .attr('r', 5)
-            .attr('cx', d => geometrySize - 2)
+            .attr('cx', d => geometrySize)
             .attr('cy', d => {
                 var min = 100000
                 d.yPositions.forEach(p => {
@@ -347,7 +385,8 @@ export default function coordinatedView() {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 return style.getSceneRectStrokeWidth(isSelected)
             })
-        clusters
+        // Circles in clusters
+        clustersGeometry
             .selectAll('.app-cluster')
             .data(d => {
                 const result = []
@@ -361,7 +400,7 @@ export default function coordinatedView() {
             })
             .enter()
             .append('circle')
-            .attr('class', 'scene-circle')
+            .attr('class', 'scene-circle-geometry')
             .attr('r', 2)
             .attr('cx', d => centroids[d.location.name][0])
             .attr('cy', d => centroids[d.location.name][1])

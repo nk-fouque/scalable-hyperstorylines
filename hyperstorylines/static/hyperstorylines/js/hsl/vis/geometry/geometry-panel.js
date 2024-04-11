@@ -81,7 +81,7 @@ export default function geometryPanel() {
             const labelSize = 80
             const startCorner = bboxW < bboxH ? [setMargin, autoMargin] : [autoMargin, setMargin]
             const endCorner = bboxW < bboxH ? [bboxW - setMargin - labelSize, bboxH - autoMargin] : [bboxW - autoMargin - labelSize, bboxH - setMargin]
-            _geometrySize = endCorner[0]
+            _geometrySize = bboxW
 
             var projection = d3.geoMercator()
                 .rotate([0, 0, _geometryDim.rotation])

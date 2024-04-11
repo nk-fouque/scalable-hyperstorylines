@@ -107,14 +107,14 @@ export default function splitView() {
             .append('div')
             .attr('class', 'tooltip')
             .style('opacity', 0)
-        _panels.geometries.forEach(c => {
-            c.createContainers()
-        })
         _scrollbars.createContainers()
         _panels.storylines.forEach(c => {
             c.createContainers()
         })
         _xAxis.createContainers()
+        _panels.geometries.forEach(c => {
+            c.createContainers()
+        })
         d3.select('#hsl-scene-svg')
             .call(_scrollbars.drag)
         return view
