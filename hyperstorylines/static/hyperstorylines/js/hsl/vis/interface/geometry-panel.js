@@ -31,12 +31,19 @@ export default function geometryPanel() {
     }
 
     panel.createContainers = function () {
-        d3.select('.' + _divId)
+        const div = d3.select('.' + _divId)
             .append('div')
             .attr('id', _divId + '-geometry')
             .attr('class', 'geometry-container')
             .append('svg')
             .attr('id', _divId + '-geometry-svg')
+
+        div
+            .append('g')
+            .attr('class', 'geometry-features')
+        div
+            .append('g')
+            .attr('class', 'geometry-features-parent')
         _specificView.createContainers()
         return panel
     }
@@ -111,8 +118,7 @@ export default function geometryPanel() {
             .style('background-color', '#f7f7f7')
 
         geometryLayout
-            .append('g')
-            .attr('class', 'geometry-features')
+            .select('.geometry-features')
             .selectAll('.geometry-path')
             .data(() => groupLower)
             .enter()
@@ -139,8 +145,7 @@ export default function geometryPanel() {
             })
 
         geometryLayout
-            .append('g')
-            .attr('class', 'geometry-features-parent')
+            .select('.geometry-features')
             .selectAll('.geometry-path-parent')
             .data(() => groupHigher)
             .enter()
