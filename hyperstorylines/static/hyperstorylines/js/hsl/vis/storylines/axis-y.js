@@ -153,7 +153,6 @@ export default function yAxis() {
         panels.forEach(p => {
             p.prepareScroll()
         })
-        console.log(yLegendWidth)
         const transition = d3
             .selectAll('#hsl-legend-y-svg')
             .selectAll('.intro')
