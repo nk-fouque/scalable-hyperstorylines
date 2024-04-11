@@ -26,9 +26,13 @@ export default function geometryPanel() {
     }
 
     panel.createContainers = function () {
-        d3.select('#hsl-legend-y-svg')
-            .append('g')
-            .attr('id', _divId)
+        d3.select('.' + _divId)
+            .append('div')
+            .attr('id', _divId + '-geometry')
+            .attr('class', 'geometry-container')
+            .append('svg')
+            .attr('id', _divId + '-geometry-svg')
+        _specificView.createContainers()
         return panel
     }
 
@@ -36,7 +40,6 @@ export default function geometryPanel() {
         _entityInteractions = entityInteractions
         _geometryDim = geometry.z
         _specificView.geometry(geometry.z)
-        panel.createContainers()
         drawGeometry(entityInteractions)
     }
 
@@ -61,8 +64,15 @@ export default function geometryPanel() {
     }
 
     function drawGeometry(entityInteractions) {
-        const bboxW = $('.hsl-legend-y').width()
-        const bboxH = $('.hsl-legend-y').height()
+        const geometryDiv = d3
+            .selectAll('.' + _divId)
+            .selectAll('#' + _divId + '-geometry')
+            .style('grid-row', '2 / -2')
+            .style('grid-column', '1 / -1')
+
+        const div = $('#' + _divId + '-geometry')
+        const bboxW = div.width()
+        const bboxH = div.height()
 
         var groupLower, groupHigher, svgPath
         if (_geometryDim.type === 'geojson') {
@@ -89,9 +99,13 @@ export default function geometryPanel() {
             }
         }
 
-        const geometryLayout = d3
-            .select('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-geometry')
+        const geometryLayout = geometryDiv
+            .selectAll('#' + _divId + '-geometry-svg')
+            .attr('width', bboxW)
+            .attr('height', bboxH)
+            .style('background-color', '#f7f7f7')
+
+        geometryLayout
             .append('g')
             .attr('class', 'geometry-features')
             .selectAll('.geometry-path')
@@ -118,9 +132,8 @@ export default function geometryPanel() {
                 const entityMenu = entityInteractions.contextMenu('view', d.properties.node, 'yDimName', d.properties.name)
                 d3.contextMenu(entityMenu)(event)
             })
-        d3
-            .selectAll('.hsl-legend-y')
-            .selectAll('#hsl-legend-y-geometry')
+
+        geometryLayout
             .append('g')
             .attr('class', 'geometry-features-parent')
             .selectAll('.geometry-path-parent')

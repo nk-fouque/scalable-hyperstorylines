@@ -14,7 +14,7 @@ import {
     narrativeLink,
     cleanName,
     removeSpecialCharacters,
-    getDataURL, getScenesURL
+    getDataURL, getScenesURL, getNestedScenesURL
 } from "../hsl/hsl-utils.js";
 import {getChartDimensions} from "../hsl/vis/style/layout.js";
 import sidebar from "../hsl/ui/sidebar.js";
@@ -457,7 +457,7 @@ export default function hsl() {
         // })
         return locations
     }
-    
+
     hsl.constructScenes = function (data) {
         return _data.constructScenes(data, _uiSelectors.getSceneMode(), _uiSelectors.getSceneGeometry())
     }
@@ -577,7 +577,7 @@ export default function hsl() {
             .style('fill', 'none')
             .style('fill-opacity', 0)
             .style('stroke-opacity', 1)
-            .style('pointer-events','none')
+            .style('pointer-events', 'none')
 
         d3
             .select('.hsl-map')
@@ -1046,7 +1046,7 @@ export default function hsl() {
         const animationDuration = 500
         const selections = _uiSelectors.getAllSelections()
         var shiftDirection = 1
-        var promises
+        var promises = []
         if (scene.isOpen) {
             const datasetName = _data.datasetName()
             const url = getNestedScenesURL(scene,
@@ -1061,23 +1061,21 @@ export default function hsl() {
                     const nestedScenes = data.scenes
                     scene.nestedScenes = nestedScenes
                     const isXDimAggr = _data.isXDimAggregated(selections.dim.x, selections.aggr.x)
-                    _chart.expandScene(
-                        scene,
-                        animationDuration,
-                        nestedScenes,
-                        _entityInteractions,
-                        _data.narrative(),
-                        isXDimAggr
-                    )
-                    promises = updateAfterExpandScene(
-                        scene,
-                        shiftDirection,
-                        animationDuration,
-                    )
+                    scene.locations.forEach(l => {
+                        _charts[l.id].expandScene(
+                            scene,
+                            animationDuration,
+                            nestedScenes,
+                            _entityInteractions,
+                            _data.narrative(),
+                            isXDimAggr
+                        )
+                        promises = promises.concat(updateAfterExpandScene(scene, shiftDirection, animationDuration,))
+                    })
                     Promise.all(promises).then(() => {
                         hsl.updateSelected()
                         hsl.updateAfterFilterAndSearch()
-                        _chart.axes().yAxis().updateScroll(_data.narrative())
+                        // _chart.axes().yAxis().updateScroll(_data.narrative())
                     })
                     hsl.addArticles(scene)
                     // I really don't like this:
@@ -1093,17 +1091,19 @@ export default function hsl() {
                 shiftDirection,
                 animationDuration,
             )
-            _chart.collapseScene(
-                scene,
-                animationDuration,
-                _data.narrative(),
-                selections,
-            )
+            scene.locations.forEach(l => {
+                _charts[l.id].collapseScene(
+                    scene,
+                    animationDuration,
+                    _data.narrative(),
+                    selections,
+                )
+            })
             hsl.removeArticles(scene)
             Promise.all(promises).then(() => {
                 hsl.updateSelected()
                 hsl.updateAfterFilterAndSearch()
-                _chart.axes().yAxis().updateScroll()
+                // _chart.axes().yAxis().updateScroll()
             })
         }
     }

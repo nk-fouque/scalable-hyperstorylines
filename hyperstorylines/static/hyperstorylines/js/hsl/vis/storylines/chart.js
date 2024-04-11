@@ -1,9 +1,7 @@
-import axes from '../interface/axes.js'
 import stories from './stories.js'
-import scrollbars from '../interface/scrollbars.js'
 import * as style from '../style/stories.js'
-import {getChartDimensions} from "../style/layout.js";
-import geometryPanel from "../geometry/geometry-panel.js";
+import {getChartDimensions, layout} from "../style/layout.js";
+import yAxis from "./axis-y.js";
 
 export default function chart() {
     var chart = {
@@ -13,9 +11,13 @@ export default function chart() {
         left: 195
     }
     var _stories
+    var _yAxis
+    var _divId
 
-    chart.init = function () {
+    chart.init = function (divId) {
+        _divId = divId
         _stories = stories()
+        _yAxis = yAxis().init(divId)
         return chart
     }
 
@@ -26,6 +28,24 @@ export default function chart() {
     }
 
     chart.createContainers = function () {
+        const main = d3.select('.' + _divId)
+        const div = main
+            .append('div')
+            .attr('class','storylines-container')
+
+        div.append('div').attr('class', 'hsl-legend-y')
+        div.append('div').attr('class', 'hsl-scene')
+
+        div.select('.hsl-scene')
+            .append('svg')
+            .attr('id', 'hsl-scene-svg')
+            .attr('width', '100%')
+            .attr('height', '100%')
+            .append('g')
+            .attr('id', 'hsl-main')
+
+        // TODO AXES CREATECONTAINERS HERE
+        _yAxis.createContainers(_divId)
         _stories.createContainers()
         return chart
     }
@@ -36,23 +56,25 @@ export default function chart() {
         const chartDimensions = getChartDimensions(nScenes, narrative.getMode())
         chart.width = chartDimensions[0]
         chart.height = narrative.getGreatestYValue()
-        chart.updateSize(chart.left)
+        chart.updateSize()
         return chart
     }
 
     chart.updateSizeShift = function (narrative, width, height) {
         chart.width += width
         chart.height += height
-        chart.updateSize(chart.left)
+        chart.updateSize()
         return chart
     }
 
-    chart.updateSize = function (left) {
+    chart.updateSize = function () {
         const height = $('.hsl-scene').height()
         chart.height = Math.max(chart.height, height)
-        d3.select('#hsl-scene-svg')
+        d3.select('.' + _divId)
+            .select('#hsl-scene-svg')
             .attr('width', chart.width + chart.padding)
             .attr('height', chart.height + chart.padding)
+        _yAxis.updateSize(chart.height + chart.padding, chart.left)
         return chart
     }
 
@@ -62,29 +84,39 @@ export default function chart() {
 
     chart.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
         chart.clean()
+        _yAxis.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
         _stories.draw(narrative, entityInteractions, scenesInteractions, geometry)
         return chart
     }
 
     chart.update = function (narrative, animationDuration) {
-        return _stories.update(narrative, animationDuration)
+        const promises_y = _yAxis.update(narrative, animationDuration)
+        const promises_stories = _stories.update(narrative, animationDuration)
+        return promises_stories.concat(promises_y)
+    }
+
+    chart.updateScroll = function (narrative, animationDuration, yLegendWidth, geometries) {
+        _yAxis.updateScroll(narrative, animationDuration, yLegendWidth, geometries)
     }
 
     chart.clean = function () {
         _stories.clean()
-        d3.select('#hsl-main').selectAll('.intro').remove()
-        d3.select('#hsl-main').selectAll('.no-data').remove()
+        _yAxis.clean()
+        d3.select('#hsl-main').select('.' + _divId).selectAll('.intro').remove()
+        d3.select('#hsl-main').select('.' + _divId).selectAll('.no-data').remove()
         return chart
     }
 
     chart.updateSelected = function (data, selections) {
         _stories.updateSelected(data, selections)
+        _yAxis.updateSelected(data, selections)
         return chart
     }
 
     chart.updateAfterFilterAndSearch = function (filteredEntities, termsForRelationships) {
+        const div = d3.select('.' + _divId)
         filteredEntities.forEach(entityId => {
-            var g = d3.selectAll('#intro_' + entityId)
+            var g = div.selectAll('#intro_' + entityId)
             if (!g.empty() && g.select('.filteredFrame').empty()) {
                 const entityNode = g.selectAll('text').node()
                 const bbox = entityNode.getBBox()
@@ -102,7 +134,7 @@ export default function chart() {
                     rect.attr('transform', 'rotate(135), translate(5, 0)')
                 }
             }
-            g = d3.selectAll('#xaxis_' + entityId)
+            g = div.selectAll('#xaxis_' + entityId)
             if (!g.empty() && g.select('.filteredFrame').empty()) {
                 const entityNode = g.selectAll('text').node()
                 const bbox = entityNode.getBBox()
@@ -144,11 +176,12 @@ export default function chart() {
     }
 
     chart.transitionFilter = function (visibleEntities) {
-        d3.select('#hsl-scene-svg')
+        d3.select('.' + _divId).select('#hsl-scene-svg')
             .attr('width', 2000)
             .attr('height', 2000)
-        d3.select('#hsl-legend-y-svg')
+        d3.select('.' + _divId).select('#hsl-legend-y-svg')
             .attr('height', 2000)
+        _yAxis.transitionFilter(visibleEntities)
         _stories.transitionFilter(visibleEntities)
         return chart
     }
@@ -160,21 +193,23 @@ export default function chart() {
 
     chart.drawNoData = function (backgroundInteractions) {
         chart.clean()
-        const width = $('.hsl-scene').width()
-        const height = $('.hsl-scene').height()
-        d3.select('#hsl-main')
+        const scene = $('.' + _divId + ' .hsl-scene')
+        const width = scene.width()
+        const height = scene.height()
+        const div = d3.select('.' + _divId)
+        div.select('#hsl-main')
             .attr('transform', 'translate(' + (-chart.left) + ',25)')
-        d3.select('#hsl-scene-svg')
+        div.select('#hsl-scene-svg')
             .attr('width', width + chart.left)
             .attr('height', height)
-        d3.select('#hsl-legend-y-svg')
+        div.select('#hsl-legend-y-svg')
             .attr('width', chart.left)
             .attr('height', height)
-        d3.select('#scene_yLegend')
+        div.select('#scene_yLegend')
             .attr('width', chart.left)
-        d3.select('#scene_yLegend_noreal')
+        div.select('#scene_yLegend_noreal')
             .attr('width', chart.left)
-        d3
+        div
             .select('#hsl-main')
             .append('text')
             .text('No data')
@@ -182,7 +217,7 @@ export default function chart() {
             .attr('x', width / 2)
             .attr('y', height / 2)
             .style('font-size', '20px')
-
+        _yAxis.drawNoData(chart.width, chart.height, backgroundInteractions)
     }
 
     // OPEN SCENES
@@ -215,5 +250,5 @@ export default function chart() {
         return chart
     }
 
-    return chart.init()
+    return chart
 }

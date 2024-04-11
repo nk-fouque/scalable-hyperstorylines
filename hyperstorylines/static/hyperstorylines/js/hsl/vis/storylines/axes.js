@@ -55,9 +55,9 @@ export default function axes() {
         return axes
     }
 
-    axes.createContainers = function () {
-        _xAxis.createContainers()
-        _yAxis.createContainers()
+    axes.createContainers = function (divId) {
+        _xAxis.createContainers(divId)
+        _yAxis.createContainers(divId)
         return axes
     }
 

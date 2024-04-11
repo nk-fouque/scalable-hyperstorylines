@@ -62,7 +62,7 @@ export default function geometries() {
             })
         d3.select('#geometryY')
             .on('click', (event) => {
-                if (_viewMode === 'default') {
+                if (_viewMode !== 'coordinated-view') {
                     _viewMode = 'coordinated-view'
                     d3.select(event.target)
                         .html('Deactivate Coordinated View')
@@ -75,12 +75,12 @@ export default function geometries() {
             })
         d3.select('#geometryTime')
             .on('click', (event) => {
-                if (_chartMode === 'default') {
-                    _chartMode = 'time-glyph'
+                if (_viewMode !== 'time-glyph') {
+                    _viewMode = 'time-glyph'
                     d3.select(event.target)
                         .html('Deactivate Time Glyph')
                 } else {
-                    _chartMode = 'default'
+                    _viewMode = 'default'
                     d3.select(event.target)
                         .html('Activate Time Glyph')
                 }

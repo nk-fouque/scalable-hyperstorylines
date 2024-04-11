@@ -4,18 +4,28 @@ export default function xAxis() {
     var axis = {}
     var _values = []
     var _height
-    axis.init = function () {
+    var _divId
+    axis.init = function (divId) {
         _height = 100
+        _divId = divId
         return axis
     }
 
     axis.createContainers = function () {
-        d3.select('.hsl-legend-x')
+        // Create main x axis
+        d3
+            .select('.'+_divId)
+            .append('div')
+            .attr('class', 'hsl-legend-x')
             .append('svg')
             .attr('id', 'hsl-legend-x-svg')
             .append('g')
             .attr('id', 'hsl-legend-x-g')
-        d3.select('#hsl-main').append('g').attr('id', 'hsl-legend-x-g')
+        // Create background in charts
+        d3.selectAll('#hsl-main')
+            .append('g')
+            .attr('id', 'hsl-legend-x-g')
+            .lower()
         return axis
     }
 
@@ -34,7 +44,7 @@ export default function xAxis() {
     ) {
         d3.selectAll('#hsl-legend-x-svg')
             .select('#hsl-legend-x-g')
-            .attr('transform', 'translate(' + -195 + ',90)')
+            .attr('transform', 'translate(' + 0 + ',90)')
         computeValues(narrative)
         drawLines(backgroundInteractions, chartHeight)
         drawLabels(entityInteractions)
@@ -173,7 +183,7 @@ export default function xAxis() {
             .attr('class', 'xDimLegend')
             .attr('id', (d) => 'xaxis_' + d.keyEntity.id)
             .attr('transform', function (d, i) {
-                return 'translate(' + d.xpos + ',' + 0 + ')'
+                return 'translate(' + (d.xpos - 195) + ',' + 0 + ')'
             })
 
         legendGroupsLegend
@@ -226,5 +236,5 @@ export default function xAxis() {
         }
     }
 
-    return axis.init()
+    return axis
 }

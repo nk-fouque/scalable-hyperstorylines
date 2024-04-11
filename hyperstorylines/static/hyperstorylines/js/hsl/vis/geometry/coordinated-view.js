@@ -22,8 +22,13 @@ export default function coordinatedView() {
         return view
     }
 
+    view.createContainers = function () {
+        return view
+    }
+
     view.geometry = function (geometry) {
         _geometryDim = geometry
+        return view
     }
 
     view.clean = function () {
@@ -44,8 +49,8 @@ export default function coordinatedView() {
     }
 
     view.updateSelected = function (data, selections) {
-        const isSelectionActive = _data.isSelectionActive()
-        d3.select('#' + _divId)
+        const isSelectionActive = data.isSelectionActive()
+        d3.select('.' + _divId)
             .selectAll('.geometry-path')
             .style('stroke', (d) => {
                 if (d.properties.highlighted) return 'red'

@@ -70,7 +70,7 @@ export default function horizontalScrollbar() {
         d3
             .select('#hsl-legend-x-svg')
             .selectAll('#hsl-legend-x-g')
-            .attr('transform', 'translate(' + (-_scaleContainer(x)-_left) + ',' + t.y + ')')
+            .attr('transform', 'translate(' + (-_scaleContainer(x)) + ',' + t.y + ')')
         var node = d3.select('#hsl-main').node()
         var t = getTranslateCoordinates(node)
         d3

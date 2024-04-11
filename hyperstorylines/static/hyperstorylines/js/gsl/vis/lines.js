@@ -1,5 +1,6 @@
 import * as style from '../../hsl/vis/style/stories.js'
-import sceneStyle from './style/scenes.js'
+
+import * as sceneStyle from '../../hsl/vis/style/scenes.js'
 import {getLinkGroupId} from '../../hsl/hsl-utils.js'
 
 export default function lines() {
@@ -101,7 +102,7 @@ export default function lines() {
             .attr('id', 'target')
             .attr('x', (d) => {
                 const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
-                return x1 - sceneStyle('sceneWidth') - 6
+                return x1 - sceneStyle.sceneWidth()/ 2 - 6
             })
             .attr('y', (d) => {
                 const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
@@ -168,7 +169,7 @@ export default function lines() {
             .duration(animationDuration)
             .attr('x', (d) => {
                 const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
-                return x1 - sceneStyle('sceneWidth') - 6
+                return x1 - sceneStyle.sceneWidth()/2 - 6
             })
             .attr('y', (d) => {
                 const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y

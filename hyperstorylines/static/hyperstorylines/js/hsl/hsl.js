@@ -94,13 +94,9 @@ export default function hsl() {
             .attr('id', 'help')
             .attr('class', 'btn btn-secondary helpContent_open')
             .html('Help')
-        main.append('div').attr('class', 'hsl-legend-x')
-        main.append('div').attr('class', 'hsl-legend-y')
-        main.append('div').attr('class', 'hsl-scene')
-        main.append('div').attr('class', 'hsl-vertical-scroll')
-        main.append('div').attr('class', 'hsl-horizontal-scroll')
+        main.append('div').attr('class', 'hsl-split-main')
         _view.createContainers()
-        d3.select('#hsl-main').select('#hsl-legend-y-g').raise()
+        // d3.select('#hsl-main').select('#hsl-legend-y-g').raise()
     }
 
     hsl.addSidebarListener = function () {
@@ -114,7 +110,7 @@ export default function hsl() {
     // DRAWING AND CLEAN
     //////////////////////////////////////////////////////////////////////////////
     hsl.draw = function () {
-        d3.select('#hsl-scene-svg').attr('visibility', 'hidden')
+        d3.selectAll('#hsl-scene-svg').attr('visibility', 'hidden')
         if (_data.narrative().scenes().length === 0) {
             _view.drawNoData(_backgroundInteractions)
         } else {
@@ -206,10 +202,6 @@ export default function hsl() {
     }
 
     hsl.animatedTransition = function () {
-        d3.selectAll('#hsl-main').attr('transform', 'translate(-195, 25)')
-        d3.select('#hsl-legend-y-svg')
-            .selectAll('#hsl-legend-y-g')
-            .attr('transform', 'translate(0, 25)')
         const selections = _uiSelectors.getAllSelections()
         const datasetName = _data.datasetName()
         var url = getScenesURL(selections,
@@ -270,6 +262,7 @@ export default function hsl() {
     hsl.changeViewMode = function () {
         _view.setView(_uiSelectors)
         _view.dataAndSelectors(_data, _uiSelectors)
+        _view.createContainers()
         hsl.updateNarrative()
     }
 
@@ -609,7 +602,7 @@ export default function hsl() {
         // This is the one in charge of drawing
         // TODO: maybe move somewhere else
         if (activeEdges.length === 0 || edge_index >= activeEdges.length) {
-            d3.select('#hsl-scene-svg').attr('visibility', 'visible')
+            d3.selectAll('#hsl-scene-svg').attr('visibility', 'visible')
             hsl.updateSelected()
             hsl.updateAfterFilterAndSearch()
             updateExtraLinks(narrative, 0)

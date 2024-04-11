@@ -168,8 +168,40 @@ export default function chart(locationNode, scenes) {
             .style('font-size', '20px')
 
     }
+
     chart.resetScrollbars = function () {
         _scrollbars.reset()
     }
+
+    // OPEN SCENES
+    chart.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
+        return _stories.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr, _divId)
+    }
+
+    chart.collapseScene = function (scene, animationDuration, narrative, selections) {
+        _stories.collapseScene(scene, animationDuration, narrative, selections)
+    }
+
+    chart.getShiftValuesExpandedScene = function (scene, direction) {
+        return _stories.getShiftValuesExpandedScene(scene, direction)
+    }
+
+    chart.getAllExpandedScenes = function () {
+        return _stories.getAllExpandedScenes()
+    }
+
+    chart.reorderExpandedScenes = function (data, selections) {
+        _stories.reorderExpandedScenes(data, selections)
+    }
+
+    chart.dimensions = function (dimensions) {
+        _stories.dimensions(dimensions)
+    }
+
+    chart.reset = function () {
+        _stories.reset()
+        return chart
+    }
+
     return chart.init(locationNode, scenes)
 }

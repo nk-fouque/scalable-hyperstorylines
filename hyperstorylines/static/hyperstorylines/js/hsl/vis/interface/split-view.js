@@ -1,16 +1,18 @@
-import axes from "./axes.js";
+import axes from "../storylines/axes.js";
 import chart from "../storylines/chart.js";
 import geometryPanel from "../geometry/geometry-panel.js";
 import scrollbars from "./scrollbars.js";
 import {layout} from "../style/layout.js";
 import coordinatedView from "../geometry/coordinated-view.js";
+import timeGlyph from "../geometry/time-glyph.js";
+import xAxis from "../storylines/axis-x.js";
 
 export default function splitView() {
     var view = {}
 
     var _panels
 
-    var _axes
+    var _xAxis
     var _scrollbars
 
     var _uiSelectors
@@ -22,7 +24,7 @@ export default function splitView() {
             storylines: [],
             geometries: []
         }
-        _axes = axes()
+        _xAxis = xAxis()
         _scrollbars = scrollbars().chart(view)
         return view
     }
@@ -35,13 +37,19 @@ export default function splitView() {
         }
         const mode = _uiSelectors.getViewMode()
         if (mode === 'default') {
-            _panels.storylines.push(chart()) // Create default single chart
-            resizeNoSplit()
+            _panels.storylines.push(chart().init('hsl-split-main')) // Create default single chart
+            _xAxis.init('hsl-split-main')
+            // resizeNoSplit()
         } else if (mode === 'coordinated-view') {
-            _panels.storylines.push(chart()) // Create default single chart
-            _panels.geometries.push(geometryPanel().init(coordinatedView()))
-            resizeSplitLeft()
-        } else {
+            _xAxis.init('hsl-split-right')
+            _panels.storylines.push(chart().init('hsl-split-right')) // Create default single chart
+            _panels.geometries.push(geometryPanel().init(coordinatedView(), 'hsl-split-left'))
+            // resizeSplitLeft()
+        } else if (mode === 'time-glyph') {
+            _xAxis.init('hsl-split-right')
+            _panels.storylines.push(chart().init('hsl-split-right')) // Create default single chart
+            _panels.geometries.push(geometryPanel().init(timeGlyph(), 'hsl-split-left'))
+            // resizeSplitLeft()
         }
         return view
     }
@@ -80,19 +88,25 @@ export default function splitView() {
     }
 
     view.createContainers = function () {
-        d3.select('.hsl-scene')
-            .append('svg')
-            .attr('id', 'hsl-scene-svg')
-            .attr('width', view.width() + view.padding())
-            .attr('height', view.height() + view.padding())
-            .append('g')
-            .attr('id', 'hsl-main')
+        const main = d3.select('.hsl-split-main')
+        main.selectAll('*').remove()
+        if (!view.isSplit()) {
+            main.append('div').attr('class', 'hsl-vertical-scroll')
+            main.append('div').attr('class', 'hsl-horizontal-scroll')
+        } else {
+            main.append('div').attr('class', 'hsl-split-left')
+            main.append('div').attr('class', 'hsl-split-right')
+
+            const right = main.select('.hsl-split-right')
+            right.append('div').attr('class', 'hsl-vertical-scroll')
+            right.append('div').attr('class', 'hsl-horizontal-scroll')
+        }
+
         d3
             .select('body')
             .append('div')
             .attr('class', 'tooltip')
             .style('opacity', 0)
-        _axes.createContainers()
         _panels.geometries.forEach(c => {
             c.createContainers()
         })
@@ -100,6 +114,7 @@ export default function splitView() {
         _panels.storylines.forEach(c => {
             c.createContainers()
         })
+        _xAxis.createContainers()
         d3.select('#hsl-scene-svg')
             .call(_scrollbars.drag)
         return view
@@ -114,12 +129,12 @@ export default function splitView() {
     }
 
     view.updateSize = function () {
-        _axes.updateSize(view.width(), view.height() + view.padding(), view.left())
+        _xAxis.updateSize(view.width(), view.left())
         _scrollbars.updateSize(view.width() + view.padding(), view.height() + view.padding() + 100, view.left())
     }
 
     view.axes = function () {
-        return _axes
+        return [_xAxis]
     }
 
     view.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
@@ -134,7 +149,7 @@ export default function splitView() {
         _panels.storylines.forEach(c => {
             c.draw(narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry)
         })
-        _axes.draw(narrative, view.height() + view.padding(), entityInteractions, backgroundInteractions)
+        _xAxis.draw(narrative, view.height() + view.padding(), entityInteractions, backgroundInteractions)
         _scrollbars.updateSize(view.width() + view.padding(), view.height() + view.padding() + 100, view.left())
 
         _panels.geometries.forEach(c => {
@@ -148,8 +163,9 @@ export default function splitView() {
     }
 
     view.clean = function () {
-        _axes.clean()
+        _xAxis.clean()
         _panels.geometries.forEach(c => c.clean())
+        _panels.storylines.forEach(c => c.clean())
         return view
     }
 
@@ -158,8 +174,8 @@ export default function splitView() {
         _panels.storylines.forEach(c => {
             promises = promises.concat(c.update(narrative, animationDuration))
         })
-        const promises_axes = _axes.update(narrative, animationDuration)
-        return promises.concat(promises_axes)
+        const promises_x = _xAxis.update(narrative, animationDuration)
+        return promises.concat(promises_x)
     }
 
     // TODO THIS IS A HOTFIX FOR PERFORMANCE ISSUES
@@ -171,7 +187,9 @@ export default function splitView() {
     }
 
     view.updateScroll = function (narrative, animationDuration) {
-        _axes.yAxis().updateScroll(narrative, animationDuration, layout('yAxisSize', view.isSplit()), _panels.geometries)
+        _panels.storylines.forEach(c => {
+            c.updateScroll(narrative, animationDuration, layout('yAxisSize'), _panels.geometries)
+        })
         _panels.geometries.forEach(c => {
             c.updateScroll()
         })
@@ -182,9 +200,8 @@ export default function splitView() {
         _panels.storylines.forEach(c => {
             c.updateSelected(data, selections)
         })
-        _axes.updateSelected(data, selections)
+        _xAxis.updateSelected(data, selections)
         _scrollbars.updateSelected(data, selections)
-
         _panels.geometries.forEach(c => {
             c.updateSelected(data, selections)
         })
@@ -202,7 +219,7 @@ export default function splitView() {
         _panels.storylines.forEach(c => {
             c.transitionFilter(visibleEntities)
         })
-        _axes.transitionFilter(visibleEntities)
+        _xAxis.transitionFilter(visibleEntities)
         return view
     }
 
@@ -211,8 +228,8 @@ export default function splitView() {
         _panels.storylines.forEach(c => {
             promises = promises.concat(c.updateShift(narrative, animationDuration, width, height))
         })
-        _axes.updateSize(view.width(), view.height() + view.padding(), view.left())
-        promises = promises.concat(_axes.update(narrative, animationDuration))
+        _xAxis.updateSize(view.width(), view.left())
+        promises = promises.concat(_xAxis.update(narrative, animationDuration))
         return promises
     }
 
@@ -220,7 +237,6 @@ export default function splitView() {
         _panels.storylines.forEach(c => {
             c.drawNoData(backgroundInteractions)
         })
-        _axes.drawNoData(width, height, view.left, backgroundInteractions)
     }
 
     view.resetScrollbars = function () {

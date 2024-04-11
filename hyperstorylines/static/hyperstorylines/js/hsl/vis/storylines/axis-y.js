@@ -4,12 +4,16 @@ import {getTranslateCoordinates} from '../../hsl-utils.js'
 export default function yAxis() {
     var axis = {}
 
-    axis.init = function () {
+    var _divId
+
+    axis.init = function (divId) {
+        _divId = divId
         return axis
     }
 
     axis.createContainers = function () {
-        const svg = d3.select('.hsl-legend-y')
+        const svg = d3.select('.'+_divId)
+            .select('.hsl-legend-y')
             .append('svg')
             .attr('id', 'hsl-legend-y-svg')
         svg
@@ -40,8 +44,9 @@ export default function yAxis() {
             .select('#hsl-legend-y-svg')
             .style('background-color', '#f7f7f7')
             .on('click', (event) => backgroundInteractions.click(event))
-
-        d3.select('#hsl-legend-y-g').attr('transform', 'translate(0, 25)')
+        d3
+            .select('#hsl-legend-y-g')
+            .attr('transform', 'translate(' + 0 + ', 25)')
 
         // DRAW ENTITIES' LABELS
         var introG = d3.selectAll('#hsl-main')
@@ -142,12 +147,13 @@ export default function yAxis() {
         return promises
     }
 
-    axis.updateScroll = function (narrative, animationDuration = 0, yLegendWidth = 195, panels) {
+    axis.updateScroll = function (narrative, animationDuration = 0, yLegendWidth = 195, panels = []) {
         var node = d3.selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
         panels.forEach(p => {
             p.prepareScroll()
         })
+        console.log(yLegendWidth)
         const transition = d3
             .selectAll('#hsl-legend-y-svg')
             .selectAll('.intro')
@@ -155,14 +161,8 @@ export default function yAxis() {
             .duration(animationDuration)
             .attr('transform', function (d) {
                 // TODO: OPTIMIZE THIS
-                var xPos
+                var xPos = Math.max(d.x + t.x + yLegendWidth, yLegendWidth)
                 var yPos
-                var x = Math.round(d.x)
-                if (x + t.x >= 0) {
-                    xPos = d.x + t.x + yLegendWidth
-                } else {
-                    xPos = yLegendWidth
-                }
                 var y = Math.round(d.y)
                 var maxYPath = 0
                 var path
@@ -278,5 +278,5 @@ export default function yAxis() {
         return mixIntroX
     }
 
-    return axis.init()
+    return axis
 }

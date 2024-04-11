@@ -1,5 +1,5 @@
 import * as style from '../../hsl/vis/style/stories.js'
-import sceneStyle from './style/scenes.js'
+import * as sceneStyle from '../../hsl/vis/style/scenes.js'
 
 export default function scenes() {
     var scenes = {}
@@ -40,7 +40,7 @@ export default function scenes() {
             .duration(animationDuration)
             .attr('transform', function (d) {
                 var x, y
-                x = Math.round(d.x) + sceneStyle('leftPadding')
+                x = Math.round(d.x) + sceneStyle.leftPadding() / 4
                 if (d.offsetY) {
                     y = Math.round(d.y) + 0.5 + d.offsetY
                 } else {
@@ -60,7 +60,7 @@ export default function scenes() {
             .duration(animationDuration)
             .attr('transform', function (d) {
                 var x, y
-                x = Math.round(d.x) + sceneStyle('leftPadding')
+                x = Math.round(d.x) + sceneStyle.leftPadding() / 4
                 if (d.offsetY) {
                     y = Math.round(d.y) + 0.5 + d.offsetY
                 } else {
@@ -305,7 +305,7 @@ export default function scenes() {
             .attr('id', (d) => 'scene_' + d.id)
             .attr('transform', function (d) {
                 var x, y
-                x = Math.round(d.x) + sceneStyle('leftPadding')
+                x = Math.round(d.x) + sceneStyle.leftPadding() / 4
                 if (d.offsetY) {
                     y = Math.round(d.y) + 0.5 + d.offsetY
                 } else {
@@ -323,12 +323,12 @@ export default function scenes() {
                     return ''
                 }
             })
-            .attr('transform', 'translate(' + (sceneStyle('sceneWidth') / 2 - 2) + ', -3)')
+            .attr('transform', 'translate(' + (sceneStyle.sceneWidth() / 4 - 2) + ', -3)')
         sceneG
             .append('rect')
-            .attr('x', sceneStyle('scenePadding') - 5)
+            .attr('x', sceneStyle.scenePadding()[0] - 5 / 2)
             .attr('y', -1)
-            .attr('width', sceneStyle('sceneWidth') + 10)
+            .attr('width', sceneStyle.sceneWidth() / 2 + 10)
             .attr('height', (d) => d.height + 2)
             .attr('rx', 3)
             .attr('ry', 3)
@@ -349,7 +349,7 @@ export default function scenes() {
             .attr('id', (d) => 'scene_' + d.id)
             .attr('transform', function (d) {
                 var x, y
-                x = Math.round(d.x) + sceneStyle('leftPadding')
+                x = Math.round(d.x) + sceneStyle.leftPadding() / 4
                 if (d.offsetY) {
                     y = Math.round(d.y) + 0.5 + d.offsetY
                 } else {
@@ -368,10 +368,10 @@ export default function scenes() {
             .attr('class', (d) => 'sceneRect childScene_' + d.id)
             .attr('id', (d) => 'sceneRect_' + d.id)
             .attr('sceneId', (d) => d.id)
-            .attr('width', sceneStyle('sceneWidth'))
+            .attr('width', sceneStyle.sceneWidth() / 2)
             .attr('height', (d) => d.height)
             .attr('y', 0)
-            .attr('x', sceneStyle('scenePadding'))
+            .attr('x', sceneStyle.scenePadding()[0] / 2)
             .attr('rx', 3)
             .attr('ry', 3)
             .style('fill', 'white')
@@ -383,6 +383,9 @@ export default function scenes() {
                     return '3, 3'
                 }
             })
+            .style('cursor', 'pointer')
+            .style('pointer-events', 'visible')
+            .on('click', (event, d) => scenesInteractions.click(event, d, 'default'))
         return sceneRect
     }
 
@@ -404,7 +407,7 @@ export default function scenes() {
             .attr('id', (d) => 'sceneCircle_' + d.character.id)
             .attr('parentScene', (d) => d.scene.id)
             .attr('typeDom', 'scene')
-            .attr('cx', sceneStyle('sceneWidth') / 2 + sceneStyle('scenePadding'))
+            .attr('cx', sceneStyle.sceneWidth() / 4 + sceneStyle.scenePadding()[0] / 2)
             .attr('cy', (d) => d.y)
     }
 
