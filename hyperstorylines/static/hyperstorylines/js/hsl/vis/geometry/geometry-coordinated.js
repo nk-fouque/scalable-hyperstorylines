@@ -3,7 +3,7 @@ import {cleanName, getTranslateCoordinates, narrativeLink} from "../../hsl-utils
 import * as sceneStyle from '../style/scenes.js'
 import * as style from "../style/stories.js";
 
-export default function coordinatedView() {
+export default function geometryCoordinated() {
     var view = {}
     var _data
     var _uiSelectors

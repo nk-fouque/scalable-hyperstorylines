@@ -6,7 +6,11 @@ export default function yAxis() {
 
     var _divId
 
-    axis.init = function (divId) {
+    axis.init = function () {
+        return axis
+    }
+
+    axis.setDiv = function (divId) {
         _divId = divId
         return axis
     }

@@ -1,6 +1,6 @@
 import * as style from "../style/stories.js";
 
-export default function timeGlyph() {
+export default function geometryTimeGlyph() {
     var view = {}
     var _data
     var _uiSelectors

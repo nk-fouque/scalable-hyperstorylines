@@ -14,10 +14,15 @@ export default function chart() {
     var _yAxis
     var _divId
 
-    chart.init = function (divId) {
-        _divId = divId
+    chart.init = function () {
         _stories = stories()
-        _yAxis = yAxis().init(divId)
+        _yAxis = yAxis().init()
+        return chart
+    }
+
+    chart.setDiv = function (divId) {
+        _divId = divId
+        _yAxis.setDiv(divId)
         return chart
     }
 
@@ -44,7 +49,6 @@ export default function chart() {
             .append('g')
             .attr('id', 'hsl-main')
 
-        // TODO AXES CREATECONTAINERS HERE
         _yAxis.createContainers(_divId)
         _stories.createContainers()
         return chart

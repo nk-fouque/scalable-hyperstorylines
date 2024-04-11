@@ -5,8 +5,12 @@ export default function xAxis() {
     var _values = []
     var _height
     var _divId
-    axis.init = function (divId) {
+    axis.init = function () {
         _height = 100
+        return axis
+    }
+
+    axis.setDiv = function (divId) {
         _divId = divId
         return axis
     }

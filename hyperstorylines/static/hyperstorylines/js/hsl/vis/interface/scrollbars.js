@@ -12,44 +12,6 @@ export default function scrollbars() {
     scrollbars.init = function () {
         _vertical = verticalScrollbar()
         _horizontal = horizontalScrollbar()
-
-        function pan(event) {
-            const deltaY = event.deltaY
-            const deltaX = event.deltaX
-            if (deltaY !== 0) {
-                var move = 40
-                if (Math.abs(deltaY) < 20) {
-                    move = 2
-                }
-                var sign = deltaY && deltaY / Math.abs(deltaY)
-                if (event.shiftKey) {
-                    _horizontal.moveDelta(move * sign)
-                } else {
-                    _vertical.moveDelta(move * sign)
-                }
-            } else if (Math.abs(deltaX) !== 0) {
-                var sign = deltaX && deltaX / Math.abs(deltaX)
-                var move = 40
-                if (deltaX < 20) {
-                    move = 2
-                }
-                _horizontal.moveDelta(move * sign)
-            }
-            event.stopPropagation()
-        }
-
-        var zoomer = d3.zoom()
-        var svg = d3
-            .selectAll(".hsl-scene")
-            .call(zoomer)
-            .on("wheel.zoom", pan)
-        //.on("mousewheel.zoom", pan) // or null I'm not removing this just in case
-        //.on("DOMMouseScroll.zoom", pan) // or null
-        /*function updateWindow() {
-          scrollbars.updateRange()
-        }*/
-        //d3.select(window).on('resize.updatesvg', updateWindow);
-
         return scrollbars
     }
 

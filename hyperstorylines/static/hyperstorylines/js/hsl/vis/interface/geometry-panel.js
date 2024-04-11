@@ -13,9 +13,13 @@ export default function geometryPanel() {
     var _centroids
     var _entityInteractions
 
-    panel.init = function (view, divId) {
+    panel.init = function (view) {
         _centroids = {}
         _specificView = view
+        return panel
+    }
+
+    panel.setDiv = function (divId) {
         _divId = divId
         return panel
     }
@@ -23,6 +27,7 @@ export default function geometryPanel() {
     panel.dataAndSelectors = function (data, uiselectors) {
         _uiSelectors = uiselectors
         _specificView.init(data, uiselectors, _divId)
+        return panel
     }
 
     panel.createContainers = function () {
