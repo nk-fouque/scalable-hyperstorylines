@@ -175,8 +175,10 @@ export default function nestedScenes() {
         // console.log(direction)
         // console.log(_verticalShifts)
         var shiftingWidth = scene.openSize.width + 5
+        var shiftingHeight = -(scene.originalY + scene.openSize.difY)
         if (scene.isOpen) {
             _verticalShifts[scene.id] = {'scene': scene, 'value': scene.originalY + scene.openSize.difY}
+            console.log(_verticalShifts[scene.id])
         } else {
             delete _verticalShifts[scene.id]
         }
@@ -184,8 +186,9 @@ export default function nestedScenes() {
         var finalVerticalShiftKey
         if (Object.keys(_verticalShifts).length > 1) {
             finalVerticalShiftKey = Object.keys(_verticalShifts).reduce(function (max, key) {
+                Math.max(max, _verticalShifts[key]['value'])
                 return (max === undefined || _verticalShifts[key]['value'] > _verticalShifts[max]['value']) ? max : key;
-            })
+            }, 0)
         } else {
             finalVerticalShiftKey = Object.keys(_verticalShifts)[0]
         }
@@ -194,10 +197,10 @@ export default function nestedScenes() {
             const currentShift = _verticalShifts[finalVerticalShiftKey]['value']
             if (currentShift < 0) {
                 finalVerticalShift = Math.abs(currentShift)
-
             }
         }
-        return [shiftingWidth * direction, finalVerticalShift]
+
+        return [shiftingWidth * direction, shiftingHeight * direction]
     }
 
     nestedScenes.reorderExpandedScenes = function (data, selections) {

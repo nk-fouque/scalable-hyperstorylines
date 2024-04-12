@@ -440,41 +440,36 @@ d3.narrative = function () {
 
     narrative.unfoldOriginLayout = function (openscene, foldingWidth, foldingHeight) {
 
-        if (foldingHeight < 0) {
-            openscene.y = openscene.y + foldingHeight;
-        }
+        // if (foldingHeight < 0) {
+        //     openscene.y = openscene.y + foldingHeight;
+        // }
 
-        for (var i = 0; i < scenes.length; i++) {
-            var scene = scenes[i];
-            if (!scene.originalX) {
-                console.log("HOLI")
-                scene.originalX = scene.x
-                scene.originalY = scene.y
-            }
+        scenes.forEach(function (scene) {
+            // if (!scene.originalX) {
+            //     console.log("HOLI")
+            //     scene.originalX = scene.x
+            //     scene.originalY = scene.y
+            // }
             if (scene.id !== openscene.id && scene.x > openscene.x) {
                 scene.x = scene.x + foldingWidth;
             }
             if (scene.id !== openscene.id) {
-                scene.y = scene.originalY + foldingHeight;
+                scene.y = scene.y + foldingHeight;
             } else {
-                scene.y = scene.originalY
+                scene.y = scene.y + foldingHeight
             }
-        }
+        })
 
         introductions.forEach(function (intro) {
-            if (!intro.originalX) {
-                intro.originalX = intro.x
-                intro.originalY = intro.y
-            }
-
+            // if (!intro.originalX) {
+            //     intro.originalX = intro.x
+            //     intro.originalY = intro.y
+            // }
             if (intro.x > openscene.x) {
                 intro.x = intro.x + foldingWidth;
             }
-            intro.y = intro.originalY + foldingHeight;
+            intro.y = intro.y + foldingHeight;
         })
-        if (foldingHeight > 0) {
-            openscene.y = openscene.y + foldingHeight;
-        }
 
         return narrative;
 
