@@ -131,7 +131,6 @@ export default function xAxis() {
 
     function computeValues(narrative) {
         const scenes = narrative.scenes()
-        console.log(scenes)
         _values = []
         var listXDict = {}
         for (var index in scenes) {

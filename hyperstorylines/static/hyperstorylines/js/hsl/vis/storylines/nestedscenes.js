@@ -178,7 +178,6 @@ export default function nestedScenes() {
         var shiftingHeight = -(scene.originalY + scene.openSize.difY)
         if (scene.isOpen) {
             _verticalShifts[scene.id] = {'scene': scene, 'value': scene.originalY + scene.openSize.difY}
-            console.log(_verticalShifts[scene.id])
         } else {
             delete _verticalShifts[scene.id]
         }

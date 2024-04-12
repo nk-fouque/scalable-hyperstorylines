@@ -23,8 +23,6 @@ export default function scrollbars() {
             _deltaY = currentY + event.y
         })
         .on('drag', (event) => {
-            console.log(event)
-            console.log(_deltaY)
             var x = _deltaX - event.x
             var y = _deltaY - event.y
             _vertical.move(y)

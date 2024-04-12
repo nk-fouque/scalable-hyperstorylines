@@ -49,7 +49,6 @@ export default function storylinesSplit() {
     }
 
     panel.height = function () {
-        console.log(_xAxis.extraHeight() * _charts.length)
         return _charts.reduce(((total, current) => total + current.height), 0)
     }
 

@@ -111,7 +111,6 @@ export default function geometryPanel() {
                 return path
             }
         }
-        console.log(groupLower)
 
         const geometryLayout = geometryDiv
             .selectAll('#' + _divId + '-geometry-svg')
