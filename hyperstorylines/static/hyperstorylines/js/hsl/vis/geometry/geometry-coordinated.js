@@ -183,7 +183,6 @@ export default function geometryCoordinated() {
         } else {
             return
         }
-        //TODO doesn't work for links open outside
         if (sceneId === _closerScene.id && scene[_geometryDim.name].length > 0) {
             const selections = _uiSelectors.getAllSelections()
             if (!_data.isSelectionActive() || _data.isSceneSelected(_closerScene, selections)) {

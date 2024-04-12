@@ -1,10 +1,9 @@
 import chart from "../storylines/chart.js";
 import geometryPanel from "./geometry-panel.js";
-import storylinesPanel from "./storylines-panel.js";
 import {layout} from "../style/layout.js";
 import geometryCoordinated from "../geometry/geometry-coordinated.js";
 import geometryTimeGlyph from "../geometry/geometry-time-glyph.js";
-import storylinesSplit from "./storylines-split.js";
+import storylinesPanel from "./storylines-panel.js";
 
 export default function splitView() {
     var view = {}
@@ -30,7 +29,7 @@ export default function splitView() {
             geometries: []
         }
         const mode = _uiSelectors.getViewMode()
-        const defaultChart = storylinesPanel().init(chart(), view)
+        const defaultChart = storylinesPanel().init([chart()], view)
         if (mode === 'default') {
             _panels.storylines.push(defaultChart.setDiv('hsl-split-main')) // Create default single chart
         } else if (mode === 'coordinated-view') {
@@ -40,7 +39,7 @@ export default function splitView() {
             const chart1 = chart()
             const chart2 = chart()
             const chart3 = chart()
-            _panels.storylines.push(storylinesSplit().init([chart1, chart2, chart3], view).setDiv('hsl-split-right')) // Create default single chart
+            _panels.storylines.push(storylinesPanel().init([chart1, chart2, chart3], view).setDiv('hsl-split-right')) // Create default single chart
             _panels.geometries.push(geometryPanel().init(geometryTimeGlyph()).setDiv('hsl-split-left'))
         }
         return view

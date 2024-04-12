@@ -8,13 +8,14 @@ export default function storylinesPanel() {
 
     var _parent
 
-    var _chart
+    var _charts
     var _xAxis
     var _scrollbars
 
-    panel.init = function (chart, parent) {
+    panel.init = function (charts, parent) {
         _parent = parent
-        _chart = chart.init()
+        _charts = charts
+        _charts.forEach(c => c.init())
         _xAxis = xAxis().init()
         _scrollbars = scrollbars().chart(panel)
         return panel
@@ -22,17 +23,21 @@ export default function storylinesPanel() {
 
     panel.setDiv = function (divId) {
         _divId = divId
-        _chart.setDiv(divId)
+        var subdiv = 0
+        _charts.forEach(c => {
+            c.setDiv(divId + '-' + subdiv)
+            subdiv += 1
+        })
         _xAxis.setDiv(divId)
         return panel
     }
 
     panel.charts = function () {
-        return [_chart]
+        return _charts
     }
 
     panel.size = function (width, height) {
-        _chart.size(width, height)
+        _charts.forEach(c => c.size(width, height))
         _scrollbars
             .verticalDomain(panel.height() + panel.padding())
             .horizontalDomain(panel.width() + panel.padding())
@@ -40,47 +45,50 @@ export default function storylinesPanel() {
     }
 
     panel.width = function () {
-        return _chart.width
+        return _charts.reduce(((max, current) => Math.max(max, current.width)), 0)
     }
 
     panel.height = function () {
-        return _chart.height
+        return _charts.reduce(((total, current) => total + current.height), 0)
     }
 
     panel.padding = function () {
-        return _chart.padding
+        return _charts.reduce(((total, current) => total + current.padding), 0)
     }
 
     panel.left = function () {
-        return _chart.padding
+        return _charts.reduce(((max, current) => Math.max(max, current.left)), 0)
     }
 
     panel.createContainers = function () {
-        const div = d3.select('.'+_divId)
+        const div = d3.select('.' + _divId)
             .append('div')
             .attr('class', 'hsl-storylines')
-        div.call(_scrollbars.drag)
 
         _scrollbars.createContainers()
-        _chart.createContainers(div)
+        div.call(_scrollbars.drag)
+
+        _charts.forEach(c => {
+            c.createContainers(div)
+        })
         _xAxis.createContainers()
         return panel
     }
 
     panel.updateSizeNarrative = function (narrative) {
-        _chart.updateSizeNarrative(narrative)
+        _charts.forEach(c => c.updateSizeNarrative(narrative))
         _xAxis.updateSize(panel.width(), panel.left())
     }
 
     panel.updateSize = function () {
-        _chart.updateSize()
+        _charts.forEach(c => c.updateSize())
         _xAxis.updateSize(panel.width(), panel.left())
         _scrollbars.updateSize(panel.width() + panel.padding(), panel.height() + panel.padding() + 100, panel.left())
         return panel
     }
 
     panel.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
-        _chart.draw(narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry)
+        _charts.forEach(c => c.draw(narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry))
         _xAxis.draw(narrative, panel.height() + panel.padding(), entityInteractions, backgroundInteractions)
         _scrollbars.updateSize(panel.width() + panel.padding(), panel.height() + panel.padding() + 100, panel.left())
         return panel
@@ -88,27 +96,27 @@ export default function storylinesPanel() {
 
     panel.clean = function () {
         _xAxis.clean()
-        _chart.clean()
+        _charts.forEach(c => c.clean())
         return panel
     }
 
     panel.update = function (narrative, animationDuration) {
-        const promises = _chart.update(narrative, animationDuration)
+        const promises = _charts.forEach(c => c.update(narrative, animationDuration))
         const promises_x = _xAxis.update(narrative, animationDuration)
         return promises.concat(promises_x)
     }
 
-    panel.updateScrollDelayed = function (narrative, animationDuration)  {
+    panel.updateScrollDelayed = function (narrative, animationDuration) {
         _parent.updateScrollDelayed(narrative, animationDuration)
     }
 
     panel.updateScroll = function (narrative, animationDuration, yLegendWidth, geometries) {
-        _chart.updateScroll(narrative, animationDuration, yLegendWidth, geometries)
+        _charts.forEach(c => c.updateScroll(narrative, animationDuration, yLegendWidth, geometries))
         return panel
     }
 
     panel.updateSelected = function (data, selections) {
-        _chart.updateSelected(data, selections)
+        _charts.forEach(c => c.updateSelected(data, selections))
         _xAxis.updateSelected(data, selections)
         _scrollbars.updateSelected(data, selections)
         return panel
@@ -116,25 +124,26 @@ export default function storylinesPanel() {
 
 
     panel.updateAfterFilterAndSearch = function (filteredEntities, termsForRelationships) {
-        _chart.updateAfterFilterAndSearch(filteredEntities, termsForRelationships)
+        _charts.forEach(c => c.updateAfterFilterAndSearch(filteredEntities, termsForRelationships))
+        _scrollbars.updateSize(panel.width() + panel.padding(), panel.height() + panel.padding() + 100, panel.left())
         return panel
     }
 
     panel.transitionFilter = function (visibleEntities) {
-        _chart.transitionFilter(visibleEntities)
+        _charts.forEach(c => c.transitionFilter(visibleEntities))
         _xAxis.transitionFilter(visibleEntities)
         return panel
     }
 
     panel.updateShift = function (narrative, animationDuration, width, height) {
         var promises = []
-        promises = promises.concat(_chart.updateShift(narrative, animationDuration, width, height))
+        promises = _charts.map(c => promises.concat(c.updateShift(narrative, animationDuration, width, height)))
         promises = promises.concat(_xAxis.update(narrative, animationDuration))
         return promises
     }
 
     panel.drawNoData = function (backgroundInteractions) {
-        _chart.drawNoData(backgroundInteractions)
+        _charts.forEach(c => c.drawNoData(backgroundInteractions))
     }
 
     panel.resetScrollbars = function () {
@@ -142,34 +151,34 @@ export default function storylinesPanel() {
     }
 
     panel.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
-        _chart.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr)
+        _charts.forEach(c => c.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr))
     }
 
     panel.collapseScene = function (scene, animationDuration, narrative, selections) {
-        _chart.collapseScene(scene, animationDuration, narrative, selections)
+        _charts.forEach(c => c.collapseScene(scene, animationDuration, narrative, selections))
     }
 
     panel.getShiftValuesExpandedScene = function (scene, shiftDirection) {
-        return _chart.getShiftValuesExpandedScene(scene, shiftDirection)
+        return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((max, current) => [Math.max(max[0], current[0]), Math.max(max[1] , current[1])]), [-10000, -10000])
     }
 
     panel.getAllExpandedScenes = function () {
         var activeEdges = []
-        activeEdges.concat(_chart.getAllExpandedScenes())
+        activeEdges.concat(_charts.map(c => c.getAllExpandedScenes()))
         return activeEdges
     }
     panel.reorderExpandedScenes = function (data, selections) {
-        _chart.reorderExpandedScenes(data, selections)
+        _charts.forEach(c => c.reorderExpandedScenes(data, selections))
         return panel
     }
 
     panel.dimensions = function (dimensions) {
-        _chart.dimensions(dimensions)
+        _charts.forEach(c => c.dimensions(dimensions))
         return panel
     }
 
     panel.reset = function () {
-        _chart.reset()
+        _charts.forEach(c => c.reset())
         return panel
     }
 
