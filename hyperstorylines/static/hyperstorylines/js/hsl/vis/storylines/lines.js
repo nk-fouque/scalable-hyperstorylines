@@ -5,19 +5,25 @@ import {updateExtraLinks} from './nestedlines.js'
 
 export default function lines() {
     var lines = {}
+    var _divId
+    lines.setDiv = function (divId) {
+        _divId = divId
+    }
 
     // CREATE CONTAINERS
     lines.createContainers = function (level) {
-        d3.selectAll('#hsl-main')
+        const div = d3.select('.' + _divId)
+        div.selectAll('#hsl-main')
             .append('g')
             .attr('id', 'hsl-lines-' + level)
-        d3.selectAll('#hsl-main')
+        div.selectAll('#hsl-main')
             .append('g')
             .attr('id', 'hsl-lines-open-outside-' + level)
     }
 
     lines.createContainersOpenScenes = function (level) {
-        d3.select('#hsl-main')
+        d3.select('.' + _divId)
+            .select('#hsl-main')
             .append('g')
             .attr('id', 'hsl-lines-open-inside-' + level)
     }
@@ -30,6 +36,7 @@ export default function lines() {
 
     function drawLayer0(narrative, entityInteractions) {
         var linkG = d3
+            .select('.' + _divId)
             .select('#hsl-lines-0')
             .selectAll('.link-g')
             .data(narrative.links().filter((d) => !d.character.isFake))
@@ -58,6 +65,7 @@ export default function lines() {
         const mode = narrative.getMode()
         // GROUP
         var linkG = d3
+            .select('.' + _divId)
             .select('#hsl-lines-1')
             .selectAll('.link-g')
             .data(narrative.links().filter((d) => !d.character.isFake))
@@ -151,10 +159,10 @@ export default function lines() {
     // UPDATE
     lines.update = function (narrative, animationDuration, select) {
         const promises = []
+        const div =d3.select('.' + _divId)
         var transition
         // LAYER 0
-        var linksGroups = d3
-            .selectAll('#hsl-lines-0')
+        var linksGroups = div.selectAll('#hsl-lines-0')
             .selectAll('.link-g')
             .data(narrative.links().filter((d) => !d.character.isFake))
         transition = linksGroups
@@ -167,8 +175,7 @@ export default function lines() {
         }
 
         // LAYER 1
-        linksGroups = d3
-            .selectAll('#hsl-lines-1')
+        linksGroups = div.selectAll('#hsl-lines-1')
             .selectAll('.link-g')
             .data(narrative.links().filter((d) => !d.character.isFake))
         const mask = linksGroups.selectAll('clipPath')
@@ -214,8 +221,9 @@ export default function lines() {
     }
 
     lines.updateSelected = function (data, selections) {
+        const div =d3.select('.' + _divId)
         const isSelectionActive = data.isSelectionActive()
-        d3.selectAll('.link')
+        div.selectAll('.link')
             .style('opacity', (d) => {
                 const isSelected = data.isEntitySelected(d.character, selections)
                 const isRelatedSelected = data.isEntityRelatedSelected(
@@ -240,15 +248,13 @@ export default function lines() {
                 const hasColor = data.isEntityColored(d.character)
                 return style.getLineStrokeWidth(isSelected, isTerm, hasColor)
             })
-        var toRaise = d3
-            .select('#hsl-lines-0')
+        var toRaise = div.select('#hsl-lines-0')
             .selectAll('.link-g')
             .filter((d) => {
                 return data.isEntitySelected(d.character, selections)
             })
         toRaise.raise()
-        toRaise = d3
-            .select('#hsl-lines-open-outside-0')
+        toRaise = div.select('#hsl-lines-open-outside-0')
             .selectAll('.linkG')
             .filter((d) => {
                 return data.isEntitySelected(d.character, selections)
@@ -257,17 +263,18 @@ export default function lines() {
     }
 
     lines.transitionFilter = function () {
-        d3.selectAll('.link').style('opacity', 0)
+        d3.select('.' + _divId).selectAll('.link').style('opacity', 0)
     }
 
     // CLEAN
     lines.clean = function () {
-        d3.select('#hsl-lines-0').selectAll('*').remove()
-        d3.select('#hsl-lines-1').selectAll('*').remove()
-        d3.select('#hsl-lines-open-inside-0').selectAll('*').remove()
-        d3.select('#hsl-lines-open-inside-1').selectAll('*').remove()
-        d3.select('#hsl-lines-open-outside-0').selectAll('*').remove()
-        d3.select('#hsl-lines-open-outside-1').selectAll('*').remove()
+        const div = d3.select('.' + _divId)
+        div.select('#hsl-lines-0').selectAll('*').remove()
+        div.select('#hsl-lines-1').selectAll('*').remove()
+        div.select('#hsl-lines-open-inside-0').selectAll('*').remove()
+        div.select('#hsl-lines-open-inside-1').selectAll('*').remove()
+        div.select('#hsl-lines-open-outside-0').selectAll('*').remove()
+        div.select('#hsl-lines-open-outside-1').selectAll('*').remove()
     }
     return lines
 }

@@ -4,6 +4,7 @@ import storylinesPanel from "./storylines-panel.js";
 import {layout} from "../style/layout.js";
 import geometryCoordinated from "../geometry/geometry-coordinated.js";
 import geometryTimeGlyph from "../geometry/geometry-time-glyph.js";
+import storylinesSplit from "./storylines-split.js";
 
 export default function splitView() {
     var view = {}
@@ -36,7 +37,10 @@ export default function splitView() {
             _panels.storylines.push(defaultChart.setDiv('hsl-split-right')) // Create default single chart
             _panels.geometries.push(geometryPanel().init(geometryCoordinated()).setDiv('hsl-split-left'))
         } else if (mode === 'time-glyph') {
-            _panels.storylines.push(defaultChart.setDiv('hsl-split-right')) // Create default single chart
+            const chart1 = chart()
+            const chart2 = chart()
+            const chart3 = chart()
+            _panels.storylines.push(storylinesSplit().init([chart1, chart2, chart3], view).setDiv('hsl-split-right')) // Create default single chart
             _panels.geometries.push(geometryPanel().init(geometryTimeGlyph()).setDiv('hsl-split-left'))
         }
         return view
@@ -116,10 +120,10 @@ export default function splitView() {
     view.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
         view.clean()
         d3
-            .select('#hsl-main')
+            .selectAll('#hsl-main')
             .attr('transform', 'translate(' + (-195) + ',25)')
         d3
-            .select('#hsl-scene-svg')
+            .selectAll('#hsl-scene-svg')
             .style('background-color', '#f7f7f7')
             .on('click', (event) => backgroundInteractions.click(event))
         _panels.storylines.forEach(c => {

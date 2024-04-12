@@ -24,7 +24,7 @@ export default function yAxis() {
             .append('g')
             .attr('id', 'hsl-legend-y-g')
             .attr('transform', 'translate(0, 25)')
-        d3
+        d3.select('.'+_divId)
             .selectAll('#hsl-main')
             .append('g')
             .attr('id', 'hsl-legend-y-g')
@@ -33,27 +33,29 @@ export default function yAxis() {
 
     axis.updateSize = function (chartHeight, width) {
         const bbox = $('.hsl-legend-y').width()
-        d3.select('#hsl-legend-y-svg')
+        d3.select('.'+_divId)
+            .select('#hsl-legend-y-svg')
             .attr('width', bbox)
             .attr('height', chartHeight)
         return axis
     }
 
     axis.clean = function () {
-        d3.selectAll('#hsl-legend-y-g').selectAll('*').remove()
+        d3.select('.'+_divId).selectAll('#hsl-legend-y-g').selectAll('*').remove()
     }
 
     axis.draw = function (narrative, height, entityInteractions, backgroundInteractions) {
-        d3
+        d3.select('.'+_divId)
             .select('#hsl-legend-y-svg')
             .style('background-color', '#f7f7f7')
             .on('click', (event) => backgroundInteractions.click(event))
-        d3
+        d3.select('.'+_divId)
             .select('#hsl-legend-y-g')
             .attr('transform', 'translate(' + 0 + ', 25)')
 
         // DRAW ENTITIES' LABELS
-        var introG = d3.selectAll('#hsl-main')
+        var introG = d3.select('.'+_divId)
+            .selectAll('#hsl-main')
             .select('#hsl-legend-y-g')
             .selectAll('.intro')
             .data(narrative.introductions().filter(d => !d.character.isFake))
@@ -90,10 +92,12 @@ export default function yAxis() {
             .on('mouseout', () => entityInteractions.mouseOut())
 
         // LEFT RECT
-        d3.select('#hsl-legend-y-svg')
+        d3.select('.'+_divId)
+            .select('#hsl-legend-y-svg')
             .select('g')
             .selectAll('.intro').remove()
-        var introGR = d3.select('#hsl-legend-y-svg')
+        var introGR = d3.select('.'+_divId)
+            .select('#hsl-legend-y-svg')
             .select('#hsl-legend-y-g')
             .selectAll('.intro')
             .data(narrative.introductions().filter(d => !d.character.isFake))
@@ -136,7 +140,8 @@ export default function yAxis() {
     }
 
     axis.update = function (narrative, animationDuration) {
-        const transition = d3.selectAll('#hsl-legend-y-g')
+        const transition = d3.select('.'+_divId)
+            .selectAll('#hsl-legend-y-g')
             .selectAll('.intro')
             .data(narrative.introductions().filter(d => !d.character.isFake))
             .transition()
@@ -152,12 +157,14 @@ export default function yAxis() {
     }
 
     axis.updateScroll = function (narrative, animationDuration = 0, yLegendWidth = 195, panels = []) {
-        var node = d3.selectAll('#hsl-main').node()
+        var node = d3.select('.'+_divId)
+            .selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
         panels.forEach(p => {
             p.prepareScroll()
         })
         const transition = d3
+            .select('.'+_divId)
             .selectAll('#hsl-legend-y-svg')
             .selectAll('.intro')
             .transition()
@@ -172,7 +179,8 @@ export default function yAxis() {
                 // var charPaths = d3.selectAll('#hsl-lines-open-outside-0').selectAll('.link-g-' + d.character.id).selectAll('.link').nodes()
                 // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-0').selectAll('.link-g-' + d.character.id + '[active=activated]').selectAll('.link').nodes())
                 // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-open-inside-0').selectAll('g.link-' + d.character.id).selectAll('.link').nodes())
-                var charPaths = d3.selectAll('.link-g-' + d.character.id) //TODO PERFORMANCE CHOKEPOINT
+                var charPaths = d3.select('.'+_divId)
+                    .selectAll('.link-g-' + d.character.id) //TODO PERFORMANCE CHOKEPOINT
                     .selectAll('.link')
                     .nodes()
                 charPaths.forEach(function (p) {
@@ -231,6 +239,7 @@ export default function yAxis() {
     axis.updateSelected = function (data, selections) {
         const isSelectionActive = data.isSelectionActive()
         d3
+            .select('.'+_divId)
             .selectAll('.intro')
             .selectAll('text')
             .style('fill', d => {
@@ -248,6 +257,7 @@ export default function yAxis() {
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
             })
         d3
+            .select('.'+_divId)
             .selectAll('.intro')
             .selectAll('rect')
             .style('fill-opacity', d => {
@@ -258,7 +268,8 @@ export default function yAxis() {
     }
 
     axis.transitionFilter = function (visibleEntities) {
-        const selection = d3.select('#hsl-legend-y-svg')
+        const selection = d3.select('.'+_divId)
+            .select('#hsl-legend-y-svg')
             .selectAll('.intro')
             .filter(function (d) {
                 return visibleEntities.indexOf(d.character.id) < 0

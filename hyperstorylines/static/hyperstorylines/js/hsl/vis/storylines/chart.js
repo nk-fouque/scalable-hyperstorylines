@@ -23,6 +23,7 @@ export default function chart() {
     chart.setDiv = function (divId) {
         _divId = divId
         _yAxis.setDiv(divId)
+        _stories.setDiv(divId)
         return chart
     }
 
@@ -32,11 +33,10 @@ export default function chart() {
         return chart
     }
 
-    chart.createContainers = function () {
-        const main = d3.select('.' + _divId)
+    chart.createContainers = function (main) {
         const div = main
             .append('div')
-            .attr('class','storylines-container')
+            .attr('class','storylines-container '+_divId)
 
         div.append('div').attr('class', 'hsl-legend-y')
         div.append('div').attr('class', 'hsl-scene')
@@ -72,8 +72,6 @@ export default function chart() {
     }
 
     chart.updateSize = function () {
-        const height = $('.hsl-scene').height()
-        chart.height = Math.max(chart.height, height)
         d3.select('.' + _divId)
             .select('#hsl-scene-svg')
             .attr('width', chart.width + chart.padding)

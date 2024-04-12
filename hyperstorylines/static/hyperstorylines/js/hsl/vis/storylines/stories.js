@@ -7,11 +7,18 @@ export default function stories() {
     var _lines
     var _scenes
     var _nestedScenes
+    var _divId
     stories.init = function () {
         _lines = lines()
         _scenes = scenes()
         _nestedScenes = nestedScenes()
         return stories
+    }
+
+    stories.setDiv = function (divId) {
+        _lines.setDiv(divId)
+        _scenes.setDiv(divId)
+        _nestedScenes.setDiv(divId)
     }
 
     stories.draw = function (narrative, entityInteractions, scenesInteractions, geometry) {

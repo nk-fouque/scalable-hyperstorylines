@@ -15,6 +15,12 @@ export default function nestedScenes() {
     var _activeEdges = []
     var _activeOutliers = []
     var _verticalShifts = {}
+    var _divId
+
+    nestedScenes.setDiv = function (divId) {
+        _divId = divId
+    }
+
     nestedScenes.dimensions = function (dimensions) {
         return nestedScenes
     }
@@ -84,13 +90,15 @@ export default function nestedScenes() {
         removeOutliers(scene)
         removeOpenScene(scene)
         updateOuterElement(scene, animationDuration)
-        d3.select('#hsl-scenes-1')
+        d3.select('.' + _divId)
+            .select('#hsl-scenes-1')
             .select('#scene_' + scene.id)
             .selectAll('.appearance')
             .attr('visibility', 'visible')
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
         outsideOutliers.forEach(d => {
-            d3.selectAll('#intro_' + d.character.id)
+            d3.select('.' + _divId)
+                .selectAll('#intro_' + d.character.id)
                 .remove()
         })
     }
@@ -123,7 +131,8 @@ export default function nestedScenes() {
             }
         })
 
-        var introG = d3.select('#hsl-lines-open-outside-1')
+        var introG = d3.select('.' + _divId)
+            .select('#hsl-lines-open-outside-1')
             .select('#intros-open-scene-' + scene.id)
             .selectAll('.innerIntro')
             .data(outsideOutliers)
@@ -215,7 +224,8 @@ export default function nestedScenes() {
     }
 
     function createNestedContainer(scene, nestedScenes, openWidth) {
-        const openStoryGroup = d3
+        const div = d3.select('.' + _divId)
+        const openStoryGroup = div
             .select('#hsl-scenes-1')
             .append('g')
             .data([scene])
@@ -225,7 +235,7 @@ export default function nestedScenes() {
             .attr('transform', 'translate(' + (scene.x + 5) + ',' + scene.y + ')')
             .style('overflow', 'hidden')
 
-        const openStoryGroupExtra0 = d3
+        const openStoryGroupExtra0 = div
             .select('#hsl-scenes-open-0')
             .append('g')
             .data([scene])
@@ -236,7 +246,7 @@ export default function nestedScenes() {
             .style('width', openWidth)
             .style('overflow', 'hidden')
 
-        const openStoryGroupExtra1 = d3
+        const openStoryGroupExtra1 = div
             .select('#hsl-scenes-open-1')
             .append('g')
             .data([scene])
@@ -247,7 +257,7 @@ export default function nestedScenes() {
             .style('width', openWidth)
             .style('overflow', 'hidden')
 
-        const openStoryGroupLines = d3
+        const openStoryGroupLines = div
             .select('#hsl-lines-open-inside-0')
             .append('g')
             .data([scene])
@@ -258,7 +268,7 @@ export default function nestedScenes() {
         openStoryGroup.append(function () {
             return elto.node()
         })
-        d3.select('#hsl-scenes-1')
+        div.select('#hsl-scenes-1')
             .select('#scene_' + scene.id)
             .selectAll('.appearance')
             .attr('visibility', 'hidden')
@@ -288,19 +298,19 @@ export default function nestedScenes() {
             .attr('class', 'openStoryContainer openStoryContainer_' + scene.id)
             .attr('transform', 'translate(0, 0)')
 
-        d3.select('#hsl-lines-open-inside-0')
+        div.select('#hsl-lines-open-inside-0')
             .append('g')
             .attr('id', 'links-open-scene-' + scene.id)
 
-        d3.select('#hsl-lines-open-inside-1')
+        div.select('#hsl-lines-open-inside-1')
             .append('g')
             .attr('id', 'links-open-scene-' + scene.id)
 
-        d3.select('#hsl-lines-open-outside-0')
+        div.select('#hsl-lines-open-outside-0')
             .append('g')
             .attr('id', 'intros-open-scene-' + scene.id)
 
-        d3.select('#hsl-lines-open-outside-1')
+        div.select('#hsl-lines-open-outside-1')
             .append('g')
             .attr('id', 'intros-open-scene-' + scene.id)
     }
@@ -311,30 +321,31 @@ export default function nestedScenes() {
         nestedScenes,
         entityInteractions,
     ) {
+        const div = d3.select('.' + _divId)
         if (scene.isOpen) {
-            var bbox = d3
+            var bbox = div
                 .select('#hsl-scenes-open-0')
                 .select('#open-scene-' + scene.id)
                 .node()
                 .getBBox()
             computeSceneOpenSize(scene, nestedScenes)
-            d3.select('#scene_' + scene.id)
+            div.select('#scene_' + scene.id)
                 .selectAll('.appearance')
                 .attr('visibility', 'hidden')
-            d3.select('#scene_' + scene.id)
+            div.select('#scene_' + scene.id)
                 .selectAll('.nNested')
                 .attr('visibility', 'hidden')
         } else {
-            d3.select('#scene_' + scene.id)
+            div.select('#scene_' + scene.id)
                 .selectAll('.appearance')
                 .attr('visibility', 'visible')
-            d3.select('#scene_' + scene.id)
+            div.select('#scene_' + scene.id)
                 .selectAll('.nNested')
                 .attr('visibility', 'visible')
             delete scene.openExtraValues
             delete scene.openSize
         }
-        var element = d3.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
+        var element = div.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
         element.classed('openRectScene', scene.isOpen)
         element
             .transition()
@@ -361,7 +372,7 @@ export default function nestedScenes() {
                 }
             })
 
-        var introLegend = d3.select('#hsl-legend-y-g')
+        var introLegend = div.select('#hsl-legend-y-g')
             .selectAll('.innerIntro')
             .data(_activeOutliers)
             .enter()
@@ -395,25 +406,25 @@ export default function nestedScenes() {
             .on('mouseout', () => entityInteractions.mouseOut())
 
         if (scene.isOpen) {
-            d3.select('#open-scene-' + scene.id)
+            div.select('#open-scene-' + scene.id)
                 .selectAll('.relationshipId')
                 .attr('x', bbox.width + getOpenLinksSize() + 20 - 5 + sceneStyle.leftPadding())
                 .attr('y', scene.characters.length * 25 + 35)
                 .style('text-anchor', 'end')
                 .text('ID: ' + scene.edgeId)
 
-            d3
+            div
                 .select('#hsl-lines-open-inside-0')
                 .select('g#open-scene-' + scene.id)
                 .select('#innerXAxis')
                 .selectAll('line')
                 .attr('y2', (d) => scene.openSize.lineSize + 100)
 
-            d3.select('#hsl-scenes-0').select('#scene_' + scene.id).select('rect').attr('visibility', 'hidden')
+            div.select('#hsl-scenes-0').select('#scene_' + scene.id).select('rect').attr('visibility', 'hidden')
         } else {
-            d3.select('#hsl-scenes-0').select('#scene_' + scene.id).select('rect').attr('visibility', 'visible')
+            div.select('#hsl-scenes-0').select('#scene_' + scene.id).select('rect').attr('visibility', 'visible')
         }
-        d3.select('#open-scene-' + scene.id)
+        div.select('#open-scene-' + scene.id)
             .select('#innerXAxis')
             .selectAll('line')
             .attr('y2', () => {
@@ -423,18 +434,19 @@ export default function nestedScenes() {
     }
 
     function computeSceneOpenSize(scene, nestedScenes) {
-        var bbox = d3
+        const div = d3.select('.' + _divId)
+        var bbox = div
             .select('#hsl-scenes-open-0')
             .select('#open-scene-' + scene.id)
             .node()
             .getBBox()
-        var bbox_c = d3
+        var bbox_c = div
             .select('#hsl-scenes-open-0')
             .select('#open-scene-' + scene.id)
             .selectAll('.openStoryContainer_' + scene.id)
             .node()
             .getBBox()
-        var bbox1 = d3
+        var bbox1 = div
             .select('#hsl-scenes-open-1')
             .select('#open-scene-' + scene.id)
             .node()
@@ -458,8 +470,8 @@ export default function nestedScenes() {
 
     nestedScenes.update = function (animationDuration) {
         const promises = []
-
-        var transition = d3
+        const div = d3.select('.' + _divId)
+        var transition = div
             .selectAll('#hsl-scenes-open-1')
             .selectAll('.open-scene')
             .transition()
@@ -469,7 +481,7 @@ export default function nestedScenes() {
             promises.push(transition.end())
         }
 
-        transition = d3
+        transition = div
             .selectAll('#hsl-scenes-open-0')
             .selectAll('.open-scene')
             .transition()
@@ -479,7 +491,7 @@ export default function nestedScenes() {
             promises.push(transition.end())
         }
 
-        transition = d3
+        transition = div
             .selectAll('#hsl-lines-open-inside-0')
             .selectAll('.open-scene')
             .transition()
@@ -493,18 +505,19 @@ export default function nestedScenes() {
     }
 
     function removeOpenScene(scene) {
-        var elto = d3.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
+        const div = d3.select('.' + _divId)
+        var elto = div.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
         elto.classed('openRectScene', false)
-        d3.select('#hsl-scenes-1')
+        div.select('#hsl-scenes-1')
             .select('#scene_' + scene.id)
             .append(function () {
                 return elto.node()
             })
-        d3.selectAll('.childScene_' + scene.id).sort(function (a, b) {
+        div.selectAll('.childScene_' + scene.id).sort(function (a, b) {
             if (a.id !== elto.id) return -1
             else return 1
         })
-        d3.selectAll('#open-scene-' + scene.id).remove()
+        div.selectAll('#open-scene-' + scene.id).remove()
     }
 
     nestedScenes.reset = function () {

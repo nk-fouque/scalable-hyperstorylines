@@ -4,15 +4,22 @@ import {cleanName} from "../../hsl-utils.js";
 
 export default function scenes() {
     var scenes = {}
+    var _divId
+
+    scenes.setDiv = function (divId) {
+        _divId = divId
+    }
 
     scenes.createContainers = function (level) {
-        d3.select('#hsl-main')
+        d3.select('.' + _divId)
+            .select('#hsl-main')
             .append('g')
             .attr('id', 'hsl-scenes-' + level)
     }
 
     scenes.createContainersOpenScenes = function (level) {
-        d3.select('#hsl-main')
+        d3.select('.' + _divId)
+            .select('#hsl-main')
             .append('g')
             .attr('id', 'hsl-scenes-open-' + level)
     }
@@ -24,17 +31,19 @@ export default function scenes() {
     }
 
     scenes.clean = function () {
-        d3.select('#hsl-scenes-0').selectAll('*').remove()
-        d3.select('#hsl-scenes-1').selectAll('*').remove()
-        d3.select('#hsl-scenes-open-0').selectAll('*').remove()
-        d3.select('#hsl-scenes-open-1').selectAll('*').remove()
+        const div = d3.select('.' + _divId)
+        div.select('#hsl-scenes-0').selectAll('*').remove()
+        div.select('#hsl-scenes-1').selectAll('*').remove()
+        div.select('#hsl-scenes-open-0').selectAll('*').remove()
+        div.select('#hsl-scenes-open-1').selectAll('*').remove()
         return scenes
     }
 
     scenes.update = function (narrative, animationDuration) {
         const mode = narrative.getMode()
         const promises = []
-        var transition = d3
+        const div = d3.select('.' + _divId)
+        var transition = div
             .selectAll('#hsl-scenes-0')
             .selectAll('.scene')
             .data(narrative.scenes().filter((d) => !d.isFake))
@@ -54,7 +63,7 @@ export default function scenes() {
             promises.push(transition.end())
         }
 
-        transition = d3
+        transition = div
             .selectAll('#hsl-scenes-1')
             .selectAll('.scene')
             .data(narrative.scenes().filter((d) => !d.isFake))
@@ -74,7 +83,7 @@ export default function scenes() {
             promises.push(transition.end())
         }
 
-        transition = d3
+        transition = div
             .selectAll('#hsl-scenes-1')
             .selectAll('.open-scene')
             .transition()
@@ -95,9 +104,10 @@ export default function scenes() {
         const isXDimAggr = data.isXDimAggregated(xDim, xAggr)
 
         const isSelectionActive = data.isSelectionActive()
+        const div = d3.select('.' + _divId)
+        const scenesDiv = div.selectAll('.scene')
         // CLOSED SCENES
-        d3.selectAll('.scene')
-            .selectAll('.sceneRect')
+        scenesDiv.selectAll('.sceneRect')
             .style('stroke', (d) => {
                 const isSelected = data.isSceneSelected(d, selections)
                 return style.getSceneRectColor(isSelected)
@@ -115,7 +125,7 @@ export default function scenes() {
                 const isSelected = data.isSceneSelected(d, selections)
                 return style.getSceneRectStrokeWidth(isSelected)
             })
-        d3.selectAll('.scene')
+        scenesDiv
             .selectAll('.mini-viz-parent')
             .style('opacity', (d) => {
                 const isSelected = data.isSceneSelected(d, selections)
@@ -128,7 +138,7 @@ export default function scenes() {
             })
 
         // OPEN SCENES INNER MARKERS
-        d3.selectAll('.scene')
+        scenesDiv
             .selectAll('.mini-viz')
             .selectAll('path')
             .style('stroke', (d) => {
@@ -177,7 +187,7 @@ export default function scenes() {
                 const isSelected = data.isEntitySelected(d.properties.node, selections)
                 return style.getGlyphColor(false, isSelected, hasColor)
             })
-        d3.selectAll('.scene')
+        scenesDiv
             .selectAll('.mini-viz')
             .style('opacity', (d) => {
                 const isSelected = data.isSceneSelected(d, selections)
@@ -202,7 +212,7 @@ export default function scenes() {
                     l.isInScene = true
                 })
             })
-        d3.selectAll('.scene')
+        scenesDiv
             .selectAll('text')
             .style('opacity', (d) => {
                 const isSelected = data.isSceneSelected(d, selections)
@@ -215,7 +225,7 @@ export default function scenes() {
             })
 
 
-        d3.selectAll('.scene')
+        scenesDiv
             .selectAll('.appearance')
             .attr('r', d => {
                 const isSelected = data.isEntitySelected(d.character, selections)
@@ -260,7 +270,7 @@ export default function scenes() {
                 return style.getSceneRectStrokeWidth(isSelected)
             })
         // OPEN RECTANGLE OF THE ORIGINAL SCENES
-        d3.selectAll('.open-scene')
+        div.selectAll('.open-scene')
             .selectAll('.openRectScene')
             .style('stroke', (d) => {
                 const isSelected = data.isSceneSelected(d, selections)
@@ -280,13 +290,11 @@ export default function scenes() {
                 return style.getSceneRectStrokeWidth(isSelected)
             })
 
-        d3
-            .selectAll('.scene')
-            //.selectAll('.mini-viz')
+        scenesDiv
             .selectAll('.scene-no-cluster')
             .style('stroke', '#f0f0f0')
         // INNER SCENES RECTANGLES
-        d3.selectAll('.open-scene')
+        div.selectAll('.open-scene')
             .selectAll('.openStoryContainer')
             .selectAll('.scene')
             .selectAll('.sceneRect')
@@ -308,7 +316,7 @@ export default function scenes() {
                 return style.getSceneRectStrokeWidth(isSelected)
             })
         // OPEN SCENES INNER MARKERS
-        d3.selectAll('.openStoryContainer')
+        div.selectAll('.openStoryContainer')
             .selectAll('.appearance')
             .attr('r', (d) => style.getSceneCircleRadius(data.isEntitySelected(d.character, selections)))
             .style('stroke', style.getSceneCircleStrokeColor())
@@ -329,7 +337,7 @@ export default function scenes() {
                 )
             })
         // OPEN SCENES INNER TEXT
-        d3.selectAll('.openStoryContainer')
+        div.selectAll('.openStoryContainer')
             .selectAll('.scene-nested')
             .selectAll('text')
             .style('fill', (d) => {
@@ -351,7 +359,7 @@ export default function scenes() {
                 }
             })
         // OPEN SCENES INNER AXIS
-        d3.selectAll('g.open-scene')
+        div.selectAll('g.open-scene')
             .selectAll('.xDimLegend')
             .selectAll('text')
             .style('fill', (d) => {
@@ -362,12 +370,13 @@ export default function scenes() {
                 const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
                 return style.getTextFontWeight(isSelected)
             })
-        return scenes
+        return scenesDiv
     }
 
     scenes.transitionFilter = function (visibleEntities) {
+        const div = d3.select('.'+_divId)
         // SCENES
-        var selection = d3.selectAll('.scene').filter(function (d) {
+        var selection = div.selectAll('.scene').filter(function (d) {
             var flag = false
             d.characters.forEach(function (element) {
                 if (element === undefined) {
@@ -383,7 +392,7 @@ export default function scenes() {
 
         selection.selectAll('text').style('opacity', 0)
         // RELATIONSHIPS INNER MARKERS
-        d3.selectAll('.scene')
+        div.selectAll('.scene')
             .selectAll('.appearance')
             .filter(function (d) {
                 if (!d.character) return false
@@ -395,7 +404,7 @@ export default function scenes() {
 
     function drawLayer0(narrative) {
         const mode = narrative.getMode()
-        var sceneG = d3
+        const sceneG = d3.select('.'+_divId)
             .select('#hsl-scenes-0')
             .selectAll('.scene')
             .data(narrative.scenes().filter((d) => !d.isFake))
@@ -441,7 +450,7 @@ export default function scenes() {
 
     function drawLayer1(narrative, scenesInteractions, entityInteractions, geometry) {
         const mode = narrative.getMode()
-        var sceneG = d3
+        const sceneG = d3.select('.'+_divId)
             .select('#hsl-scenes-1')
             .selectAll('.scene')
             .data(narrative.scenes().filter((d) => !d.isFake))
