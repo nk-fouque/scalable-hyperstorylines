@@ -580,6 +580,7 @@ export default function hsl() {
 
     function updateAfterExpandScene(scene, shiftDirection, animationDuration) {
         const shift = _view.getShiftValuesExpandedScene(scene, shiftDirection)
+        console.log(shift)
         _data.narrative().unfoldOriginLayout(scene, shift[0], shift[1])
         const promises = _view.updateShift(
             _data.narrative(),

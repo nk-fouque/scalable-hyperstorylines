@@ -59,22 +59,31 @@ export default function verticalScrollbar() {
             )
     }
 
+    // scrollbar.move = function (y) {
+    //     y = Math.max(-(_size / 4), y)
+    //     y = Math.min(_range - (_size / 4), y)
+    //     d3.select('#svgVerticalScrollbar').select('.slider').attr('y', y)
+    //     var node = d3.select('#hsl-legend-y-g').node()
+    //     var t = getTranslateCoordinates(node)
+    //     d3
+    //         .selectAll('#hsl-legend-y-svg')
+    //         .select('#hsl-legend-y-g')
+    //         .attr('transform', 'translate(' + t.x + ',' + -_scaleContainer(y) + ')')
+    //     var node = d3.select('#hsl-main').node()
+    //     var t = getTranslateCoordinates(node)
+    //     d3
+    //         .select('#hsl-main')
+    //         .attr('transform', 'translate(' + t.x + ',' + -_scaleContainer(y) + ')')
+    //     // scrollbar.updateScroll()
+    //     return scrollbar
+    // }
+
+
     scrollbar.move = function (y) {
-        y = Math.max(-(_size / 4), y)
-        y = Math.min(_range - (_size / 4), y)
+        y = Math.max(0, y)
+        y = Math.min(_range - _size, y)
         d3.select('#svgVerticalScrollbar').select('.slider').attr('y', y)
-        var node = d3.select('#hsl-legend-y-g').node()
-        var t = getTranslateCoordinates(node)
-        d3
-            .select('#hsl-legend-y-svg')
-            .select('#hsl-legend-y-g')
-            .attr('transform', 'translate(' + t.x + ',' + -_scaleContainer(y) + ')')
-        var node = d3.select('#hsl-main').node()
-        var t = getTranslateCoordinates(node)
-        d3
-            .select('#hsl-main')
-            .attr('transform', 'translate(' + t.x + ',' + -_scaleContainer(y) + ')')
-        // scrollbar.updateScroll()
+        $('.hsl-storylines').scrollTop(_scaleContainer(y));
         return scrollbar
     }
 

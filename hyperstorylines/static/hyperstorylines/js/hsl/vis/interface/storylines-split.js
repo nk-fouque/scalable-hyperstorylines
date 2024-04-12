@@ -45,10 +45,11 @@ export default function storylinesSplit() {
     }
 
     panel.width = function () {
-        return _charts.reduce(((total, current) => total + current.width), 0)
+        return _charts.reduce(((max, current) => Math.max(max, current.width)), 0)
     }
 
     panel.height = function () {
+        console.log(_xAxis.extraHeight() * _charts.length)
         return _charts.reduce(((total, current) => total + current.height), 0)
     }
 
@@ -57,22 +58,21 @@ export default function storylinesSplit() {
     }
 
     panel.left = function () {
-        return _charts.reduce(((total, current) => total + current.left), 0)
+        return _charts.reduce(((max, current) => Math.max(max, current.left)), 0)
     }
 
     panel.createContainers = function () {
-        const div = d3.select('.'+_divId)
+        const div = d3.select('.' + _divId)
             .append('div')
             .attr('class', 'hsl-storylines')
 
         _scrollbars.createContainers()
+        div.call(_scrollbars.drag)
 
         _charts.forEach(c => {
             c.createContainers(div)
         })
         _xAxis.createContainers()
-        d3.selectAll('#hsl-scene-svg')
-            .call(_scrollbars.drag)
         return panel
     }
 
@@ -159,7 +159,7 @@ export default function storylinesSplit() {
     }
 
     panel.getShiftValuesExpandedScene = function (scene, shiftDirection) {
-        return _charts.forEach(c => c.getShiftValuesExpandedScene(scene, shiftDirection))
+        return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((total, current) => [total[0] + current[0], total[1] + current[1]]), [0, 0])
     }
 
     panel.getAllExpandedScenes = function () {

@@ -7,7 +7,7 @@ export default function chart() {
     var chart = {
         width: 1000,
         height: 1000,
-        padding: 100,
+        padding: 50,
         left: 195
     }
     var _stories
@@ -40,6 +40,7 @@ export default function chart() {
 
         div.append('div').attr('class', 'hsl-legend-y')
         div.append('div').attr('class', 'hsl-scene')
+        div.append('div').attr('class', 'hsl-legend-x-extra')
 
         div.select('.hsl-scene')
             .append('svg')

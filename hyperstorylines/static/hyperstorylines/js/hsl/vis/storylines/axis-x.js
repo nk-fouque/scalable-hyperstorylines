@@ -4,9 +4,11 @@ export default function xAxis() {
     var axis = {}
     var _values = []
     var _height
+    var _extraHeight
     var _divId
     axis.init = function () {
         _height = 100
+        _extraHeight = 35
         return axis
     }
 
@@ -15,10 +17,14 @@ export default function xAxis() {
         return axis
     }
 
+    axis.extraHeight = function () {
+        return _extraHeight
+    }
+
     axis.createContainers = function () {
+        const div = d3.select('.' + _divId)
         // Create main x axis
-        d3
-            .select('.'+_divId)
+        div
             .append('div')
             .attr('class', 'hsl-legend-x')
             .append('svg')
@@ -26,17 +32,29 @@ export default function xAxis() {
             .append('g')
             .attr('id', 'hsl-legend-x-g')
         // Create background in charts
-        d3.selectAll('#hsl-main')
+        div.selectAll('#hsl-main')
             .append('g')
             .attr('id', 'hsl-legend-x-g')
             .lower()
+        div
+            .selectAll('.hsl-legend-x-extra')
+            .append('svg')
+            .attr('id', 'hsl-legend-x-extra-svg')
+            .append('g')
+            .attr('id', 'hsl-legend-x-extra-g')
         return axis
     }
 
     axis.updateSize = function (chartWidth, left) {
-        d3.selectAll('#hsl-legend-x-svg')
+        const div = d3.select('.' + _divId)
+        div
+            .selectAll('#hsl-legend-x-svg')
             .attr('width', chartWidth + 17)
             .attr('height', _height)
+        div
+            .selectAll('#hsl-legend-x-extra-svg')
+            .attr('width', chartWidth + 17)
+            .attr('height', _extraHeight)
         return axis
     }
 
@@ -46,7 +64,8 @@ export default function xAxis() {
         entityInteractions,
         backgroundInteractions,
     ) {
-        d3.selectAll('#hsl-legend-x-svg')
+        const div = d3.select('.' + _divId)
+        div.selectAll('#hsl-legend-x-svg')
             .select('#hsl-legend-x-g')
             .attr('transform', 'translate(' + 0 + ',90)')
         computeValues(narrative)
@@ -56,7 +75,7 @@ export default function xAxis() {
     }
 
     axis.clean = function () {
-        d3.selectAll('#hsl-legend-x-g').selectAll('*').remove()
+        d3.select('.' + _divId).selectAll('#hsl-legend-x-g').selectAll('*').remove()
         return axis
     }
 
@@ -72,7 +91,7 @@ export default function xAxis() {
 
     axis.updateSelected = function (data, selections) {
         const isSelectionActive = data.isSelectionActive()
-        d3.select('#hsl-legend-x-svg')
+        d3.select('.' + _divId).select('#hsl-legend-x-svg')
             .selectAll('#hsl-legend-x-g')
             .selectAll('.xDimLegend')
             .selectAll('text')
@@ -99,7 +118,7 @@ export default function xAxis() {
     }
 
     axis.transitionFilter = function (visibleEntities) {
-        const selection = d3
+        const selection = d3.select('.' + _divId)
             .selectAll('#hsl-main')
             .selectAll('.intro')
             .filter(function (d) {
@@ -112,6 +131,7 @@ export default function xAxis() {
 
     function computeValues(narrative) {
         const scenes = narrative.scenes()
+        console.log(scenes)
         _values = []
         var listXDict = {}
         for (var index in scenes) {
@@ -145,7 +165,7 @@ export default function xAxis() {
 
     function drawLines(backgroundInteractions, height) {
         // LINES INSIDE THE VIS
-        var legendGroups = d3
+        var legendGroups = d3.select('.' + _divId)
             .selectAll('#hsl-main')
             .selectAll('#hsl-legend-x-g')
             .selectAll('.xDimLegend')
@@ -173,6 +193,36 @@ export default function xAxis() {
                 return 20000 //height
             })
             .on('click', (event) => backgroundInteractions.click(event))
+
+        // GRAY LINES
+        var legendGroupsGray = d3.select('.' + _divId)
+            .selectAll('#hsl-legend-x-extra-g')
+            .selectAll('.xDimLegend')
+            .data(_values)
+            .enter()
+            .append('g')
+            .attr('class', 'xDimLegend')
+            .attr('transform', function (d, i) {
+                return 'translate(' + d.xpos + ',' + 0 + ')'
+            })
+        legendGroupsGray
+            .append('line')
+            .style('stroke-width', 5)
+            .style('stroke', '#f0f0f0')
+            .style("stroke-dasharray", ("4, 4"))
+            .attr('x1', function (d) {
+                return 0
+            })
+            .attr('x2', function (d) {
+                return 0
+            })
+            .attr('y1', function (d) {
+                return -300
+            })
+            .attr('y2', function (d) {
+                return 20000 //height
+            })
+            .on('click', (d) => backgroundInteractions.click())
     }
 
     function drawLabels(entityInteractions) {

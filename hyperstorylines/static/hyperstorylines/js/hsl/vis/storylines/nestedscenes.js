@@ -170,6 +170,10 @@ export default function nestedScenes() {
     }
 
     nestedScenes.getShiftValues = function (scene, direction) {
+        // TODO BUG NOT SHIFTING VERTICALLY WHEN COLLAPSING
+        // console.log(scene)
+        // console.log(direction)
+        // console.log(_verticalShifts)
         var shiftingWidth = scene.openSize.width + 5
         if (scene.isOpen) {
             _verticalShifts[scene.id] = {'scene': scene, 'value': scene.originalY + scene.openSize.difY}

@@ -56,12 +56,14 @@ export default function storylinesPanel() {
     }
 
     panel.createContainers = function () {
-        _scrollbars.createContainers()
         const div = d3.select('.'+_divId)
+            .append('div')
+            .attr('class', 'hsl-storylines')
+        div.call(_scrollbars.drag)
+
+        _scrollbars.createContainers()
         _chart.createContainers(div)
         _xAxis.createContainers()
-        d3.select('#hsl-scene-svg')
-            .call(_scrollbars.drag)
         return panel
     }
 
