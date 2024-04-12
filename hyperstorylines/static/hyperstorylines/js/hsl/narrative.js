@@ -520,7 +520,7 @@ d3.narrative = function () {
         var maxY = 0
         for (var i = 0; i < scenes.length; i++) {
             var aScene = scenes[i]
-            maxY = Math.max(maxY, aScene.y)
+            maxY = Math.max(maxY, aScene.y + aScene.height)
         }
         for (var i = 0; i < introductions.length; i++) {
             var anIntro = introductions[i]

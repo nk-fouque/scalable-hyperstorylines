@@ -59,10 +59,11 @@ export default function nestedScenes() {
             scene,
             openStory,
             entityInteractions,
-            isXDimAggr
+            isXDimAggr,
+            _divId
         )
         if (isXDimAggr)
-            addInnerXAxis(scene, nestedScenesData, openStory, entityInteractions)
+            addInnerXAxis(scene, nestedScenesData, openStory, entityInteractions, _divId)
         addOutliers(scene, nestedScenesData, openStory, entityInteractions)
         scene.edge.original_edges_ids.forEach((edgeId) => {
             var index = _activeEdges.indexOf(edgeId)
@@ -71,7 +72,7 @@ export default function nestedScenes() {
             }
         })
         updateOuterElement(scene, animationDuration, nestedScenesData, entityInteractions)
-        addExtraLinks(scene, nestedScenesData, openStory, entityInteractions, narrative)
+        return addExtraLinks(scene, nestedScenesData, openStory, entityInteractions, narrative, _divId)
     }
 
     nestedScenes.fold = function (
@@ -86,7 +87,7 @@ export default function nestedScenes() {
                 _activeEdges.splice(index, 1)
             }
         })
-        removeExtraLinks(scene, animationDuration, narrative)
+        removeExtraLinks(scene, animationDuration, narrative, _divId)
         removeOutliers(scene)
         removeOpenScene(scene)
         updateOuterElement(scene, animationDuration)
@@ -208,7 +209,7 @@ export default function nestedScenes() {
             var scene = narrative.getSceneByEdgeId(edgeId)
             var nestedScenes = data.getNestedScenes(scene, selections)
             const openWidth = getOpenWidth(nestedScenes)
-            updateInnerElements(openWidth, scene, nestedScenes)
+            updateInnerElements(openWidth, scene, nestedScenes, _divId)
         })
     }
 
@@ -270,7 +271,7 @@ export default function nestedScenes() {
             .attr('id', 'open-scene-' + scene.id)
             .attr('class', 'open-scene')
         //.attr('transform', 'translate(' + (scene.x + 5) + ',' + scene.y + ')')
-        const elto = d3.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
+        const elto = div.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
         openStoryGroup.append(function () {
             return elto.node()
         })

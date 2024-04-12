@@ -9,15 +9,17 @@ export function addInnerElements(
     scene,
     openStory,
     entityInteractions,
-    isXDimAggr
+    isXDimAggr,
+    divId
 ) {
+    const div = d3.select('.' + divId)
     ////////////////////////////////////
     // LOWER LEVEL AT hsl-scenes-0
-    var openStoryGroup = d3
+    var openStoryGroup = div
         .select('#hsl-scenes-open-0')
         .select('#open-scene-' + scene.id)
 
-    const openStoryGroupLines = d3
+    const openStoryGroupLines = div
         .select('#hsl-lines-open-inside-0')
         .select('#links-open-scene-' + scene.id)
     //.attr('transform', 'translate(' + (sceneStyle.leftPadding()+5)+',0)')
@@ -84,7 +86,7 @@ export function addInnerElements(
 
     ////////////////////////////////////
     // HIGHER LEVEL AT hsl-scenes-open-1
-    openStoryGroup = d3
+    openStoryGroup = div
         .select('#hsl-scenes-open-1')
         .select('#open-scene-' + scene.id)
 
@@ -228,8 +230,9 @@ export function addInnerElements(
         .style('stroke', 'black')
 }
 
-export function updateInnerElements(openWidth, scene, newNestedScenes) {
-    var newOpenStory = d3
+export function updateInnerElements(openWidth, scene, newNestedScenes, divId) {
+    const div = d3.select('.' + divId)
+    var newOpenStory = div
         .narrative()
         .scenes(newNestedScenes)
         .size([openWidth, scene.height])
@@ -244,7 +247,7 @@ export function updateInnerElements(openWidth, scene, newNestedScenes) {
     }
 
     // Draw the scenes
-    const openG = d3
+    const openG = div
         .selectAll('.openStoryContainer_' + scene.id)
         .selectAll('.scene')
         .data(newOpenStory.scenes())
@@ -253,7 +256,7 @@ export function updateInnerElements(openWidth, scene, newNestedScenes) {
     openG.select('rect').attr('id', (d) => 'rectNested_' + d.id)
 
     // Draw intro nodes
-    d3.selectAll('.openStoryContainer_' + scene.id)
+    div.selectAll('.openStoryContainer_' + scene.id)
         .selectAll('.introNested')
         .data(newNestedScenes)
         .select('text')
@@ -265,13 +268,15 @@ export function addInnerXAxis(
     nestedScenes,
     openStory,
     entityInteractions,
+    divId
 ) {
+    const div = d3.select('.' + divId)
     var values = computeValues(nestedScenes)
 
-    const openStoryGroupExtra = d3
+    const openStoryGroupExtra = div
         .select('#hsl-scenes-open-0')
         .select('g#open-scene-' + scene.id)
-    const openStoryGroupLines = d3
+    const openStoryGroupLines = div
         .select('#hsl-lines-open-inside-0')
         .selectAll('#open-scene-' + scene.id)
         .selectAll('#innerXAxis')

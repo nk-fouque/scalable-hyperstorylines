@@ -125,6 +125,7 @@ export default function storylinesSplit() {
 
     panel.updateAfterFilterAndSearch = function (filteredEntities, termsForRelationships) {
         _charts.forEach(c => c.updateAfterFilterAndSearch(filteredEntities, termsForRelationships))
+        _scrollbars.updateSize(panel.width() + panel.padding(), panel.height() + panel.padding() + 100, panel.left())
         return panel
     }
 
@@ -136,8 +137,8 @@ export default function storylinesSplit() {
 
     panel.updateShift = function (narrative, animationDuration, width, height) {
         var promises = []
-        promises = _charts.forEach(c => promises.concat(c.updateShift(narrative, animationDuration, width, height)))
-        _xAxis.updateSize(panel.width(), panel.left())
+        promises = _charts.map(c => promises.concat(c.updateShift(narrative, animationDuration, width, height)))
+        promises = promises.concat(_xAxis.update(narrative, animationDuration))
         return promises
     }
 
@@ -158,12 +159,12 @@ export default function storylinesSplit() {
     }
 
     panel.getShiftValuesExpandedScene = function (scene, shiftDirection) {
-        return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((total, current) => [total[0] + current[0], total[1] + current[1]]), [0, 0])
+        return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((max, current) => [Math.max(max[0], current[0]), Math.max(max[1] , current[1])]), [-10000, -10000])
     }
 
     panel.getAllExpandedScenes = function () {
         var activeEdges = []
-        activeEdges.concat(_charts.forEach(c => c.getAllExpandedScenes()))
+        activeEdges.concat(_charts.map(c => c.getAllExpandedScenes()))
         return activeEdges
     }
     panel.reorderExpandedScenes = function (data, selections) {

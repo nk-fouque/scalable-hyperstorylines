@@ -7,6 +7,7 @@ export async function addExtraLinks(
     openStory,
     entityInteractions,
     narrative,
+    divId
 ) {
     const firstAppearancesInside = {}
     const lastAppearancesInside = {}
@@ -48,6 +49,7 @@ export async function addExtraLinks(
             openStory,
             entityInteractions,
             narrative,
+            divId,
         )
         if (previousExtraLink !== undefined) {
             previousExtraLinks.push(previousExtraLink)
@@ -65,6 +67,7 @@ export async function addExtraLinks(
             openStory,
             entityInteractions,
             narrative,
+            divId,
         )
         if (nextExtraLink !== undefined) {
             nextExtraLinks.push(nextExtraLink)
@@ -72,8 +75,8 @@ export async function addExtraLinks(
         }
     }
 
-    createLinkInsideOpenScene(scene, extraLinks, openStory, entityInteractions)
-    createLinkOutsideOpenScene(scene, extraLinks, openStory, entityInteractions)
+    createLinkInsideOpenScene(scene, extraLinks, openStory, entityInteractions, divId)
+    createLinkOutsideOpenScene(scene, extraLinks, openStory, entityInteractions, divId)
 }
 
 function createLinkInsideOpenScene(
@@ -81,9 +84,11 @@ function createLinkInsideOpenScene(
     extraLinks,
     openStory,
     entityInteractions,
+    divId
 ) {
+    const div = d3.select('.' + divId)
     // COMPUTE SOME VALUES FOR THE SIZE OF THE CLIPPATH OF LAYER 0
-    const openStoryGroup = d3
+    const openStoryGroup = div
         .select('#hsl-scenes-open-1')
         .select('#open-scene-' + scene.id)
     var bbox = openStoryGroup.selectAll('.openStoryContainer').node().getBBox()
@@ -97,7 +102,7 @@ function createLinkInsideOpenScene(
         })
 
     // INSIDE RECTANGLE LAYER 0
-    var bbox = d3
+    var bbox = div
         .select('#hsl-scenes-open-1')
         .select('#open-scene-' + scene.id)
         .selectAll('.openStoryContainer_' + scene.id)
@@ -109,7 +114,7 @@ function createLinkInsideOpenScene(
         if (e.x < firstSceneX) firstSceneX = e.x
     })
 
-    var sceneGroup = d3
+    var sceneGroup = div
         .select('#hsl-lines-open-inside-0')
         .select('#links-open-scene-' + scene.id)
 
@@ -149,7 +154,7 @@ function createLinkInsideOpenScene(
         )
 
     // INSIDE RECTANGLE LAYER 1
-    sceneGroup = d3
+    sceneGroup = div
         .select('#hsl-lines-open-inside-1')
         .select('#links-open-scene-' + scene.id)
 
@@ -201,9 +206,11 @@ function createLinkOutsideOpenScene(
     extraLinks,
     openStory,
     entityInteractions,
+    divId
 ) {
+    const div = d3.select('.' + divId)
     // OUTSIDE THE RECTANGLE!
-    var linkGOutside = d3
+    var linkGOutside = div
         .select('#hsl-main')
         .select('#hsl-lines-open-outside-0')
         .append('g')
@@ -228,7 +235,7 @@ function createLinkOutsideOpenScene(
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
         )
 
-    var linkGLayer1 = d3
+    var linkGLayer1 = div
         .select('#hsl-lines-open-outside-1')
         .append('g')
         .attr('id', 'links-open-scene-' + scene.id)
@@ -281,9 +288,11 @@ function getExtraLink(
     openStory,
     entityInteractions,
     narrative,
+    divId
 ) {
+    const div = d3.select('.'+divId)
     //return
-    var source = d3
+    var source = div
         .select('#hsl-main')
         .selectAll('#scene_' + scene.id)
         .selectAll('#sceneCircle_' + anAppe.character.id)
@@ -301,7 +310,7 @@ function getExtraLink(
     }
 
     // SEARCH FOR THE TARGET DOM ELEMENT TO BE LINKED TO
-    d3.select('#hsl-main')
+    div.select('#hsl-main')
         .selectAll('.entityDom_' + anAppe.character.id)
         .each(function () {
             var d = d3.select(this).node()
@@ -408,7 +417,7 @@ function getExtraLink(
         }
     }
     // HIDE ORIGINAL LINK
-    d3.selectAll('g#link-' + originalPathId)
+    div.selectAll('g#link-' + originalPathId)
         .style('visibility', 'hidden')
         .style('active', 'deactivated')
     return newLink
@@ -426,8 +435,9 @@ function extraLinkSuffix(next) {
     }
 }
 
-export function removeExtraLinks(scene, animationDuration, narrative) {
-    d3.select('#hsl-lines-open-inside-0')
+export function removeExtraLinks(scene, animationDuration, narrative, divId) {
+    const div = d3.select('.'+divId)
+    div.select('#hsl-lines-open-inside-0')
         .selectAll('g#links-open-scene-' + scene.id)
         .selectAll('.link-substitute')
         .each((d) => {
@@ -450,16 +460,16 @@ export function removeExtraLinks(scene, animationDuration, narrative) {
         })
         .remove()
 
-    d3.select('#hsl-lines-open-outside-0')
+    div.select('#hsl-lines-open-outside-0')
         .selectAll('g#links-open-scene-' + scene.id)
         .remove()
-    d3.select('#hsl-lines-open-outside-1')
+    div.select('#hsl-lines-open-outside-1')
         .selectAll('g#links-open-scene-' + scene.id)
         .remove()
-    d3.select('#hsl-lines-open-inside-0')
+    div.select('#hsl-lines-open-inside-0')
         .selectAll('g#links-open-scene-' + scene.id)
         .remove()
-    d3.select('#hsl-lines-open-inside-1')
+    div.select('#hsl-lines-open-inside-1')
         .selectAll('g#links-open-scene-' + scene.id)
         .remove()
 }
@@ -470,7 +480,7 @@ export function updateExtraLinks(narrative, animationDuration) {
     var promises = []
     var transition
     // GET THE EXTRA LINK DATA
-    d3.select('#hsl-lines-open-inside-0')
+    d3.selectAll('#hsl-lines-open-inside-0')
         .selectAll('g.link-substitute')
         .each((d) => {
             var target
@@ -545,14 +555,14 @@ export function updateExtraLinks(narrative, animationDuration) {
         })
 
     // UPDATE THE LINKS INSIDE THE RECTANGLE
-    d3.select('#hsl-lines-open-inside-0')
+    d3.selectAll('#hsl-lines-open-inside-0')
         .selectAll('clipPath')
         .select('rect')
         .attr('x', (d) => d.x + 2)
         .attr('y', (d) => d.openSize.y + d.y)
 
     var linksGroups = d3
-        .select('#hsl-lines-open-inside-0')
+        .selectAll('#hsl-lines-open-inside-0')
         .selectAll('g.link-substitute')
         .data(extraLinks)
 
@@ -610,7 +620,7 @@ export function updateExtraLinks(narrative, animationDuration) {
 
     // UPDATE THE LINKS OUTSIDE THE RECTANGLE
     var linkGOutside = d3
-        .select('#hsl-lines-open-outside-0')
+        .selectAll('#hsl-lines-open-outside-0')
         .selectAll('g.link-substitute')
         .data(extraLinks)
 
@@ -671,7 +681,7 @@ export function updateExtraLinks(narrative, animationDuration) {
 
     // UPDATE THE INNER LINKS
     transition = d3
-        .select('#hsl-lines-open-inside-0')
+        .selectAll('#hsl-lines-open-inside-0')
         .selectAll('g.link-inner')
         .selectAll('.link')
         .transition()

@@ -256,6 +256,7 @@ export default function xAxis() {
 
     function updateLines(animationDuration) {
         const transition = d3
+            .select('.' + _divId)
             .select('#hsl-main')
             .selectAll('.xDimLegend')
             .data(_values)
@@ -273,6 +274,7 @@ export default function xAxis() {
 
     function updateLabels(animationDuration) {
         const transition = d3
+            .select('.' + _divId)
             .select('#hsl-legend-x-svg')
             .select('g')
             .selectAll('.xDimLegend')
@@ -280,7 +282,7 @@ export default function xAxis() {
             .transition()
             .duration(animationDuration)
             .attr('transform', function (d, i) {
-                return 'translate(' + d.xpos + ',' + 0 + ')'
+                return 'translate(' + (d.xpos - 195) + ',' + 0 + ')'
             })
         if (!transition.empty()) {
             return transition.end()

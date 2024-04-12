@@ -129,7 +129,7 @@ export default function storylinesPanel() {
     panel.updateShift = function (narrative, animationDuration, width, height) {
         var promises = []
         promises = promises.concat(_chart.updateShift(narrative, animationDuration, width, height))
-        _xAxis.updateSize(panel.width(), panel.left())
+        promises = promises.concat(_xAxis.update(narrative, animationDuration))
         return promises
     }
 

@@ -72,6 +72,7 @@ export default function scrollbars() {
         _vertical
             .domain(domainHeight)
             .updateSize()
+        _chart.updateScroll()
         return scrollbars
     }
 
@@ -87,7 +88,7 @@ export default function scrollbars() {
         _vertical.clean()
         _horizontal.clean()
         d3
-            .select('#hsl-scenes-0')
+            .selectAll('#hsl-scenes-0')
             .selectAll('.scene')
             .each(scene => {
                 if (scene.isOpen) {
@@ -129,7 +130,7 @@ export default function scrollbars() {
                 _horizontal.addOpenSceneRect(scene.x, rect.width, lineColor)
             })
         d3
-            .select('#hsl-legend-y-svg')
+            .selectAll('#hsl-legend-y-svg')
             .select('#hsl-legend-y-g')
             .selectAll('.intro')
             .each(d => {
@@ -143,7 +144,7 @@ export default function scrollbars() {
                 }
             })
         d3
-            .select('#hsl-legend-x-g')
+            .selectAll('#hsl-legend-x-g')
             .selectAll('.xDimLegend')
             .each(d => {
                 if (d.keyEntity.isFiltered) {
