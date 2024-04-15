@@ -138,6 +138,7 @@ export default function uiSelectors() {
 
     uiSelectors.reset = function () {
         d3.select('.datasets-panel').remove()
+        _geometries.reset()
     }
     return uiSelectors
 }

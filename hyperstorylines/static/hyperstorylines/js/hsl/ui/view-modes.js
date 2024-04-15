@@ -18,6 +18,14 @@ export default function viewModes() {
         return modes
     }
 
+    modes.reset = function () {
+        _selectedDims = {
+            'cluster-glyph': undefined,
+            'coordinated-view': [],
+            'time-glyph': []
+        }
+    }
+
     function createContainers() {
         // TODO move somewhere other than Z selectors
         const bgGeometry = d3

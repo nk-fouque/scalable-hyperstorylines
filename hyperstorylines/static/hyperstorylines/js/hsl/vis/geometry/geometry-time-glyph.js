@@ -4,7 +4,7 @@ export default function geometryTimeGlyph() {
     var view = {}
     var _data
     var _uiSelectors
-    var _geometryDim
+    var _geometryDimName
     var _divId
 
     view.init = function (data, uiselectors) {
@@ -22,7 +22,8 @@ export default function geometryTimeGlyph() {
     }
 
     view.geometry = function (geometry) {
-        _geometryDim = geometry
+        _geometryDimName = geometry['time-glyph'][0]
+        return _uiSelectors.getGeometryDimension(_geometryDimName)
     }
 
     view.clean = function () {

@@ -47,7 +47,7 @@ export default function hsl() {
         hsl.addSearchByTermListeners()
         hsl.addColorListener()
         _uiSelectors = uiSelectors().hsl(hsl)
-        _view = splitView().setView(_uiSelectors)
+        _view = splitView()
         const url = getDatasetsAvailableURL()
         loading()
         d3.json(url).then(function (data) {
@@ -58,6 +58,7 @@ export default function hsl() {
     }
 
     hsl.show = function () {
+        _view.setView(_uiSelectors)
         hsl.createContainers()
         _uiSelectors = uiSelectors()
             .hsl(hsl)
