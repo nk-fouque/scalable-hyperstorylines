@@ -120,7 +120,7 @@ export default function hsl() {
                 _entityInteractions,
                 _backgroundInteractions,
                 _scenesInteractions,
-                _uiSelectors.getActiveGeometries()
+                _uiSelectors.getActiveDisplays()
             )
         }
         _sidebar.draw(

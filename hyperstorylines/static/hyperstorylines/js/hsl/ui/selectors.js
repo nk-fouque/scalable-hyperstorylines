@@ -3,15 +3,14 @@ import aggregations from './aggregations.js'
 import order from './order.js'
 import datasets from './dataset.js'
 import {helpText} from './help.js'
-import geometries from './geometries.js'
-import viewModes from "./view-modes.js";
+import displays from "./displays.js";
 
 export default function uiSelectors() {
     var _dimensions
     var _aggregations
     var _order
     var _hsl
-    var _geometries
+    var _displays
     var uiSelectors = {}
 
     // INIT
@@ -21,13 +20,13 @@ export default function uiSelectors() {
         _aggregations = aggregations().init(uiSelectors)
         _order = order().init()
         datasets().hsl(hsl)
-        _geometries = viewModes().init(uiSelectors)
+        _displays = displays().init(uiSelectors)
         return uiSelectors
     }
 
     uiSelectors.dimensions = function (values) {
         _dimensions.setConfig(values)
-        uiSelectors.geometries(values)
+        uiSelectors.displays(values)
         return uiSelectors
     }
 
@@ -41,8 +40,8 @@ export default function uiSelectors() {
         return uiSelectors
     }
 
-    uiSelectors.geometries = function (dims) {
-        _geometries.setConfig(dims)
+    uiSelectors.displays = function (dims) {
+        _displays.setConfig(dims)
         return uiSelectors
     }
 
@@ -68,41 +67,41 @@ export default function uiSelectors() {
         r['dim'] = _dimensions.activeAll()
         r['aggr'] = _aggregations.activeAll()
         r['order'] = _order.activeAll()
-        r['geometries'] = _geometries.getActiveGeometries()
+        r['displays'] = _displays.getActiveDisplays()
         return r
     }
 
     uiSelectors.getSceneMode = function () {
-        return _geometries.getSceneMode()
+        return _displays.getSceneMode()
     }
 
     uiSelectors.getViewMode = function () {
-        return _geometries.getViewMode()
+        return _displays.getViewMode()
     }
 
     uiSelectors.getChartMode = function () {
-        return _geometries.getChartMode()
+        return _displays.getChartMode()
     }
 
     uiSelectors.getAllGeometries = function () {
-        return _geometries.getAllGeometries()
+        return _displays.getAllGeometries()
     }
 
-    uiSelectors.getActiveGeometries = function () {
-        return _geometries.getActiveGeometries()
+    uiSelectors.getActiveDisplays = function () {
+        return _displays.getActiveDisplays()
     }
 
     uiSelectors.getSceneGeometry = function () {
-        return _geometries.getSceneGeometry()
+        return _displays.getSceneGeometry()
     }
 
     uiSelectors.getGeometryDimension = function (dim) {
-        return _geometries.getGeometryDimension(dim)
+        return _displays.getGeometryDimension(dim)
     }
 
     // SETTERS
     uiSelectors.setGeometryData = function (geometryData) {
-        return _geometries.setGeometryData(geometryData)
+        return _displays.setGeometryData(geometryData)
     }
 
     uiSelectors.changeAggregation = function () {
@@ -138,7 +137,7 @@ export default function uiSelectors() {
 
     uiSelectors.reset = function () {
         d3.select('.datasets-panel').remove()
-        _geometries.reset()
+        _displays.reset()
     }
     return uiSelectors
 }

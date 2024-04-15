@@ -199,7 +199,7 @@ export default function scenes() {
                 )
             })
             .each(d => {
-                d[selections.geometries['cluster-glyph'].name].forEach(l => {
+                d[selections.displays['cluster-glyph'].name].forEach(l => {
                     d3
                         .select('#mini-viz-' + d.id)
                         .selectAll('path#' + cleanName(l.name))

@@ -39,7 +39,7 @@ export default function splitView() {
                 _panels.geometries.push(geometryPanel().init(geometryCoordinated()).setDiv('hsl-split-left'))
             }
         } else if (chartMode === 'time-glyph') {
-            var splitDims = _uiSelectors.getActiveGeometries()['time-glyph']
+            var splitDims = _uiSelectors.getActiveDisplays()['time-glyph']
             var geometrySplit = false
             for (let dim of splitDims) {
                 geometrySplit = geometrySplit || _uiSelectors.getGeometryDimension(dim) !== undefined

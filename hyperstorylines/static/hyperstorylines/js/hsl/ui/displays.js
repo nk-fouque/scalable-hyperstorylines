@@ -1,4 +1,4 @@
-export default function viewModes() {
+export default function displays() {
     var modes = {}
     var _uiSelectors
     var _availableGeometry
@@ -207,7 +207,7 @@ export default function viewModes() {
         return _availableGeometry
     }
 
-    modes.getActiveGeometries = function () {
+    modes.getActiveDisplays = function () {
         return _selectedDims
     }
 
