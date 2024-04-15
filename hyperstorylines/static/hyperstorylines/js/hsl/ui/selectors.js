@@ -4,6 +4,7 @@ import order from './order.js'
 import datasets from './dataset.js'
 import {helpText} from './help.js'
 import geometries from './geometries.js'
+import viewModes from "./view-modes.js";
 
 export default function uiSelectors() {
     var _dimensions
@@ -20,7 +21,7 @@ export default function uiSelectors() {
         _aggregations = aggregations().init(uiSelectors)
         _order = order().init()
         datasets().hsl(hsl)
-        _geometries = geometries().init(uiSelectors)
+        _geometries = viewModes().init(uiSelectors)
         return uiSelectors
     }
 
@@ -84,7 +85,7 @@ export default function uiSelectors() {
     }
 
     uiSelectors.getSceneGeometry = function () {
-        return _geometries.getGeometryDimension('z')
+        return _geometries.getSceneGeometry()
     }
 
     uiSelectors.getViewGeometry = function () {

@@ -61,7 +61,7 @@ export default function data() {
                 node.aggregated_nodes_ids.forEach(aggrId => {
                     nodes[nId].aggregated_nodes.push(nodes[aggrId])
                 })
-                if (nodes[nId].type === geometryDim.name) {
+                if (nodes[nId].type === geometryDim) {
                     cluster[node.name] = node
                 }
             }
@@ -72,22 +72,22 @@ export default function data() {
                         e.characters.push(nodes[c_id])
                 })
                 e.keyEntity = nodes[e.keyEntity['id']]
-                e[geometryDim.name] = []
+                e[geometryDim] = []
                 e.edge.nodes_ids.forEach(nId => {
                     const node = nodes[nId]
-                    if (node.type === geometryDim.name) {
-                        e[geometryDim.name].push(node)
+                    if (node.type === geometryDim) {
+                        e[geometryDim].push(node)
                     }
                 })
             })
-            raw_data.geometry[geometryDim.name]['content'].features.forEach(f => {
+            raw_data.geometry[geometryDim]['content'].features.forEach(f => {
                 if (f.properties.name in cluster) {
                     f.properties.node = cluster[f.properties.name]
                 } else {
                     const extraNode = JSON.parse(JSON.stringify(nodes[firstKey]))
                     extraNode.id = f.properties.name
                     extraNode.name = f.properties.name
-                    extraNode.type = geometryDim.name
+                    extraNode.type = geometryDim
                     extraNode.related_edges = []
                     for (let dim in extraNode.related_nodes) {
                         extraNode.related_nodes[dim] = []

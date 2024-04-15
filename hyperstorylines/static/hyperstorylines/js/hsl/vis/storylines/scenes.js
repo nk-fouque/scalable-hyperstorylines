@@ -199,7 +199,7 @@ export default function scenes() {
                 )
             })
             .each(d => {
-                d[selections.geometries.z.name].forEach(l => {
+                d[selections.geometries['cluster-glyph'].name].forEach(l => {
                     d3
                         .select('#mini-viz-' + d.id)
                         .selectAll('path#' + cleanName(l.name))
@@ -499,7 +499,7 @@ export default function scenes() {
             .on('click', (event, d) => scenesInteractions.click(event, d, mode))
 
         if (mode === 'cluster-glyph') {
-            geometry = geometry.z
+            geometry = geometry['cluster-glyph']
             sceneG
                 .append('text')
                 .attr('class', 'nNested')
