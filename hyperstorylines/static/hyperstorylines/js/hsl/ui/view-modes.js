@@ -215,7 +215,7 @@ export default function viewModes() {
         }
     }
 
-    modes.projectDimensionsGeometry = function (geometryData) {
+    modes.projectDimensionsGeometry = function () {
     }
 
     modes.getSceneMode = function () {

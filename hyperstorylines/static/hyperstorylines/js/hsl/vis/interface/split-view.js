@@ -28,19 +28,32 @@ export default function splitView() {
             storylines: [],
             geometries: []
         }
-        const mode = _uiSelectors.getViewMode()
-        const defaultChart = storylinesPanel().init([chart()], view)
-        if (mode === 'default') {
-            _panels.storylines.push(defaultChart.setDiv('hsl-split-main')) // Create default single chart
-        } else if (mode === 'coordinated-view') {
-            _panels.storylines.push(defaultChart.setDiv('hsl-split-right')) // Create default single chart
-            _panels.geometries.push(geometryPanel().init(geometryCoordinated()).setDiv('hsl-split-left'))
-        } else if (mode === 'time-glyph') {
+        const viewMode = _uiSelectors.getViewMode()
+        const chartMode = _uiSelectors.getChartMode()
+        if (chartMode === 'default') {
+            const defaultChart = storylinesPanel().init([chart()], view)
+            if (viewMode === 'default') {
+                _panels.storylines.push(defaultChart.setDiv('hsl-split-main')) // Create default single chart
+            } else if (viewMode === 'coordinated-view') {
+                _panels.storylines.push(defaultChart.setDiv('hsl-split-right')) // Create default single chart
+                _panels.geometries.push(geometryPanel().init(geometryCoordinated()).setDiv('hsl-split-left'))
+            }
+        } else if (chartMode === 'time-glyph') {
+            var splitDims = _uiSelectors.getActiveGeometries()['time-glyph']
+            var geometrySplit = false
+            for (let dim of splitDims) {
+                geometrySplit = geometrySplit || _uiSelectors.getGeometryDimension(dim) !== undefined
+            }
             const chart1 = chart()
             const chart2 = chart()
             const chart3 = chart()
-            _panels.storylines.push(storylinesPanel().init([chart1, chart2, chart3], view).setDiv('hsl-split-right')) // Create default single chart
+            const defaultChart = storylinesPanel().init([chart1, chart2, chart3], view)
+            if (geometrySplit) {
+            _panels.storylines.push(defaultChart.setDiv('hsl-split-right'))
             _panels.geometries.push(geometryPanel().init(geometryTimeGlyph()).setDiv('hsl-split-left'))
+            } else {
+                _panels.storylines.push(defaultChart.setDiv('hsl-split-main'))
+            }
         }
         return view
     }
@@ -135,7 +148,7 @@ export default function splitView() {
     }
 
     view.isSplit = function () {
-        return _uiSelectors.getViewMode() === 'coordinated-view' || _uiSelectors.getViewMode() === 'time-glyph'
+        return _uiSelectors.getViewMode() === 'coordinated-view' || _uiSelectors.getChartMode() === 'time-glyph'
     }
 
     view.clean = function () {
