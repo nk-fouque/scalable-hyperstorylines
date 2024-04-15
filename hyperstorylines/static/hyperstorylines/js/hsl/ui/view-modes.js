@@ -4,8 +4,6 @@ export default function viewModes() {
     var _availableGeometry
     var _selectedDims
     var _sceneMode
-    var _viewMode
-    var _chartMode
 
     modes.init = function (uiSelectors) {
         _uiSelectors = uiSelectors
@@ -21,20 +19,20 @@ export default function viewModes() {
     }
 
     function createContainers() {
-        // Z DIMENSION
-        const bgZGeometry = d3
+        // TODO move somewhere other than Z selectors
+        const bgGeometry = d3
             .select('.hsl-zselector')
             .select('.btn-group')
             .append('div')
             .attr('class', 'btn-group')
-        bgZGeometry
+        bgGeometry
             .append('button')
             .attr('class', 'btn btn-secondary')
             .attr('id', 'geometryZ')
             .attr('disabled', true)
             .html('Activate Cluster Glyphs')
 
-        bgZGeometry
+        bgGeometry
             .append('button')
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary dropdown-toggle')
@@ -42,9 +40,9 @@ export default function viewModes() {
             .attr('aria-haspopup', 'true')
             .attr('aria-expanded', 'false')
             .attr('id', 'coordinatedDimSelects_label')
-        bgZGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'coordinatedDimSelects')
+        bgGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'coordinatedDimSelects')
 
-        bgZGeometry
+        bgGeometry
             .append('button')
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary dropdown-toggle')
@@ -52,34 +50,11 @@ export default function viewModes() {
             .attr('aria-haspopup', 'true')
             .attr('aria-expanded', 'false')
             .attr('id', 'timesplitDimSelects_label')
-        const btYDrop = bgZGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'timesplitDimSelects')
+        const btYDrop = bgGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'timesplitDimSelects')
     }
 
     function buttonsText() {
-        d3.select('#geometryZ')
-            .html(() => {
-                if (_sceneMode === 'cluster-glyph') {
-                    return 'Deactivate Cluster Glyphs'
-                } else {
-                    return 'Activate Cluster Glyphs'
-                }
-            })
-        d3.select('#coordinatedDimSelects_label')
-            .html(() => {
-                if (_viewMode === 'coordinated-view') {
-                    return 'Deactivate Coordinated View'
-                } else {
-                    return 'Activate Coordinated View'
-                }
-            })
         d3.select('#timesplitDimSelects_label')
-            .html(() => {
-                if (_viewMode === 'time-glyph') {
-                    return 'Deactivate Time Glyph'
-                } else {
-                    return 'Activate Time Glyph'
-                }
-            })
     }
 
     function addListeners() {
@@ -90,38 +65,122 @@ export default function viewModes() {
                 } else {
                     _sceneMode = 'default'
                 }
-                buttonsText()
+                updateAllDimensions()
                 _uiSelectors.changeSceneMode()
+            })
+        d3.select('#coordinatedDimSelects').selectAll('.dropdown-item')
+            .on('click', (event) => {
+                const dim = event.target.id
+                const idx = _selectedDims['coordinated-view'].indexOf(dim)
+                if (idx > -1) {
+                    _selectedDims['coordinated-view'].splice(idx, 1)
+                } else {
+                    _selectedDims['coordinated-view'].push(dim)
+                }
+                updateAllDimensions()
+                _uiSelectors.changeViewMode()
+            })
+        d3.select('#timesplitDimSelects').selectAll('.dropdown-item')
+            .on('click', (event) => {
+                const dim = event.target.id
+                const idx = _selectedDims['time-glyph'].indexOf(dim)
+                if (idx > -1) {
+                    _selectedDims['time-glyph'].splice(idx, 1)
+                } else {
+                    _selectedDims['time-glyph'].push(dim)
+                }
+                updateAllDimensions()
+                _uiSelectors.changeChartMode()
             })
     }
 
     function initActive() {
-        const bgZGeometry = d3.select('#geometryZ')
-        const bgYGeometry = d3.select('#coordinatedDimSelects_label')
-        const bgTimeGeometry = d3.select('#timesplitDimSelects_label')
-
-        const zGeometry = getGeometry('z')
-        bgZGeometry.attr('disabled', (zGeometry.geometry !== undefined) ? null : true)
-
+        for (let d in _availableGeometry) {
+            d3.select('#coordinatedDimSelects')
+                .append('a')
+                .attr('class', 'dropdown-item')
+                .attr('id', d)
+                .html(d)
+        }
+        for (let d of _uiSelectors.getAllDimensions()) {
+            d3.select('#timesplitDimSelects')
+                .append('a')
+                .attr('class', 'dropdown-item')
+                .attr('id', d)
+                .html(d)
+        }
+        updateAllDimensions()
         addListeners()
     }
 
-    function getGeometry(dim) {
-        const active = _uiSelectors.getActiveDimensions()
-        const dimName = active[dim]
-        console.log(_availableGeometry)
-        console.log(dimName)
-        return _availableGeometry[dimName]
+    function updateAllDimensions() {
+        clearAllDimensions()
+        const zGeometry = _selectedDims['cluster-glyph']
+
+        d3.select('#geometryZ')
+            .attr('disabled', (zGeometry !== undefined) ? null : true)
+            .html(() => {
+                if (_sceneMode === 'cluster-glyph') {
+                    return 'Deactivate Cluster Glyphs'
+                } else {
+                    return 'Activate Cluster Glyphs'
+                }
+            })
+
+        d3.select('#coordinatedDimSelects_label')
+            .html(() => {
+                if (modes.getViewMode() === 'coordinated-view') {
+                    return 'Deactivate Coordinated View'
+                } else {
+                    return 'Activate Coordinated View'
+                }
+            })
+            .attr('disabled', (Object.keys(_availableGeometry).length > 0) ? null : true)
+        const bgYGeometry = d3.select('#coordinatedDimSelects')
+        for (let dim of _selectedDims['coordinated-view']) {
+            console.log(dim)
+            bgYGeometry.select('#'+dim).classed('active', true)
+        }
+
+        d3.select('#timesplitDimSelects_label')
+            .html(() => {
+                if (modes.getViewMode() === 'time-glyph') {
+                    return 'Deactivate Time Glyph'
+                } else {
+                    return 'Activate Time Glyph'
+                }
+            })
+            .attr('disabled', (_uiSelectors.getAllDimensions().length > 0) ? null : true)
+        const bgTimeGeometry = d3.select('#timesplitDimSelects')
+        for (let dim of _selectedDims['time-glyph']) {
+            bgTimeGeometry.select('#'+dim).classed('active', true)
+        }
+    }
+
+    function clearAllDimensions() {
+        d3.select('#coordinatedDimSelects').selectAll('.dropdown-item').classed('disabled', false)
+        d3.select('#coordinatedDimSelects').selectAll('.dropdown-item').classed('active', false)
+        d3.select('#timesplitDimSelects').selectAll('.dropdown-item').classed('disabled', false)
+        d3.select('#timesplitDimSelects').selectAll('.dropdown-item').classed('active', false)
+    }
+
+
+    modes.setGeometryData = function (geometryData) {
+        for (let dimName in geometryData) {
+            _availableGeometry[dimName].content = geometryData[dimName].content
+        }
+        return _selectedDims
     }
 
     modes.setConfig = function (dims) {
-        console.log(dims)
         for (let d in dims) {
-            _availableGeometry[d] = dims[d]
+            if (dims[d].geometry !== undefined) {
+                _availableGeometry[d] = dims[d].geometry
+                _availableGeometry[d].name = d
+            }
         }
-        _selectedDims['cluster-glyph'] = getGeometry('z').geometry
-        console.log(_availableGeometry)
-
+        const zDimName = _uiSelectors.getActiveDimensions().z
+        _selectedDims['cluster-glyph'] = _availableGeometry[zDimName]
         // const active = _uiSelectors.getActiveDimensions()
         // for (let dim of ['x', 'y', 'z']) {
         //     const dimName = active[dim]
@@ -137,22 +196,15 @@ export default function viewModes() {
     }
 
     modes.getAllGeometries = function () {
+        return _availableGeometry
+    }
+
+    modes.getActiveGeometries = function () {
         return _selectedDims
     }
 
     modes.getGeometryDimension = function (dim) {
-        // return _availableGeometry[dim]
-    }
-
-    modes.getAvailableDimensions = function () {
-        // var geometryDims = []
-        // for (let dim of ['x', 'y', 'z']) {
-        //     if (_availableGeometry[dim] !== undefined) {
-        //         geometryDims.push(dim)
-        //     }
-        // }
-        // return geometryDims
-        return []
+        return _availableGeometry[dim]
     }
 
     modes.getSceneGeometry = function () {
@@ -163,16 +215,6 @@ export default function viewModes() {
         }
     }
 
-    modes.setGeometryData = function (geometryData) {
-        var zDimName = _uiSelectors.getActiveDimensions().z
-        var zDimGeometry = geometryData[zDimName]
-        if (zDimGeometry !== undefined) {
-            zDimGeometry.name = zDimName
-        }
-        _selectedDims['cluster-glyph'] = zDimGeometry
-        return _selectedDims
-    }
-
     modes.projectDimensionsGeometry = function (geometryData) {
     }
 
@@ -181,11 +223,19 @@ export default function viewModes() {
     }
 
     modes.getViewMode = function () {
-        return 'default'
+        if (_selectedDims['coordinated-view'].length > 0) {
+            return 'coordinated-view'
+        } else {
+            return 'default'
+        }
     }
 
     modes.getChartMode = function () {
-        return 'default'
+        if (_selectedDims['time-glyph'].length > 0) {
+            return 'time-glyph'
+        } else {
+            return 'default'
+        }
     }
 
     return modes

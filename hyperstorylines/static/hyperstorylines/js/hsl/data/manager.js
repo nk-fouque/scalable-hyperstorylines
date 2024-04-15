@@ -47,81 +47,68 @@ export default function data() {
     }
 
     // TODO: SEPARATE THIS FUNCTION INTO 2 TO AVOID REPETITION WHEN NESTED
-    data.constructScenes = function (raw_data, mode, geometryDim) {
+    data.constructScenes = function (raw_data, geometryDim) {
         const nodes = raw_data.nodes_dict
         const rawScenes = raw_data.scenes
-        if (geometryDim !== undefined) {
-            const firstKey = Object.keys(nodes)[0]
-            const cluster = {}
+        const firstKey = Object.keys(nodes)[0]
+        const cluster = {}
 
-            for (let nId in nodes) {
-                const node = nodes[nId]
-                if (!node.aggregated_nodes_ids) continue
-                nodes[nId].aggregated_nodes = []
-                node.aggregated_nodes_ids.forEach(aggrId => {
-                    nodes[nId].aggregated_nodes.push(nodes[aggrId])
-                })
-                if (nodes[nId].type === geometryDim.name) {
+        for (let nId in nodes) {
+            const node = nodes[nId]
+            if (!node.aggregated_nodes_ids) continue
+            nodes[nId].aggregated_nodes = []
+            node.aggregated_nodes_ids.forEach(aggrId => {
+                nodes[nId].aggregated_nodes.push(nodes[aggrId])
+            })
+            for (let dim in geometryDim) {
+                if (nodes[nId].type === dim) {
                     cluster[node.name] = node
                 }
             }
-            rawScenes.forEach(e => {
-                e.characters = []
-                e.charactersIds.forEach(c_id => {
-                    if (nodes[c_id] !== undefined)
-                        e.characters.push(nodes[c_id])
-                })
-                e.keyEntity = nodes[e.keyEntity['id']]
-                e[geometryDim.name] = []
+        }
+
+        // 3) ASSOCIATE CHARACTERS IN EDGES TO REAL NODES
+        rawScenes.forEach(e => {
+            e.characters = []
+            e.charactersIds.forEach(cId => {
+                if (nodes[cId] !== undefined) {
+                    const node = nodes[cId]
+                    e.characters.push(node)
+                }
+            })
+            e.keyEntity = nodes[e.keyEntity['id']]
+            for (let dim in geometryDim) {
+                e[dim] = []
                 e.edge.nodes_ids.forEach(nId => {
                     const node = nodes[nId]
-                    if (node.type === geometryDim.name) {
-                        e[geometryDim.name].push(node)
+                    if (node.type === dim) {
+                        e[dim].push(node)
                     }
                 })
+            }
+            e.edge.nodes_ids.forEach(cId => {
+                if (nodes[cId] !== undefined) {
+                    const node = nodes[cId]
+                    node.related_edges.push(e.edge.id)
+                }
             })
-            geometryDim.content.features.forEach(f => {
+        })
+
+        for (let dim in geometryDim) {
+            geometryDim[dim].content.features.forEach(f => {
                 if (f.properties.name in cluster) {
                     f.properties.node = cluster[f.properties.name]
                 } else {
                     const extraNode = JSON.parse(JSON.stringify(nodes[firstKey]))
                     extraNode.id = f.properties.name
                     extraNode.name = f.properties.name
-                    extraNode.type = geometryDim.name
+                    extraNode.type = geometryDim[dim].name
                     extraNode.related_edges = []
                     for (let dim in extraNode.related_nodes) {
                         extraNode.related_nodes[dim] = []
                     }
                     f.properties.node = extraNode
                 }
-            })
-        } else {
-            for (let nId in nodes) {
-                const node = nodes[nId]
-                if (!node.aggregated_nodes_ids) continue
-                nodes[nId].aggregated_nodes = []
-                node.aggregated_nodes_ids.forEach(aggrId => {
-                    nodes[nId].aggregated_nodes.push(nodes[aggrId])
-                })
-                node.related_edges = []
-            }
-
-            // 3) ASSOCIATE CHARACTERS IN EDGES TO REAL NODES
-            rawScenes.forEach(e => {
-                e.characters = []
-                e.charactersIds.forEach(cId => {
-                    if (nodes[cId] !== undefined) {
-                        const node = nodes[cId]
-                        e.characters.push(node)
-                    }
-                })
-                e.edge.nodes_ids.forEach(cId => {
-                    if (nodes[cId] !== undefined) {
-                        const node = nodes[cId]
-                        node.related_edges.push(e.edge.id)
-                    }
-                })
-                e.keyEntity = nodes[e.keyEntity['id']]
             })
         }
         return nodes

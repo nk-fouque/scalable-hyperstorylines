@@ -51,8 +51,7 @@ export default function geometryPanel() {
 
     panel.draw = function (narrative, height, entityInteractions, backgroundInteractions, geometry) {
         _entityInteractions = entityInteractions
-        _geometryDim = geometry.z
-        _specificView.geometry(geometry.z)
+        _geometryDim = _specificView.geometry(geometry)
         drawGeometry(entityInteractions)
     }
 

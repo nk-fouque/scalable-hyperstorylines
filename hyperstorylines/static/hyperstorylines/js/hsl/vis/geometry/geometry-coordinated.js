@@ -8,7 +8,7 @@ export default function geometryCoordinated() {
     var _data
     var _uiSelectors
 
-    var _geometryDim
+    var _geometryDimName
     var _closerScene
     var _linksScenes
 
@@ -33,8 +33,8 @@ export default function geometryCoordinated() {
     }
 
     view.geometry = function (geometry) {
-        _geometryDim = geometry
-        return view
+        _geometryDimName = geometry['coordinated-view'][0]
+        return _uiSelectors.getGeometryDimension(_geometryDimName)
     }
 
     view.clean = function () {
@@ -131,7 +131,7 @@ export default function geometryCoordinated() {
             return _linksScenes[key];
         });
         linkScenesValues.forEach(linkE => {
-            linkE.scene[_geometryDim.name].forEach(l => {
+            linkE.scene[_geometryDimName].forEach(l => {
                 d3.select('.' + _divId)
                     .select('#geometry-path-' + cleanName(l.name, ' ', '-'))
                     .style('fill', d => {
@@ -183,7 +183,7 @@ export default function geometryCoordinated() {
         } else {
             return
         }
-        if (sceneId === _closerScene.id && scene[_geometryDim.name].length > 0) {
+        if (sceneId === _closerScene.id && scene[_geometryDimName].length > 0) {
             const selections = _uiSelectors.getAllSelections()
             if (!_data.isSelectionActive() || _data.isSceneSelected(_closerScene, selections)) {
                 if (!(sceneId in _linksScenes)) {
@@ -317,7 +317,7 @@ export default function geometryCoordinated() {
                 })
                 const mean = min
                 const middlePoint = [geometrySize, mean]
-                d.scene[_geometryDim.name].forEach(l => {
+                d.scene[_geometryDimName].forEach(l => {
                     const tmp = {}
                     tmp.character = l
                     const coords = centroids[l.name]
@@ -392,7 +392,7 @@ export default function geometryCoordinated() {
             .selectAll('.app-cluster')
             .data(d => {
                 const result = []
-                d.scene[_geometryDim.name].forEach(l => {
+                d.scene[_geometryDimName].forEach(l => {
                     const tmp = {}
                     tmp.location = l
                     tmp.scene = d.scene

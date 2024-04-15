@@ -68,7 +68,7 @@ export default function uiSelectors() {
         r['dim'] = _dimensions.activeAll()
         r['aggr'] = _aggregations.activeAll()
         r['order'] = _order.activeAll()
-        r['geometries'] = _geometries.getAllGeometries()
+        r['geometries'] = _geometries.getActiveGeometries()
         return r
     }
 
@@ -88,8 +88,16 @@ export default function uiSelectors() {
         return _geometries.getAllGeometries()
     }
 
+    uiSelectors.getActiveGeometries = function () {
+        return _geometries.getActiveGeometries()
+    }
+
     uiSelectors.getSceneGeometry = function () {
         return _geometries.getSceneGeometry()
+    }
+
+    uiSelectors.getGeometryDimension = function (dim) {
+        return _geometries.getGeometryDimension(dim)
     }
 
     // SETTERS

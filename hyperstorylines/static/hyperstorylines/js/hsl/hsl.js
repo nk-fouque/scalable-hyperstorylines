@@ -119,7 +119,7 @@ export default function hsl() {
                 _entityInteractions,
                 _backgroundInteractions,
                 _scenesInteractions,
-                _uiSelectors.getAllGeometries()
+                _uiSelectors.getActiveGeometries()
             )
         }
         _sidebar.draw(
@@ -192,7 +192,7 @@ export default function hsl() {
     }
 
     hsl.constructScenes = function (data) {
-        return _data.constructScenes(data, _uiSelectors.getSceneMode(), _uiSelectors.getSceneGeometry())
+        return _data.constructScenes(data, _uiSelectors.getAllGeometries())
     }
 
     hsl.updateFilterAndSearchBoxes = function (termsStats) {
@@ -267,6 +267,9 @@ export default function hsl() {
     }
 
     hsl.changeChartMode = function () {
+        _view.setView(_uiSelectors)
+        _view.dataAndSelectors(_data, _uiSelectors)
+        _view.createContainers()
         hsl.updateNarrative()
     }
 
