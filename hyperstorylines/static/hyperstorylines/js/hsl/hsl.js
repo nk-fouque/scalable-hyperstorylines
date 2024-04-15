@@ -119,7 +119,7 @@ export default function hsl() {
                 _entityInteractions,
                 _backgroundInteractions,
                 _scenesInteractions,
-                _data.geometry()
+                _uiSelectors.getAllGeometries()
             )
         }
         _sidebar.draw(
@@ -169,7 +169,7 @@ export default function hsl() {
         loading()
         d3.json(url)
             .then(function (fdata) {
-                _data.geometry(_uiSelectors.projectDimensionsGeometry(fdata.geometry))
+                _uiSelectors.setGeometryData(fdata.geometry)
                 const entitiesDict = hsl.constructScenes(fdata)
                 _data.updateEntitiesDict(entitiesDict)
                 const termsStats = _data.getStats(fdata)
@@ -211,7 +211,7 @@ export default function hsl() {
             _data.searchedTermsForRelationships())
         d3.json(url)
             .then(function (fdata) {
-                _data.geometry(_uiSelectors.projectDimensionsGeometry(fdata.geometry))
+                _uiSelectors.setGeometryData(fdata.geometry)
                 const entitiesDict = hsl.constructScenes(fdata)
                 _data.updateEntitiesDict(entitiesDict)
                 const termsStats = _data.getStats(fdata)
@@ -505,9 +505,9 @@ export default function hsl() {
                 _data.searchedTermsForEntities(),
                 _data.searchedTermsForRelationships())
             d3.json(url)
-                .then(function (data) {
-                    hsl.constructScenes(data)
-                    const nestedScenes = data.scenes
+                .then(function (fdata) {
+                    hsl.constructScenes(fdata)
+                    const nestedScenes = fdata.scenes
                     scene.nestedScenes = nestedScenes
                     const isXDimAggr = _data.isXDimAggregated(selections.dim.x, selections.aggr.x)
                     _view.expandScene(

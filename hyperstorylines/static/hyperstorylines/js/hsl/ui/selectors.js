@@ -68,7 +68,7 @@ export default function uiSelectors() {
         r['dim'] = _dimensions.activeAll()
         r['aggr'] = _aggregations.activeAll()
         r['order'] = _order.activeAll()
-        r['geometries'] = _geometries.getAvailableGeometry()
+        r['geometries'] = _geometries.getAllGeometries()
         return r
     }
 
@@ -84,16 +84,17 @@ export default function uiSelectors() {
         return _geometries.getChartMode()
     }
 
+    uiSelectors.getAllGeometries = function () {
+        return _geometries.getAllGeometries()
+    }
+
     uiSelectors.getSceneGeometry = function () {
         return _geometries.getSceneGeometry()
     }
 
-    uiSelectors.getViewGeometry = function () {
-        return _geometries.getGeometryDimension('z')
-    }
-
-    uiSelectors.projectDimensionsGeometry = function (data) {
-        return _geometries.projectDimensionsGeometry(data)
+    // SETTERS
+    uiSelectors.setGeometryData = function (geometryData) {
+        return _geometries.setGeometryData(geometryData)
     }
 
     uiSelectors.changeAggregation = function () {

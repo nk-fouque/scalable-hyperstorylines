@@ -101,7 +101,7 @@ export default function storylinesPanel() {
     }
 
     panel.update = function (narrative, animationDuration) {
-        const promises = _charts.forEach(c => c.update(narrative, animationDuration))
+        const promises = _charts.map(c => c.update(narrative, animationDuration))
         const promises_x = _xAxis.update(narrative, animationDuration)
         return promises.concat(promises_x)
     }

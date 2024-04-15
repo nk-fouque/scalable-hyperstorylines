@@ -61,7 +61,7 @@ export default function data() {
                 node.aggregated_nodes_ids.forEach(aggrId => {
                     nodes[nId].aggregated_nodes.push(nodes[aggrId])
                 })
-                if (nodes[nId].type === geometryDim) {
+                if (nodes[nId].type === geometryDim.name) {
                     cluster[node.name] = node
                 }
             }
@@ -72,34 +72,28 @@ export default function data() {
                         e.characters.push(nodes[c_id])
                 })
                 e.keyEntity = nodes[e.keyEntity['id']]
-                e[geometryDim] = []
+                e[geometryDim.name] = []
                 e.edge.nodes_ids.forEach(nId => {
                     const node = nodes[nId]
-                    if (node.type === geometryDim) {
-                        e[geometryDim].push(node)
+                    if (node.type === geometryDim.name) {
+                        e[geometryDim.name].push(node)
                     }
                 })
             })
-            raw_data.geometry[geometryDim]['content'].features.forEach(f => {
+            geometryDim.content.features.forEach(f => {
                 if (f.properties.name in cluster) {
                     f.properties.node = cluster[f.properties.name]
                 } else {
                     const extraNode = JSON.parse(JSON.stringify(nodes[firstKey]))
                     extraNode.id = f.properties.name
                     extraNode.name = f.properties.name
-                    extraNode.type = geometryDim
+                    extraNode.type = geometryDim.name
                     extraNode.related_edges = []
                     for (let dim in extraNode.related_nodes) {
                         extraNode.related_nodes[dim] = []
                     }
                     f.properties.node = extraNode
                 }
-                // if (f.properties.name === _highlighted_location) {
-                //     f.properties.highlighted = true
-                //     console.log(f.properties.name)
-                // } else {
-                //     f.properties.highlighted = false
-                // }
             })
         } else {
             for (let nId in nodes) {
@@ -479,23 +473,6 @@ export default function data() {
     data.isRelatedSelected = function (entityId) {
         return _selection.isRelatedSelected(entityId)
     }
-
-    /////////////////////////////////////////////////////////////////////////////
-    // GEOMETRY
-    data.geometry = function (json) {
-        if (json === undefined) {
-            if (_geometry === undefined) {
-                return undefined
-            } else {
-                // TODO : GET ACTIVE VIZ DIMENSION AUTOMATICALLY
-                return _geometry
-            }
-        } else {
-            _geometry = json
-            return data
-        }
-    }
-
 
     /////////////////////////////////////////////////////////////////////////////
     // COLORS

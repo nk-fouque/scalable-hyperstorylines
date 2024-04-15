@@ -136,7 +136,7 @@ export default function viewModes() {
         return modes
     }
 
-    modes.getAvailableGeometry = function () {
+    modes.getAllGeometries = function () {
         return _selectedDims
     }
 
@@ -157,27 +157,23 @@ export default function viewModes() {
 
     modes.getSceneGeometry = function () {
         if (_sceneMode === 'cluster-glyph') {
-            return _uiSelectors.getActiveDimensions().z
+            return _selectedDims['cluster-glyph']
         } else {
             return undefined
         }
     }
 
-    modes.projectDimensionsGeometry = function (geometryData) {
-        console.log(geometryData)
+    modes.setGeometryData = function (geometryData) {
         var zDimName = _uiSelectors.getActiveDimensions().z
         var zDimGeometry = geometryData[zDimName]
         if (zDimGeometry !== undefined) {
             zDimGeometry.name = zDimName
         }
         _selectedDims['cluster-glyph'] = zDimGeometry
-        // for (let dim of ['x', 'y', 'z']) {
-        //     if (_availableGeometry[dim] !== undefined) {
-        //         projected[dim] = geometryData[_availableGeometry[dim].name]
-        //         projected[dim]['name'] = _availableGeometry[dim].name
-        //     }
-        // }
         return _selectedDims
+    }
+
+    modes.projectDimensionsGeometry = function (geometryData) {
     }
 
     modes.getSceneMode = function () {
