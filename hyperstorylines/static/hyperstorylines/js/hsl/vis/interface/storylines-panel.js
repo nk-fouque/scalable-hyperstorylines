@@ -1,7 +1,8 @@
 import xAxis from "../storylines/axis-x.js";
 import scrollbars from "./scrollbars.js";
+import chart from "../storylines/chart.js";
 
-export default function storylinesPanel() {
+export default function storylinesSplitPanel() {
     var panel = {}
 
     var _divId
@@ -12,10 +13,21 @@ export default function storylinesPanel() {
     var _xAxis
     var _scrollbars
 
-    panel.init = function (charts, parent) {
+    panel.init = function (parent, splitDim, data) {
         _parent = parent
-        _charts = charts
-        _charts.forEach(c => c.init())
+
+        _charts = []
+        if (splitDim.length === 0) {
+            const defaultChart = chart().init()
+            _charts.push(defaultChart)
+        } else {
+            const entityDict = data.entitiesDictionary()
+            for (let entity in entityDict) {                            // For each entity in my data
+                if (splitDim.indexOf(entityDict[entity].type) > -1) {   // If dimension of entity is one of the split dimensions
+                    _charts.push(chart().init(entityDict[entity], data))      // Create a chart for it
+                }
+            }
+        }
         _xAxis = xAxis().init()
         _scrollbars = scrollbars().chart(panel)
         return panel
@@ -49,7 +61,7 @@ export default function storylinesPanel() {
     }
 
     panel.height = function () {
-        return _charts.reduce(((total, current) => total + current.height), 0)
+        return _charts.reduce(((total, current) => total + current.height), 0) + (_charts.length * _xAxis.extraHeight())
     }
 
     panel.padding = function () {
@@ -135,9 +147,9 @@ export default function storylinesPanel() {
         return panel
     }
 
-    panel.updateShift = function (narrative, animationDuration, width, height) {
+    panel.updateShift = function (narrative, animationDuration, width, height, scene) {
         var promises = []
-        promises = _charts.map(c => promises.concat(c.updateShift(narrative, animationDuration, width, height)))
+        promises = _charts.map(c => promises.concat(c.updateShift(narrative, animationDuration, width, height, scene)))
         promises = promises.concat(_xAxis.update(narrative, animationDuration))
         return promises
     }
@@ -156,6 +168,10 @@ export default function storylinesPanel() {
 
     panel.collapseScene = function (scene, animationDuration, narrative, selections) {
         _charts.forEach(c => c.collapseScene(scene, animationDuration, narrative, selections))
+    }
+
+    panel.updateExtraLinks = function (narrative, animationDuration) {
+        _charts.forEach(c => c.updateExtraLinks(narrative, animationDuration))
     }
 
     panel.getShiftValuesExpandedScene = function (scene, shiftDirection) {

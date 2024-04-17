@@ -274,6 +274,14 @@ d3.narrative = function () {
 
 
             x0 += xTranslate
+            if (_mode === 'cluster-glyph') {
+                if (d.source.scene) {
+                    x0 += 325 + 70 - 5 // + 50
+                }
+                if (d.target.scene) {
+                    x1 += 55
+                }
+            }
             y0 += yTranslate
 
             x1 += xTranslate
@@ -372,26 +380,26 @@ d3.narrative = function () {
 
 
         /*		var csvContent = "";
-                csvContent += "{" + "\n";
-                csvContent += '"nodes": [' + "\n"
+            csvContent += "{" + "\n";
+            csvContent += '"nodes": [' + "\n"
 
-                csvContent +=  "}";
-                var data = "{name: ['Bob','aa'], occupation: 'Plumber'}";
-                var url = 'data:text;charset=utf8,' + encodeURIComponent(data);
-                window.open(url, '_blank');
-                window.focus();*/
+            csvContent +=  "}";
+            var data = "{name: ['Bob','aa'], occupation: 'Plumber'}";
+            var url = 'data:text;charset=utf8,' + encodeURIComponent(data);
+            window.open(url, '_blank');
+            window.focus();*/
         /*	scenes
-            characters
-            links
-            introductions
-            masks
-            extent*/
+          characters
+          links
+          introductions
+          masks
+          extent*/
 
 
     };
 
     /*narrative.createLinks = function(){
-        createLinks();
+      createLinks();
     }*/
 
     // Layout
@@ -431,9 +439,9 @@ d3.narrative = function () {
 
     narrative.unfoldOriginLayout = function (openscene, foldingWidth, foldingHeight) {
 
-        if (foldingHeight < 0) {
-            openscene.y = openscene.y + foldingHeight;
-        }
+        // if (foldingHeight < 0) {
+        //     openscene.y = openscene.y + foldingHeight;
+        // }
 
         for (var i = 0; i < scenes.length; i++) {
             var scene = scenes[i];
@@ -446,6 +454,10 @@ d3.narrative = function () {
         }
 
         introductions.forEach(function (intro) {
+            // if (!intro.originalX) {
+            //     intro.originalX = intro.x
+            //     intro.originalY = intro.y
+            // }
             if (intro.x > openscene.x) {
                 intro.x = intro.x + foldingWidth;
             }
@@ -516,15 +528,15 @@ d3.narrative = function () {
     }
 
     /*narrative.translateScene = function (sceneId, newX, newY) {
-        for (var i = 0; i < scenes.length; i++) {
-            var aScene = scenes[i];
-            if (aScene.id == sceneId) {
-                console.log("HOLIII")
-                aScene.x = newX
-                aScene.y = newY
-            }
+      for (var i = 0; i < scenes.length; i++) {
+        var aScene = scenes[i];
+        if (aScene.id === sceneId) {
+          console.log("HOLIII")
+          aScene.x = newX
+          aScene.y = newY
         }
-        return narrative;
+      }
+      return narrative;
 
     }*/
 
@@ -579,18 +591,18 @@ d3.narrative = function () {
     }
 
     /*	// Gets a list of all other nodes that this introduction collides with.
-        function collidesWithScenes(scene) {
-            var i, ii, collisions;
-            var collidables = scenes;
+      function collidesWithScenes(scene) {
+        var i, ii, collisions;
+        var collidables = scenes;
 
-            collisions = [];
-            for (i = 0, ii = collidables.length; i < ii; i++) {
-                if (scene !== collidables[i] && collides(scene.bounds(), collidables[i].bounds())) {
-                    collisions.push(collidables[i]);
-                }
-            }
-            return (collisions.length) ? collisions : false;
-        }*/
+        collisions = [];
+        for (i = 0, ii = collidables.length; i < ii; i++) {
+          if (scene !== collidables[i] && collides(scene.bounds(), collidables[i].bounds())) {
+            collisions.push(collidables[i]);
+          }
+        }
+        return (collisions.length) ? collisions : false;
+      }*/
 
     function collidesWithLinks(scene) {
         var i, ii, collisions;
@@ -621,23 +633,23 @@ d3.narrative = function () {
 
         /*for (i = 0, ii = collidables.length; i < ii; i++) {
 
-            var sceneBounds = [[scene.x, scene.y], [scene.x + scene.width, scene.y + scene.height]];
-            var linkBounds = getLinkBounds(collidables[i]);
+          var sceneBounds = [[scene.x, scene.y], [scene.x + scene.width, scene.y + scene.height]];
+          var linkBounds = getLinkBounds(collidables[i]);
 
-            function getLinkBounds(l) {
+          function getLinkBounds(l) {
 
-                if (l.source.x) {
-                    return [[l.source.x, l.source.y], [l.target.x, l.target.y]];
-                }
-                else {
-                    return [[l.source.x, l.source.y], [l.target.scene.x, l.target.scene.y]];
-                }
-
+            if (l.source.x) {
+              return [[l.source.x, l.source.y], [l.target.x, l.target.y]];
+            }
+            else {
+              return [[l.source.x, l.source.y], [l.target.scene.x, l.target.scene.y]];
             }
 
-            if (scene !== collidables[i] && collides(sceneBounds, linkBounds)) {
-                collisions.push(collidables[i]);
-            }
+          }
+
+          if (scene !== collidables[i] && collides(sceneBounds, linkBounds)) {
+            collisions.push(collidables[i]);
+          }
 
         }*/
         return (collisions.length) ? collisions : false;
@@ -666,7 +678,7 @@ d3.narrative = function () {
         scenes.forEach(function (scene) {
             scene.characters.forEach(function (character) {
                 // TO FIX!
-                if (character == undefined)
+                if (character === undefined)
                     return
                 // If the character isn't an object assume it's an index from the characters array.
                 character = (typeof character === 'object') ? character : characters[character];
@@ -1102,29 +1114,29 @@ d3.narrative = function () {
 
     // Aggregation by Year
     /*	function computeSceneTiming() {
-            var duration = 1;
-            var year = -1
+        var duration = 1;
+        var year = -1
 
-            scenes.forEach(function (scene) {
-                scene.duration = scene.duration || 1;
-                if (!(year == scene.key)) {
-                    duration += scene.duration;
-                    year = scene.key
-                }
-                scene.start = scene.start || duration;
+        scenes.forEach(function (scene) {
+          scene.duration = scene.duration || 1;
+          if (!(year === scene.key)) {
+            duration += scene.duration;
+            year = scene.key
+          }
+          scene.start = scene.start || duration;
 
-            });
+        });
 
-            var ss = (size[0] - labelSize[0]) / duration;
+        var ss = (size[0] - labelSize[0]) / duration;
 
-            scale = ((orientation === 'vertical') ? size[1] - labelSize[1] : size[0] - labelSize[0]) / duration;
-        }*/
+        scale = ((orientation === 'vertical') ? size[1] - labelSize[1] : size[0] - labelSize[0]) / duration;
+      }*/
 
     // Aggregation by Article
     function computeSceneTiming() {
         // TODO
         aggregationType = "Article"
-        if (aggregationType == "Article") {
+        if (aggregationType === "Article") {
             var duration = 1;
 
             scenes.forEach(function (scene) {
@@ -1146,7 +1158,7 @@ d3.narrative = function () {
 
             scenes.forEach(function (scene) {
                 scene.duration = scene.duration || 1;
-                if (!(year == scene.key)) {
+                if (!(year === scene.key)) {
                     duration += scene.duration;
                     year = scene.key
                 }
@@ -1188,9 +1200,9 @@ d3.narrative = function () {
                 }
 
                 /*		diff = a.character.group.characters.indexOf(a.character) - b.character.group.characters.indexOf(b.character);
-                        if (diff !== 0) {
-                            return diff;
-                        }*/
+                    if (diff !== 0) {
+                      return diff;
+                    }*/
 
                 // All else failing use main characters array order to keep things consistent.
                 return characters.indexOf(a.character) - characters.indexOf(b.character);
@@ -1430,14 +1442,14 @@ d3.narrative = function () {
 
             var index = -1;
             var filteredObj = characters.filter(function (item, i) {
-                return (item.id == id)
+                return (item.id === id)
                 /*var index = -1;
                 if (item.id === id) {
-                    index = i;
-                    return i;
+                  index = i;
+                  return i;
                 }*/
             });
-            if (filteredObj != undefined) {
+            if (filteredObj !== undefined) {
                 newcharacters.push(filteredObj)
             }
 
@@ -1557,23 +1569,23 @@ d3.narrative = function () {
 
             //weight method
             /*
-                        var weightedNumIntersectsArray = [];
-                        for (var i = 0; i < numLRIntersectsArray.length; i++) {
-                            var weightedNum = numLRIntersectsArray[i] * 1 + numLLIntersectsArray[i] * 0.2;
-                            weightedNumIntersectsArray.push(weightedNum);
-                        }
-                        var minIndexesLR = findMinimumIndexes(numLRIntersectsArray);
-                        var minIndexesLL = findMinimumIndexes(numLLIntersectsArray);
-                        var minIndexesMix = findMinimumIndexes(weightedNumIntersectsArray);
-                        console.log("minIndexes")
-                        console.log(minIndexesMix)
+                  var weightedNumIntersectsArray = [];
+                  for (var i = 0; i < numLRIntersectsArray.length; i++) {
+                    var weightedNum = numLRIntersectsArray[i] * 1 + numLLIntersectsArray[i] * 0.2;
+                    weightedNumIntersectsArray.push(weightedNum);
+                  }
+                  var minIndexesLR = findMinimumIndexes(numLRIntersectsArray);
+                  var minIndexesLL = findMinimumIndexes(numLLIntersectsArray);
+                  var minIndexesMix = findMinimumIndexes(weightedNumIntersectsArray);
+                  console.log("minIndexes")
+                  console.log(minIndexesMix)
 
-                        var minIndex = 0;
-                        if (minIndexesMix.length > 0) {
-                            minIndex = minIndexesMix[0];
-                        } else {
-                            minIndex = minIndexesLR[0];
-                        }
+                  var minIndex = 0;
+                  if (minIndexesMix.length > 0) {
+                    minIndex = minIndexesMix[0];
+                  } else {
+                    minIndex = minIndexesLR[0];
+                  }
             */
 
             console.log("numLRIntersectsArray, group " + n)
@@ -1598,12 +1610,12 @@ d3.narrative = function () {
 
             // Only LR !!!
             minIndex = minIndexesLR[0];
-            /*		if (n == 0) {
-                        minIndex = minIndexesLR[3];
-                    }*/
+            /*		if (n === 0) {
+                  minIndex = minIndexesLR[3];
+                }*/
 
             /*	var newcharacter = possibleGroupCharacters[minIndex].slice();
-                newcharacters.push(newcharacter)*/
+              newcharacters.push(newcharacter)*/
 
             // LR + LL
             var possibleGroupChsWithLeastLRIns = [];
@@ -1816,10 +1828,10 @@ d3.narrative = function () {
                         break
                         /*
                         sceneRect.appearances.forEach(function (a) {
-                            var x = a.scene.x + a.x;
-                            var y = a.scene.y + a.y;
-                            var pAppearance = [x, y];
-                            ifOverlapAppearance = overlapAppearance(p, pAppearance)
+                          var x = a.scene.x + a.x;
+                          var y = a.scene.y + a.y;
+                          var pAppearance = [x, y];
+                          ifOverlapAppearance = overlapAppearance(p, pAppearance)
 
                         })
                         */
@@ -1850,14 +1862,14 @@ d3.narrative = function () {
 
         for (var i = 0; i < collidables.length; i++) {
             for (var j = i + 1; j < collidables.length; j++) {
-                if (collidables[i].character.key != collidables[j].character.key) {
+                if (collidables[i].character.key !== collidables[j].character.key) {
                     var line1 = collidables[i];
                     var line2 = collidables[j];
 
                     /*	var ifLinesIntersect = detectLLIntersect(getLinkBounds(collidables[i]), getLinkBounds(collidables[j]))
-                        if (ifLinesIntersect) {
-                            numLLIntersects = numLLIntersects + 1;
-                        }*/
+                      if (ifLinesIntersect) {
+                        numLLIntersects = numLLIntersects + 1;
+                      }*/
 
                     var testSvg = d3.select("#mainScene")
                         .append('svg')
@@ -1913,7 +1925,7 @@ d3.narrative = function () {
 
         for (var i = 0; i < collidables.length; i++) {
             for (var j = i + 1; j < collidables.length; j++) {
-                if (collidables[i].character.key != collidables[j].character.key) {
+                if (collidables[i].character.key !== collidables[j].character.key) {
                     var line1 = collidables[i];
                     var line2 = collidables[j];
 
@@ -1970,8 +1982,8 @@ d3.narrative = function () {
 
                     }
                     /*	var ifLinesIntersect = detectLLIntersect(getLinkBounds(collidables[i]), getLinkBounds(collidables[j]))
-                        if (ifLinesIntersect) {
-                            numLLIntersects = numLLIntersects + 1;*/
+                      if (ifLinesIntersect) {
+                        numLLIntersects = numLLIntersects + 1;*/
 
 
                 }
@@ -2116,7 +2128,7 @@ d3.narrative = function () {
             for (var j = 0; j < n_segments; j++) {
                 var seg2 = Path2SegArray[j];
                 var pt = line_line_intersect(seg1, seg2);
-                if (typeof (pt) != "string") {
+                if (typeof (pt) !== "string") {
                     pts.push(pt);
                 }
             }
@@ -2124,19 +2136,19 @@ d3.narrative = function () {
         }
         return pts;
         /*	var numPts = 0;
-            for (var i = 0; i < n_segments; i++) {
-                var seg1 = Path1SegArray[i];
-                for (var j = 0; j < n_segments; j++) {
-                    var seg2 = Path2SegArray[j];
-                    var ifIntersect = line_line_intersect(seg1, seg2);
-                    if (ifIntersect) {
-                        numPts = numPts + 1
-                    }
-                }
-
+          for (var i = 0; i < n_segments; i++) {
+            var seg1 = Path1SegArray[i];
+            for (var j = 0; j < n_segments; j++) {
+              var seg2 = Path2SegArray[j];
+              var ifIntersect = line_line_intersect(seg1, seg2);
+              if (ifIntersect) {
+                numPts = numPts + 1
+              }
             }
 
-            return numPts;*/
+          }
+
+          return numPts;*/
     }
 
     function line_line_intersect(line1, line2) {
@@ -2153,7 +2165,7 @@ d3.narrative = function () {
         var pt_denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
         var pt_x_num = (x1 * y2 - y1 * x2) * (x3 - x4) - (x1 - x2) * (x3 * y4 - y3 * x4);
         var pt_y_num = (x1 * y2 - y1 * x2) * (y3 - y4) - (y1 - y2) * (x3 * y4 - y3 * x4);
-        if (pt_denom == 0) {
+        if (pt_denom === 0) {
             return "parallel";
         } else {
             var pt = {
@@ -2172,7 +2184,7 @@ d3.narrative = function () {
         var diffY2 = Math.abs(y2 - y4);
 
         if (diffX1 < 1 && diffX2 < 1 && diffY1 < 1 && diffY2 < 1) {
-            return true;
+          return true;
         }*/
     }
 
@@ -2214,10 +2226,10 @@ d3.narrative = function () {
         }
 
         /*	return "M" + x0 + "," + y0 +
-            "C" + cx0 + "," + cy0 +
-            " " + cx1 + "," + cy1 +
-            " " + x1 + "," + y1;
-*/
+          "C" + cx0 + "," + cy0 +
+          " " + cx1 + "," + cy1 +
+          " " + x1 + "," + y1;
+    */
 
         function get_bezier_point_position(pos, p0, p1, p2, p3) {
             /*
@@ -2269,13 +2281,13 @@ d3.narrative = function () {
         var bezierPoints = [];
 
         for (let i = 1; i <= point_count; i++) {
-            // again - 1 so there are points at the ends of the curve
-            var point = get_bezier_point_position(precision * (i - 1), ...control_points);
-            if ((point[0] > x0 + 4) && (point[0] < x1 )) {
-                bezierPoints.push(point);
-            }
+          // again - 1 so there are points at the ends of the curve
+          var point = get_bezier_point_position(precision * (i - 1), ...control_points);
+          if ((point[0] > x0 + 4) && (point[0] < x1 )) {
+            bezierPoints.push(point);
+          }
         }
-*/
+    */
         return bezierPoints;
 
     }

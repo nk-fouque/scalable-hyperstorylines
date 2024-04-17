@@ -163,6 +163,8 @@ export default function displays() {
         for (let dim of _selectedDims['time-glyph']) {
             bgTimeGeometry.select('#'+dim).classed('active', true)
         }
+        const activeXDim = _uiSelectors.getSingleActiveDimension('x')
+        bgTimeGeometry.select('#'+activeXDim).classed('disabled', true)
     }
 
     function clearAllDimensions() {

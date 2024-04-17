@@ -474,13 +474,14 @@ export function removeExtraLinks(scene, animationDuration, narrative, divId) {
         .remove()
 }
 
-export function updateExtraLinks(narrative, animationDuration) {
+export function updateExtraLinks(narrative, animationDuration, divId) {
     const mode = narrative.getMode()
     var extraLinks = []
     var promises = []
     var transition
+    const div = d3.select('.'+divId)
     // GET THE EXTRA LINK DATA
-    d3.selectAll('#hsl-lines-open-inside-0')
+    div.selectAll('#hsl-lines-open-inside-0')
         .selectAll('g.link-substitute')
         .each((d) => {
             var target
@@ -555,13 +556,13 @@ export function updateExtraLinks(narrative, animationDuration) {
         })
 
     // UPDATE THE LINKS INSIDE THE RECTANGLE
-    d3.selectAll('#hsl-lines-open-inside-0')
+    div.selectAll('#hsl-lines-open-inside-0')
         .selectAll('clipPath')
         .select('rect')
         .attr('x', (d) => d.x + 2)
         .attr('y', (d) => d.openSize.y + d.y)
 
-    var linksGroups = d3
+    var linksGroups = div
         .selectAll('#hsl-lines-open-inside-0')
         .selectAll('g.link-substitute')
         .data(extraLinks)
@@ -619,7 +620,7 @@ export function updateExtraLinks(narrative, animationDuration) {
     }
 
     // UPDATE THE LINKS OUTSIDE THE RECTANGLE
-    var linkGOutside = d3
+    var linkGOutside = div
         .selectAll('#hsl-lines-open-outside-0')
         .selectAll('g.link-substitute')
         .data(extraLinks)
@@ -634,7 +635,7 @@ export function updateExtraLinks(narrative, animationDuration) {
         promises.push(transition.end())
     }
 
-    linksGroups = d3
+    linksGroups = div
         .selectAll('#hsl-lines-open-outside-1')
         .selectAll('g.link-substitute')
         .data(extraLinks)
@@ -680,7 +681,7 @@ export function updateExtraLinks(narrative, animationDuration) {
     }
 
     // UPDATE THE INNER LINKS
-    transition = d3
+    transition = div
         .selectAll('#hsl-lines-open-inside-0')
         .selectAll('g.link-inner')
         .selectAll('.link')

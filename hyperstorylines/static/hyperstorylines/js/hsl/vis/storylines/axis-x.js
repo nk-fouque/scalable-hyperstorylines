@@ -255,9 +255,10 @@ export default function xAxis() {
     }
 
     function updateLines(animationDuration) {
+        var promises = []
         const transition = d3
             .select('.' + _divId)
-            .select('#hsl-main')
+            .selectAll('#hsl-main')
             .selectAll('.xDimLegend')
             .data(_values)
             .transition()
@@ -266,10 +267,21 @@ export default function xAxis() {
                 return 'translate(' + d.xpos + ',' + 0 + ')'
             })
         if (!transition.empty()) {
-            return transition.end()
-        } else {
-            return undefined
+            promises.push(transition.end())
         }
+        const transition2 = d3.select('.' + _divId)
+            .selectAll('#hsl-legend-x-extra-g')
+            .selectAll('.xDimLegend')
+            .data(_values)
+            .transition()
+            .duration(animationDuration)
+            .attr('transform', function (d, i) {
+                return 'translate(' + d.xpos + ',' + 0 + ')'
+            })
+        if (!transition2.empty()) {
+            promises.push(transition2.end())
+        }
+        return promises
     }
 
     function updateLabels(animationDuration) {

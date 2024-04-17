@@ -2,7 +2,7 @@ import * as sceneStyle from '../style/scenes.js'
 import {
     addExtraLinks,
     getOpenLinksSize,
-    removeExtraLinks,
+    removeExtraLinks, updateExtraLinks,
 } from './nestedlines.js'
 import {
     addInnerElements,
@@ -114,21 +114,19 @@ export default function nestedScenes() {
     }
 
     function removeOutliers(scene) {
+        console.log(scene)
+        console.log(_activeOutliers)
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
-        outsideOutliers.forEach((edgeId) => {
-            var index = _activeOutliers.indexOf(edgeId)
-            if (index > -1) {
-                _activeOutliers.splice(index, 1)
-            }
+        outsideOutliers.forEach((intro) => {
+            _activeOutliers = _activeOutliers.filter(d => d.character.id !== intro.character.id)
         })
     }
 
     function addOutliers(scene, nestedScenes, openStory, entityInteractions) {
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
-        outsideOutliers.forEach((edgeId) => {
-            var index = _activeEdges.indexOf(edgeId)
-            if (index < 0) {
-                _activeOutliers.push(edgeId)
+        outsideOutliers.forEach((intro) => {
+            if (_activeOutliers.filter(d => d.character.id === intro.character.id).length === 0) {
+                _activeOutliers.push(intro)
             }
         })
 
@@ -171,9 +169,9 @@ export default function nestedScenes() {
     }
 
     nestedScenes.getShiftValues = function (scene, direction) {
-        // console.log(scene)
-        // console.log(direction)
-        // console.log(_verticalShifts)
+        console.log(scene)
+        console.log(direction)
+        console.log(_verticalShifts)
         var shiftingWidth = scene.openSize.width + 5
         var shiftingHeight = Math.max(-(scene.originalY + scene.openSize.difY), 0)
         if (scene.isOpen) {
@@ -317,6 +315,10 @@ export default function nestedScenes() {
         div.select('#hsl-lines-open-outside-1')
             .append('g')
             .attr('id', 'intros-open-scene-' + scene.id)
+
+        div.select('#hsl-legend-y-g')
+            .append('g')
+            .attr('id', 'intros-open-scene-' + scene.id)
     }
 
     function updateOuterElement(
@@ -376,9 +378,11 @@ export default function nestedScenes() {
                 }
             })
 
+        var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
         var introLegend = div.select('#hsl-legend-y-g')
+            .select('#intros-open-scene-' + scene.id)
             .selectAll('.innerIntro')
-            .data(_activeOutliers)
+            .data(outsideOutliers)
             .enter()
             .append('g')
             .attr('class', 'intro innerIntro')
@@ -508,6 +512,10 @@ export default function nestedScenes() {
         return promises
     }
 
+    nestedScenes.updateExtraLinks = function (narrative, animationDuration) {
+        updateExtraLinks(narrative, animationDuration, _divId)
+    }
+
     function removeOpenScene(scene) {
         const div = d3.select('.' + _divId)
         var elto = div.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
@@ -522,6 +530,7 @@ export default function nestedScenes() {
             else return 1
         })
         div.selectAll('#open-scene-' + scene.id).remove()
+        div.selectAll('#intros-open-scene-' + scene.id).remove()
     }
 
     nestedScenes.reset = function () {

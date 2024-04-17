@@ -159,7 +159,7 @@ export default function lines() {
     // UPDATE
     lines.update = function (narrative, animationDuration, select) {
         const promises = []
-        const div =d3.select('.' + _divId)
+        const div = d3.select('.' + _divId)
         var transition
         // LAYER 0
         var linksGroups = div.selectAll('#hsl-lines-0')
@@ -216,12 +216,12 @@ export default function lines() {
             .duration(animationDuration)
             .attr('d', narrative.link())
         promises.push(transition.end())
-        const promises_extra = updateExtraLinks(narrative, animationDuration)
+        const promises_extra = updateExtraLinks(narrative, animationDuration, _divId)
         return promises.concat(promises_extra)
     }
 
     lines.updateSelected = function (data, selections) {
-        const div =d3.select('.' + _divId)
+        const div = d3.select('.' + _divId)
         const isSelectionActive = data.isSelectionActive()
         div.selectAll('.link')
             .style('opacity', (d) => {

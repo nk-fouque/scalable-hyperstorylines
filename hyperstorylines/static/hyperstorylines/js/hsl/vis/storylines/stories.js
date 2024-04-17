@@ -70,6 +70,10 @@ export default function stories() {
         _nestedScenes.fold(scene, animationDuration, narrative, selections)
     }
 
+    stories.updateExtraLinks = function (narrative, animationDuration) {
+        _nestedScenes.updateExtraLinks(narrative, animationDuration)
+    }
+
     stories.getShiftValuesExpandedScene = function (scene, direction) {
         return _nestedScenes.getShiftValues(scene, direction)
     }

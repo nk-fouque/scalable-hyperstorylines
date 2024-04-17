@@ -590,6 +590,7 @@ export default function hsl() {
             animationDuration,
             shift[0],
             shift[1],
+            scene
         )
         return promises
     }
@@ -609,7 +610,7 @@ export default function hsl() {
             d3.selectAll('#hsl-scene-svg').attr('visibility', 'visible')
             hsl.updateSelected()
             hsl.updateAfterFilterAndSearch()
-            updateExtraLinks(narrative, 0)
+            _view.updateExtraLinks(narrative, 0)
             setTimeout(() => {
                 _view.updateScroll()
             }, 100);

@@ -1,4 +1,3 @@
-import chart from "../storylines/chart.js";
 import geometryPanel from "./geometry-panel.js";
 import {layout} from "../style/layout.js";
 import geometryCoordinated from "../geometry/geometry-coordinated.js";
@@ -9,7 +8,7 @@ export default function splitView() {
     var view = {}
 
     var _panels
-
+    var _data
     var _uiSelectors
     // TODO: This is a bit ugly
     var _updateDelay = Date.now()
@@ -30,8 +29,9 @@ export default function splitView() {
         }
         const viewMode = _uiSelectors.getViewMode()
         const chartMode = _uiSelectors.getChartMode()
+        var splitDims = _uiSelectors.getActiveDisplays()['time-glyph']
+        const defaultChart = storylinesPanel().init(view, splitDims, _data)
         if (chartMode === 'default') {
-            const defaultChart = storylinesPanel().init([chart()], view)
             if (viewMode === 'default') {
                 _panels.storylines.push(defaultChart.setDiv('hsl-split-main')) // Create default single chart
             } else if (viewMode === 'coordinated-view') {
@@ -39,18 +39,13 @@ export default function splitView() {
                 _panels.geometries.push(geometryPanel().init(geometryCoordinated()).setDiv('hsl-split-left'))
             }
         } else if (chartMode === 'time-glyph') {
-            var splitDims = _uiSelectors.getActiveDisplays()['time-glyph']
             var geometrySplit = false
             for (let dim of splitDims) {
                 geometrySplit = geometrySplit || _uiSelectors.getGeometryDimension(dim) !== undefined
             }
-            const chart1 = chart()
-            const chart2 = chart()
-            const chart3 = chart()
-            const defaultChart = storylinesPanel().init([chart1, chart2, chart3], view)
             if (geometrySplit) {
-            _panels.storylines.push(defaultChart.setDiv('hsl-split-right'))
-            _panels.geometries.push(geometryPanel().init(geometryTimeGlyph()).setDiv('hsl-split-left'))
+                _panels.storylines.push(defaultChart.setDiv('hsl-split-right'))
+                _panels.geometries.push(geometryPanel().init(geometryTimeGlyph()).setDiv('hsl-split-left'))
             } else {
                 _panels.storylines.push(defaultChart.setDiv('hsl-split-main'))
             }
@@ -59,6 +54,7 @@ export default function splitView() {
     }
 
     view.dataAndSelectors = function (data, uiSelectors) {
+        _data = data
         _panels.geometries.forEach(c => {
             c.dataAndSelectors(data, uiSelectors)
         })
@@ -207,10 +203,10 @@ export default function splitView() {
         return view
     }
 
-    view.updateShift = function (narrative, animationDuration, width, height) {
+    view.updateShift = function (narrative, animationDuration, width, height, scene) {
         var promises = []
         _panels.storylines.forEach(c => {
-            promises = promises.concat(c.updateShift(narrative, animationDuration, width, height))
+            promises = promises.concat(c.updateShift(narrative, animationDuration, width, height, scene))
         })
         return promises
     }
@@ -236,6 +232,12 @@ export default function splitView() {
     view.collapseScene = function (scene, animationDuration, narrative, selections) {
         _panels.storylines.forEach(c => {
             c.collapseScene(scene, animationDuration, narrative, selections)
+        })
+    }
+
+    view.updateExtraLinks = function (narrative, animationDuration) {
+        _panels.storylines.forEach(c => {
+            c.updateExtraLinks(narrative, animationDuration)
         })
     }
 

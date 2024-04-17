@@ -13,10 +13,16 @@ export default function chart() {
     var _stories
     var _yAxis
     var _divId
+    var _keyEntity
+    var _data
+    var _localNarrative
 
-    chart.init = function () {
+    chart.init = function (keyEntity, data) {
+        console.log(keyEntity)
         _stories = stories()
         _yAxis = yAxis().init()
+        _keyEntity = keyEntity
+        _data = data
         return chart
     }
 
@@ -36,11 +42,15 @@ export default function chart() {
     chart.createContainers = function (main) {
         const div = main
             .append('div')
-            .attr('class','storylines-container '+_divId)
+            .attr('class', 'storylines-container ' + _divId)
 
         div.append('div').attr('class', 'hsl-legend-y')
         div.append('div').attr('class', 'hsl-scene')
         div.append('div').attr('class', 'hsl-legend-x-extra')
+        if (_keyEntity !== undefined) {
+            div.append('div').attr('class', 'hsl-storyline-label')
+                .html(_keyEntity.name)
+        }
 
         div.select('.hsl-scene')
             .append('svg')
@@ -87,14 +97,16 @@ export default function chart() {
 
     chart.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
         chart.clean()
-        _yAxis.draw(narrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
-        _stories.draw(narrative, entityInteractions, scenesInteractions, geometry)
+        _localNarrative = chart.filterNarrative(narrative)
+        _yAxis.draw(_localNarrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
+        _stories.draw(_localNarrative, entityInteractions, scenesInteractions, geometry)
         return chart
     }
 
     chart.update = function (narrative, animationDuration) {
-        const promises_y = _yAxis.update(narrative, animationDuration)
-        const promises_stories = _stories.update(narrative, animationDuration)
+        // _localNarrative = chart.filterNarrative(narrative)
+        const promises_y = _yAxis.update(_localNarrative, animationDuration)
+        const promises_stories = _stories.update(_localNarrative, animationDuration)
         return promises_stories.concat(promises_y)
     }
 
@@ -105,8 +117,8 @@ export default function chart() {
     chart.clean = function () {
         _stories.clean()
         _yAxis.clean()
-        d3.select('#hsl-main').select('.' + _divId).selectAll('.intro').remove()
-        d3.select('#hsl-main').select('.' + _divId).selectAll('.no-data').remove()
+        d3.select('.' + _divId).select('#hsl-main').selectAll('.intro').remove()
+        d3.select('.' + _divId).select('#hsl-main').selectAll('.no-data').remove()
         return chart
     }
 
@@ -189,9 +201,10 @@ export default function chart() {
         return chart
     }
 
-    chart.updateShift = function (narrative, animationDuration, width, height) {
-        chart.updateSizeShift(narrative, width, height)
-        return chart.update(narrative, animationDuration)
+    chart.updateShift = function (narrative, animationDuration, width, height, scene) {
+        if (_keyEntity !== undefined) _localNarrative.unfoldOriginLayout(scene, width, height)
+        chart.updateSizeShift(_localNarrative, width, height)
+        return chart.update(_localNarrative, animationDuration)
     }
 
     chart.drawNoData = function (backgroundInteractions) {
@@ -223,17 +236,80 @@ export default function chart() {
         _yAxis.drawNoData(chart.width, chart.height, backgroundInteractions)
     }
 
+    // Handle multiple storylines
+    chart.filterNarrative = function (narrative) {
+        if (_keyEntity !== undefined && narrative !== undefined) {
+            const newScenes = _.cloneDeep(narrative.scenes().filter((s) => {
+                return s.allRelatedEntities.indexOf(_keyEntity.id) > -1
+            }))
+            return _data.createNarrative(newScenes, chart.width, chart.height, narrative.getMode())
+        } else {
+            return narrative
+        }
+    }
+
     // OPEN SCENES
     chart.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
-        return _stories.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr)
+        console.log(_keyEntity)
+        var newScene
+        var newNarrative
+        if (_keyEntity !== undefined) {
+            newScene = _localNarrative.getScene(scene.id)
+            newNarrative = _localNarrative
+            console.log(newScene)
+            if (newScene === null) return
+            newScene.isOpen = scene.isOpen
+            newScene.openSize = scene.openSize
+            newScene.nestedScenes = scene.nestedScenes
+        } else {
+            newNarrative = narrative
+            newScene = scene
+        }
+        const promise= _stories.expandScene(newScene, animationDuration, nestedScenes, entityInteractions, newNarrative, isXDimAggr)
+        scene.isOpen = newScene.isOpen
+        scene.openSize = newScene.openSize
+        return promise
     }
 
     chart.collapseScene = function (scene, animationDuration, narrative, selections) {
-        _stories.collapseScene(scene, animationDuration, narrative, selections)
+        var newScene
+        var newNarrative
+        if (_keyEntity !== undefined) {
+            newScene = _localNarrative.getScene(scene.id)
+            newNarrative = _localNarrative
+            if (newScene === null) return
+            newScene.isOpen = scene.isOpen
+            newScene.openSize = scene.openSize
+        } else {
+            newNarrative = narrative
+            newScene = scene
+        }
+        _stories.collapseScene(newScene, animationDuration, newNarrative, selections)
+    }
+
+    chart.updateExtraLinks = function (narrative, animationDuration) {
+        var newNarrative
+        if (_localNarrative !== undefined) {
+            newNarrative = _localNarrative
+        } else {
+            newNarrative = narrative
+        }
+        _stories.updateExtraLinks(newNarrative, animationDuration)
     }
 
     chart.getShiftValuesExpandedScene = function (scene, direction) {
-        return _stories.getShiftValuesExpandedScene(scene, direction)
+        var newScene
+        if (_keyEntity !== undefined) {
+            newScene = _localNarrative.getScene(scene.id)
+            if (newScene === null) return [-10000, -10000]
+            console.log(scene)
+            console.log(newScene)
+            newScene.isOpen = scene.isOpen
+            if (scene.openSize) newScene.openSize = scene.openSize
+        } else {
+            newScene = scene
+        }
+        return _stories.getShiftValuesExpandedScene(newScene, direction)
     }
 
     chart.getAllExpandedScenes = function () {

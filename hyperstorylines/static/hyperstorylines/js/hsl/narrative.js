@@ -429,7 +429,7 @@ d3.narrative = function () {
         computeScenePositions();
 
         //var len = introductions.length;
-        if (!introductions || !introductions.length > 0) {
+        if (!introductions || !(introductions.length > 0)) {
             createIntroductionNodes();
             computeIntroductionPositions();
         }
@@ -465,6 +465,12 @@ d3.narrative = function () {
             //     intro.originalX = intro.x
             //     intro.originalY = intro.y
             // }
+            if (intro.x > openscene.x) {
+                intro.x = intro.x + foldingWidth;
+            }
+            intro.y = intro.y + foldingHeight;
+        })
+        outliers.forEach(function (intro) {
             if (intro.x > openscene.x) {
                 intro.x = intro.x + foldingWidth;
             }
