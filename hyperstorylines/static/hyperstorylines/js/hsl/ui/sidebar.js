@@ -8,7 +8,7 @@ export default function sidebar() {
 
     sidebar.hsl = function (hsl) {
         _hsl = hsl
-        _barchart = barchart().hsl()
+        _barchart = barchart().hsl(hsl)
         return sidebar
     }
 
