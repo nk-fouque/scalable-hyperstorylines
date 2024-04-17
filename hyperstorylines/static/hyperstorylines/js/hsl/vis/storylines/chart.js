@@ -18,7 +18,6 @@ export default function chart() {
     var _localNarrative
 
     chart.init = function (keyEntity, data) {
-        console.log(keyEntity)
         _stories = stories()
         _yAxis = yAxis().init()
         _keyEntity = keyEntity
@@ -70,7 +69,8 @@ export default function chart() {
         const nScenes = scenes.length
         const chartDimensions = getChartDimensions(nScenes, narrative.getMode())
         chart.width = chartDimensions[0]
-        chart.height = narrative.getGreatestYValue()
+        if (_localNarrative === undefined) _localNarrative = narrative
+        chart.height = _localNarrative.getGreatestYValue()
         chart.updateSize()
         return chart
     }
@@ -250,13 +250,11 @@ export default function chart() {
 
     // OPEN SCENES
     chart.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
-        console.log(_keyEntity)
         var newScene
         var newNarrative
         if (_keyEntity !== undefined) {
             newScene = _localNarrative.getScene(scene.id)
             newNarrative = _localNarrative
-            console.log(newScene)
             if (newScene === null) return
             newScene.isOpen = scene.isOpen
             newScene.openSize = scene.openSize
@@ -295,6 +293,8 @@ export default function chart() {
             newNarrative = narrative
         }
         _stories.updateExtraLinks(newNarrative, animationDuration)
+
+        chart.height = newNarrative.getGreatestYValue()
     }
 
     chart.getShiftValuesExpandedScene = function (scene, direction) {
@@ -302,8 +302,6 @@ export default function chart() {
         if (_keyEntity !== undefined) {
             newScene = _localNarrative.getScene(scene.id)
             if (newScene === null) return [-10000, -10000]
-            console.log(scene)
-            console.log(newScene)
             newScene.isOpen = scene.isOpen
             if (scene.openSize) newScene.openSize = scene.openSize
         } else {

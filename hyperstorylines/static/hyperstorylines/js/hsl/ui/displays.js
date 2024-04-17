@@ -146,7 +146,6 @@ export default function displays() {
             .attr('disabled', (Object.keys(_availableGeometry).length > 0) ? null : true)
         const bgYGeometry = d3.select('#coordinatedDimSelects')
         for (let dim of _selectedDims['coordinated-view']) {
-            console.log(dim)
             bgYGeometry.select('#'+dim).classed('active', true)
         }
 

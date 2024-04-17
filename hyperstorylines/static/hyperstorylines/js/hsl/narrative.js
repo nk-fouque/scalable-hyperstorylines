@@ -439,17 +439,7 @@ d3.narrative = function () {
     };
 
     narrative.unfoldOriginLayout = function (openscene, foldingWidth, foldingHeight) {
-
-        // if (foldingHeight < 0) {
-        //     openscene.y = openscene.y + foldingHeight;
-        // }
-
         scenes.forEach(function (scene) {
-            // if (!scene.originalX) {
-            //     console.log("HOLI")
-            //     scene.originalX = scene.x
-            //     scene.originalY = scene.y
-            // }
             if (scene.id !== openscene.id && scene.x > openscene.x) {
                 scene.x = scene.x + foldingWidth;
             }
@@ -461,10 +451,6 @@ d3.narrative = function () {
         })
 
         introductions.forEach(function (intro) {
-            // if (!intro.originalX) {
-            //     intro.originalX = intro.x
-            //     intro.originalY = intro.y
-            // }
             if (intro.x > openscene.x) {
                 intro.x = intro.x + foldingWidth;
             }
@@ -531,6 +517,10 @@ d3.narrative = function () {
         for (var i = 0; i < introductions.length; i++) {
             var anIntro = introductions[i]
             maxY = Math.max(maxY, anIntro.y)
+        }
+        for (var i = 0; i < outliers.length; i++) {
+            var anOutlier = outliers[i]
+            maxY = Math.max(maxY, anOutlier.y)
         }
         return maxY
     }
@@ -683,97 +673,125 @@ d3.narrative = function () {
 
         var appearances, finished;
 
-        // Create a map of scenes to characters (i.e. appearances).
-        appearances = [];
-        scenes.forEach(function (scene) {
-            scene.characters.sort((a, b) => {
-                if (a.forcedPos && b.forcedPos) {
-                    return a.forcedPos - b.forcedPos
-                } else {
-                    return 0
-                }
-            })
-            scene.characters.forEach(function (character) {
-                // TO FIX!
-                if (character === undefined)
-                    return
-                // If the character isn't an object assume it's an index from the characters array.
-                character = (typeof character === 'object') ? character : characters[character];
+        appearances = scenes.map(scene => scene.appearances).filter(d => d !== undefined).reduce((total, current) => total.concat(current), [])
 
+        if (appearances.length < 1) {
+            // Create a map of scenes to characters (i.e. appearances).
+            appearances = [];
+            scenes.forEach(function (scene) {
+                scene.characters.sort((a, b) => {
+                    if (a.forcedPos && b.forcedPos) {
+                        return a.forcedPos - b.forcedPos
+                    } else {
+                        return 0
+                    }
+                })
+                scene.characters.forEach(function (character) {
+                    // TO FIX!
+                    if (character === undefined)
+                        return
+                    // If the character isn't an object assume it's an index from the characters array.
+                    character = (typeof character === 'object') ? character : characters[character];
+
+                    // Note forced character positions and sizes.
+                    character._x = character.x || false;
+                    character._y = character.y || false;
+                    character._width = character.width || false;
+                    character._height = character.height || false;
+
+                    // Add this appearance to the map.
+                    appearances.push({
+                        character: character,
+                        scene: scene
+                    });
+
+                    // Setup some properties on the character and scene that we'll need later.
+                    scene.appearances = [];
+                    scene.bounds = getSceneBounds;
+                    character.appearances = [];
+                });
+
+                // note forces scene positions.
+                scene._x = scene.x || false;
+                scene._y = scene.y || false;
+            });
+
+            // Recursively filter appearances so we ultimately only include characters
+            // with more than a single appearance and scenes with more than a single
+            // character.
+            while (!finished) {
+                finished = true;
+                appearances = appearances.filter(filterAppearances);
+            }
+
+            // Filter appearances.
+            //
+            // TODO: this could probably be more efficient (maybe with an index https://gist.github.com/AshKyd/adc7fb024787bd543fc5)
+            function filterAppearances(appearance) {
+                var counts, keep;
+
+                counts = appearances.reduce(function (c, a) {
+
+                    if (appearance.character === a.character) {
+                        c[0]++;
+                    }
+
+                    if (appearance.scene === a.scene) {
+                        c[1]++;
+                    }
+
+                    return c;
+
+                }, [0, 0]);
+
+                keep = counts[0] >= 1 && counts[1] >= 1;
+                finished = finished && keep;
+
+                return keep;
+            }
+
+            // Re-construct `characters` and `scenes` arrays with filtered appearances.
+            characters = [];
+            scenes = [];
+            appearances.forEach(function (appearance) {
+
+                // Cross reference scenes and characters based on appearances.
+                appearance.scene.appearances.push(appearance);
+                appearance.character.appearances.push(appearance);
+
+                if (characters.indexOf(appearance.character) === -1) {
+                    characters.push(appearance.character);
+                }
+
+                if (scenes.indexOf(appearance.scene) === -1) {
+                    scenes.push(appearance.scene);
+                }
+            });
+        } else {
+            appearances = appearances.filter(anAppe => scenes.indexOf(anAppe.scene) >= 0)
+            scenes.forEach(scene => {
+                // note forces scene positions.
+                scene._x = scene.x || false;
+                scene._y = scene.y || false;
+                scene.appearances = appearances
+                    .filter(anAppe => anAppe.scene.id === scene.id)
+            })
+
+            characters = [];
+            appearances.forEach(function (appearance) {
+                var character = appearance.character
                 // Note forced character positions and sizes.
                 character._x = character.x || false;
                 character._y = character.y || false;
                 character._width = character.width || false;
                 character._height = character.height || false;
 
-                // Add this appearance to the map.
-                appearances.push({
-                    character: character,
-                    scene: scene
-                });
-
-                // Setup some properties on the character and scene that we'll need later.
-                scene.appearances = [];
-                scene.bounds = getSceneBounds;
-                character.appearances = [];
+                if (characters.indexOf(character) === -1) {
+                    character.appearances = appearances.filter(anAppe => anAppe.character.id === character.id)
+                    characters.push(character);
+                }
             });
-
-            // note forces scene positions.
-            scene._x = scene.x || false;
-            scene._y = scene.y || false;
-        });
-
-        // Recursively filter appearances so we ultimately only include characters
-        // with more than a single appearance and scenes with more than a single
-        // character.
-        while (!finished) {
-            finished = true;
-            appearances = appearances.filter(filterAppearances);
         }
-
-        // Filter appearances.
-        //
-        // TODO: this could probably be more efficient (maybe with an index https://gist.github.com/AshKyd/adc7fb024787bd543fc5)
-        function filterAppearances(appearance) {
-            var counts, keep;
-
-            counts = appearances.reduce(function (c, a) {
-
-                if (appearance.character === a.character) {
-                    c[0]++;
-                }
-
-                if (appearance.scene === a.scene) {
-                    c[1]++;
-                }
-
-                return c;
-
-            }, [0, 0]);
-
-            keep = counts[0] >= 1 && counts[1] >= 1;
-            finished = finished && keep;
-
-            return keep;
-        }
-
-        // Re-construct `characters` and `scenes` arrays with filtered appearances.
-        characters = [];
-        scenes = [];
-        appearances.forEach(function (appearance) {
-
-            // Cross reference scenes and characters based on appearances.
-            appearance.scene.appearances.push(appearance);
-            appearance.character.appearances.push(appearance);
-
-            if (characters.indexOf(appearance.character) === -1) {
-                characters.push(appearance.character);
-            }
-
-            if (scenes.indexOf(appearance.scene) === -1) {
-                scenes.push(appearance.scene);
-            }
-        });
     }
 
     // Character clustering
@@ -783,90 +801,94 @@ d3.narrative = function () {
     function computeCharacterGroups() {
 
         var nodes, edges, clusters, partitioner, groupsMap, initGroups;
+        groups = characters.map(character => character.group).filter(d => d !== undefined)
 
-        // An array of character indexes.
-        nodes = characters.map(function (d, i) {
-            return i;
-        });
+        if (groups.length > 0) {
+            groups = groups.filter((d, i) => groups.indexOf(d) === i)
+        } else {
+            // An array of character indexes.
+            nodes = characters.map(function (d, i) {
+                return i;
+            });
 
-        initGroups = characters.reduce(function (g, d, i) {
-            if (d.initialgroup) {
-                g[i] = +d.initialgroup;
-            }
-            return g;
-        }, {});
-
-        // Calculate the edges based on a character's involvement in scenes.
-        edges = [];
-
-
-        scenes.forEach(function (scene) {
-            edges = edges.concat(sceneEdges(scene.appearances));
-        });
-
-        // Consolidate edges into a unique set of relationships with a weighting
-        // based on how often they appear together.
-        edges = edges.reduce(function (result, edge) {
-            var resultEdge;
-
-            resultEdge = result.filter(function (resultEdge) {
-                return (resultEdge.target === edge[0] || resultEdge.target === edge[1]) &&
-                    (resultEdge.source === edge[0] || resultEdge.source === edge[1]);
-
-            })[0] || {
-                source: edge[0],
-                target: edge[1],
-                weight: 0
-            };
-
-            resultEdge.weight++;
-
-            if (resultEdge.weight === 1) {
-                result.push(resultEdge);
-            }
-
-            return result;
-        }, []);
-        // Generate the groups.
-
-        partitioner = jLouvain().nodes(nodes).edges(edges);
-
-        if (initGroups) {
-            partitioner.partition_init(initGroups);
-        }
-        clusters = partitioner();
-
-        // Put all characters in groups with bi-directional reference.
-        groups = [];
-        groupsMap = {};
-        characters.forEach(function (character, i) {
-
-            var groupId, group;
-            groupId = clusters[i];
-            group = groupsMap[groupId];
-            if (!group) {
-                group = {
-                    id: groupId,
-                    characters: []
-                };
-                groups.push(group);
-                groupsMap[groupId] = group;
-            }
-            group.characters.push(character);
-            character.group = group;
-        });
-
-
-        // Creates a single link between each pair of characters in a scene.
-        function sceneEdges(list) {
-            var i, j, matrix;
-            matrix = [];
-            for (i = list.length; i--;) {
-                for (j = i; j--;) {
-                    matrix.push([characters.indexOf(list[i].character), characters.indexOf(list[j].character)]);
+            initGroups = characters.reduce(function (g, d, i) {
+                if (d.initialgroup) {
+                    g[i] = +d.initialgroup;
                 }
+                return g;
+            }, {});
+
+            // Calculate the edges based on a character's involvement in scenes.
+            edges = [];
+
+
+            scenes.forEach(function (scene) {
+                edges = edges.concat(sceneEdges(scene.appearances));
+            });
+
+            // Consolidate edges into a unique set of relationships with a weighting
+            // based on how often they appear together.
+            edges = edges.reduce(function (result, edge) {
+                var resultEdge;
+
+                resultEdge = result.filter(function (resultEdge) {
+                    return (resultEdge.target === edge[0] || resultEdge.target === edge[1]) &&
+                        (resultEdge.source === edge[0] || resultEdge.source === edge[1]);
+
+                })[0] || {
+                    source: edge[0],
+                    target: edge[1],
+                    weight: 0
+                };
+
+                resultEdge.weight++;
+
+                if (resultEdge.weight === 1) {
+                    result.push(resultEdge);
+                }
+
+                return result;
+            }, []);
+            // Generate the groups.
+
+            partitioner = jLouvain().nodes(nodes).edges(edges);
+
+            if (initGroups) {
+                partitioner.partition_init(initGroups);
             }
-            return matrix;
+            clusters = partitioner();
+
+            // Put all characters in groups with bi-directional reference.
+            groups = [];
+            groupsMap = {};
+            characters.forEach(function (character, i) {
+                var groupId, group;
+                groupId = clusters[i];
+                group = groupsMap[groupId];
+                if (!group) {
+                    group = {
+                        id: groupId,
+                        characters: []
+                    };
+                    groups.push(group);
+                    groupsMap[groupId] = group;
+                }
+                group.characters.push(character);
+                character.group = group;
+            });
+
+
+            // Creates a single link between each pair of characters in a scene.
+            function sceneEdges(list) {
+                var i, j, matrix;
+                matrix = [];
+                for (i = list.length; i--;) {
+                    for (j = i; j--;) {
+                        matrix.push([characters.indexOf(list[i].character), characters.indexOf(list[j].character)]);
+                    }
+                }
+                return matrix;
+            }
         }
     }
 
@@ -878,6 +900,7 @@ d3.narrative = function () {
     // *Note:* "median" here is a mistake, it should be mode.
     function setSceneGroups() {
         scenes.forEach(function (scene) {
+            if (scene.group) return
             var groupCounts, groupCountsMap, medianGroup;
 
             groupCounts = [];
@@ -1003,7 +1026,8 @@ d3.narrative = function () {
 
             group.characters.sort(function (a, b) {
 
-                var diff;
+                var diff = 0;
+
                 // Average scene position.
                 diff = a.averageScenePosition - b.averageScenePosition;
                 if (diff !== 0) {
@@ -1047,6 +1071,7 @@ d3.narrative = function () {
                 return b.appearances.length - a.appearances.length;
             });
             var hub = characterTemp[0];
+
 
             group.characters.sort(function (a, b) {
                 var connectionA = 0;
@@ -1099,7 +1124,7 @@ d3.narrative = function () {
             if (group.appearances) {
                 group.appearances.sort(function (a, b) {
 
-                    var diff;
+                    var diff = 0;
 
                     // Try simple group order.
                     diff = a.group.order - b.group.order;
@@ -1202,7 +1227,7 @@ d3.narrative = function () {
 
             scene.appearances.sort(function (a, b) {
 
-                var diff;
+                var diff = 0;
 
                 // For characters in different groups.  Try simple group order.
                 diff = a.character.group.order - b.character.group.order;
@@ -1226,6 +1251,7 @@ d3.narrative = function () {
             });
 
             scene.appearances.forEach(function (appearance, i) {
+                if (appearance.y && appearance.x) return
                 if (orientation === 'vertical') {
                     appearance.y = scenePadding[0];
                     appearance.x = characterPosition(i) + scenePadding[3];
@@ -1233,7 +1259,6 @@ d3.narrative = function () {
                     // changed by xt
                     /*appearance.y = getAppearancePosition(i) + scenePadding[0];*/
                     appearance.y = characterPosition(i) + scenePadding[0];
-
                     appearance.x = scenePadding[3];
                 }
             });
@@ -1311,66 +1336,75 @@ d3.narrative = function () {
             return character.appearances[0];
         });
 
-        introductions = [];
-        //ILDA
-        outliers = [];
-        appearances.forEach(function (appearance) {
+        introductions = characters.filter(c => !c.outlier).map(c => c.introduction).filter(d => d !== undefined)
 
-            var introduction, x, y;
+        if (introductions.length === 0) {
 
-            // Create the introduction object.
-            introduction = {
-                character: appearance.character,
-                bounds: getLabelBounds,
-            };
-
-            // Set the default position.
-            if (orientation === 'vertical') {
-
-                x = appearance.scene.x + appearance.x;
-                y = appearance.scene.y - 0.5 * scale;
-
-                // Move x-axis position to the dedicated label space if it makes sense.
-                // if (x-labelSize[0] < labelSize[0]) {
-                // 	x = labelSize[0];
-                // }
-            } else {
-
-                x = appearance.scene.x - 0.5 * scale;
-                y = appearance.scene.y + appearance.y;
-
-                // Move x-axis position to the dedicated label space if it makes sense.
-                if (x - labelSize[0] < labelSize[0]) {
-                    x = labelSize[0];
-                }
-
-            }
-
-            if (orientation === 'vertical') {
-                introduction.x = appearance.character._x || Math.max(0 + labelSize[0] / 2, Math.min(size[0] - labelSize[0] / 2, x));
-                introduction.y = appearance.character._y || Math.max(0, Math.min(size[1] - labelSize[1], y));
-            } else {
-                introduction.x = appearance.character._x || Math.max(0, Math.min(size[0] - labelSize[0], x));
-                if (_mode === 'default') {
-                    introduction.y = appearance.character._y || Math.max(0 + labelSize[1] / 2, Math.min(size[1] - labelSize[1] / 2, y));
-                } else if (_mode === 'cluster-glyph') {
-                    introduction.y = appearance.character._y || Math.max(0 + labelSize[1] / 2, Math.min(size[1] - labelSize[1] / 2, y + 20));
-                }
-            }
-
-            introduction.width = appearance.character._width || labelSize[0];
-            introduction.height = appearance.character._height || labelSize[1];
-
-            appearance.character.introduction = introduction;
+            introductions = [];
             //ILDA
-            if (appearance.character.appearances.length > 1) {
-                introductions.push(introduction);
-            } else {
-                appearance.character.outlier = true
-                outliers.push(introduction)
-            }
+            outliers = [];
+            appearances.forEach(function (appearance) {
 
-        });
+                var introduction, x, y;
+
+                // Create the introduction object.
+                introduction = {
+                    character: appearance.character,
+                    bounds: getLabelBounds,
+                };
+
+                // Set the default position.
+                if (orientation === 'vertical') {
+
+                    x = appearance.scene.x + appearance.x;
+                    y = appearance.scene.y - 0.5 * scale;
+
+                    // Move x-axis position to the dedicated label space if it makes sense.
+                    // if (x-labelSize[0] < labelSize[0]) {
+                    // 	x = labelSize[0];
+                    // }
+                } else {
+
+                    x = appearance.scene.x - 0.5 * scale;
+                    y = appearance.scene.y + appearance.y;
+
+                    // Move x-axis position to the dedicated label space if it makes sense.
+                    if (x - labelSize[0] < labelSize[0]) {
+                        x = labelSize[0];
+                    }
+
+                }
+
+                if (orientation === 'vertical') {
+                    introduction.x = appearance.character._x || Math.max(0 + labelSize[0] / 2, Math.min(size[0] - labelSize[0] / 2, x));
+                    introduction.y = appearance.character._y || Math.max(0, Math.min(size[1] - labelSize[1], y));
+                } else {
+                    introduction.x = appearance.character._x || Math.max(0, Math.min(size[0] - labelSize[0], x));
+                    if (_mode === 'default') {
+                        introduction.y = appearance.character._y || Math.max(0 + labelSize[1] / 2, Math.min(size[1] - labelSize[1] / 2, y));
+                    } else if (_mode === 'cluster-glyph') {
+                        introduction.y = appearance.character._y || Math.max(0 + labelSize[1] / 2, Math.min(size[1] - labelSize[1] / 2, y + 20));
+                    }
+                }
+
+                introduction.width = appearance.character._width || labelSize[0];
+                introduction.height = appearance.character._height || labelSize[1];
+
+                appearance.character.introduction = introduction;
+                //ILDA
+                if (appearance.character.appearances.length > 1) {
+                    introductions.push(introduction);
+                } else {
+                    appearance.character.outlier = true
+                    outliers.push(introduction)
+                }
+
+            });
+        } else {
+            outliers = characters.filter(c => c.outlier).map(c => c.introduction).concat(introductions.filter(intro => intro.character.appearances.length === 1))
+            outliers.forEach(i => i.character.outlier = true)
+            introductions = introductions.filter(intro => intro.character.appearances.length > 1)
+        }
 
     }
 
@@ -1546,7 +1580,6 @@ d3.narrative = function () {
         for (var n = 0; n < groups.length; n++) {
 
             group = groups[n];
-            console.log(group.characters)
             //var possibleGroupCharacters = simpleperms(group.characters);
 
             var possibleGroupCharacters = simpleperms(group.characters);

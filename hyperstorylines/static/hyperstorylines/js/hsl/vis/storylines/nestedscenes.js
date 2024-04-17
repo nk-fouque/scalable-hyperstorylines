@@ -13,7 +13,6 @@ import {
 export default function nestedScenes() {
     var nestedScenes = {}
     var _activeEdges = []
-    var _activeOutliers = []
     var _verticalShifts = {}
     var _divId
 
@@ -88,7 +87,6 @@ export default function nestedScenes() {
             }
         })
         removeExtraLinks(scene, animationDuration, narrative, _divId)
-        removeOutliers(scene)
         removeOpenScene(scene)
         updateOuterElement(scene, animationDuration)
         d3.select('.' + _divId)
@@ -96,12 +94,7 @@ export default function nestedScenes() {
             .select('#scene_' + scene.id)
             .selectAll('.appearance')
             .attr('visibility', 'visible')
-        var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
-        outsideOutliers.forEach(d => {
-            d3.select('.' + _divId)
-                .selectAll('#intro_' + d.character.id)
-                .remove()
-        })
+        removeOutliers(scene)
     }
 
     function injectCharacterPositions(outerScene, nestedScenes) {
@@ -114,21 +107,16 @@ export default function nestedScenes() {
     }
 
     function removeOutliers(scene) {
-        console.log(scene)
-        console.log(_activeOutliers)
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
-        outsideOutliers.forEach((intro) => {
-            _activeOutliers = _activeOutliers.filter(d => d.character.id !== intro.character.id)
+        outsideOutliers.forEach(d => {
+            d3.select('.' + _divId)
+                .selectAll('#intro_' + d.character.id)
+                .remove()
         })
     }
 
     function addOutliers(scene, nestedScenes, openStory, entityInteractions) {
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
-        outsideOutliers.forEach((intro) => {
-            if (_activeOutliers.filter(d => d.character.id === intro.character.id).length === 0) {
-                _activeOutliers.push(intro)
-            }
-        })
 
         var introG = d3.select('.' + _divId)
             .select('#hsl-lines-open-outside-1')
@@ -169,9 +157,9 @@ export default function nestedScenes() {
     }
 
     nestedScenes.getShiftValues = function (scene, direction) {
-        console.log(scene)
-        console.log(direction)
-        console.log(_verticalShifts)
+        // console.log(scene)
+        // console.log(direction)
+        // console.log(_verticalShifts)
         var shiftingWidth = scene.openSize.width + 5
         var shiftingHeight = Math.max(-(scene.originalY + scene.openSize.difY), 0)
         if (scene.isOpen) {
