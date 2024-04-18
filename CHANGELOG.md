@@ -1,5 +1,156 @@
 # Changelog
 
+<a name="0.5.0"></a>
+## 0.5.0 (2024-04-18)
+
+### Added
+
+- ✨ Create chart for scenes without elements in selected time-glyph dimension [29a19e6]
+- ✨ Geometry drawing and proper interactions for time glyphs [4524c61]
+
+### Removed
+
+- 🔥 Deleted remaining GSL code [6498a45]
+
+### Fixed
+
+- 🐛 Fixed appearance in the same place in all clones of split storyline [5ca5cb0]
+
+
+<a name="0.4.7"></a>
+## 0.4.7 (2024-04-17)
+
+### Added
+
+- ✨ Allow splitting storylines along dimension [69811dc]
+
+### Fixed
+
+- 🐛 Fixed Sidebar not initializing properly [bdf3b43]
+
+
+<a name="0.4.6"></a>
+## 0.4.6 (2024-04-15)
+
+### Added
+
+- ✨ Adapt split view to handle time-glyph with new selectors [6ab8cd3]
+
+### Breaking changes
+
+- 💥 Changed geometry selectors [18008cd]
+- 💥 Changed geometry selectors [1916377]
+
+### Removed
+
+- 🔥 Deleted old geometries selectors [3b1ac83]
+
+### Fixed
+
+- 🐛 Time glyph properly updates when changing dataset [93353a7]
+- 🐛 Fixed vertical shift [c18b9c1]
+- 🐛 Fixed x axis extra not moving [23ad980]
+- 🐛 Changed coordinated view for new geometries selectors [ae16d73]
+
+
+<a name="0.4.5"></a>
+## 0.4.5 (2024-04-12)
+
+### Changed
+
+- ♻️ Multiple storylines panel is generic enough to be used as default [a031da0]
+
+### Removed
+
+- 🔇  [0b11002]
+
+### Fixed
+
+- 🐛 Handle nested scenes in multiple storyline [d9e22a6]
+- 🐛 Fixed chart not properly updating size when collapsing scene close to top border [62bcdae]
+
+
+<a name="0.4.4"></a>
+## 0.4.4 (2024-04-12)
+
+### Added
+
+- ✨ Scrollbars properly interact with multiple storylines [0ccc526]
+- ✨ Multiple storylines can appear [da50b67]
+
+### Changed
+
+- ♻️ Higher level object to contain storylines [da4d9b7]
+
+### Fixed
+
+- 🐛 Fixed view mode buttons text [d55e1fa]
+- 🐛 Fixed cluster glyph breaking coordinated view [93dba0c]
+
+### Miscellaneous
+
+- 💩 Moving towards time-glyph geometry [f51b2eb]
+
+
+<a name="0.4.3"></a>
+## 0.4.3 (2024-04-11)
+
+### Breaking changes
+
+- 💥 Proper placement of containers with grids, breaks coordinated view links to geometry [8fb07e9]
+
+### Removed
+
+- 🔇  [fa98396]
+
+### Fixed
+
+- 🐛 Restored Coordinated View links [0d3f8cd]
+
+
+<a name="0.4.2"></a>
+## 0.4.2 (2024-04-10)
+
+### Changed
+
+- ♻️ Introduced skeleton for generic divId in geometry panels [479e8b9]
+- 🎨 Introduced subdirectories of vis [8854326]
+- ♻️ Introduced proper hierarchy for geometry panel [f3c35c1]
+- 🎨 Proper names for view objects [5f9d71c]
+- 🎨 Returned to automatic init when no parameters [78c75ae]
+
+
+<a name="0.4.1"></a>
+## 0.4.1 (2024-04-10)
+
+### Changed
+
+- ♻️ Moved much of chart&#x27;s content up one level [4bc6602]
+- 🎨 Aligned split functions on chart [7718d22]
+- ♻️ Created intermediary level for view [0a6d789]
+- ♻️ Moved barchart in sidebar [95de4b8]
+- ♻️ Moved Split View up one level [7847909]
+- ♻️ Changed Time Glyph to use even more main code [0d5fd6b]
+- ♻️ External class to manage views [d2a4829]
+- ♻️ Changed Time Glyphs to use main code where trivial [ac7cdd6]
+
+### Fixed
+
+- 🐛 Solved coordinated view handling links outside open scene [ab1f880]
+
+### Miscellaneous
+
+- 💩 Skeleton for time-glyph [0a705e1]
+
+
+<a name="0.4.0"></a>
+## 0.4.0 (2024-04-08)
+
+### Added
+
+- ✨ Imported GSL Time Glyph as separate URL and code base [2125039]
+
+
 <a name="0.3.3"></a>
 ## 0.3.3 (2024-04-08)
 
