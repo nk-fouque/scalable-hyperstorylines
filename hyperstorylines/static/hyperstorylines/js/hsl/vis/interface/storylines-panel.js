@@ -2,6 +2,7 @@ import xAxis from "../storylines/axis-x.js";
 import scrollbars from "./scrollbars.js";
 import chart from "../storylines/chart.js";
 import {cleanName} from "../../hsl-utils.js";
+import {updateSelected} from "../storylines/all-storylines.js";
 
 export default function storylinesSplitPanel() {
     var panel = {}
@@ -159,7 +160,8 @@ export default function storylinesSplitPanel() {
     }
 
     panel.updateSelected = function (data, selections) {
-        _charts.forEach(c => c.updateSelected(data, selections))
+        // _charts.forEach(c => c.updateSelected(data, selections))
+        updateSelected(data, selections)
         _xAxis.updateSelected(data, selections)
         _scrollbars.updateSelected(data, selections)
         return panel
