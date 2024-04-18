@@ -53,6 +53,7 @@ export default function chart() {
                 .attr('class', 'hsl-storyline-label')
                 .append('text')
                 .html(_keyEntity.name)
+                .data([_keyEntity])
         }
 
         div.select('.hsl-scene')
@@ -101,13 +102,12 @@ export default function chart() {
 
     chart.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
         chart.clean()
-        const div = d3.select('.' + _divId)
+        d3.select('.' + _divId)
             .select('.hsl-storyline-label')
             .select('text')
             .on('click', (event => {
                 entityInteractions.click(event, 'chart', _keyEntity, 'yDimLine')
             }))
-
         _localNarrative = chart.filterNarrative(narrative)
         _yAxis.draw(_localNarrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
         _stories.draw(_localNarrative, entityInteractions, scenesInteractions, geometry)
@@ -138,18 +138,18 @@ export default function chart() {
         d3.select('.' + _divId)
             .select('.hsl-storyline-label')
             .select('text')
-            .style('color', () => {
-                const isSelected = data.isEntitySelected(_keyEntity, selections)
-                const isTerm = (_keyEntity.isTerm)
+            .style('color', (d) => {
+                const isSelected = data.isEntitySelected(d, selections)
+                const isTerm = (d.isTerm)
                 return style.getTextColor(isSelected, isTerm)
             })
-            .style('font-weight', () => {
-                const isSelected = data.isEntitySelected(_keyEntity, selections)
+            .style('font-weight', (d) => {
+                const isSelected = data.isEntitySelected(d, selections)
                 return style.getTextFontWeight(isSelected)
             })
-            .style('fill-opacity', () => {
-                const isSelected = data.isEntitySelected(_keyEntity, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(_keyEntity, selections)
+            .style('fill-opacity', (d) => {
+                const isSelected = data.isEntitySelected(d, selections)
+                const isRelatedSelected = data.isEntityRelatedSelected(d, selections)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
             })
         _stories.updateSelected(data, selections)

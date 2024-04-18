@@ -64,6 +64,10 @@ export default function verticalScrollbar() {
             )
     }
 
+    scrollbar.getPos = function() {
+        return _scaleContainer(d3.select('#svgVerticalScrollbar').select('.slider').attr('y'))
+    }
+
     // scrollbar.move = function (y) {
     //     y = Math.max(-(_size / 4), y)
     //     y = Math.min(_range - (_size / 4), y)

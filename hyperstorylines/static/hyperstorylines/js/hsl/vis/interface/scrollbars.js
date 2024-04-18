@@ -168,5 +168,9 @@ export default function scrollbars() {
     scrollbars.scrollIntoView = function (element) {
         _vertical.scrollIntoView(element)
     }
+
+    scrollbars.getY = function () {
+        return _vertical.getPos()
+    }
     return scrollbars.init()
 }

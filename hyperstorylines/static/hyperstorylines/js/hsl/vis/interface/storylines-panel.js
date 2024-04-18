@@ -66,8 +66,8 @@ export default function storylinesSplitPanel() {
     panel.size = function (width, height) {
         _charts.forEach(c => c.size(width, height))
         _scrollbars
-            .verticalDomain(panel.height() + panel.padding())
-            .horizontalDomain(panel.width() + panel.padding())
+            .verticalDomain(panel.height())
+            .horizontalDomain(panel.width())
         return panel
     }
 
@@ -146,7 +146,21 @@ export default function storylinesSplitPanel() {
     }
 
     panel.updateScroll = function (narrative, animationDuration, yLegendWidth, geometries) {
-        _charts.forEach(c => c.updateScroll(narrative, animationDuration, yLegendWidth, geometries))
+        const viewPort = $('.' + _divId + ' .hsl-storylines').height()
+        const startHeight = _scrollbars.getY()
+        var currentHeight = 0
+        _charts.every(c => {
+            if (currentHeight + c.height + c.padding >= startHeight) {
+                if (currentHeight < startHeight + viewPort) {
+                    c.updateScroll(narrative, animationDuration, yLegendWidth, geometries)
+                } else {
+                    return false
+                }
+            }
+            currentHeight += c.height + c.padding + _xAxis.extraHeight()
+            return true
+        })
+        // updateScroll(narrative, animationDuration, yLegendWidth, geometries)
         return panel
     }
 
