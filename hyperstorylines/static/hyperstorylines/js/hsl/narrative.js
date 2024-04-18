@@ -673,8 +673,8 @@ d3.narrative = function () {
 
         var appearances, finished;
 
-        // appearances = scenes.map(scene => scene.appearances).filter(d => d !== undefined).reduce((total, current) => total.concat(current), [])
-        appearances = []
+        appearances = scenes.map(scene => scene.appearances).filter(d => d !== undefined).reduce((total, current) => total.concat(current), [])
+        // appearances = []
 
         if (appearances.length < 1) {
             // Create a map of scenes to characters (i.e. appearances).
@@ -696,7 +696,7 @@ d3.narrative = function () {
 
                     // Note forced character positions and sizes.
                     character._x = character.x || false;
-                    character._y = character.y || false;
+                    // character._y = character.y || false;
                     character._width = character.width || false;
                     character._height = character.height || false;
 
@@ -771,9 +771,9 @@ d3.narrative = function () {
         } else {
             appearances = appearances.filter(anAppe => scenes.indexOf(anAppe.scene) >= 0)
             scenes.forEach(scene => {
-                // note forces scene positions.
+                // Note forced scene positions.
                 scene._x = scene.x || false;
-                scene._y = scene.y || false;
+                // scene._y = scene.y || false;
                 scene.appearances = appearances
                     .filter(anAppe => anAppe.scene.id === scene.id)
             })
@@ -783,7 +783,7 @@ d3.narrative = function () {
                 var character = appearance.character
                 // Note forced character positions and sizes.
                 character._x = character.x || false;
-                character._y = character.y || false;
+                // character._y = character.y || false;
                 character._width = character.width || false;
                 character._height = character.height || false;
 
