@@ -23,8 +23,12 @@ export default function geometryTimeGlyph() {
     }
 
     view.geometry = function (geometry) {
-        _geometryDimName = geometry['time-glyph'][0]
-        return _uiSelectors.getGeometryDimension(_geometryDimName)
+        for (let dimName of geometry['time-glyph']) {
+            if (_uiSelectors.getGeometryDimension(dimName)) {
+                _geometryDimName = dimName
+                return _uiSelectors.getGeometryDimension(_geometryDimName)
+            }
+        }
     }
 
     view.draw = function (entityInteractions, centroids) {
@@ -65,7 +69,6 @@ export default function geometryTimeGlyph() {
     }
 
     view.updateScroll = function (entityInteractions, selections, geometrySize, centroids) {
-        const isSelectionActive = _data.isSelectionActive()
         d3.selectAll('.link-geometry').remove()
         var domainV = 0
         const geometry = _uiSelectors.getGeometryDimension(_geometryDimName)
@@ -75,13 +78,13 @@ export default function geometryTimeGlyph() {
             .data(() => {
                 const newData = []
                 geometry.content.features.forEach(f => {
-                    const div = d3.select('#storyline-' + cleanName(f.properties.name, ' ', '_')).node()
+                    const div = d3.select('#storyline-' + cleanName(f.properties.name, ' ', '_')).select('.hsl-storyline-label').node()
                     if (div === null) return
                     const bbox = div.getBoundingClientRect()
                     const coords = centroids[f.properties.node.name]
                     const point = []
                     point[0] = [coords[0], coords[1]] // source
-                    point[1] = [bbox.x + 10, bbox.y - 100] // target
+                    point[1] = [bbox.x + 10, bbox.y - bbox.height + 60] // target
                     const tmp = {}
                     tmp.point = point
                     tmp.name = f.properties.name
@@ -166,8 +169,6 @@ export default function geometryTimeGlyph() {
             .style('stroke', (d) => {
                 const isSelected = data.isEntitySelected(d.node, selections)
                 const lineC = style.getLineColor(isSelected)
-                console.log(d)
-                console.log(isSelected)
                 if (isSelected) {
                     d3
                         .select('#storyline-' + cleanName(d.node.name))

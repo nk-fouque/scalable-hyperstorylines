@@ -144,7 +144,12 @@ export default function splitView() {
     }
 
     view.isSplit = function () {
-        return _uiSelectors.getViewMode() === 'coordinated-view' || (_uiSelectors.getChartMode() === 'time-glyph' && _uiSelectors.getGeometryDimension('time-glyph') !== undefined)
+        var flag = false
+        flag = flag || _uiSelectors.getViewMode() === 'coordinated-view'
+        for (let timeDim of _uiSelectors.getActiveDisplays()['time-glyph']) {
+            flag = flag || (_uiSelectors.getChartMode() === 'time-glyph' && _uiSelectors.getGeometryDimension(timeDim) !== undefined)
+        }
+        return flag
     }
 
     view.clean = function () {

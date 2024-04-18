@@ -3,6 +3,7 @@ import scrollbars from "./scrollbars.js";
 import chart from "../storylines/chart.js";
 import {cleanName} from "../../hsl-utils.js";
 import {updateSelected} from "../storylines/all-storylines.js";
+import {updateExtraLinks} from "../storylines/nestedlines.js";
 
 export default function storylinesSplitPanel() {
     var panel = {}
@@ -160,7 +161,6 @@ export default function storylinesSplitPanel() {
             currentHeight += c.height + c.padding + _xAxis.extraHeight()
             return true
         })
-        // updateScroll(narrative, animationDuration, yLegendWidth, geometries)
         return panel
     }
 
@@ -217,7 +217,8 @@ export default function storylinesSplitPanel() {
     }
 
     panel.updateExtraLinks = function (narrative, animationDuration) {
-        _charts.forEach(c => c.updateExtraLinks(narrative, animationDuration))
+        // _charts.forEach(c => c.updateExtraLinks(narrative, animationDuration))
+        updateExtraLinks(narrative, animationDuration, _divId)
     }
 
     panel.getShiftValuesExpandedScene = function (scene, shiftDirection) {

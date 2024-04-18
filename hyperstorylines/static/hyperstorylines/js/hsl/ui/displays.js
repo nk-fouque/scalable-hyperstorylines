@@ -190,16 +190,6 @@ export default function displays() {
         }
         const zDimName = _uiSelectors.getActiveDimensions().z
         _selectedDims['cluster-glyph'] = _availableGeometry[zDimName]
-        // const active = _uiSelectors.getActiveDimensions()
-        // for (let dim of ['x', 'y', 'z']) {
-        //     const dimName = active[dim]
-        //     if (dims[dimName].geometry) {
-        //         _availableGeometry[dim] = dims[dimName].geometry
-        //         _availableGeometry[dim]['name'] = dimName
-        //     } else {
-        //         _availableGeometry[dim] = undefined
-        //     }
-        // }
         initActive()
         return modes
     }
