@@ -673,7 +673,8 @@ d3.narrative = function () {
 
         var appearances, finished;
 
-        appearances = scenes.map(scene => scene.appearances).filter(d => d !== undefined).reduce((total, current) => total.concat(current), [])
+        // appearances = scenes.map(scene => scene.appearances).filter(d => d !== undefined).reduce((total, current) => total.concat(current), [])
+        appearances = []
 
         if (appearances.length < 1) {
             // Create a map of scenes to characters (i.e. appearances).
@@ -713,7 +714,7 @@ d3.narrative = function () {
 
                 // note forces scene positions.
                 scene._x = scene.x || false;
-                scene._y = scene.y || false;
+                // scene._y = scene.y || false;
             });
 
             // Recursively filter appearances so we ultimately only include characters
@@ -1251,7 +1252,7 @@ d3.narrative = function () {
             });
 
             scene.appearances.forEach(function (appearance, i) {
-                if (appearance.y && appearance.x) return
+                // if (appearance.y && appearance.x) return
                 if (orientation === 'vertical') {
                     appearance.y = scenePadding[0];
                     appearance.x = characterPosition(i) + scenePadding[3];
@@ -1336,7 +1337,8 @@ d3.narrative = function () {
             return character.appearances[0];
         });
 
-        introductions = characters.filter(c => !c.outlier).map(c => c.introduction).filter(d => d !== undefined)
+        // introductions = characters.filter(c => !c.outlier).map(c => c.introduction).filter(d => d !== undefined)
+        introductions = []
 
         if (introductions.length === 0) {
 
