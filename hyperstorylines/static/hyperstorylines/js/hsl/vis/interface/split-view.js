@@ -144,7 +144,7 @@ export default function splitView() {
     }
 
     view.isSplit = function () {
-        return _uiSelectors.getViewMode() === 'coordinated-view' || _uiSelectors.getChartMode() === 'time-glyph'
+        return _uiSelectors.getViewMode() === 'coordinated-view' || (_uiSelectors.getChartMode() === 'time-glyph' && _uiSelectors.getGeometryDimension('time-glyph') !== undefined)
     }
 
     view.clean = function () {
