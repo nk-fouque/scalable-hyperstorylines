@@ -48,7 +48,7 @@ export default function chart() {
         div.append('div').attr('class', 'hsl-scene')
         div.append('div').attr('class', 'hsl-legend-x-extra')
         if (_keyEntity !== undefined) {
-            div.attr('id', 'storyline-'+cleanName(_keyEntity.name))
+            div.attr('id', 'storyline-' + cleanName(_keyEntity.name))
             div.append('div')
                 .attr('class', 'hsl-storyline-label')
                 .append('text')
@@ -268,10 +268,17 @@ export default function chart() {
     // Handle multiple storylines
     chart.filterNarrative = function (narrative) {
         if (_keyEntity !== undefined && narrative !== undefined) {
-            const newScenes = _.cloneDeep(narrative.scenes().filter((s) => {
-                return s.allRelatedEntities.indexOf(_keyEntity.id) > -1
-            }))
-            return _data.createNarrative(newScenes, chart.width, chart.height, narrative.getMode())
+            if (!_keyEntity.nodim) {
+                const newScenes = _.cloneDeep(narrative.scenes().filter((s) => {
+                    return s.allRelatedEntities.indexOf(_keyEntity.id) > -1
+                }))
+                return _data.createNarrative(newScenes, chart.width, chart.height, narrative.getMode())
+            } else {
+                const newScenes = _.cloneDeep(narrative.scenes().filter((s) => {
+                    return s.edge.node_types_ids[_keyEntity.type].length === 0
+                }))
+                return _data.createNarrative(newScenes, chart.width, chart.height, narrative.getMode())
+            }
         } else {
             return narrative
         }

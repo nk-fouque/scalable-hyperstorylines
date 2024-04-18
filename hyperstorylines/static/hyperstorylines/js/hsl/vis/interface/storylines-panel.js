@@ -28,6 +28,18 @@ export default function storylinesSplitPanel() {
                     _charts.push(chart().init(entityDict[entity], data))      // Create a chart for it
                 }
             }
+            for (let dim of splitDim) {
+                var no_dim = {
+                    name: 'no_' + dim,
+                    type: dim,
+                    related_nodes: {},
+                    nodim: true
+                }
+                for (let nodeDim in entityDict[Object.keys(entityDict)[0]].related_nodes) {
+                    no_dim.related_nodes[nodeDim] = []
+                }
+                _charts.push(chart().init(no_dim, data))
+            }
         }
         _xAxis = xAxis().init()
         _scrollbars = scrollbars().chart(panel)
