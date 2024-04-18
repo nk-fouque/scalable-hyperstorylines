@@ -27,10 +27,15 @@
 .hsl-storyline-label {
     grid-column: 1;
     grid-row: 1;
-    z-index: 1;
     margin: 10px;
-    text-decoration: underline;
     pointer-events: none;
+}
+
+.hsl-storyline-label text {
+    z-index: 1;
+    text-decoration: underline;
+    pointer-events: all;
+    cursor: pointer;
 }
 
 /* MAIN SCENE */

@@ -14,6 +14,13 @@ export default function horizontalScrollbar() {
     var _lines = []
     var _openSceneRects = []
     var _filterRects = []
+
+    var _divId
+
+    scrollbar.setDiv = function (divId) {
+        _divId = divId
+    }
+
     scrollbar.domain = function (value) {
         _domain = value
         return scrollbar
@@ -79,7 +86,7 @@ export default function horizontalScrollbar() {
         d3
             .selectAll('#hsl-main')
             .attr('transform', 'translate(' + (-_scaleContainer(x)-_left) + ',' + t.y + ')')
-        _chart.updateScrollDelayed()
+        _chart.updateScrollHorizontalDelayed()
         return scrollbar
     }
 

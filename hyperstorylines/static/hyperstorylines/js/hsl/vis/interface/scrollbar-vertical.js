@@ -13,6 +13,13 @@ export default function verticalScrollbar() {
     var _lines = []
     var _openSceneRects = []
     var _filterRects = []
+
+    var _divId
+
+    scrollbar.setDiv = function (divId) {
+        _divId = divId
+    }
+
     scrollbar.domain = function (value) {
         _domain = value
         return scrollbar
@@ -24,8 +31,6 @@ export default function verticalScrollbar() {
     }
 
     scrollbar.createContainers = function () {
-        var w = $('.hsl-vertical-scroll').width()
-        var h = $('.hsl-vertical-scroll').height()
         d3.select('.hsl-vertical-scroll')
             .append('svg')
             .attr('id', 'svgVerticalScrollbar')
@@ -53,7 +58,7 @@ export default function verticalScrollbar() {
                     var y = event.y + _delta
                     scrollbar.move(y)
                 })
-                .on('end', () =>  {
+                .on('end', () => {
                     _chart.updateScroll()
                 })
             )
@@ -84,6 +89,50 @@ export default function verticalScrollbar() {
         y = Math.min(_range - _size, y)
         d3.select('#svgVerticalScrollbar').select('.slider').attr('y', y)
         $('.hsl-storylines').scrollTop(_scaleContainer(y));
+        _chart.updateScrollVerticalDelayed()
+        return scrollbar
+    }
+
+    function findPos(obj) {
+        var curtop = 0;
+        if (obj.offsetParent) {
+            do {
+                curtop += obj.offsetTop;
+            } while (obj = obj.offsetParent);
+            return [curtop];
+        }
+    }
+
+    function scrollTopTween(scrollTop) {
+        return function () {
+            var i = d3.interpolateNumber(this.scrollTop, scrollTop);
+            return function (t) {
+                this.scrollTop = i(t);
+            };
+        };
+    }
+
+    scrollbar.scrollIntoView = function (element) {
+        var promises = []
+        const bbox = element.getBoundingClientRect()
+        console.log(bbox)
+        var y = findPos(element)[0] - 350
+        promises.push(
+            d3.select('.' + _divId)
+            .select(".hsl-storylines").transition().duration(600)
+            .tween("uniquetweenname", scrollTopTween(y))
+            .end())
+        y = _scaleChart(y)
+        y = Math.max(0, y)
+        y = Math.min(_range - _size, y)
+        promises.push(
+            d3.select('#svgVerticalScrollbar')
+            .select('.slider')
+            .transition()
+            .duration(600)
+            .attr('y', y)
+            .end())
+        Promise.all(promises).then(() => _chart.updateScrollVerticalDelayed())
         return scrollbar
     }
 

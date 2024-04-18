@@ -280,6 +280,9 @@ export default function hsl() {
     hsl.select = function (entity) {
         _data.toggleSelection(entity)
         hsl.updateSelected()
+        if (_data.isEntitySelected(entity)) {
+            _view.scrollIntoView(entity)
+        }
     }
 
     hsl.updateSelected = function () {
@@ -685,11 +688,13 @@ export default function hsl() {
     }
 
     hsl.addColor = function (entity, color) {
-        return _data.addColor(entity, color)
+        _data.addColor(entity, color)
+        hsl.updateSelected()
     }
 
     hsl.removeColor = function (entity) {
-        return _data.removeColor(entity)
+        _data.removeColor(entity)
+        hsl.updateSelected()
     }
 
     hsl.isColored = function (entity) {

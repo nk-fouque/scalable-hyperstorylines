@@ -1,6 +1,7 @@
 import xAxis from "../storylines/axis-x.js";
 import scrollbars from "./scrollbars.js";
 import chart from "../storylines/chart.js";
+import {cleanName} from "../../hsl-utils.js";
 
 export default function storylinesSplitPanel() {
     var panel = {}
@@ -41,6 +42,7 @@ export default function storylinesSplitPanel() {
             subdiv += 1
         })
         _xAxis.setDiv(divId)
+        _scrollbars.setDiv(divId)
         return panel
     }
 
@@ -122,9 +124,26 @@ export default function storylinesSplitPanel() {
         _parent.updateScrollDelayed(narrative, animationDuration)
     }
 
+    panel.updateScrollHorizontalDelayed = function (narrative, animationDuration) {
+        _parent.updateScrollHorizontalDelayed(narrative, animationDuration)
+    }
+
+    panel.updateScrollVerticalDelayed = function (narrative, animationDuration) {
+        _parent.updateScrollVerticalDelayed(narrative, animationDuration)
+    }
+
     panel.updateScroll = function (narrative, animationDuration, yLegendWidth, geometries) {
         _charts.forEach(c => c.updateScroll(narrative, animationDuration, yLegendWidth, geometries))
         return panel
+    }
+
+    panel.scrollIntoView = function (entity) {
+        const div = d3
+            .select('.' + _divId)
+            .select('#storyline-' + cleanName(entity.name))
+        if (!div.empty()) {
+            return _scrollbars.scrollIntoView(div.node())
+        }
     }
 
     panel.updateSelected = function (data, selections) {
@@ -133,7 +152,6 @@ export default function storylinesSplitPanel() {
         _scrollbars.updateSelected(data, selections)
         return panel
     }
-
 
     panel.updateAfterFilterAndSearch = function (filteredEntities, termsForRelationships) {
         _charts.forEach(c => c.updateAfterFilterAndSearch(filteredEntities, termsForRelationships))
@@ -175,7 +193,7 @@ export default function storylinesSplitPanel() {
     }
 
     panel.getShiftValuesExpandedScene = function (scene, shiftDirection) {
-        return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((max, current) => [Math.max(max[0], current[0]), Math.max(max[1] , current[1])]), [-10000, -10000])
+        return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((max, current) => [Math.max(max[0], current[0]), Math.max(max[1], current[1])]), [-10000, -10000])
     }
 
     panel.getAllExpandedScenes = function () {

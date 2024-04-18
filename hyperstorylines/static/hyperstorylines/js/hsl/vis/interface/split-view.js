@@ -161,7 +161,7 @@ export default function splitView() {
         return promises
     }
 
-    // TODO THIS IS A HOTFIX FOR PERFORMANCE ISSUES
+    // TODO DELAYS ARE A HOTFIX FOR PERFORMANCE ISSUES
     view.updateScrollDelayed = function (narrative, animationDuration) {
         if (Date.now() - _updateDelay > 100) {
             _updateDelay = Date.now()
@@ -169,14 +169,37 @@ export default function splitView() {
         }
     }
 
+    view.updateScrollHorizontalDelayed = function (narrative, animationDuration) {
+        if (Date.now() - _updateDelay > 100) {
+            _updateDelay = Date.now()
+            view.updateScrollHorizontal(narrative, animationDuration)
+        }
+    }
+    view.updateScrollVerticalDelayed = function (narrative, animationDuration) {
+        // if (Date.now() - _updateDelay > 100) {
+        //     _updateDelay = Date.now()
+            view.updateScrollVertical(narrative, animationDuration)
+        // }
+    }
+
+    view.updateScrollVertical = function (narrative, animationDuration) {
+        _panels.geometries.forEach(c => c.updateScroll())
+    }
+
+    view.updateScrollHorizontal = function (narrative, animationDuration) {
+        view.updateScroll(narrative, animationDuration)
+    }
+
     view.updateScroll = function (narrative, animationDuration) {
         _panels.storylines.forEach(c => {
             c.updateScroll(narrative, animationDuration, layout('yAxisSize'), _panels.geometries)
         })
-        _panels.geometries.forEach(c => {
-            c.updateScroll()
-        })
+        _panels.geometries.forEach(c => c.updateScroll())
         return view
+    }
+
+    view.scrollIntoView = function (entity) {
+        _panels.geometries.forEach(c => c.scrollIntoView(entity, _panels.storylines))
     }
 
     view.updateSelected = function (data, selections) {

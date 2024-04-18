@@ -37,6 +37,9 @@ export default function geometryCoordinated() {
         return _uiSelectors.getGeometryDimension(_geometryDimName)
     }
 
+    view.draw = function () {
+    }
+
     view.clean = function () {
     }
 
@@ -52,6 +55,10 @@ export default function geometryCoordinated() {
 
     view.updateScroll = function (entityInteractions, selections, geometrySize, centroids) {
         view.addGeometryMarkers(entityInteractions, selections, geometrySize, centroids)
+    }
+
+    view.scrollIntoView = function (entity, storylines) {
+
     }
 
     view.updateSelected = function (data, selections) {
@@ -348,9 +355,7 @@ export default function geometryCoordinated() {
             .style('stroke-width', '3px')
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
-            .on('click', (event, d) =>
-                entityInteractions.click(event, 'view', d.character, 'yDimLine'),
-            )
+            .on('click', (event, d) => entityInteractions.click(event, 'view', d.character, 'yDimLine'))
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut())
         // Big circle link

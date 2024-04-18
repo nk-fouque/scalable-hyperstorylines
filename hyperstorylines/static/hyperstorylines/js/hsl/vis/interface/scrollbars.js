@@ -15,6 +15,11 @@ export default function scrollbars() {
         return scrollbars
     }
 
+    scrollbars.setDiv = function (divId) {
+        _vertical.setDiv(divId)
+        _horizontal.setDiv(divId)
+    }
+
     scrollbars.drag = d3.drag()
         .on('start', (event) => {
             var currentX = parseFloat(d3.select('#svgHorizontalScrollbar').select('.slider').attr('x'))
@@ -158,6 +163,10 @@ export default function scrollbars() {
     scrollbars.reset = function () {
         _horizontal.reset()
         _vertical.reset()
+    }
+
+    scrollbars.scrollIntoView = function (element) {
+        _vertical.scrollIntoView(element)
     }
     return scrollbars.init()
 }

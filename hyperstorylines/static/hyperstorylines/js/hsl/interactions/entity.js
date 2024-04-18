@@ -92,28 +92,24 @@ export default function entityInteractions() {
                         title: 'Reset Color',
                         action: function () {
                             _hsl.removeColor(entity)
-                            _hsl.updateSelected()
                         }
                     },
                     {
                         title: 'Green',
                         action: function () {
                             _hsl.addColor(entity, 'green')
-                            _hsl.updateSelected()
                         }
                     },
                     {
                         title: 'Blue',
                         action: function () {
                             _hsl.addColor(entity, 'blue')
-                            _hsl.updateSelected()
                         }
                     },
                     {
                         title: 'Red',
                         action: function () {
                             _hsl.addColor(entity, 'red')
-                            _hsl.updateSelected()
                         }
                     }
                 ]

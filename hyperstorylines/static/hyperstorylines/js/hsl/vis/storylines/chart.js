@@ -2,6 +2,7 @@ import stories from './stories.js'
 import * as style from '../style/stories.js'
 import {getChartDimensions, layout} from "../style/layout.js";
 import yAxis from "./axis-y.js";
+import {cleanName} from "../../hsl-utils.js";
 
 export default function chart() {
     var chart = {
@@ -47,7 +48,10 @@ export default function chart() {
         div.append('div').attr('class', 'hsl-scene')
         div.append('div').attr('class', 'hsl-legend-x-extra')
         if (_keyEntity !== undefined) {
-            div.append('div').attr('class', 'hsl-storyline-label')
+            div.attr('id', 'storyline-'+cleanName(_keyEntity.name))
+            div.append('div')
+                .attr('class', 'hsl-storyline-label')
+                .append('text')
                 .html(_keyEntity.name)
         }
 
@@ -69,7 +73,7 @@ export default function chart() {
         const nScenes = scenes.length
         const chartDimensions = getChartDimensions(nScenes, narrative.getMode())
         chart.width = chartDimensions[0]
-        if (_localNarrative === undefined) _localNarrative = narrative
+        _localNarrative = chart.filterNarrative(narrative)
         chart.height = _localNarrative.getGreatestYValue()
         chart.updateSize()
         return chart
@@ -97,6 +101,13 @@ export default function chart() {
 
     chart.draw = function (narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry) {
         chart.clean()
+        const div = d3.select('.' + _divId)
+            .select('.hsl-storyline-label')
+            .select('text')
+            .on('click', (event => {
+                entityInteractions.click(event, 'chart', _keyEntity, 'yDimLine')
+            }))
+
         _localNarrative = chart.filterNarrative(narrative)
         _yAxis.draw(_localNarrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)
         _stories.draw(_localNarrative, entityInteractions, scenesInteractions, geometry)
@@ -123,6 +134,24 @@ export default function chart() {
     }
 
     chart.updateSelected = function (data, selections) {
+        const isSelectionActive = data.isSelectionActive()
+        d3.select('.' + _divId)
+            .select('.hsl-storyline-label')
+            .select('text')
+            .style('color', () => {
+                const isSelected = data.isEntitySelected(_keyEntity, selections)
+                const isTerm = (_keyEntity.isTerm)
+                return style.getTextColor(isSelected, isTerm)
+            })
+            .style('font-weight', () => {
+                const isSelected = data.isEntitySelected(_keyEntity, selections)
+                return style.getTextFontWeight(isSelected)
+            })
+            .style('fill-opacity', () => {
+                const isSelected = data.isEntitySelected(_keyEntity, selections)
+                const isRelatedSelected = data.isEntityRelatedSelected(_keyEntity, selections)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
+            })
         _stories.updateSelected(data, selections)
         _yAxis.updateSelected(data, selections)
         return chart
@@ -263,7 +292,7 @@ export default function chart() {
             newNarrative = narrative
             newScene = scene
         }
-        const promise= _stories.expandScene(newScene, animationDuration, nestedScenes, entityInteractions, newNarrative, isXDimAggr)
+        const promise = _stories.expandScene(newScene, animationDuration, nestedScenes, entityInteractions, newNarrative, isXDimAggr)
         scene.isOpen = newScene.isOpen
         scene.openSize = newScene.openSize
         return promise

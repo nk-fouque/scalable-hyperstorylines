@@ -53,6 +53,7 @@ export default function geometryPanel() {
         _entityInteractions = entityInteractions
         _geometryDim = _specificView.geometry(geometry)
         drawGeometry(entityInteractions)
+        _specificView.draw(entityInteractions, _centroids)
     }
 
     panel.prepareScroll = function () {
@@ -65,6 +66,10 @@ export default function geometryPanel() {
 
     panel.updateScroll = function () {
         _specificView.updateScroll(_entityInteractions, _uiSelectors.getAllSelections(), _geometrySize, _centroids)
+    }
+
+    panel.scrollIntoView = function (entity, storylines) {
+        _specificView.scrollIntoView(entity, storylines)
     }
 
     panel.updateSelected = function (data, selections) {
