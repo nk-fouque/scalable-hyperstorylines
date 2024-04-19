@@ -81,9 +81,10 @@ export default function geometryPanel() {
     }
 
     function drawGeometry(entityInteractions) {
+        panel.clean()
         const geometryDiv = d3
-            .selectAll('.' + _divId)
-            .selectAll('#' + _divId + '-geometry')
+            .select('.' + _divId)
+            .select('#' + _divId + '-geometry')
             .style('grid-row', '2 / -2')
             .style('grid-column', '1 / -1')
 
@@ -117,7 +118,7 @@ export default function geometryPanel() {
         }
 
         const geometryLayout = geometryDiv
-            .selectAll('#' + _divId + '-geometry-svg')
+            .select('#' + _divId + '-geometry-svg')
             .attr('width', bboxW)
             .attr('height', bboxH)
             .style('background-color', '#f7f7f7')
@@ -164,6 +165,13 @@ export default function geometryPanel() {
             .style('fill-opacity', 0)
             .style('stroke-opacity', 1)
             .style('pointer-events', 'none')
+    }
+
+    panel.clean = function () {
+        d3
+            .select('#' + _divId + '-geometry-svg')
+            .selectAll('.geometry-path , .geometry-path-parent')
+            .remove()
     }
 
     return panel

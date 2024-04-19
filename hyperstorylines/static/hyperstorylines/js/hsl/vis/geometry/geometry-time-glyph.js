@@ -32,6 +32,24 @@ export default function geometryTimeGlyph() {
     }
 
     view.draw = function (entityInteractions, centroids) {
+        // const geometry = _uiSelectors.getGeometryDimension(_geometryDimName)
+    }
+
+    view.clean = function () {
+        const divSvg = d3.select('#' + _divId + '-geometry-svg')
+        divSvg
+            .selectAll('circle')
+            .remove()
+
+    }
+
+    view.prepareScroll = function () {
+    }
+
+    view.handleScrollLinks = function (path, yPos, t) {
+    }
+
+    view.updateScroll = function (entityInteractions, selections, geometrySize, centroids) {
         const geometry = _uiSelectors.getGeometryDimension(_geometryDimName)
         d3
             .select('#' + _divId + '-geometry-svg')
@@ -57,21 +75,10 @@ export default function geometryTimeGlyph() {
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.name))
             .on('mouseout', d => entityInteractions.mouseOut())
             .on('click', (event, d) => entityInteractions.click(event, 'geometry', d.node, 'yDimLine'))
-    }
 
-    view.clean = function () {
-    }
-
-    view.prepareScroll = function () {
-    }
-
-    view.handleScrollLinks = function (path, yPos, t) {
-    }
-
-    view.updateScroll = function (entityInteractions, selections, geometrySize, centroids) {
-        d3.selectAll('.link-geometry').remove()
+        const top = $('#' + _divId + '-geometry-svg').offset().top
         var domainV = 0
-        const geometry = _uiSelectors.getGeometryDimension(_geometryDimName)
+        d3.selectAll('.link-geometry').remove()
         d3
             .select('#' + _divId + '-geometry-svg')
             .selectAll('.link-geometry')
@@ -84,7 +91,7 @@ export default function geometryTimeGlyph() {
                     const coords = centroids[f.properties.node.name]
                     const point = []
                     point[0] = [coords[0], coords[1]] // source
-                    point[1] = [bbox.x + 10, bbox.y - bbox.height + 60] // target
+                    point[1] = [bbox.x + 10, bbox.y - top + 15] // target
                     const tmp = {}
                     tmp.point = point
                     tmp.name = f.properties.name
