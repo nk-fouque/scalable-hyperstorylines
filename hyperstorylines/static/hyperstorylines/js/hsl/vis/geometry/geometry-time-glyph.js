@@ -40,7 +40,6 @@ export default function geometryTimeGlyph() {
         divSvg
             .selectAll('circle')
             .remove()
-
     }
 
     view.prepareScroll = function () {
@@ -57,7 +56,7 @@ export default function geometryTimeGlyph() {
             .data(() => {
                 const newData = []
                 geometry.content.features.forEach(f => {
-                    if (f.properties.node.isFakeLocation) return
+                    if (f.properties.node.isFake) return
                     const tmp = {}
                     tmp.coords = centroids[f.properties.node.name]
                     tmp.name = f.properties.name

@@ -107,6 +107,7 @@ export default function data() {
                     for (let dim in extraNode.related_nodes) {
                         extraNode.related_nodes[dim] = []
                     }
+                    extraNode.isFake = true
                     f.properties.node = extraNode
                 }
             })

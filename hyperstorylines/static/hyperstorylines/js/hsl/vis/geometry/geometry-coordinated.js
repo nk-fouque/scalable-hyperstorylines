@@ -399,7 +399,7 @@ export default function geometryCoordinated() {
                 const result = []
                 d.scene[_geometryDimName].forEach(l => {
                     const tmp = {}
-                    tmp.location = l
+                    tmp[_geometryDimName] = l
                     tmp.scene = d.scene
                     result.push(tmp)
                 })
@@ -409,8 +409,8 @@ export default function geometryCoordinated() {
             .append('circle')
             .attr('class', 'scene-circle-geometry')
             .attr('r', 2)
-            .attr('cx', d => centroids[d.location.name][0])
-            .attr('cy', d => centroids[d.location.name][1])
+            .attr('cx', d => centroids[d[_geometryDimName].name][0])
+            .attr('cy', d => centroids[d[_geometryDimName].name][1])
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 const isRelatedSelected = _data.isSceneRelatedSelected(

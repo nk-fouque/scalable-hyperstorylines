@@ -30,10 +30,12 @@ export default function entityInteractions() {
     }
 
     function click(source, entity, dim, toCopy) {
+        if (entity.isFake) return
         _hsl.select(entity)
     }
 
     function doubleClick(source, entity, dim) {
+        if (entity.isFake) return
         if (source === 'barchart') {
             _hsl.filter(entity, false)
         } else {

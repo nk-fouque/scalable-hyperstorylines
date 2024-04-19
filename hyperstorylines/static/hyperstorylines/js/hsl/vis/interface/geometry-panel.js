@@ -77,6 +77,10 @@ export default function geometryPanel() {
     }
 
     panel.clean = function () {
+        d3
+            .select('#' + _divId + '-geometry-svg')
+            .selectAll('.geometry-path , .geometry-path-parent')
+            .remove()
         _specificView.clean()
     }
 
@@ -165,13 +169,6 @@ export default function geometryPanel() {
             .style('fill-opacity', 0)
             .style('stroke-opacity', 1)
             .style('pointer-events', 'none')
-    }
-
-    panel.clean = function () {
-        d3
-            .select('#' + _divId + '-geometry-svg')
-            .selectAll('.geometry-path , .geometry-path-parent')
-            .remove()
     }
 
     return panel
