@@ -28,7 +28,7 @@ def classes(g):
 
 def classMember(g, member, class_name):
     g.add((iri(g, member), RDF.type, iri(g, class_name)))
-    g.add((iri(g, member), RDFS.label, member))
+    g.add((iri(g, member), RDFS.label, Literal(member)))
 
 
 def property(g, s, p, o):

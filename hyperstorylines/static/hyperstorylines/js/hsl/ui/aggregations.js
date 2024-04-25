@@ -12,10 +12,11 @@ export default function aggregations() {
         //_hsl = hsl
         _uiSelectors = uiSelectors
         _activeType = undefined
-        _active = {}
-        _active['x'] = undefined
-        _active['y'] = undefined
-        _active['z'] = undefined
+        _active = {
+            x: undefined,
+            y: undefined,
+            z: undefined,
+        }
         createContainers()
         return aggregations
     }

@@ -1,0 +1,162 @@
+import re
+from urllib.parse import quote_plus
+from unidecode import unidecode
+
+
+def increment_default(i):
+    if i == 0:
+        return 'y'
+    # elif i == 1:
+    #     return 'z'
+    else:
+        return ''
+
+
+def build_dimensions(dim_time, dim_nodes, dim_literals):
+    result = {}
+    default = True
+    for dim in dim_nodes:
+        dimname = re.split(r'[#/]+', dim)[-1]
+        result[dimname] = {'available': ['y', 'z'], 'default': 'y' if default else '', 'IRI': dim, 'name': dimname}
+        default = False
+    default = True
+    for dim in dim_literals:
+        dimname = re.split(r'[#/]+', dim)[-1]
+        result[dimname] = {'available': ['z'], 'default': 'z' if default else '', 'IRI': dim, 'name': dimname}
+        default = False
+    default = True
+    for dim in dim_time:
+        dimname = re.split(r'[#/]+', dim)[-1]
+        result[dimname] = {'available': ['x', 'z'], 'default': 'x' if default else '', 'IRI': dim, 'name': dimname}
+        default = False
+    return result
+
+def create_id(uri):
+    return re.sub(r'[ ~!@$%^&*()+=,./\';:"?><\[\]\\{}|`#]', '_', unidecode(uri))
+
+def build_nodes_edges(data, dim_x, dim_y, dim_z):
+    nodes = dict()
+    edges = dict()
+    matrix = {
+        dim_x: {
+            dim_x: [],
+            dim_y: [],
+            dim_z: []
+        },
+        dim_y: {
+            dim_x: [],
+            dim_y: [],
+            dim_z: []
+        },
+        dim_z: {
+            dim_x: [],
+            dim_y: [],
+            dim_z: []
+        },
+    }
+    node_idx = 0
+    for binding in data['results']['bindings']:
+        edge_id = 'edge_' + create_id(binding['n']['value'])
+        if edge_id not in edges:
+            edges[edge_id] = {
+                'id': edge_id,
+                'nodes_ids': [],
+                'node_types_ids': {
+                    dim_x: [],
+                    dim_y: [],
+                    dim_z: []
+                }
+            }
+        # Process IDs
+        if binding['x']['type'] == 'uri':
+            x_name = binding['xLabel']['value'] if binding['xLabel']['value'] != '' else binding['x']['value']
+            x_id = create_id(x_name)
+        else:
+            x_id = 'node_x_' + binding['x']['value']
+            x_name = binding['x']['value']
+        if binding['y']['type'] == 'uri':
+            y_name = binding['yLabel']['value'] if binding['yLabel']['value'] != '' else binding['y']['value']
+            y_id = create_id(y_name)
+        else:
+            y_id = 'node_y_' + binding['y']['value']
+            y_name = binding['y']['value']
+        if binding['z']['type'] == 'uri':
+            z_name = binding['zLabel']['value'] if binding['zLabel']['value'] != '' else binding['z']['value']
+            z_id = create_id(z_name)
+        else:
+            z_id = 'node_z_' + binding['z']['value']
+            z_name = binding['z']['value']
+            
+        # Add to nodes
+        if x_id not in nodes:
+            nodes[x_id] = {
+                'id': x_id,
+                'name': x_name,
+                'type': dim_x,
+                'related_edges': [],
+                'first_appearance': x_name,
+                'related_nodes': {
+                    dim_x: [],
+                    dim_y: [],
+                    dim_z: []
+                }
+            }
+        if y_id not in nodes:
+            nodes[y_id] = {
+                'id': y_id,
+                'name': y_name,
+                'type': dim_y,
+                'related_edges': [],
+                'first_appearance': x_name,
+                'related_nodes': {
+                    dim_x: [],
+                    dim_y: [],
+                    dim_z: []
+                }
+            }
+        if z_id not in nodes:
+            nodes[z_id] = {
+                'id': z_id,
+                'name': z_name,
+                'tzpe': dim_z,
+                'related_edges': [],
+                'first_appearance': x_name,
+                'related_nodes': {
+                    dim_x: [],
+                    dim_y: [],
+                    dim_z: []
+                }
+            }
+        # Process X
+        edges[edge_id]['nodes_ids'].append(x_id)
+        edges[edge_id]['node_types_ids'][dim_x].append(x_id)
+        nodes[x_id]['related_edges'].append(edge_id)
+        matrix[dim_x][dim_y].append(edge_id)
+        matrix[dim_x][dim_z].append(edge_id)
+
+        nodes[x_id]['related_nodes'][dim_y].append(y_id)
+        nodes[x_id]['related_nodes'][dim_z].append(z_id)
+        # Process Y
+        edges[edge_id]['nodes_ids'].append(y_id)
+        edges[edge_id]['node_types_ids'][dim_y].append(y_id)
+        nodes[y_id]['related_edges'].append(edge_id)
+        matrix[dim_y][dim_x].append(edge_id)
+        matrix[dim_y][dim_z].append(edge_id)
+
+        nodes[y_id]['related_nodes'][dim_x].append(x_id)
+        nodes[y_id]['related_nodes'][dim_z].append(z_id)
+        # Process Z
+        edges[edge_id]['nodes_ids'].append(z_id)
+        edges[edge_id]['node_types_ids'][dim_z].append(z_id)
+        nodes[z_id]['related_edges'].append(edge_id)
+        matrix[dim_z][dim_x].append(edge_id)
+        matrix[dim_z][dim_y].append(edge_id)
+
+        nodes[z_id]['related_nodes'][dim_x].append(x_id)
+        nodes[z_id]['related_nodes'][dim_y].append(y_id)
+
+        if len(edges) > 100:
+            break
+
+
+    return list(nodes.values()), list(edges.values()), matrix

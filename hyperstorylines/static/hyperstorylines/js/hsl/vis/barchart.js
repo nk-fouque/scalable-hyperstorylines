@@ -20,7 +20,7 @@ export default function barchart() {
 
     barchart.dimensions = function (dimensions, selections) {
         d3.select('#summarySelect').selectAll().remove('*')
-        const yDim = selections.dim.y
+        const yDim = selections.dimNames.y
         const div = d3.select('#summarySelect')
         for (let index in dimensions) {
             var d = dimensions[index]

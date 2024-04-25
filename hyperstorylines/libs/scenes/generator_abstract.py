@@ -15,7 +15,7 @@ class ScenesGeneratorAbstract:
 
     # 5) RETURN COMPUTED NESTED SCENES
     @abstractmethod
-    def _compute_scenes(self, dim_x, dim_y, dim_z, order_x, aggr_x):
+    def _compute_scenes(self, dim_x, dim_y, dim_z, order_x, aggr_x, aggr_y):
         pass
 
     @abstractmethod

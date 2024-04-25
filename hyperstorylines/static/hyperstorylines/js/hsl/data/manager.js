@@ -268,7 +268,8 @@ export default function data() {
     data.aggregations = function () {
         const r = {}
         for (let d in _dimensions) {
-            r[d] = _aggregators[d].getLevels()
+            const dim = _dimensions[d]
+            r[dim.IRI] = _aggregators[dim.IRI].getLevels()
         }
         return r
     }
@@ -282,7 +283,8 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     data.createAggregators = function () {
         for (let d in _dimensions) {
-            _aggregators[d] = aggregatorFactory(d)
+            const dim = _dimensions[d]
+            _aggregators[dim.IRI] = aggregatorFactory(d)
         }
     }
 

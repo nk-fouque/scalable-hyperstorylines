@@ -64,7 +64,7 @@ String.prototype.getAllIndices = function (strFind) {
 export function getScenesURL(selections, datasetName, filteredEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_scenes/?name=' + datasetName
     for (let d in selections.dim) {
-        url += '&' + d + 'Dim=' + selections.dim[d]
+        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d])
     }
     for (let a in selections.aggr) {
         url += '&' + a + 'Aggr=' + selections.aggr[a]
@@ -112,7 +112,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
 export function getNestedScenesURL(scene, selections, datasetName, filteredEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_nested_scenes/?name=' + datasetName
     for (let d in selections.dim) {
-        url += '&' + d + 'Dim=' + selections.dim[d]
+        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d])
     }
     for (let a in selections.aggr) {
         url += '&' + a + 'Aggr=' + selections.aggr[a]

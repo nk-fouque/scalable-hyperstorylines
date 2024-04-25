@@ -65,6 +65,7 @@ export default function uiSelectors() {
     uiSelectors.getAllSelections = function () {
         const r = {}
         r['dim'] = _dimensions.activeAll()
+        r['dimNames'] = _dimensions.getActiveNames()
         r['aggr'] = _aggregations.activeAll()
         r['order'] = _order.activeAll()
         r['displays'] = _displays.getActiveDisplays()
@@ -138,6 +139,14 @@ export default function uiSelectors() {
     uiSelectors.reset = function () {
         d3.select('.datasets-panel').remove()
         _displays.reset()
+    }
+
+    uiSelectors.getActiveDimensionsNames = function () {
+        return _dimensions.getActiveNames()
+    }
+
+    uiSelectors.getSingleActiveDimensionName = function (d) {
+        return _dimensions.getName(d)
     }
     return uiSelectors
 }

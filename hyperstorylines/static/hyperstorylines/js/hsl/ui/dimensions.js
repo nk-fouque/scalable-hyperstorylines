@@ -5,13 +5,20 @@ export default function dimensions() {
     var _hsl
     var _dimsConfig
     var _allDimensions
+    var _activeNames
 
     dimensions.hsl = function (hsl) {
         _hsl = hsl
-        _active = {}
-        _active['x'] = undefined
-        _active['y'] = undefined
-        _active['z'] = undefined
+        _active = {
+            x: undefined,
+            y: undefined,
+            z: undefined,
+        }
+        _activeNames = {
+            x: undefined,
+            y: undefined,
+            z: undefined,
+        }
         createContainers()
         return dimensions
     }
@@ -71,12 +78,14 @@ export default function dimensions() {
     }
 
     function addListeners() {
-        for (let d in _active) {
+        for (let d in _activeNames) {
             d3.select('#' + d + 'DimSelects').selectAll('.dropdown-item')
                 .on('click', (event) => {
                     d3.select('#' + d + 'DimSelects').selectAll('.dropdown-item').classed('active', false)
                     d3.select(event.target).classed('active', true)
-                    _active[d] = d3.select(event.target).node().id
+                    const dimName = d3.select(event.target).node().id
+                    _activeNames[d] = dimName
+                    _active[d] = _allDimensions[dimName]
                     updateAllDimensions()
                     _hsl.changeDimension()
                 })
@@ -107,25 +116,28 @@ export default function dimensions() {
 
     dimensions.setConfig = function (dims) {
         _dimsConfig = dims
-        _allDimensions = []
+        _allDimensions = {}
         for (let d in dims) {
-            _allDimensions.push(d)
+            _allDimensions[d] = dims[d].IRI
         }
         initActive()
         return dimensions
     }
 
     function initActive() {
+        _activeNames = {}
         for (let d in _dimsConfig) {
             const dim = _dimsConfig[d]
-            _active[dim.default] = d
-            for (let i in dim.available) {
-                const a = dim.available[i]
+            if (dim.default !== "") {
+                _activeNames[dim.default] = dim.name
+                _active[dim.default] = dim.IRI
+            }
+            for (let a of dim.available) {
                 d3.select('#' + a + 'DimSelects')
                     .append('a')
                     .attr('class', 'dropdown-item')
-                    .attr('id', d)
-                    .html(d)
+                    .attr('id', dim.name)
+                    .html(dim.name)
             }
         }
         addListeners()
@@ -134,21 +146,20 @@ export default function dimensions() {
 
     function updateAllDimensions() {
         clearAllDimensions()
-        d3.select('#xDimSelects').select('#' + _active['y']).classed('disabled', true)
-        d3.select('#yDimSelects').select('#' + _active['x']).classed('disabled', true)
-        d3.select('#zDimSelects').select('#' + _active['y']).classed('disabled', true)
-        d3.select('#zDimSelects').select('#' + _active['x']).classed('disabled', true)
-        d3.select('#xDimSelects').select('#' + _active['x']).classed('active', true)
-        d3.select('#yDimSelects').select('#' + _active['y']).classed('active', true)
-        d3.select('#zDimSelects').select('#' + _active['z']).classed('active', true)
-        d3.select('#xDimSelects_label').node().innerHTML = 'Related-by entities (' + _active['x'] + ') →'
-        d3.select('#yDimSelects_label').node().innerHTML = '↓ Story entities (' + _active['y'] + ')'
-        d3.select('#zDimSelects_label').node().innerHTML = '<text class="inner-button-text"> &nbsp Nested entities (' + _active['z'] + ') </text>'
+        d3.select('#xDimSelects').select('#' + _activeNames['y']).classed('disabled', true)
+        d3.select('#yDimSelects').select('#' + _activeNames['x']).classed('disabled', true)
+        d3.select('#zDimSelects').select('#' + _activeNames['y']).classed('disabled', true)
+        d3.select('#zDimSelects').select('#' + _activeNames['x']).classed('disabled', true)
+        d3.select('#xDimSelects').select('#' + _activeNames['x']).classed('active', true)
+        d3.select('#yDimSelects').select('#' + _activeNames['y']).classed('active', true)
+        d3.select('#zDimSelects').select('#' + _activeNames['z']).classed('active', true)
+        d3.select('#xDimSelects_label').node().innerHTML = 'Related-by entities (' + _activeNames['x'] + ') →'
+        d3.select('#yDimSelects_label').node().innerHTML = '↓ Story entities (' + _activeNames['y'] + ')'
+        d3.select('#zDimSelects_label').node().innerHTML = '<text class="inner-button-text"> &nbsp Nested entities (' + _activeNames['z'] + ') </text>'
     }
 
     function clearAllDimensions() {
-        for (var index in _allDimensions) {
-            var currentDim = _allDimensions[index]
+        for (var currentDim in _allDimensions) {
             d3.select('#xDimSelects').select('#' + currentDim).classed('disabled', false)
             d3.select('#yDimSelects').select('#' + currentDim).classed('disabled', false)
             d3.select('#zDimSelects').select('#' + currentDim).classed('disabled', false)
@@ -158,8 +169,7 @@ export default function dimensions() {
         }
         if (_active['z'] === _active['x'] || _active['z'] === _active['y']) {
             _active['z'] = ''
-            for (var dimIndex in _allDimensions) {
-                var dim = _allDimensions[dimIndex]
+            for (var dim in _allDimensions) {
                 if (dim !== _active['x'] && dim !== _active['y']) {
                     _active['z'] = dim
                     break
@@ -170,7 +180,7 @@ export default function dimensions() {
 
     // GETTERS
     dimensions.getAll = function () {
-        return _allDimensions
+        return Object.keys(_allDimensions)
     }
 
     dimensions.active = function (axis) {
@@ -179,6 +189,14 @@ export default function dimensions() {
 
     dimensions.activeAll = function () {
         return _active
+    }
+
+    dimensions.getName = function (dim) {
+        return _activeNames[dim]
+    }
+
+    dimensions.getActiveNames = function () {
+        return _activeNames
     }
 
     return dimensions

@@ -162,7 +162,7 @@ export default function displays() {
         for (let dim of _selectedDims['time-glyph']) {
             bgTimeGeometry.select('#'+dim).classed('active', true)
         }
-        const activeXDim = _uiSelectors.getSingleActiveDimension('x')
+        const activeXDim = _uiSelectors.getSingleActiveDimensionName('x')
         bgTimeGeometry.select('#'+activeXDim).classed('disabled', true)
     }
 

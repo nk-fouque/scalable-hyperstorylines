@@ -1,17 +1,14 @@
-from os import confstr
-from django.shortcuts import render
-from django.shortcuts import redirect
+import http
+
 from django.http import HttpResponse
-import datetime
 from .index import Index
 import json
-import re
 from django.templatetags.static import static
-from hyperstorylines.libs.scenes.generator import ScenesGenerator
 from hyperstorylines.libs.scenes.generator_nested import NestedScenesGenerator
-from hyperstorylines.libs.scenes.ids_cleaner import IdsCleaner
 from hyperstorylines.libs.scenes.geometry import get_geometry
-from pathlib import Path
+from hyperstorylines.libs.sparql.data_builder import build_dimensions
+from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions, list_time_dimensions, list_dimensions_literal
+from hyperstorylines.libs.sparql.generator_sparql import ScenesGeneratorSPARQL
 
 
 def search(request):
@@ -27,24 +24,26 @@ def search(request):
 
 
 def get_available_datasets(request):
-    txt_folder = Path(static('hyperstorylines/datasets/storylines/')).rglob('*.json')
-    files = [x for x in txt_folder]
-    datasets = []
-    for f in files:
-        datasets.append(f.name)
-    datasets.sort()
-    return HttpResponse(json.dumps({"datasets": datasets}), content_type='application/json')
+    try:
+        graphs = list_graphs()
+        return HttpResponse(json.dumps({"datasets": graphs}), content_type='application/json')
+    except Exception as e:
+        print(e)
+        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_data(request):
     if request.method == 'GET':
         name = request.GET.get('q', None)
         if name is not None:
-            file_data = open(static('hyperstorylines/datasets/storylines/' + name))
-            # TODO: with the good backend, it should be no need to load 
-            # the whole dataset just to get the dimensions
-            data = json.load(file_data)
-            return HttpResponse(json.dumps(data['dimensions']), content_type='application/json')
+            try:
+                dims_x = list_time_dimensions(name)
+                dims_y = list_dimensions(name)
+                dims_z = list_dimensions_literal(name)
+                return HttpResponse(json.dumps(build_dimensions(dims_x, dims_y, dims_z)), content_type='application/json')
+            except Exception as e:
+                print(e)
+                return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_source(request):
@@ -89,13 +88,13 @@ def get_scenes(request):
         else:
             terms_for_relationships = []
         if name is not None:
-            scenes, nodes_dict, color_aggr = ScenesGenerator().get_scenes(
+            scenes, nodes_dict, color_aggr = ScenesGeneratorSPARQL().get_scenes(
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, order_x, aggr_y)
-            geometry = get_geometry(name)
+            # geometry = get_geometry(name)
             return HttpResponse(json.dumps({
-                'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': geometry, 'color_aggr': color_aggr
+                'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr
             }), content_type='application/json')
 
 

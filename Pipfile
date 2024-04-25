@@ -17,6 +17,8 @@ requests = "*"
 beautifulsoup4 = "*"
 lxml = "*"
 rdflib = "*"
+sparqlwrapper = "*"
+unidecode = "*"
 
 [requires]
 python_version = "3.10"
