@@ -111,7 +111,6 @@ class HypergraphAggregator:
                                 else:
                                     edges[key]['nodes_ids'].append(an_id)
                             edges[key]['nodes_ids'] = list(set(edges[key]['nodes_ids']))
-                            edges[key]['sources'] = edges[key]['sources'] + edge['sources']
                             for key2 in edges[key]['node_types_ids']:
                                 if key2 == self.entity_type:
                                     for an_id in edge['node_types_ids'][key2]:
@@ -144,9 +143,11 @@ class HypergraphAggregator:
     # I'll be modifying the same data all the time
     def compute_relationship_matrix(self):
         self.hypergraph['relations_matrix'] = {}
-        for dim1 in self.hypergraph['dimensions']:
+        for dim1_n in self.hypergraph['dimensions']:
+            dim1 = self.hypergraph['dimensions'][dim1_n]['IRI']
             self.hypergraph['relations_matrix'][dim1] = {}
-            for dim2 in self.hypergraph['dimensions']:
+            for dim2_n in self.hypergraph['dimensions']:
+                dim2 = self.hypergraph['dimensions'][dim2_n]['IRI']
                 self.hypergraph['relations_matrix'][dim1][dim2] = []
         for edge in self.hypergraph['edges']:
             edge_id = edge['id']
@@ -155,8 +156,10 @@ class HypergraphAggregator:
                     if len(edge['node_types_ids'][dim1]) > 0 and len(edge['node_types_ids'][dim2]) > 0:
                         self.hypergraph['relations_matrix'][dim1][dim2].append(edge_id)
                         self.hypergraph['relations_matrix'][dim2][dim1].append(edge_id)
-        for dim1 in self.hypergraph['dimensions']:
-            for dim2 in self.hypergraph['dimensions']:
+        for dim1_n in self.hypergraph['dimensions']:
+            dim1 = self.hypergraph['dimensions'][dim1_n]['IRI']
+            for dim2_n in self.hypergraph['dimensions']:
+                dim2 = self.hypergraph['dimensions'][dim2_n]['IRI']
                 self.hypergraph['relations_matrix'][dim1][dim2] = list(
                     set(self.hypergraph['relations_matrix'][dim1][dim2]))
 

@@ -1,8 +1,7 @@
 import * as sceneStyle from '../style/scenes.js'
 import {
-    getTranslateCoordinates,
     getLinkGroupId,
-    nameCutter,
+    nameCutter, validCssSelector,
 } from '../../hsl-utils.js'
 
 export function addInnerElements(
@@ -17,11 +16,11 @@ export function addInnerElements(
     // LOWER LEVEL AT hsl-scenes-0
     var openStoryGroup = div
         .select('#hsl-scenes-open-0')
-        .select('#open-scene-' + scene.id)
+        .select('#open-scene-' + validCssSelector(scene.id))
 
     const openStoryGroupLines = div
         .select('#hsl-lines-open-inside-0')
-        .select('#links-open-scene-' + scene.id)
+        .select('#links-open-scene-' + validCssSelector(scene.id))
     //.attr('transform', 'translate(' + (sceneStyle.leftPadding()+5)+',0)')
 
     openStoryGroupLines
@@ -88,7 +87,7 @@ export function addInnerElements(
     // HIGHER LEVEL AT hsl-scenes-open-1
     openStoryGroup = div
         .select('#hsl-scenes-open-1')
-        .select('#open-scene-' + scene.id)
+        .select('#open-scene-' + validCssSelector(scene.id))
 
     // CREATE LINKS BETWEEN RECTANGLES
     var linkG = openStoryGroup
@@ -159,7 +158,7 @@ export function addInnerElements(
 
     // CREATE SCENES
     sceneG = openStoryGroup
-        .select('.openStoryContainer_' + scene.id)
+        .select('.openStoryContainer_' + validCssSelector(scene.id))
         .selectAll('.scene')
         .data(openStory.scenes())
         .enter()
@@ -199,7 +198,7 @@ export function addInnerElements(
         .attr('transform', 'translate(0, -10) rotate(-45)')
         .text((d) => {
             if (isXDimAggr) {
-                return nameCutter(d.keyEntityX.name)
+                return nameCutter(d.keyEntity.name)
             } else {
                 return nameCutter(d.keyEntityZ.name)
             }
@@ -211,7 +210,7 @@ export function addInnerElements(
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) => {
             if (isXDimAggr) {
-                entityInteractions.click(event, 'chart', d.keyEntityX, 'yDimInnerLine')
+                entityInteractions.click(event, 'chart', d.keyEntity, 'yDimInnerLine')
             } else {
                 entityInteractions.click(event, 'chart', d.keyEntityZ, 'yDimInnerLine')
             }
@@ -248,7 +247,7 @@ export function updateInnerElements(openWidth, scene, newNestedScenes, divId) {
 
     // Draw the scenes
     const openG = div
-        .selectAll('.openStoryContainer_' + scene.id)
+        .selectAll('.openStoryContainer_' + validCssSelector(scene.id))
         .selectAll('.scene')
         .data(newOpenStory.scenes())
         .attr('id', (d) => 'sceneNested_' + d.id)
@@ -256,7 +255,7 @@ export function updateInnerElements(openWidth, scene, newNestedScenes, divId) {
     openG.select('rect').attr('id', (d) => 'rectNested_' + d.id)
 
     // Draw intro nodes
-    div.selectAll('.openStoryContainer_' + scene.id)
+    div.selectAll('.openStoryContainer_' + validCssSelector(scene.id))
         .selectAll('.introNested')
         .data(newNestedScenes)
         .select('text')
@@ -275,10 +274,10 @@ export function addInnerXAxis(
 
     const openStoryGroupExtra = div
         .select('#hsl-scenes-open-0')
-        .select('g#open-scene-' + scene.id)
+        .select('g#open-scene-' + validCssSelector(scene.id))
     const openStoryGroupLines = div
         .select('#hsl-lines-open-inside-0')
-        .selectAll('#open-scene-' + scene.id)
+        .selectAll('#open-scene-' + validCssSelector(scene.id))
         .selectAll('#innerXAxis')
         .attr('transform', 'translate(' + -sceneStyle.leftPadding() + ',0)')
     openStoryGroupLines
@@ -334,7 +333,7 @@ function computeValues(nestedScenes) {
     for (var index in scenes) {
         var aScene = scenes[index]
         if (aScene.keyZ in listXDict) {
-            listXDict[aScene.keyZ]['ids'].push(aScene.id)
+            listXDict[aScene.keyZ]['ids'].push(validCssSelector(aScene.id))
             if (aScene.x < 0) {
                 continue
             }
@@ -345,7 +344,7 @@ function computeValues(nestedScenes) {
             }
         } else {
             listXDict[aScene.keyZ] = {xpos: aScene.x}
-            listXDict[aScene.keyZ]['ids'] = [aScene.id]
+            listXDict[aScene.keyZ]['ids'] = [validCssSelector(aScene.id)]
             listXDict[aScene.keyZ]['keyEntity'] = aScene.keyEntity
             listXDict[aScene.keyZ]['keyEntityZ'] = aScene.keyEntityZ
         }

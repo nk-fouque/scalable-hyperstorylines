@@ -1,6 +1,7 @@
 import verticalScrollbar from './scrollbar-vertical.js'
 import horizontalScrollbar from './scrollbar-horizontal.js'
 import * as style from '../style/stories.js'
+import {validCssSelector} from "../../hsl-utils.js";
 
 export default function scrollbars() {
     var scrollbars = {}
@@ -130,7 +131,7 @@ export default function scrollbars() {
                     }
                 })
                 const lineColor = style.getSceneRectColor(isSelected)
-                const rect = d3.select('#sceneRect_' + scene.id).node().getBBox()
+                const rect = d3.select('#sceneRect_' + validCssSelector(scene.id)).node().getBBox()
                 _vertical.addOpenSceneRect(scene.y, rect.height, lineColor)
                 _horizontal.addOpenSceneRect(scene.x, rect.width, lineColor)
             })

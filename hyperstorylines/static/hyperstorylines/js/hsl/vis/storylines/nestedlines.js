@@ -1,5 +1,5 @@
 import * as sceneStyle from '../style/scenes.js'
-import {getTranslateCoordinates, removeSpecialCharacters} from '../../hsl-utils.js'
+import {getTranslateCoordinates, validCssSelector} from '../../hsl-utils.js'
 
 export async function addExtraLinks(
     scene,
@@ -18,7 +18,7 @@ export async function addExtraLinks(
             // Get the starting points inside the open scene
             if (cId in firstAppearancesInside) {
                 // Why does this work? Should be firstAppearancesInside[cId].scene.x?
-                if (a.scene.id !== scene.id && a.scene.x < firstAppearancesInside[cId].x)
+                if (validCssSelector(a.scene.id) !== validCssSelector(scene.id) && a.scene.x < firstAppearancesInside[cId].x)
                     firstAppearancesInside[cId] = a
             } else {
                 firstAppearancesInside[cId] = a
@@ -26,7 +26,7 @@ export async function addExtraLinks(
 
             // Get the ending points inside the open scene
             if (cId in lastAppearancesInside) {
-                if (a.scene.id !== scene.id && a.scene.x > lastAppearancesInside[cId].x)
+                if (validCssSelector(a.scene.id) !== validCssSelector(scene.id) && a.scene.x > lastAppearancesInside[cId].x)
                     lastAppearancesInside[cId] = a
             } else {
                 lastAppearancesInside[cId] = a
@@ -90,7 +90,7 @@ function createLinkInsideOpenScene(
     // COMPUTE SOME VALUES FOR THE SIZE OF THE CLIPPATH OF LAYER 0
     const openStoryGroup = div
         .select('#hsl-scenes-open-1')
-        .select('#open-scene-' + scene.id)
+        .select('#open-scene-' + validCssSelector(scene.id))
     var bbox = openStoryGroup.selectAll('.openStoryContainer').node().getBBox()
     var maxHTextBBox = 0
     openStoryGroup
@@ -104,8 +104,8 @@ function createLinkInsideOpenScene(
     // INSIDE RECTANGLE LAYER 0
     var bbox = div
         .select('#hsl-scenes-open-1')
-        .select('#open-scene-' + scene.id)
-        .selectAll('.openStoryContainer_' + scene.id)
+        .select('#open-scene-' + validCssSelector(scene.id))
+        .selectAll('.openStoryContainer_' + validCssSelector(scene.id))
         .node()
         .getBBox()
 
@@ -116,14 +116,14 @@ function createLinkInsideOpenScene(
 
     var sceneGroup = div
         .select('#hsl-lines-open-inside-0')
-        .select('#links-open-scene-' + scene.id)
+        .select('#links-open-scene-' + validCssSelector(scene.id))
 
     sceneGroup
         .selectAll('clipPath')
         .data([scene])
         .enter()
         .append('clipPath')
-        .attr('id', (d) => 'clipPath_inside-0-' + scene.id)
+        .attr('id', (d) => 'clipPath_inside-0-' + validCssSelector(scene.id))
         .append('rect')
         .attr('width', (d) => d.openSize.width)
         .attr('height', (d) => d.openSize.height)
@@ -140,7 +140,7 @@ function createLinkInsideOpenScene(
 
     linkGroup
         .append('path')
-        .attr('clip-path', (d) => 'url(#clipPath_inside-0-' + scene.id + ')')
+        .attr('clip-path', (d) => 'url(#clipPath_inside-0-' + validCssSelector(scene.id) + ')')
         .attr('class', (d) => 'link')
         .attr('d', openStory.link())
         .style('fill', 'none')
@@ -156,7 +156,7 @@ function createLinkInsideOpenScene(
     // INSIDE RECTANGLE LAYER 1
     sceneGroup = div
         .select('#hsl-lines-open-inside-1')
-        .select('#links-open-scene-' + scene.id)
+        .select('#links-open-scene-' + validCssSelector(scene.id))
 
     var linkG = sceneGroup
         .selectAll('.newExtraLink')
@@ -168,7 +168,7 @@ function createLinkInsideOpenScene(
     // MASK
     var mask = linkG
         .append('clipPath')
-        .attr('id', (d) => 'clipPath_inside-1-' + d.originalPathId)
+        .attr('id', (d) => 'clipPath_inside-1-' + validCssSelector(d.originalPathId))
 
     // SOURCE
     mask
@@ -193,7 +193,7 @@ function createLinkInsideOpenScene(
         .attr('class', 'link')
         .attr('d', openStory.link())
         .attr('clip-path', (d, i) => {
-            return 'url(#clipPath_inside-1-' + d.originalPathId + ')'
+            return 'url(#clipPath_inside-1-' + validCssSelector(d.originalPathId) + ')'
         })
         .style('stroke', 'red')
         .style('opacity', 0)
@@ -214,7 +214,7 @@ function createLinkOutsideOpenScene(
         .select('#hsl-main')
         .select('#hsl-lines-open-outside-0')
         .append('g')
-        .attr('id', 'links-open-scene-' + scene.id)
+        .attr('id', 'links-open-scene-' + validCssSelector(scene.id))
         .selectAll('.newExtraLink')
         .data(extraLinks)
         .enter()
@@ -238,7 +238,7 @@ function createLinkOutsideOpenScene(
     var linkGLayer1 = div
         .select('#hsl-lines-open-outside-1')
         .append('g')
-        .attr('id', 'links-open-scene-' + scene.id)
+        .attr('id', 'links-open-scene-' + validCssSelector(scene.id))
         .selectAll('.newExtraLink')
         .data(extraLinks)
         .enter()
@@ -248,7 +248,7 @@ function createLinkOutsideOpenScene(
     // MASK
     var mask = linkGLayer1
         .append('clipPath')
-        .attr('id', (d, i) => 'clipPath_outside-1-' + d.originalPathId)
+        .attr('id', (d, i) => 'clipPath_outside-1-' + validCssSelector(d.originalPathId))
 
     // SOURCE
     mask
@@ -274,7 +274,7 @@ function createLinkOutsideOpenScene(
         .attr('class', 'link')
         .attr('d', openStory.link())
         .attr('clip-path', (d, i) => {
-            return 'url(#clipPath_outside-1-' + d.originalPathId + ')'
+            return 'url(#clipPath_outside-1-' + validCssSelector(d.originalPathId) + ')'
         })
         .style('opacity', 0)
         .style('fill', 'none')
@@ -294,7 +294,7 @@ function getExtraLink(
     //return
     var source = div
         .select('#hsl-main')
-        .selectAll('#scene_' + scene.id)
+        .selectAll('#scene_' + validCssSelector(scene.id))
         .selectAll('#sceneCircle_' + anAppe.character.id)
         .node()
     var parentSource = source.parentNode
@@ -417,7 +417,7 @@ function getExtraLink(
         }
     }
     // HIDE ORIGINAL LINK
-    div.selectAll('g#link-' + originalPathId)
+    div.selectAll('g#link-' + validCssSelector(originalPathId))
         .style('visibility', 'hidden')
         .style('active', 'deactivated')
     return newLink
@@ -438,7 +438,7 @@ function extraLinkSuffix(next) {
 export function removeExtraLinks(scene, animationDuration, narrative, divId) {
     const div = d3.select('.'+divId)
     div.select('#hsl-lines-open-inside-0')
-        .selectAll('g#links-open-scene-' + scene.id)
+        .selectAll('g#links-open-scene-' + validCssSelector(scene.id))
         .selectAll('.link-substitute')
         .each((d) => {
             // I'm searching if there is a previous
@@ -447,13 +447,13 @@ export function removeExtraLinks(scene, animationDuration, narrative, divId) {
                 if (!target.isOpen) {
                     d3
                         //.select('#hsl-lines-0')
-                        .selectAll('g#link-' + d.originalPathId)
+                        .selectAll('g#link-' + validCssSelector(d.originalPathId))
                         .style('visibility', 'visible')
                         .style('active', 'activated')
                 }
             } else {
                 if (d.visibility !== 'hidden')
-                    d3.selectAll('g#link-' + d.originalPathId)
+                    d3.selectAll('g#link-' + validCssSelector(d.originalPathId))
                         .style('visibility', 'visible')
                         .style('active', 'activated')
             }
@@ -461,16 +461,16 @@ export function removeExtraLinks(scene, animationDuration, narrative, divId) {
         .remove()
 
     div.select('#hsl-lines-open-outside-0')
-        .selectAll('g#links-open-scene-' + scene.id)
+        .selectAll('g#links-open-scene-' + validCssSelector(scene.id))
         .remove()
     div.select('#hsl-lines-open-outside-1')
-        .selectAll('g#links-open-scene-' + scene.id)
+        .selectAll('g#links-open-scene-' + validCssSelector(scene.id))
         .remove()
     div.select('#hsl-lines-open-inside-0')
-        .selectAll('g#links-open-scene-' + scene.id)
+        .selectAll('g#links-open-scene-' + validCssSelector(scene.id))
         .remove()
     div.select('#hsl-lines-open-inside-1')
-        .selectAll('g#links-open-scene-' + scene.id)
+        .selectAll('g#links-open-scene-' + validCssSelector(scene.id))
         .remove()
 }
 

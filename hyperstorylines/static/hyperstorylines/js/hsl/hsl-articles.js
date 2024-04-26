@@ -1,8 +1,8 @@
-import {getSourceURL} from "./hsl-utils.js"
+import {getSourceURL, validCssSelector} from "./hsl-utils.js"
 
 // ADD ARTICLES TEXT
 export function addArticles(_data, scene, yDim) {
-    const sceneDiv = d3.select('.hsl-article').append('div').attr('id', 'article_' + scene.id)
+    const sceneDiv = d3.select('.hsl-article').append('div').attr('id', 'article_' + validCssSelector(scene.id))
     const showedEdges = {}
     const datasetName = _data.datasetName()
     scene.nestedScenes.forEach(e => {
@@ -14,7 +14,7 @@ export function addArticles(_data, scene, yDim) {
         showedEdges[edge.id] = true
 
         const edgeDiv = sceneDiv.append('div')
-        edgeDiv.append('h4').html('EDGE ID: ' + edge.id)
+        edgeDiv.append('h4').html('EDGE URI: ' + edge.id)
 
         const namesPerDim = _data.getAllEntitiesNamesPerDimension(edge)
         var allNames = []
@@ -23,41 +23,40 @@ export function addArticles(_data, scene, yDim) {
             var title = dim.charAt(0).toUpperCase() + dim.slice(1);
             edgeDiv.append('h4').html(title + ': <b class=highlightEntity>' + namesPerDim[dim].join(', ')) + '</b>'
         }
-        edge.sources.forEach(p => {
-            const url = getSourceURL(p, datasetName)
-            d3.json(url).then(function (text) {
-                text = JSON.stringify(text)
-                const pubDiv = edgeDiv.append('div')
-                pubDiv.append('h4').html('Source: ' + p)
-                allNames.forEach(name => {
-                    var matchIndices = text.getAllIndices(name.toLowerCase())
-                    var next = matchIndices.next()
-                    var indexAccumulated = 0
-                    var startExtra = '<b class=highlightEntity>'
-                    var endExtra = '</b>'
-                    while (!next.done) {
-                        var index = next.value.index + indexAccumulated
-                        text = text.substring(0, index) + startExtra + text.substring(index, index + name.length) + endExtra + text.substring(index + name.length)
-                        indexAccumulated += startExtra.length + endExtra.length
-                        next = matchIndices.next()
-                    }
-                })
-                const terms = _data.searchedTermsForRelationships()
-                terms.forEach(t => {
-                    var matchIndices = text.getAllIndices(t)
-                    var next = matchIndices.next()
-                    var indexAccumulated = 0
-                    var startExtra = '<b class=highlightKeyword>'
-                    var endExtra = '</b>'
-                    while (!next.done) {
-                        var index = next.value.index + indexAccumulated
-                        text = text.substring(0, index) + startExtra + text.substring(index, index + t.length) + endExtra + text.substring(index + t.length)
-                        indexAccumulated += startExtra.length + endExtra.length
-                        next = matchIndices.next()
-                    }
-                })
-                pubDiv.append('p').html(text)
+        const p = edge.id
+        const url = getSourceURL(p, datasetName)
+        d3.json(url).then(function (jsonData) {
+            jsonData = JSON.stringify(jsonData, null, '\t')
+            const pubDiv = edgeDiv.append('div')
+            // pubDiv.append('h4').html('Source: ' + p)
+            allNames.forEach(name => {
+                var matchIndices = jsonData.getAllIndices(name.toLowerCase())
+                var next = matchIndices.next()
+                var indexAccumulated = 0
+                var startExtra = '<b class=highlightEntity>'
+                var endExtra = '</b>'
+                while (!next.done) {
+                    var index = next.value.index + indexAccumulated
+                    jsonData = jsonData.substring(0, index) + startExtra + jsonData.substring(index, index + name.length) + endExtra + jsonData.substring(index + name.length)
+                    indexAccumulated += startExtra.length + endExtra.length
+                    next = matchIndices.next()
+                }
             })
+            const terms = _data.searchedTermsForRelationships()
+            terms.forEach(t => {
+                var matchIndices = jsonData.getAllIndices(t)
+                var next = matchIndices.next()
+                var indexAccumulated = 0
+                var startExtra = '<b class=highlightKeyword>'
+                var endExtra = '</b>'
+                while (!next.done) {
+                    var index = next.value.index + indexAccumulated
+                    jsonData = jsonData.substring(0, index) + startExtra + jsonData.substring(index, index + t.length) + endExtra + jsonData.substring(index + t.length)
+                    indexAccumulated += startExtra.length + endExtra.length
+                    next = matchIndices.next()
+                }
+            })
+            pubDiv.append('pre').html(jsonData)
         })
     })
 }
@@ -67,5 +66,5 @@ export function removeArticles(scene) {
         d3.selectAll('.hsl-article').selectAll('*').remove()
         return
     }
-    d3.selectAll('#article_' + scene.id).remove()
+    d3.selectAll('#article_' + validCssSelector(scene.id)).remove()
 }

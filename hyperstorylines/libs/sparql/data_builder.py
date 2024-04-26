@@ -2,6 +2,7 @@ import re
 from urllib.parse import quote_plus
 from unidecode import unidecode
 
+
 def increment_default(i):
     if i == 0:
         return 'y'
@@ -30,8 +31,14 @@ def build_dimensions(dim_time, dim_nodes, dim_literals):
         default = False
     return result
 
-def create_id(uri):
-    return re.sub(r'[ ~!@$%^&*()+=,./\';:"?><\[\]\\{}|`#]', '_', unidecode(uri))
+
+def create_id_uri(uri):
+    # return re.sub(r'[ ~!@$%^&*()+=,./\';:"?><\[\]\\{}|`#]', '_', unidecode(uri))
+    return uri
+
+def create_id_literal(literal):
+    return re.sub(r'[ ~!@$%^&*()+=,./\';:"?><\[\]\\{}|`#]', '_', unidecode(literal))
+
 
 def build_nodes_edges(data, dim_x, dim_y, dim_z):
     nodes = dict()
@@ -55,7 +62,7 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
     }
     node_idx = 0
     for binding in data['results']['bindings']:
-        edge_id = 'edge_' + create_id(binding['n']['value'])
+        edge_id = create_id_uri(binding['n']['value'])
         if edge_id not in edges:
             edges[edge_id] = {
                 'id': edge_id,
@@ -68,24 +75,36 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
             }
         # Process IDs
         if binding['x']['type'] == 'uri':
-            x_name = binding['xLabel']['value'] if binding['xLabel']['value'] != '' else binding['x']['value']
-            x_id = create_id(x_name)
+            if binding['xLabel']['value'] != '':
+                x_name = binding['xLabel']['value']
+                x_id = create_id_literal(x_name)
+            else:
+                x_name = binding['x']['value']
+                x_id = create_id_uri(x_name)
         else:
             x_id = 'node_x_' + binding['x']['value']
             x_name = binding['x']['value']
         if binding['y']['type'] == 'uri':
-            y_name = binding['yLabel']['value'] if binding['yLabel']['value'] != '' else binding['y']['value']
-            y_id = create_id(y_name)
+            if binding['yLabel']['value'] != '':
+                y_name = binding['yLabel']['value']
+                y_id = create_id_literal(y_name)
+            else:
+                y_name = binding['y']['value']
+                y_id = create_id_uri(y_name)
         else:
-            y_id = 'node_y_' + binding['y']['value']
             y_name = binding['y']['value']
+            y_id = 'node_y_' + binding['y']['value']
         if binding['z']['type'] == 'uri':
-            z_name = binding['zLabel']['value'] if binding['zLabel']['value'] != '' else binding['z']['value']
-            z_id = create_id(z_name)
+            if binding['zLabel']['value'] != '':
+                z_name = binding['zLabel']['value']
+                z_id = create_id_literal(z_name)
+            else:
+                z_name = binding['z']['value']
+                z_id = create_id_uri(z_name)
         else:
-            z_id = 'node_z_' + binding['z']['value']
             z_name = binding['z']['value']
-            
+            z_id = 'node_z_' + binding['z']['value']
+
         # Add to nodes
         if x_id not in nodes:
             nodes[x_id] = {
@@ -117,7 +136,7 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
             nodes[z_id] = {
                 'id': z_id,
                 'name': z_name,
-                'tzpe': dim_z,
+                'type': dim_z,
                 'related_edges': set(),
                 'first_appearance': x_name,
                 'related_nodes': {
@@ -180,3 +199,12 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
     }
 
     return data
+
+def build_source(data):
+    res = {}
+    bindings = data['results']['bindings']
+    for binding in bindings:
+        if binding['p']['value'] not in res:
+            res[binding['p']['value']] = []
+        res[binding['p']['value']].append(binding['o']['value'])
+    return res

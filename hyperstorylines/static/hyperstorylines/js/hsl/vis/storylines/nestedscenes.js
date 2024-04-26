@@ -9,6 +9,7 @@ import {
     updateInnerElements,
     addInnerXAxis,
 } from './nestedinnerelements.js'
+import {validCssSelector} from "../../hsl-utils.js";
 
 export default function nestedScenes() {
     var nestedScenes = {}
@@ -91,7 +92,7 @@ export default function nestedScenes() {
         updateOuterElement(scene, animationDuration)
         d3.select('.' + _divId)
             .select('#hsl-scenes-1')
-            .select('#scene_' + scene.id)
+            .select('#scene_' + validCssSelector(scene.id))
             .selectAll('.appearance')
             .attr('visibility', 'visible')
         removeOutliers(scene)
@@ -120,7 +121,7 @@ export default function nestedScenes() {
 
         var introG = d3.select('.' + _divId)
             .select('#hsl-lines-open-outside-1')
-            .select('#intros-open-scene-' + scene.id)
+            .select('#intros-open-scene-' + validCssSelector(scene.id))
             .selectAll('.innerIntro')
             .data(outsideOutliers)
             .enter()
@@ -163,9 +164,9 @@ export default function nestedScenes() {
         var shiftingWidth = scene.openSize.width + 5
         var shiftingHeight = Math.max(-(scene.originalY + scene.openSize.difY), 0)
         if (scene.isOpen) {
-            _verticalShifts[scene.id] = {'scene': scene, 'value': scene.originalY + scene.openSize.difY}
+            _verticalShifts[validCssSelector(scene.id)] = {'scene': scene, 'value': scene.originalY + scene.openSize.difY}
         } else {
-            delete _verticalShifts[scene.id]
+            delete _verticalShifts[validCssSelector(scene.id)]
         }
         var finalVerticalShift = 0
         var finalVerticalShiftKey
@@ -219,9 +220,9 @@ export default function nestedScenes() {
             .select('#hsl-scenes-1')
             .append('g')
             .data([scene])
-            .attr('id', 'open-scene-' + scene.id)
+            .attr('id', 'open-scene-' + validCssSelector(scene.id))
             .attr('class', 'open-scene')
-            .attr('sceneId', scene.id)
+            .attr('sceneId', validCssSelector(scene.id))
             .attr('transform', 'translate(' + (scene.x + 5) + ',' + scene.y + ')')
             .style('overflow', 'hidden')
 
@@ -229,9 +230,9 @@ export default function nestedScenes() {
             .select('#hsl-scenes-open-0')
             .append('g')
             .data([scene])
-            .attr('id', 'open-scene-' + scene.id)
+            .attr('id', 'open-scene-' + validCssSelector(scene.id))
             .attr('class', 'open-scene')
-            .attr('sceneId', scene.id)
+            .attr('sceneId', validCssSelector(scene.id))
             .attr('transform', 'translate(' + (scene.x + 5) + ',' + scene.y + ')')
             .style('width', openWidth)
             .style('overflow', 'hidden')
@@ -240,9 +241,9 @@ export default function nestedScenes() {
             .select('#hsl-scenes-open-1')
             .append('g')
             .data([scene])
-            .attr('id', 'open-scene-' + scene.id)
+            .attr('id', 'open-scene-' + validCssSelector(scene.id))
             .attr('class', 'open-scene')
-            .attr('sceneId', scene.id)
+            .attr('sceneId', validCssSelector(scene.id))
             .attr('transform', 'translate(' + (scene.x + 5) + ',' + scene.y + ')')
             .style('width', openWidth)
             .style('overflow', 'hidden')
@@ -251,15 +252,15 @@ export default function nestedScenes() {
             .select('#hsl-lines-open-inside-0')
             .append('g')
             .data([scene])
-            .attr('id', 'open-scene-' + scene.id)
+            .attr('id', 'open-scene-' + validCssSelector(scene.id))
             .attr('class', 'open-scene')
         //.attr('transform', 'translate(' + (scene.x + 5) + ',' + scene.y + ')')
-        const elto = div.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
+        const elto = div.select('#hsl-scenes-1').select('#sceneRect_' + validCssSelector(scene.id))
         openStoryGroup.append(function () {
             return elto.node()
         })
         div.select('#hsl-scenes-1')
-            .select('#scene_' + scene.id)
+            .select('#scene_' + validCssSelector(scene.id))
             .selectAll('.appearance')
             .attr('visibility', 'hidden')
 
@@ -281,32 +282,32 @@ export default function nestedScenes() {
             .attr('transform', 'translate(0,0)')
         openStoryGroupExtra0
             .append('g')
-            .attr('class', 'openStoryContainer openStoryContainer_' + scene.id)
+            .attr('class', 'openStoryContainer openStoryContainer_' + validCssSelector(scene.id))
             .attr('transform', 'translate(0, 0)')
         openStoryGroupExtra1
             .append('g')
-            .attr('class', 'openStoryContainer openStoryContainer_' + scene.id)
+            .attr('class', 'openStoryContainer openStoryContainer_' + validCssSelector(scene.id))
             .attr('transform', 'translate(0, 0)')
 
         div.select('#hsl-lines-open-inside-0')
             .append('g')
-            .attr('id', 'links-open-scene-' + scene.id)
+            .attr('id', 'links-open-scene-' + validCssSelector(scene.id))
 
         div.select('#hsl-lines-open-inside-1')
             .append('g')
-            .attr('id', 'links-open-scene-' + scene.id)
+            .attr('id', 'links-open-scene-' + validCssSelector(scene.id))
 
         div.select('#hsl-lines-open-outside-0')
             .append('g')
-            .attr('id', 'intros-open-scene-' + scene.id)
+            .attr('id', 'intros-open-scene-' + validCssSelector(scene.id))
 
         div.select('#hsl-lines-open-outside-1')
             .append('g')
-            .attr('id', 'intros-open-scene-' + scene.id)
+            .attr('id', 'intros-open-scene-' + validCssSelector(scene.id))
 
         div.select('#hsl-legend-y-g')
             .append('g')
-            .attr('id', 'intros-open-scene-' + scene.id)
+            .attr('id', 'intros-open-scene-' + validCssSelector(scene.id))
     }
 
     function updateOuterElement(
@@ -319,27 +320,27 @@ export default function nestedScenes() {
         if (scene.isOpen) {
             var bbox = div
                 .select('#hsl-scenes-open-0')
-                .select('#open-scene-' + scene.id)
+                .select('#open-scene-' + validCssSelector(scene.id))
                 .node()
                 .getBBox()
             computeSceneOpenSize(scene, nestedScenes)
-            div.select('#scene_' + scene.id)
+            div.select('#scene_' + validCssSelector(scene.id))
                 .selectAll('.appearance')
                 .attr('visibility', 'hidden')
-            div.select('#scene_' + scene.id)
+            div.select('#scene_' + validCssSelector(scene.id))
                 .selectAll('.nNested')
                 .attr('visibility', 'hidden')
         } else {
-            div.select('#scene_' + scene.id)
+            div.select('#scene_' + validCssSelector(scene.id))
                 .selectAll('.appearance')
                 .attr('visibility', 'visible')
-            div.select('#scene_' + scene.id)
+            div.select('#scene_' + validCssSelector(scene.id))
                 .selectAll('.nNested')
                 .attr('visibility', 'visible')
             delete scene.openExtraValues
             delete scene.openSize
         }
-        var element = div.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
+        var element = div.select('#hsl-scenes-1').select('#sceneRect_' + validCssSelector(scene.id))
         element.classed('openRectScene', scene.isOpen)
         element
             .transition()
@@ -368,7 +369,7 @@ export default function nestedScenes() {
 
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
         var introLegend = div.select('#hsl-legend-y-g')
-            .select('#intros-open-scene-' + scene.id)
+            .select('#intros-open-scene-' + validCssSelector(scene.id))
             .selectAll('.innerIntro')
             .data(outsideOutliers)
             .enter()
@@ -402,7 +403,7 @@ export default function nestedScenes() {
             .on('mouseout', () => entityInteractions.mouseOut())
 
         if (scene.isOpen) {
-            div.select('#open-scene-' + scene.id)
+            div.select('#open-scene-' + validCssSelector(scene.id))
                 .selectAll('.relationshipId')
                 .attr('x', bbox.width + getOpenLinksSize() + 20 - 5 + sceneStyle.leftPadding())
                 .attr('y', scene.characters.length * 25 + 35)
@@ -411,16 +412,16 @@ export default function nestedScenes() {
 
             div
                 .select('#hsl-lines-open-inside-0')
-                .select('g#open-scene-' + scene.id)
+                .select('g#open-scene-' + validCssSelector(scene.id))
                 .select('#innerXAxis')
                 .selectAll('line')
                 .attr('y2', (d) => scene.openSize.lineSize + 100)
 
-            div.select('#hsl-scenes-0').select('#scene_' + scene.id).select('rect').attr('visibility', 'hidden')
+            div.select('#hsl-scenes-0').select('#scene_' + validCssSelector(scene.id)).select('rect').attr('visibility', 'hidden')
         } else {
-            div.select('#hsl-scenes-0').select('#scene_' + scene.id).select('rect').attr('visibility', 'visible')
+            div.select('#hsl-scenes-0').select('#scene_' + validCssSelector(scene.id)).select('rect').attr('visibility', 'visible')
         }
-        div.select('#open-scene-' + scene.id)
+        div.select('#open-scene-' + validCssSelector(scene.id))
             .select('#innerXAxis')
             .selectAll('line')
             .attr('y2', () => {
@@ -433,18 +434,18 @@ export default function nestedScenes() {
         const div = d3.select('.' + _divId)
         var bbox = div
             .select('#hsl-scenes-open-0')
-            .select('#open-scene-' + scene.id)
+            .select('#open-scene-' + validCssSelector(scene.id))
             .node()
             .getBBox()
         var bbox_c = div
             .select('#hsl-scenes-open-0')
-            .select('#open-scene-' + scene.id)
-            .selectAll('.openStoryContainer_' + scene.id)
+            .select('#open-scene-' + validCssSelector(scene.id))
+            .selectAll('.openStoryContainer_' + validCssSelector(scene.id))
             .node()
             .getBBox()
         var bbox1 = div
             .select('#hsl-scenes-open-1')
-            .select('#open-scene-' + scene.id)
+            .select('#open-scene-' + validCssSelector(scene.id))
             .node()
             .getBBox()
 
@@ -506,19 +507,19 @@ export default function nestedScenes() {
 
     function removeOpenScene(scene) {
         const div = d3.select('.' + _divId)
-        var elto = div.select('#hsl-scenes-1').select('#sceneRect_' + scene.id)
+        var elto = div.select('#hsl-scenes-1').select('#sceneRect_' + validCssSelector(scene.id))
         elto.classed('openRectScene', false)
         div.select('#hsl-scenes-1')
-            .select('#scene_' + scene.id)
+            .select('#scene_' + validCssSelector(scene.id))
             .append(function () {
                 return elto.node()
             })
-        div.selectAll('.childScene_' + scene.id).sort(function (a, b) {
+        div.selectAll('.childScene_' + validCssSelector(scene.id)).sort(function (a, b) {
             if (a.id !== elto.id) return -1
             else return 1
         })
-        div.selectAll('#open-scene-' + scene.id).remove()
-        div.selectAll('#intros-open-scene-' + scene.id).remove()
+        div.selectAll('#open-scene-' + validCssSelector(scene.id)).remove()
+        div.selectAll('#intros-open-scene-' + validCssSelector(scene.id)).remove()
     }
 
     nestedScenes.reset = function () {

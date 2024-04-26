@@ -31,7 +31,7 @@ export function getLinkGroupId(d, i) {
         result += 'scene-' + target.scene.id + '-'
     }
     result += 'char-' + target.character.id
-    return result
+    return validCssSelector(result)
 }
 
 function escapeRegExp(string) {
@@ -61,6 +61,11 @@ String.prototype.getAllIndices = function (strFind) {
     return this.matchAll(regex);
 };
 
+export function validCssSelector(str) {
+    const regex = /[ ~!@$%^&*()+=,./';:"?><\[\]\\{}|`#]/ig
+    return str.replaceAll(regex, '_')
+}
+
 export function getScenesURL(selections, datasetName, filteredEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_scenes/?name=' + datasetName
     for (let d in selections.dim) {
@@ -70,6 +75,8 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
         url += '&' + a + 'Aggr=' + selections.aggr[a]
     }
     url += '&xDimOrder=' + selections.order.x
+    url += '&yDimOrder=' + selections.order.y
+    url += '&zDimOrder=' + selections.order.z
 
     // FILTERED ENTITIES
     if (filteredEntities.length > 0) {
@@ -120,12 +127,14 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
     url += '&scene_edges='
     for (let s in scene.edge.original_edges_ids) {
         const edge_id = scene.edge.original_edges_ids[s]
-        url += edge_id
+        url += encodeURIComponent(edge_id)
         if (s < scene.edge.original_edges_ids.length - 1) {
             url += '+'
         }
     }
-    url += '&ZDimOrder=' + selections.order.z
+    url += '&xDimOrder=' + selections.order.x
+    url += '&yDimOrder=' + selections.order.y
+    url += '&zDimOrder=' + selections.order.z
     // TODO: is there a smarter way to have this info?
     url += '&keyEntityName=' + scene.keyEntity.name
 
@@ -200,7 +209,7 @@ export function getDatasetsAvailableURL() {
 }
 
 export function getSourceURL(sourceName, datasetName) {
-    return '/hyperstorylines/get_source/?q=' + sourceName + '&i=' + datasetName
+    return '/hyperstorylines/get_source/?q=' + encodeURIComponent(sourceName) + '&i=' + datasetName
 }
 
 

@@ -1,6 +1,6 @@
 import * as style from '../style/stories.js'
 import * as sceneStyle from '../style/scenes.js'
-import {cleanName} from "../../hsl-utils.js";
+import {cleanName, validCssSelector} from "../../hsl-utils.js";
 
 export default function scenes() {
     var scenes = {}
@@ -201,7 +201,7 @@ export default function scenes() {
             .each(d => {
                 d[selections.displays['cluster-glyph'].name].forEach(l => {
                     d3
-                        .select('#mini-viz-' + d.id)
+                        .select('#mini-viz-' + validCssSelector(d.id))
                         .selectAll('path#' + cleanName(l.name))
                         .style('fill', (p) => {
                             const hasColor = data.isEntityColored(p.properties.node)
@@ -342,7 +342,7 @@ export default function scenes() {
             .selectAll('text')
             .style('fill', (d) => {
                 if (isXDimAggr) {
-                    const isSelected = data.isEntitySelected(d.keyEntityX, selections)
+                    const isSelected = data.isEntitySelected(d.keyEntity, selections)
                     return style.getTextColor(isSelected)
                 } else {
                     const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
@@ -351,7 +351,7 @@ export default function scenes() {
             })
             .style('font-weight', (d) => {
                 if (isXDimAggr) {
-                    const isSelected = data.isEntitySelected(d.keyEntityX, selections)
+                    const isSelected = data.isEntitySelected(d.keyEntity, selections)
                     return style.getTextFontWeight(isSelected)
                 } else {
                     const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
@@ -411,7 +411,7 @@ export default function scenes() {
             .enter()
             .append('g')
             .attr('class', 'scene')
-            .attr('id', (d) => 'scene_' + d.id)
+            .attr('id', (d) => 'scene_' + validCssSelector(d.id))
             .attr('transform', function (d) {
                 var x, y
                 x = Math.round(d.x) + sceneStyle.leftPadding(mode)
@@ -457,7 +457,7 @@ export default function scenes() {
             .enter()
             .append('g')
             .attr('class', 'scene')
-            .attr('id', (d) => 'scene_' + d.id)
+            .attr('id', (d) => 'scene_' + validCssSelector(d.id))
             .attr('transform', function (d) {
                 var x, y
                 x = Math.round(d.x) + sceneStyle.leftPadding(mode)
@@ -476,9 +476,9 @@ export default function scenes() {
     function drawRelationshipsContainers(sceneG, scenesInteractions, mode, entityInteractions, geometry) {
         var sceneRect = sceneG
             .append('rect')
-            .attr('class', (d) => 'sceneRect childScene_' + d.id)
-            .attr('id', (d) => 'sceneRect_' + d.id)
-            .attr('sceneId', (d) => d.id)
+            .attr('class', (d) => 'sceneRect childScene_' + validCssSelector(d.id))
+            .attr('id', (d) => 'sceneRect_' + validCssSelector(d.id))
+            .attr('sceneId', (d) => validCssSelector(d.id))
             .attr('width', sceneStyle.sceneWidth(mode))
             .attr('height', (d) => sceneStyle.sceneHeight(mode, d.height))
             .attr('y', 0)
@@ -534,7 +534,7 @@ export default function scenes() {
                 .append('g')
                 .attr('class', 'mini-viz')
                 .attr('id', (d) => {
-                    return 'mini-viz-' + d.id
+                    return 'mini-viz-' + validCssSelector(d.id)
                 })
             miniViz
                 .selectAll('path')
@@ -564,7 +564,7 @@ export default function scenes() {
                 .append('g')
                 .attr('class', 'mini-viz-parent')
                 .attr('id', (d) => {
-                    return 'mini-viz-parent-' + d.id
+                    return 'mini-viz-parent-' + validCssSelector(d.id)
                 })
             miniVizParent
                 .selectAll('path')
@@ -664,7 +664,7 @@ export default function scenes() {
                     (d) =>
                         'appearance' +
                         ' childScene_' +
-                        d.scene.id +
+                        validCssSelector(d.scene.id) +
                         ' entityDom_' +
                         d.character.id,
                 )

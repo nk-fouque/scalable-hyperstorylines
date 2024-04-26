@@ -238,12 +238,17 @@ export default function data() {
 
     data.getAllEntitiesNamesPerDimension = function (edge) {
         const entitiesNamesperDim = {}
+        const dimNames = {}
+        for (let dim in _dimensions) {
+            dimNames[_dimensions[dim]['IRI']] = dim
+        }
         for (let dim in edge.node_types_ids) {
-            entitiesNamesperDim[dim] = []
+            const dimName = dimNames[dim]
+            entitiesNamesperDim[dimName] = []
             edge.node_types_ids[dim].forEach(n => {
                 const node = data.getOriginalNode(n)
                 if (node !== undefined) {
-                    entitiesNamesperDim[dim].push(node.name)
+                    entitiesNamesperDim[dimName].push(node.name)
                 }
             })
         }

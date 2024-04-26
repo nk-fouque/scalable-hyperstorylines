@@ -19,89 +19,127 @@ def valid_graphs(graphs):
     return [re.split('/', g)[-1] for g in graphs if 'localhost' in g]
 
 
-def list_graphs():
+def query_endpoint_smart(query_string, dataset_name=None):
     sparql = SPARQLWrapper2(SPARQL_ENDPOINT)
     sparql.setReturnFormat(JSON)
+    if dataset_name is not None:
+        sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
+    sparql.setQuery(query_string)
+    return sparql.queryAndConvert()
+
+
+def query_endpoint_base(query_string, dataset_name=None):
+    sparql = SPARQLWrapper(SPARQL_ENDPOINT)
+    sparql.setReturnFormat(JSON)
+    if dataset_name is not None:
+        sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
+    sparql.setQuery(query_string)
+    return sparql.queryAndConvert()
+
+
+def list_graphs():
     query = "SELECT DISTINCT ?g  WHERE { GRAPH ?g {?s a ?o} }"
-    sparql.setQuery(query)
-    ret = sparql.queryAndConvert()
+    ret = query_endpoint_smart(query)
     graphs = [r.value for r in ret.getValues('g')]
     return valid_graphs(graphs)
 
 
 def list_time_dimensions(dataset_name):
-    sparql = SPARQLWrapper2(SPARQL_ENDPOINT)
-    sparql.setReturnFormat(JSON)
-    sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
-
     query = "SELECT DISTINCT ?p WHERE {[] ?p ?d. FILTER (datatype(?d) = xsd:date)}"
-    sparql.setQuery(query)
-
-    ret = sparql.queryAndConvert()
+    ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('p')]
     return dims
 
 
 def list_dimensions(dataset_name):
-    sparql = SPARQLWrapper2(SPARQL_ENDPOINT)
-    sparql.setReturnFormat(JSON)
-    sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
-
     query = "SELECT DISTINCT ?c WHERE {[] a ?c}"
-    sparql.setQuery(query)
-
-    ret = sparql.queryAndConvert()
+    ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('c')]
     return dims
 
 
 def list_dimensions_literal(dataset_name):
-    sparql = SPARQLWrapper2(SPARQL_ENDPOINT)
-    sparql.setReturnFormat(JSON)
-    sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
-
     query = "SELECT DISTINCT ?p WHERE {[] ?p ?l. FILTER (isLiteral(?l))}"
-    sparql.setQuery(query)
+    ret = query_endpoint_smart(query, dataset_name)
 
-    ret = sparql.queryAndConvert()
     dims = [r.value for r in ret.getValues('p')]
     return dims
 
 
-def get_nodes(dataset_name, dim_x, dim_y, dim_z):
-    sparql = SPARQLWrapper(SPARQL_ENDPOINT)
-    sparql.setReturnFormat(JSON)
-    sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
 
-    select_x = """
-    {{ ?n [] ?x. ?x a {x_query}. }}
+def select_variable(var, dim):
+    query_part = """
+    {{ ?n [] ?{var}. ?{var} a {query}. }}
     UNION
-    {{ ?n {x_query} ?x }}
-    OPTIONAL {{ ?x rdfs:label ?xLabelOp.}}
-    BIND (IF (bound(?xLabelOp), ?xLabelOp, "") AS ?xLabel)
-    """.format(x_query=dim_iri(dim_x))
-    optional_z = """
-    {{ ?n [] ?z. 
-    ?z a {z_query}. }}
-    UNION
-    {{ ?n {z_query} ?z }}
-    OPTIONAL {{ ?z rdfs:label ?zLabelOp.}}
-    BIND (IF (bound(?zLabelOp), ?zLabelOp, "") AS ?zLabel)
-    """.format(z_query=dim_iri(dim_z))
+    {{ ?n {query} ?{var} }}
+    OPTIONAL {{ ?{var} rdfs:label ?{var}LabelOp.}}
+    BIND (IF (bound(?{var}LabelOp), ?{var}LabelOp, "") AS ?{var}Label)
 
-    iri = graph_iri(dataset_name)
+    """.format(var=var, query=dim_iri(dim))
+    return query_part
+
+def get_edges_query(dim_x, dim_y, dim_z):
+    select_x = select_variable('x', dim_x)
+    select_y = select_variable('y', dim_y)
+    select_z = select_variable('z', dim_z)
+
     query = """
     SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel
     WHERE {{
-    ?n [] ?y.
-    ?y a {y_class}.
-    OPTIONAL {{ ?y rdfs:label ?yLabelOp.}}
-    BIND (IF (bound(?yLabelOp), ?yLabelOp, "") AS ?yLabel)
+    {y_select}
     {x_select}
     {z_select}
     }}
-    """.format(iri=iri, y_class=dim_iri(dim_y), x_select=select_x, z_select=optional_z)
-    sparql.setQuery(query)
+    """.format(y_select=select_y, x_select=select_x, z_select=select_z)
+    return query
+
+
+def get_nested_query(dim_x, dim_y, dim_z, scene_edges):
+    select_x = select_variable('x', dim_x)
+    select_y = select_variable('y', dim_y)
+    select_z = select_variable('z', dim_z)
+
+    edge = scene_edges[0]
+
+    query = """
+    SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel
+    WHERE {{
+    BIND (IRI("{edge}") AS ?n)
+    {y_select}
+    {x_select}
+    {z_select}
+    }}
+    """.format(edge=edge, y_select=select_y, x_select=select_x, z_select=select_z)
+    return query
+
+def get_source_query(edge):
+    query = """
+    SELECT DISTINCT ?p ?o
+    WHERE {{
+    BIND (IRI("{edge}") AS ?n)
+    ?n ?pTemp ?oTemp
+    OPTIONAL {{ ?pTemp rdfs:label ?pLabelOp.}}
+    BIND (IF (bound(?pLabelOp), ?pLabelOp, ?pTemp) AS ?p)
+    OPTIONAL {{ ?oTemp rdfs:label ?oLabelOp.}}
+    BIND (IF (bound(?oLabelOp), ?oLabelOp, ?oTemp) AS ?o)
+    }}
+    """.format(edge=edge)
+    return query
+
+def get_edges(dataset_name, dim_x, dim_y, dim_z):
+    query = get_edges_query(dim_x, dim_y, dim_z)
     print(query)
-    ret = sparql.queryAndConvert()
+    ret = query_endpoint_base(query, dataset_name)
+    return ret
+
+def get_nested(dataset_name, dim_x, dim_y, dim_z, edge):
+    query = get_nested_query(dim_x, dim_y, dim_z, edge)
+    print(query)
+    ret = query_endpoint_base(query, dataset_name)
+    return ret
+
+def get_source_data(dataset_name, edge):
+    query = get_source_query(edge)
+    print(query)
+    ret = query_endpoint_base(query, dataset_name)
     return ret

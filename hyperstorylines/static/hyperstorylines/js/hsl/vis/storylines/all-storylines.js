@@ -1,5 +1,5 @@
 import * as style from "../style/stories.js";
-import {cleanName, getTranslateCoordinates} from "../../hsl-utils.js";
+import {cleanName} from "../../hsl-utils.js";
 
 export function updateSelected(data, selections) {
     updateSelectedCharts(data, selections)
@@ -350,7 +350,7 @@ function updateSelectedScenes(data, selections) {
         .selectAll('text')
         .style('fill', (d) => {
             if (isXDimAggr) {
-                const isSelected = data.isEntitySelected(d.keyEntityX, selections)
+                const isSelected = data.isEntitySelected(d.keyEntity, selections)
                 return style.getTextColor(isSelected)
             } else {
                 const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
@@ -359,7 +359,7 @@ function updateSelectedScenes(data, selections) {
         })
         .style('font-weight', (d) => {
             if (isXDimAggr) {
-                const isSelected = data.isEntitySelected(d.keyEntityX, selections)
+                const isSelected = data.isEntitySelected(d.keyEntity, selections)
                 return style.getTextFontWeight(isSelected)
             } else {
                 const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
