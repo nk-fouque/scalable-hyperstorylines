@@ -12,12 +12,7 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
 
         # 1) LOAD THE DATA & COMPUTE BASIC STATS
         query_result = get_nodes(dataset_name, dim_x, dim_y, dim_z)
-        nodes, edges, relations_matrix = build_nodes_edges(query_result, dim_x, dim_y, dim_z)
-        data = {
-            'nodes': nodes,
-            'edges': edges,
-            'relations_matrix': relations_matrix
-        }
+        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z)
         # TODO: this is kinda ugly
         # base_node = data['nodes'][0]
 

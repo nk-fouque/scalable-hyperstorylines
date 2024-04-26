@@ -2,7 +2,6 @@ import re
 from urllib.parse import quote_plus
 from unidecode import unidecode
 
-
 def increment_default(i):
     if i == 0:
         return 'y'
@@ -39,19 +38,19 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
     edges = dict()
     matrix = {
         dim_x: {
-            dim_x: [],
-            dim_y: [],
-            dim_z: []
+            dim_x: set(),
+            dim_y: set(),
+            dim_z: set()
         },
         dim_y: {
-            dim_x: [],
-            dim_y: [],
-            dim_z: []
+            dim_x: set(),
+            dim_y: set(),
+            dim_z: set()
         },
         dim_z: {
-            dim_x: [],
-            dim_y: [],
-            dim_z: []
+            dim_x: set(),
+            dim_y: set(),
+            dim_z: set()
         },
     }
     node_idx = 0
@@ -60,11 +59,11 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
         if edge_id not in edges:
             edges[edge_id] = {
                 'id': edge_id,
-                'nodes_ids': [],
+                'nodes_ids': set(),
                 'node_types_ids': {
-                    dim_x: [],
-                    dim_y: [],
-                    dim_z: []
+                    dim_x: set(),
+                    dim_y: set(),
+                    dim_z: set()
                 }
             }
         # Process IDs
@@ -93,12 +92,12 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
                 'id': x_id,
                 'name': x_name,
                 'type': dim_x,
-                'related_edges': [],
+                'related_edges': set(),
                 'first_appearance': x_name,
                 'related_nodes': {
-                    dim_x: [],
-                    dim_y: [],
-                    dim_z: []
+                    dim_x: set(),
+                    dim_y: set(),
+                    dim_z: set()
                 }
             }
         if y_id not in nodes:
@@ -106,12 +105,12 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
                 'id': y_id,
                 'name': y_name,
                 'type': dim_y,
-                'related_edges': [],
+                'related_edges': set(),
                 'first_appearance': x_name,
                 'related_nodes': {
-                    dim_x: [],
-                    dim_y: [],
-                    dim_z: []
+                    dim_x: set(),
+                    dim_y: set(),
+                    dim_z: set()
                 }
             }
         if z_id not in nodes:
@@ -119,44 +118,65 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
                 'id': z_id,
                 'name': z_name,
                 'tzpe': dim_z,
-                'related_edges': [],
+                'related_edges': set(),
                 'first_appearance': x_name,
                 'related_nodes': {
-                    dim_x: [],
-                    dim_y: [],
-                    dim_z: []
+                    dim_x: set(),
+                    dim_y: set(),
+                    dim_z: set()
                 }
             }
         # Process X
-        edges[edge_id]['nodes_ids'].append(x_id)
-        edges[edge_id]['node_types_ids'][dim_x].append(x_id)
-        nodes[x_id]['related_edges'].append(edge_id)
-        matrix[dim_x][dim_y].append(edge_id)
-        matrix[dim_x][dim_z].append(edge_id)
+        edges[edge_id]['nodes_ids'].add(x_id)
+        edges[edge_id]['node_types_ids'][dim_x].add(x_id)
+        nodes[x_id]['related_edges'].add(edge_id)
+        matrix[dim_x][dim_y].add(edge_id)
+        matrix[dim_x][dim_z].add(edge_id)
 
-        nodes[x_id]['related_nodes'][dim_y].append(y_id)
-        nodes[x_id]['related_nodes'][dim_z].append(z_id)
+        nodes[x_id]['related_nodes'][dim_y].add(y_id)
+        nodes[x_id]['related_nodes'][dim_z].add(z_id)
         # Process Y
-        edges[edge_id]['nodes_ids'].append(y_id)
-        edges[edge_id]['node_types_ids'][dim_y].append(y_id)
-        nodes[y_id]['related_edges'].append(edge_id)
-        matrix[dim_y][dim_x].append(edge_id)
-        matrix[dim_y][dim_z].append(edge_id)
+        edges[edge_id]['nodes_ids'].add(y_id)
+        edges[edge_id]['node_types_ids'][dim_y].add(y_id)
+        nodes[y_id]['related_edges'].add(edge_id)
+        matrix[dim_y][dim_x].add(edge_id)
+        matrix[dim_y][dim_z].add(edge_id)
 
-        nodes[y_id]['related_nodes'][dim_x].append(x_id)
-        nodes[y_id]['related_nodes'][dim_z].append(z_id)
+        nodes[y_id]['related_nodes'][dim_x].add(x_id)
+        nodes[y_id]['related_nodes'][dim_z].add(z_id)
         # Process Z
-        edges[edge_id]['nodes_ids'].append(z_id)
-        edges[edge_id]['node_types_ids'][dim_z].append(z_id)
-        nodes[z_id]['related_edges'].append(edge_id)
-        matrix[dim_z][dim_x].append(edge_id)
-        matrix[dim_z][dim_y].append(edge_id)
+        edges[edge_id]['nodes_ids'].add(z_id)
+        edges[edge_id]['node_types_ids'][dim_z].add(z_id)
+        nodes[z_id]['related_edges'].add(edge_id)
+        matrix[dim_z][dim_x].add(edge_id)
+        matrix[dim_z][dim_y].add(edge_id)
 
-        nodes[z_id]['related_nodes'][dim_x].append(x_id)
-        nodes[z_id]['related_nodes'][dim_y].append(y_id)
+        nodes[z_id]['related_nodes'][dim_x].add(x_id)
+        nodes[z_id]['related_nodes'][dim_y].add(y_id)
 
         if len(edges) > 100:
             break
 
+    # Convert back to lists
+    nodes_list = []
+    for node in nodes.values():
+        node['related_edges'] = list(node['related_edges'])
+        for dim in node['related_nodes']:
+            node['related_nodes'][dim] = list(node['related_nodes'][dim])
+        nodes_list.append(node)
+    edges_list = []
+    for edge in edges.values():
+        edge['nodes_ids'] = list(edge['nodes_ids'])
+        for dim in edge['node_types_ids']:
+            edge['node_types_ids'][dim] = list(edge['node_types_ids'][dim])
+        edges_list.append(edge)
+    for dim_a in matrix:
+        for dim_b in matrix[dim_a]:
+            matrix[dim_a][dim_b] = list(matrix[dim_a][dim_b])
+    data = {
+        'nodes': nodes_list,
+        'edges': edges_list,
+        'relations_matrix': matrix
+    }
 
-    return list(nodes.values()), list(edges.values()), matrix
+    return data
