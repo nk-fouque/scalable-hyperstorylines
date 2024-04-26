@@ -180,6 +180,13 @@ div.tooltip {
     margin-top: 200px;
 }
 
+.alert-container {
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 10;
+    pointer-events: none;
+}
+
 .btn {
     white-space: normal;
 }
