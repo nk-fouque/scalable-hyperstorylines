@@ -498,6 +498,15 @@ export default function nestedScenes() {
             promises.push(transition.end())
         }
 
+        transition = d3.select('.'+_divId)
+            .selectAll('#hsl-lines-open-outside-1')
+            .selectAll('.intro')
+            .transition()
+            .duration(animationDuration)
+            .attr('transform', d => 'translate(' + [d.x, d.y] + ')')
+        if (!transition.empty()) {
+            promises.push(transition.end())
+        }
         return promises
     }
 
