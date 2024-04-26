@@ -46,13 +46,16 @@ def get_dimensions(request):
             except Exception as e:
                 print(e)
                 return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse('No dataset specified', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
 
 
 def get_source(request):
     if request.method == 'GET':
         name = request.GET.get('q', None)
         dataset_name = request.GET.get('i', None)  # Dataset name
-        if dataset_name is not None:
+        if dataset_name is not None and name is not None:
             print(name)
 
             try:
@@ -62,6 +65,8 @@ def get_source(request):
             except Exception as e:
                 print(e)
                 return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse('No dataset or scene specified', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
 
 
 def get_scenes(request):
@@ -105,6 +110,8 @@ def get_scenes(request):
             return HttpResponse(json.dumps({
                 'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr
             }), content_type='application/json')
+        else:
+            return HttpResponse('No dataset specified', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
 
 
 def get_nested_scenes(request):
@@ -152,3 +159,5 @@ def get_nested_scenes(request):
             # scenes, nodes_dict = IdsCleaner.clean(scenes, nodes_dict)
             return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': []}),
                                 content_type='application/json')
+        else:
+            return HttpResponse('No dataset specified', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
