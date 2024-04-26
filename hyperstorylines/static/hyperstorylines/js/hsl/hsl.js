@@ -6,7 +6,7 @@ import {
     getScenesURL,
     getNestedScenesURL,
     removeSpecialCharacters,
-    getDataURL,
+    getDimensionsURL,
     getDatasetsAvailableURL,
     loading,
     ready
@@ -669,9 +669,9 @@ export default function hsl() {
     // DATASET SELECTOR
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeDataset = function (name) {
-        const url = getDataURL(name)
-        d3.json(url).then((data) => {
-            hsl.data(name, data).reset().show()
+        const url = getDimensionsURL(name)
+        d3.json(url).then((dimensionsData) => {
+            hsl.data(name, dimensionsData).reset().show()
             d3.select('#dataset-selector-label').node().innerHTML = name
         })
     }

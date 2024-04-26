@@ -191,8 +191,8 @@ export function getBarchartDataURL(datasetName, dim) {
     return url
 }
 
-export function getDataURL(name) {
-    return '/hyperstorylines/get_data/?q=' + name
+export function getDimensionsURL(name) {
+    return '/hyperstorylines/get_dimensions/?q=' + name
 }
 
 export function getDatasetsAvailableURL() {
