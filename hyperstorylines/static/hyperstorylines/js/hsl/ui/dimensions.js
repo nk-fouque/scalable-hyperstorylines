@@ -1,3 +1,5 @@
+import {alertError} from "./errors.js";
+
 export default function dimensions() {
     var dimensions = {}
 
@@ -139,6 +141,10 @@ export default function dimensions() {
                     .attr('id', dim.name)
                     .html(dim.name)
             }
+        }
+        if (_active.x === undefined|| _active.y === undefined|| _active.z === undefined) {
+            alertError("No dimension for at least one of the axes")
+            console.warn(_active)
         }
         addListeners()
         updateAllDimensions()
