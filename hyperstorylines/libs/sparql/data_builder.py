@@ -40,7 +40,7 @@ def create_id_literal(literal):
     return re.sub(r'[ ~!@$%^&*()+=,./\';:"?><\[\]\\{}|`#]', '_', unidecode(literal))
 
 
-def build_nodes_edges(data, dim_x, dim_y, dim_z):
+def build_nodes_edges(data, dim_x, dim_y, dim_z, edges_limit):
     nodes = dict()
     edges = dict()
     matrix = {
@@ -64,7 +64,7 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
     for binding in data['results']['bindings']:
         edge_id = create_id_uri(binding['n']['value'])
         if edge_id not in edges:
-            if len(edges) > 150:
+            if len(edges) > edges_limit:
                 continue
             edges[edge_id] = {
                 'id': edge_id,

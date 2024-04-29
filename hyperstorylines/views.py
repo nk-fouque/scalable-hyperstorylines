@@ -100,12 +100,15 @@ def get_scenes(request):
             terms_for_relationships = terms_for_relationships.split(' ')
         else:
             terms_for_relationships = []
+        edges_limit = request.GET.get('edgesLimit', 100)
+
         if name is not None:
             scenes, nodes_dict, color_aggr = ScenesGeneratorSPARQL().get_scenes(
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z,
-                order_x, order_y, order_z)
+                order_x, order_y, order_z,
+                edges_limit)
             # geometry = get_geometry(name)
             return HttpResponse(json.dumps({
                 'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr

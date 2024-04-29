@@ -11,13 +11,14 @@ import hyperstorylines.libs.hypergraph.transformer as hypergraph_transformer
 class ScenesGeneratorSPARQL(ScenesGenerator):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
                    filtered_entities, terms_for_entities, terms_for_relationships,
-                   aggr_x, aggr_y, aggr_z, order_x, order_y, order_z):
+                   aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
+                   edges_limit):
 
         self.time = dim_x
 
         # 1) LOAD THE DATA & COMPUTE BASIC STATS
         query_result = get_edges(dataset_name, dim_x, dim_y, dim_z)
-        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z)
+        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, edges_limit)
         # TODO: this is kinda ugly
         # base_node = data['nodes'][0]
 
