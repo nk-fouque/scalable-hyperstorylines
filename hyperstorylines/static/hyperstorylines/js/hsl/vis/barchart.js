@@ -22,8 +22,7 @@ export default function barchart() {
         d3.select('#summarySelect').selectAll().remove('*')
         const yDim = selections.dimNames.y
         const div = d3.select('#summarySelect')
-        for (let index in dimensions) {
-            var d = dimensions[index]
+        for (let d in dimensions) {
             div
                 .append('a')
                 .attr('class', () => {
@@ -34,6 +33,7 @@ export default function barchart() {
                     }
                 })
                 .attr('id', d)
+                .attr('uri', dimensions[d])
                 .html(d.charAt(0).toUpperCase() + d.slice(1))
                 .on('click', (event) => {
                     d3
@@ -56,11 +56,11 @@ export default function barchart() {
     }
 
     barchart.draw = function (entitiesDict, backgroundInteractions, entityInteractions) {
+        // TODO BARCHART SHOULD HAVE ITS OWN BACKEND QUERY
         const type = d3
             .select('#summarySelect')
-            .selectAll('.dropdown-item.active')
-            .node()
-            .id
+            .select('.dropdown-item.active')
+            .attr('uri')
         d3.select('.hsl-barchart').selectAll('*').remove()
         // CHECK: MAKE SURE THINGS ARE FILTERED
         var data = []

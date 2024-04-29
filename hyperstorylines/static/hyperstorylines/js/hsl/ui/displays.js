@@ -78,7 +78,7 @@ export default function displays() {
             })
         d3.select('#coordinatedDimSelects').selectAll('.dropdown-item')
             .on('click', (event) => {
-                const dim = event.target.id
+                const dim = event.target.uri
                 const idx = _selectedDims['coordinated-view'].indexOf(dim)
                 if (idx > -1) {
                     _selectedDims['coordinated-view'].splice(idx, 1)
@@ -90,7 +90,7 @@ export default function displays() {
             })
         d3.select('#timesplitDimSelects').selectAll('.dropdown-item')
             .on('click', (event) => {
-                const dim = event.target.id
+                const dim = event.target.uri
                 const idx = _selectedDims['time-glyph'].indexOf(dim)
                 if (idx > -1) {
                     _selectedDims['time-glyph'].splice(idx, 1)
@@ -110,11 +110,13 @@ export default function displays() {
                 .attr('id', d)
                 .html(d)
         }
-        for (let d of _uiSelectors.getAllDimensions()) {
+        const allDims = _uiSelectors.getAllDimensions()
+        for (let d in allDims) {
             d3.select('#timesplitDimSelects')
                 .append('a')
                 .attr('class', 'dropdown-item')
                 .attr('id', d)
+                .attr('uri', allDims[d])
                 .html(d)
         }
         updateAllDimensions()
@@ -157,7 +159,7 @@ export default function displays() {
                     return 'Activate Time Glyph'
                 }
             })
-            .attr('disabled', (_uiSelectors.getAllDimensions().length > 0) ? null : true)
+            .attr('disabled', (Object.keys(_uiSelectors.getAllDimensions()).length > 0) ? null : true)
         const bgTimeGeometry = d3.select('#timesplitDimSelects')
         for (let dim of _selectedDims['time-glyph']) {
             bgTimeGeometry.select('#'+dim).classed('active', true)

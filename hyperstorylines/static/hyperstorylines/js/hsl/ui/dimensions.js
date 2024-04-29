@@ -186,7 +186,7 @@ export default function dimensions() {
 
     // GETTERS
     dimensions.getAll = function () {
-        return Object.keys(_allDimensions)
+        return _allDimensions
     }
 
     dimensions.active = function (axis) {
