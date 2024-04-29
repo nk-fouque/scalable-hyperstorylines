@@ -1,3 +1,5 @@
+import {validCssSelector} from "../hsl-utils.js";
+
 export default function displays() {
     var modes = {}
     var _uiSelectors
@@ -78,7 +80,7 @@ export default function displays() {
             })
         d3.select('#coordinatedDimSelects').selectAll('.dropdown-item')
             .on('click', (event) => {
-                const dim = event.target.uri
+                const dim = event.target.attributes.uri.nodeValue
                 const idx = _selectedDims['coordinated-view'].indexOf(dim)
                 if (idx > -1) {
                     _selectedDims['coordinated-view'].splice(idx, 1)
@@ -90,7 +92,7 @@ export default function displays() {
             })
         d3.select('#timesplitDimSelects').selectAll('.dropdown-item')
             .on('click', (event) => {
-                const dim = event.target.uri
+                const dim = event.target.attributes.uri.nodeValue
                 const idx = _selectedDims['time-glyph'].indexOf(dim)
                 if (idx > -1) {
                     _selectedDims['time-glyph'].splice(idx, 1)
@@ -148,7 +150,7 @@ export default function displays() {
             .attr('disabled', (Object.keys(_availableGeometry).length > 0) ? null : true)
         const bgYGeometry = d3.select('#coordinatedDimSelects')
         for (let dim of _selectedDims['coordinated-view']) {
-            bgYGeometry.select('#'+dim).classed('active', true)
+            bgYGeometry.select('#'+validCssSelector(dim)).classed('active', true)
         }
 
         d3.select('#timesplitDimSelects_label')
@@ -162,7 +164,7 @@ export default function displays() {
             .attr('disabled', (Object.keys(_uiSelectors.getAllDimensions()).length > 0) ? null : true)
         const bgTimeGeometry = d3.select('#timesplitDimSelects')
         for (let dim of _selectedDims['time-glyph']) {
-            bgTimeGeometry.select('#'+dim).classed('active', true)
+            bgTimeGeometry.select('#'+validCssSelector(dim)).classed('active', true)
         }
         const activeXDim = _uiSelectors.getSingleActiveDimensionName('x')
         bgTimeGeometry.select('#'+activeXDim).classed('disabled', true)

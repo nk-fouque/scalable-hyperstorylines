@@ -197,12 +197,20 @@ export default function dimensions() {
         return _active
     }
 
-    dimensions.getName = function (dim) {
+    dimensions.getSingleActiveName = function (dim) {
         return _activeNames[dim]
     }
 
     dimensions.getActiveNames = function () {
         return _activeNames
+    }
+
+    dimensions.getSingleName = function (dimURI) {
+        for (let dim in _allDimensions) {
+            if (_allDimensions[dim] === dimURI) {
+                return dim
+            }
+        }
     }
 
     return dimensions

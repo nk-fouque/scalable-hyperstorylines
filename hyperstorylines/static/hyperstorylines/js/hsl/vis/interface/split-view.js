@@ -29,7 +29,10 @@ export default function splitView() {
         }
         const viewMode = _uiSelectors.getViewMode()
         const chartMode = _uiSelectors.getChartMode()
-        var splitDims = _uiSelectors.getActiveDisplays()['time-glyph']
+        const splitDimsURI = _uiSelectors.getActiveDisplays()['time-glyph']
+        const splitDims = splitDimsURI.map(d => {
+            return {uri: d, name: _uiSelectors.getSingleDimensionName(d)}
+        })
         const defaultChart = storylinesPanel().init(view, splitDims, _data)
         if (chartMode === 'default') {
             if (viewMode === 'default') {
@@ -41,7 +44,7 @@ export default function splitView() {
         } else if (chartMode === 'time-glyph') {
             var geometrySplit = false
             for (let dim of splitDims) {
-                geometrySplit = geometrySplit || _uiSelectors.getGeometryDimension(dim) !== undefined
+                geometrySplit = geometrySplit || _uiSelectors.getGeometryDimension(dim.uri) !== undefined
             }
             if (geometrySplit) {
                 _panels.storylines.push(defaultChart.setDiv('hsl-split-right'))

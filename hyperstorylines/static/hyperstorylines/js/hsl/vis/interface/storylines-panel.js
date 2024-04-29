@@ -25,15 +25,16 @@ export default function storylinesSplitPanel() {
             _charts.push(defaultChart)
         } else {
             const entityDict = data.entitiesDictionary()
+            const dimURIs = splitDim.map(d => d.uri)
             for (let entity in entityDict) {                            // For each entity in my data
-                if (splitDim.indexOf(entityDict[entity].type) > -1) {   // If dimension of entity is one of the split dimensions
+                if (dimURIs.indexOf(entityDict[entity].type) > -1) {   // If dimension of entity is one of the split dimensions
                     _charts.push(chart().init(entityDict[entity], data))      // Create a chart for it
                 }
             }
             for (let dim of splitDim) {
                 var no_dim = {
-                    name: 'no_' + dim,
-                    type: dim,
+                    name: 'no_' + dim.name,
+                    type: dim.uri,
                     related_nodes: {},
                     nodim: true
                 }

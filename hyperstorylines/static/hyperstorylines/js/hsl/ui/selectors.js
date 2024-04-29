@@ -146,7 +146,11 @@ export default function uiSelectors() {
     }
 
     uiSelectors.getSingleActiveDimensionName = function (d) {
-        return _dimensions.getName(d)
+        return _dimensions.getSingleActiveName(d)
+    }
+
+    uiSelectors.getSingleDimensionName = function (d) {
+        return _dimensions.getSingleName(d)
     }
     return uiSelectors
 }
