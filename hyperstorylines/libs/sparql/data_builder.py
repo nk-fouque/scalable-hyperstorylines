@@ -64,6 +64,8 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
     for binding in data['results']['bindings']:
         edge_id = create_id_uri(binding['n']['value'])
         if edge_id not in edges:
+            if len(edges) > 150:
+                continue
             edges[edge_id] = {
                 'id': edge_id,
                 'nodes_ids': set(),
@@ -172,9 +174,6 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z):
 
         nodes[z_id]['related_nodes'][dim_x].add(x_id)
         nodes[z_id]['related_nodes'][dim_y].add(y_id)
-
-        if len(edges) > 100:
-            break
 
     # Convert back to lists
     nodes_list = []
