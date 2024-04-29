@@ -100,6 +100,13 @@ def get_scenes(request):
             terms_for_relationships = terms_for_relationships.split(' ')
         else:
             terms_for_relationships = []
+
+        optional_dims = request.GET.get('optDims', None)
+        if optional_dims is not None:
+            optional_dims = optional_dims.split(' ')
+        else:
+            optional_dims = []
+
         edges_limit = request.GET.get('edgesLimit', 100)
 
         if name is not None:
@@ -108,7 +115,7 @@ def get_scenes(request):
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z,
                 order_x, order_y, order_z,
-                edges_limit)
+                optional_dims, edges_limit)
             # geometry = get_geometry(name)
             return HttpResponse(json.dumps({
                 'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr
@@ -149,6 +156,15 @@ def get_nested_scenes(request):
             terms_for_relationships = terms_for_relationships.split(' ')
         else:
             terms_for_relationships = []
+
+        optional_dims = request.GET.get('optDims', None)
+        if optional_dims is not None:
+            optional_dims = optional_dims.split(' ')
+        else:
+            optional_dims = []
+
+        edges_limit = request.GET.get('edgesLimit', 100)
+
         if name is not None:
             scene_edges = scene_edges.split(' ')
             scenes, nodes_dict, _ = NestedScenesGeneratorSPARQL().get_scenes(
@@ -156,6 +172,7 @@ def get_nested_scenes(request):
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z,
                 order_x, order_y, order_z,
+                optional_dims, edges_limit,
                 scene_edges, scene_keynode_name)
             # geometry = get_geometry(name)
             # TODO: TEST THIS:

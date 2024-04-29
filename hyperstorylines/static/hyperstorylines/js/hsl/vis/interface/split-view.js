@@ -21,7 +21,7 @@ export default function splitView() {
         return view
     }
 
-    view.setView = function (uiSelectors) {
+    view.setView = function (data, uiSelectors) {
         _uiSelectors = uiSelectors
         _panels = {
             storylines: [],
@@ -33,7 +33,7 @@ export default function splitView() {
         const splitDims = splitDimsURI.map(d => {
             return {uri: d, name: _uiSelectors.getSingleDimensionName(d)}
         })
-        const defaultChart = storylinesPanel().init(view, splitDims, _data)
+        const defaultChart = storylinesPanel().init(view, splitDims, data)
         if (chartMode === 'default') {
             if (viewMode === 'default') {
                 _panels.storylines.push(defaultChart.setDiv('hsl-split-main')) // Create default single chart
@@ -53,6 +53,7 @@ export default function splitView() {
                 _panels.storylines.push(defaultChart.setDiv('hsl-split-main'))
             }
         }
+        view.dataAndSelectors(data, uiSelectors)
         return view
     }
 

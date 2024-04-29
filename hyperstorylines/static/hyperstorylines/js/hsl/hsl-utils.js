@@ -68,9 +68,34 @@ export function validCssSelector(str) {
 
 export function getScenesURL(selections, datasetName, filteredEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_scenes/?name=' + datasetName
+    var dims = []
     for (let d in selections.dim) {
         url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d])
+        dims.push(selections.dim[d])
     }
+    var optDims = []
+    for (let d of selections.displays['coordinated-view']) {
+        if (dims.indexOf(d) < 0) {
+            optDims.push(d)
+        }
+    }
+    for (let d of selections.displays['time-glyph']) {
+        if (dims.indexOf(d) <0) {
+            optDims.push(d)
+        }
+    }
+    // DIMS for optional
+    if (optDims.length > 0) {
+        url += '&optDims='
+        for (let i in optDims) {
+            const dim = optDims[i]
+            url += encodeURIComponent(dim)
+            if (i < optDims.length - 1) {
+                url += '+'
+            }
+        }
+    }
+
     for (let a in selections.aggr) {
         url += '&' + a + 'Aggr=' + selections.aggr[a]
     }

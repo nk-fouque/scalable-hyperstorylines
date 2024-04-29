@@ -12,13 +12,13 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
                    filtered_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
-                   edges_limit):
+                   optional_dims, edges_limit):
 
         self.time = dim_x
 
         # 1) LOAD THE DATA & COMPUTE BASIC STATS
-        query_result = get_edges(dataset_name, dim_x, dim_y, dim_z)
-        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, edges_limit)
+        query_result = get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims)
+        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, edges_limit)
         # TODO: this is kinda ugly
         # base_node = data['nodes'][0]
 
@@ -205,6 +205,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
                    filtered_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
+                   optional_dims, edges_limit,
                    scene_edges, scene_keynode_name):
         # 1) LOAD THE DATA
         # file_data = open(static('hyperstorylines/datasets/storylines/' + dataset_name))
@@ -212,7 +213,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         self.time = dim_x
 
         query_result = get_nested(dataset_name, dim_x, dim_y, dim_z, scene_edges)
-        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z)
+        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, edges_limit)
         print(len(data['nodes']))
         print(len(data['edges']))
 

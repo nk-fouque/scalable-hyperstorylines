@@ -36,11 +36,12 @@ def create_id_uri(uri):
     # return re.sub(r'[ ~!@$%^&*()+=,./\';:"?><\[\]\\{}|`#]', '_', unidecode(uri))
     return uri
 
+
 def create_id_literal(literal):
     return re.sub(r'[ ~!@$%^&*()+=,./\';:"?><\[\]\\{}|`#]', '_', unidecode(literal))
 
 
-def build_nodes_edges(data, dim_x, dim_y, dim_z, edges_limit):
+def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
     nodes = dict()
     edges = dict()
     matrix = {
@@ -60,6 +61,17 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, edges_limit):
             dim_z: set()
         },
     }
+    for dim in optional_dims:
+        matrix[dim_x][dim] = set()
+        matrix[dim_y][dim] = set()
+        matrix[dim_z][dim] = set()
+        matrix[dim] = {
+            dim_x: set(),
+            dim_y: set(),
+            dim_z: set()
+        }
+        for dim_j in optional_dims:
+            matrix[dim][dim_j] = set()
     node_idx = 0
     for binding in data['results']['bindings']:
         edge_id = create_id_uri(binding['n']['value'])
@@ -75,7 +87,9 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, edges_limit):
                     dim_z: set()
                 }
             }
-        # Process IDs
+            for dim in optional_dims:
+                edges[edge_id]['node_types_ids'][dim] = set()
+        # Process IDs and add non existing to nodes
         if binding['x']['type'] == 'uri':
             if binding['xLabel']['value'] != '':
                 x_name = binding['xLabel']['value']
@@ -86,28 +100,6 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, edges_limit):
         else:
             x_id = 'node_x_' + binding['x']['value']
             x_name = binding['x']['value']
-        if binding['y']['type'] == 'uri':
-            if binding['yLabel']['value'] != '':
-                y_name = binding['yLabel']['value']
-                y_id = create_id_literal(y_name)
-            else:
-                y_name = binding['y']['value']
-                y_id = create_id_uri(y_name)
-        else:
-            y_name = binding['y']['value']
-            y_id = 'node_y_' + binding['y']['value']
-        if binding['z']['type'] == 'uri':
-            if binding['zLabel']['value'] != '':
-                z_name = binding['zLabel']['value']
-                z_id = create_id_literal(z_name)
-            else:
-                z_name = binding['z']['value']
-                z_id = create_id_uri(z_name)
-        else:
-            z_name = binding['z']['value']
-            z_id = 'node_z_' + binding['z']['value']
-
-        # Add to nodes
         if x_id not in nodes:
             nodes[x_id] = {
                 'id': x_id,
@@ -121,6 +113,19 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, edges_limit):
                     dim_z: set()
                 }
             }
+            for dim_opt in optional_dims:
+                nodes[x_id]['related_nodes'][dim_opt] = set()
+
+        if binding['y']['type'] == 'uri':
+            if binding['yLabel']['value'] != '':
+                y_name = binding['yLabel']['value']
+                y_id = create_id_literal(y_name)
+            else:
+                y_name = binding['y']['value']
+                y_id = create_id_uri(y_name)
+        else:
+            y_name = binding['y']['value']
+            y_id = 'node_y_' + binding['y']['value']
         if y_id not in nodes:
             nodes[y_id] = {
                 'id': y_id,
@@ -134,19 +139,8 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, edges_limit):
                     dim_z: set()
                 }
             }
-        if z_id not in nodes:
-            nodes[z_id] = {
-                'id': z_id,
-                'name': z_name,
-                'type': dim_z,
-                'related_edges': set(),
-                'first_appearance': x_name,
-                'related_nodes': {
-                    dim_x: set(),
-                    dim_y: set(),
-                    dim_z: set()
-                }
-            }
+            for dim_opt in optional_dims:
+                nodes[y_id]['related_nodes'][dim_opt] = set()
         # Process X
         edges[edge_id]['nodes_ids'].add(x_id)
         edges[edge_id]['node_types_ids'][dim_x].add(x_id)
@@ -155,7 +149,6 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, edges_limit):
         matrix[dim_x][dim_z].add(edge_id)
 
         nodes[x_id]['related_nodes'][dim_y].add(y_id)
-        nodes[x_id]['related_nodes'][dim_z].add(z_id)
         # Process Y
         edges[edge_id]['nodes_ids'].add(y_id)
         edges[edge_id]['node_types_ids'][dim_y].add(y_id)
@@ -164,36 +157,106 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, edges_limit):
         matrix[dim_y][dim_z].add(edge_id)
 
         nodes[y_id]['related_nodes'][dim_x].add(x_id)
-        nodes[y_id]['related_nodes'][dim_z].add(z_id)
-        # Process Z
-        edges[edge_id]['nodes_ids'].add(z_id)
-        edges[edge_id]['node_types_ids'][dim_z].add(z_id)
-        nodes[z_id]['related_edges'].add(edge_id)
-        matrix[dim_z][dim_x].add(edge_id)
-        matrix[dim_z][dim_y].add(edge_id)
 
-        nodes[z_id]['related_nodes'][dim_x].add(x_id)
-        nodes[z_id]['related_nodes'][dim_y].add(y_id)
+        opt_nodes = []
+        # Same for optional Dimensions
+        if 'z' in binding:
+            if binding['z']['type'] == 'uri':
+                if binding['zLabel']['value'] != '':
+                    z_name = binding['zLabel']['value']
+                    z_id = create_id_literal(z_name)
+                else:
+                    z_name = binding['z']['value']
+                    z_id = create_id_uri(z_name)
+            else:
+                z_name = binding['z']['value']
+                z_id = 'node_z_' + binding['z']['value']
+            if z_id not in nodes:
+                nodes[z_id] = {
+                    'id': z_id,
+                    'name': z_name,
+                    'type': dim_z,
+                    'related_edges': set(),
+                    'first_appearance': x_name,
+                    'related_nodes': {
+                        dim_x: set(),
+                        dim_y: set(),
+                        dim_z: set()
+                    }
+                }
+                for dim_opt in optional_dims:
+                    nodes[z_id]['related_nodes'][dim_opt] = set()
+            edges[edge_id]['nodes_ids'].add(z_id)
+            edges[edge_id]['node_types_ids'][dim_z].add(z_id)
+            nodes[z_id]['related_edges'].add(edge_id)
+            matrix[dim_z][dim_x].add(edge_id)
+            matrix[dim_z][dim_y].add(edge_id)
 
-    # Convert back to lists
-    nodes_list = []
+            nodes[z_id]['related_nodes'][dim_x].add(x_id)
+            nodes[z_id]['related_nodes'][dim_y].add(y_id)
+            nodes[y_id]['related_nodes'][dim_z].add(z_id)
+            nodes[x_id]['related_nodes'][dim_z].add(z_id)
+            opt_nodes.append((z_id, dim_z))
+        for idx, dim_opt in enumerate(optional_dims):
+            dim_var = 'dim' + str(idx)
+            if dim_var in binding:
+                if binding[dim_var]['type'] == 'uri':
+                    if binding[dim_var + 'Label']['value'] != '':
+                        opt_name = binding[dim_var + 'Label']['value']
+                        opt_id = create_id_literal(opt_name)
+                    else:
+                        opt_name = binding[dim_var]['value']
+                        opt_id = create_id_uri(opt_name)
+                else:
+                    opt_name = binding[dim_var]['value']
+                    opt_id = 'node_opt_' + binding[dim_var]['value']
+                if opt_id not in nodes:
+                    nodes[opt_id] = {
+                        'id': opt_id,
+                        'name': opt_name,
+                        'type': dim_opt,
+                        'related_edges': set(),
+                        'first_appearance': x_name,
+                        'related_nodes': {
+                            dim_x: set(),
+                            dim_y: set(),
+                            dim_z: set()
+                        }
+                    }
+                    for dim in optional_dims:
+                        nodes[opt_id]['related_nodes'][dim] = set()
+                edges[edge_id]['nodes_ids'].add(opt_id)
+                edges[edge_id]['node_types_ids'][dim_opt].add(opt_id)
+                nodes[opt_id]['related_edges'].add(edge_id)
+                matrix[dim_opt][dim_x].add(edge_id)
+                matrix[dim_opt][dim_y].add(edge_id)
+
+                nodes[opt_id]['related_nodes'][dim_x].add(x_id)
+                nodes[opt_id]['related_nodes'][dim_y].add(y_id)
+                nodes[y_id]['related_nodes'][dim_opt].add(opt_id)
+                nodes[x_id]['related_nodes'][dim_opt].add(opt_id)
+                opt_nodes.append((opt_id, dim_opt))
+        for n_i, dim_i in opt_nodes:
+            for n_j, dim_j in opt_nodes:
+                nodes[n_i]['related_nodes'][dim_j].add(n_j)
+                matrix[dim_i][dim_j].add(edge_id)
+
+    # # Convert sets to lists
     for node in nodes.values():
         node['related_edges'] = list(node['related_edges'])
-        for dim in node['related_nodes']:
-            node['related_nodes'][dim] = list(node['related_nodes'][dim])
-        nodes_list.append(node)
-    edges_list = []
+        for dim_opt in node['related_nodes']:
+            node['related_nodes'][dim_opt] = list(node['related_nodes'][dim_opt])
     for edge in edges.values():
         edge['nodes_ids'] = list(edge['nodes_ids'])
-        for dim in edge['node_types_ids']:
-            edge['node_types_ids'][dim] = list(edge['node_types_ids'][dim])
-        edges_list.append(edge)
+        for dim_opt in edge['node_types_ids']:
+            edge['node_types_ids'][dim_opt] = list(edge['node_types_ids'][dim_opt])
     for dim_a in matrix:
         for dim_b in matrix[dim_a]:
             matrix[dim_a][dim_b] = list(matrix[dim_a][dim_b])
+
     data = {
-        'nodes': nodes_list,
-        'edges': edges_list,
+        'nodes': nodes,
+        'edges': edges,
         'relations_matrix': matrix
     }
 

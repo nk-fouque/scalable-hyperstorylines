@@ -58,7 +58,7 @@ export default function hsl() {
     }
 
     hsl.show = function () {
-        _view.setView(_uiSelectors)
+        _view.setView(_data, _uiSelectors)
         hsl.createContainers()
         _uiSelectors = uiSelectors()
             .hsl(hsl)
@@ -180,6 +180,8 @@ export default function hsl() {
                 const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
                 _view.size(chartDimensions[0], chartDimensions[1])
                 _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode())
+                _view.setView(_data, _uiSelectors)
+                _view.createContainers()
                 _view.updateSizeNarrative(_data.narrative())
                 _data.colorAggregation(fdata)
                 hsl.draw()
@@ -261,16 +263,10 @@ export default function hsl() {
     }
 
     hsl.changeViewMode = function () {
-        _view.setView(_uiSelectors)
-        _view.dataAndSelectors(_data, _uiSelectors)
-        _view.createContainers()
         hsl.updateNarrative()
     }
 
     hsl.changeChartMode = function () {
-        _view.setView(_uiSelectors)
-        _view.dataAndSelectors(_data, _uiSelectors)
-        _view.createContainers()
         hsl.updateNarrative()
     }
 

@@ -38,8 +38,10 @@ export default function storylinesSplitPanel() {
                     related_nodes: {},
                     nodim: true
                 }
-                for (let nodeDim in entityDict[Object.keys(entityDict)[0]].related_nodes) {
-                    no_dim.related_nodes[nodeDim] = []
+                if (Object.keys(entityDict).length > 0) {
+                    for (let nodeDim in entityDict[Object.keys(entityDict)[0]].related_nodes) {
+                        no_dim.related_nodes[nodeDim] = []
+                    }
                 }
                 _charts.push(chart().init(no_dim, data))
             }

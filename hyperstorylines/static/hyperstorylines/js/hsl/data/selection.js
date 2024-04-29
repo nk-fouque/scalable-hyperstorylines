@@ -126,9 +126,11 @@ export default function selectionManager() {
         if (selection.isSelected(node.id)) return true
         for (let dim_name in selections.dim) {
             const dim = selections.dim[dim_name]
-            node.related_nodes[dim].forEach(n_id => {
-                flag = flag || selection.isSelected(n_id)
-            })
+            if (node.related_nodes[dim] !== undefined) {
+                node.related_nodes[dim].forEach(n_id => {
+                    flag = flag || selection.isSelected(n_id)
+                })
+            }
         }
         return flag
     }

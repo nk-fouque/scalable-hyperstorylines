@@ -66,7 +66,6 @@ def list_dimensions_literal(dataset_name):
     return dims
 
 
-
 def select_variable(var, dim):
     query_part = """
     {{ ?n [] ?{var}. ?{var} a {query}. }}
@@ -74,23 +73,32 @@ def select_variable(var, dim):
     {{ ?n {query} ?{var} }}
     OPTIONAL {{ ?{var} rdfs:label ?{var}LabelOp.}}
     BIND (IF (bound(?{var}LabelOp), ?{var}LabelOp, "") AS ?{var}Label)
-
     """.format(var=var, query=dim_iri(dim))
     return query_part
 
-def get_edges_query(dim_x, dim_y, dim_z):
+
+def get_edges_query(dim_x, dim_y, dim_z, optional_dims=None):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
+    variable_optional = ""
+    select_optional = ""
+    if optional_dims is not None:
+        for idx, dim in enumerate(optional_dims):
+            var = 'dim' + str(idx)
+            variable_optional += "?{var} ?{var}Label".format(var=var)
+            select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
 
     query = """
-    SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel
+    SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {optVar}
     WHERE {{
     {y_select}
     {x_select}
-    {z_select}
-    }}
-    """.format(y_select=select_y, x_select=select_x, z_select=select_z)
+    OPTIONAL {{ {z_select} }}
+    {opt_select}
+    }} ORDER BY ?x
+    """.format(y_select=select_y, x_select=select_x, z_select=select_z,
+               optVar=variable_optional, opt_select=select_optional)
     return query
 
 
@@ -112,6 +120,7 @@ def get_nested_query(dim_x, dim_y, dim_z, scene_edges):
     """.format(edge=edge, y_select=select_y, x_select=select_x, z_select=select_z)
     return query
 
+
 def get_source_query(edge):
     query = """
     SELECT DISTINCT ?p ?o
@@ -126,17 +135,20 @@ def get_source_query(edge):
     """.format(edge=edge)
     return query
 
-def get_edges(dataset_name, dim_x, dim_y, dim_z):
-    query = get_edges_query(dim_x, dim_y, dim_z)
+
+def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims):
+    query = get_edges_query(dim_x, dim_y, dim_z, optional_dims)
     print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
+
 
 def get_nested(dataset_name, dim_x, dim_y, dim_z, edge):
     query = get_nested_query(dim_x, dim_y, dim_z, edge)
     print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
+
 
 def get_source_data(dataset_name, edge):
     query = get_source_query(edge)
