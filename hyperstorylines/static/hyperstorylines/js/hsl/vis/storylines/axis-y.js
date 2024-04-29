@@ -1,5 +1,5 @@
 import * as style from '../style/stories.js'
-import {getTranslateCoordinates} from '../../hsl-utils.js'
+import {getTranslateCoordinates, validCssSelector} from '../../hsl-utils.js'
 
 export default function yAxis() {
     var axis = {}
@@ -62,7 +62,7 @@ export default function yAxis() {
             .enter()
             .append('g')
             .attr('class', 'intro')
-            .attr('id', d => 'intro_' + d.character.id)
+            .attr('id', d => 'intro_' + validCssSelector(validCssSelector(d.character.id)))
             .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
             .on('contextmenu', (event, d) => {
                 const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
@@ -76,7 +76,7 @@ export default function yAxis() {
                 return 'translate(' + [x, y] + ')'
             })
         introG.append('rect')
-            .attr('class', d => 'entityDom_' + d.character.id)
+            .attr('class', d => 'entityDom_' + validCssSelector(validCssSelector(d.character.id)))
             .attr('typeDom', 'char')
             .attr('y', -4)
             .attr('x', -4)
@@ -104,7 +104,7 @@ export default function yAxis() {
             .enter()
             .append('g')
             .attr('class', 'intro')
-            .attr('id', d => 'intro_' + d.character.id)
+            .attr('id', d => 'intro_' + validCssSelector(validCssSelector(d.character.id)))
             .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
             .on('contextmenu', (event, d) => {
                 const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
@@ -180,7 +180,7 @@ export default function yAxis() {
                 // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-0').selectAll('.link-g-' + d.character.id + '[active=activated]').selectAll('.link').nodes())
                 // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-open-inside-0').selectAll('g.link-' + d.character.id).selectAll('.link').nodes())
                 var charPaths = d3.select('.'+_divId)
-                    .selectAll('.link-g-' + d.character.id) //TODO PERFORMANCE CHOKEPOINT
+                    .selectAll('.link-g-' + validCssSelector(validCssSelector(d.character.id))) //TODO PERFORMANCE CHOKEPOINT
                     .selectAll('.link')
                     .nodes()
                 charPaths.forEach(function (p) {

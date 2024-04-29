@@ -1,6 +1,6 @@
 import * as style from '../style/stories.js'
 import * as sceneStyle from '../style/scenes.js'
-import {getLinkGroupId} from '../../hsl-utils.js'
+import {getLinkGroupId, validCssSelector} from '../../hsl-utils.js'
 import {updateExtraLinks} from './nestedlines.js'
 
 export default function lines() {
@@ -42,7 +42,7 @@ export default function lines() {
             .data(narrative.links().filter((d) => !d.character.isFake))
             .enter()
             .append('g')
-            .attr('class', (d) => 'link-g link-g-' + d.character.id)
+            .attr('class', (d) => 'link-g link-g-' + validCssSelector(d.character.id))
             .attr('id', (d, i) => getLinkGroupId(d, i))
             .attr('active', 'activated')
 
@@ -71,7 +71,7 @@ export default function lines() {
             .data(narrative.links().filter((d) => !d.character.isFake))
             .enter()
             .append('g')
-            .attr('class', (d) => 'link-g link-g-' + d.character.id)
+            .attr('class', (d) => 'link-g link-g-' + validCssSelector(d.character.id))
             .attr('id', (d, i) => getLinkGroupId(d, i))
             .attr('active', 'activated')
 

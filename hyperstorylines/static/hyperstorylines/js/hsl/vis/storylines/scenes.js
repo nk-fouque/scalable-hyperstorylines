@@ -618,7 +618,7 @@ export default function scenes() {
                 .enter()
                 .append('circle')
                 .attr('class', 'appearance appearanceLeft')
-                .attr('id', (d) => 'sceneCircle_' + d.character.id)
+                .attr('id', (d) => 'sceneCircle_' + validCssSelector(d.character.id))
                 .attr('parentScene', (d) => {
                     return d.scene.id
                 })
@@ -645,7 +645,7 @@ export default function scenes() {
                 .enter()
                 .append('circle')
                 .attr('class', 'appearance appearanceRight')
-                .attr('id', (d) => 'sceneCircle_' + d.character.id)
+                .attr('id', (d) => 'sceneCircle_' + validCssSelector(d.character.id))
                 .attr('parentScene', (d) => {
                     return d.scene.id
                 })
@@ -666,9 +666,9 @@ export default function scenes() {
                         ' childScene_' +
                         validCssSelector(d.scene.id) +
                         ' entityDom_' +
-                        d.character.id,
+                        validCssSelector(d.character.id),
                 )
-                .attr('id', (d) => 'sceneCircle_' + d.character.id)
+                .attr('id', (d) => 'sceneCircle_' + validCssSelector(d.character.id))
                 .attr('parentScene', (d) => d.scene.id)
                 .attr('typeDom', 'scene')
                 .attr('cx', 0)

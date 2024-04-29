@@ -111,7 +111,7 @@ export default function nestedScenes() {
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
         outsideOutliers.forEach(d => {
             d3.select('.' + _divId)
-                .selectAll('#intro_' + d.character.id)
+                .selectAll('#intro_' + validCssSelector(d.character.id))
                 .remove()
         })
     }
@@ -127,7 +127,7 @@ export default function nestedScenes() {
             .enter()
             .append('g')
             .attr('class', 'intro innerIntro')
-            .attr('id', d => 'intro_' + d.character.id)
+            .attr('id', d => 'intro_' + validCssSelector(d.character.id))
             .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
             .on('contextmenu', (event, d) => {
                 const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
@@ -141,7 +141,7 @@ export default function nestedScenes() {
                 return 'translate(' + [x, y] + ')'
             })
         introG.append('rect')
-            .attr('class', d => 'entityDom_' + d.character.id)
+            .attr('class', d => 'entityDom_' + validCssSelector(d.character.id))
             .attr('typeDom', 'char')
             .attr('y', -4)
             .attr('x', -4)
@@ -375,7 +375,7 @@ export default function nestedScenes() {
             .enter()
             .append('g')
             .attr('class', 'intro innerIntro')
-            .attr('id', d => 'intro_' + d.character.id)
+            .attr('id', d => 'intro_' + validCssSelector(d.character.id))
             .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
             .on('contextmenu', (event, d) => {
                 const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
