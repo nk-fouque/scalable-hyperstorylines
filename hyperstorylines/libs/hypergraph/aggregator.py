@@ -24,14 +24,14 @@ class HypergraphAggregator:
         to_ignore = self.ignored_levels()
         # If no need to aggregate, just add the additional values
         if aggr_level in to_ignore:
-            for node in self.hypergraph['nodes']:
-                node_id = node['id']
+            for node_id in self.hypergraph['nodes']:
+                node = self.hypergraph['nodes'][node_id]
                 node['original_edges_ids'] = node['related_edges']
                 # TODO: not sure why I need to do this
                 node['related_edges'] = []
                 node['aggregated_nodes_ids'] = []
-            for edge in self.hypergraph['edges']:
-                edge_id = edge['id']
+            for edge_id in self.hypergraph['edges']:
+                edge = self.hypergraph['edges'][edge_id]
                 edge['original_edges_ids'] = [edge_id]
             return self.hypergraph
         else:
@@ -41,8 +41,8 @@ class HypergraphAggregator:
             nodesRawBuiltMapAll = {}
             name_nodeid = {}
             nodes_ori = {}
-            for node in self.hypergraph['nodes']:
-                node_id = node['id']
+            for node_id in self.hypergraph['nodes']:
+                node = self.hypergraph['nodes'][node_id]
                 nodes_ori[node_id] = node
                 # We have to merge because it's the correct type of entity
                 if node['type'] == self.entity_type:
@@ -84,8 +84,8 @@ class HypergraphAggregator:
                     nodes[node_id]['related_edges'] = []
                     nodes[node_id]['aggregated_nodes_ids'] = []
                     nodesRawBuiltMapAll[node_id] = node_id
-            for edge in self.hypergraph['edges']:
-                edge_id = edge['id']
+            for edge_id in self.hypergraph['edges']:
+                edge = self.hypergraph['edges'][edge_id]
                 key = None
                 for node_id in edge['nodes_ids']:
                     if node_id in nodesRawBuiltMap:

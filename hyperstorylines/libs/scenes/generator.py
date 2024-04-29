@@ -61,7 +61,8 @@ class ScenesGenerator(ScenesGeneratorAbstract):
         print(aggr_y)
         color_aggr = hypergraph_transformer.apply_aggregation(data, dim_y, aggr_y)
         aggregations = []
-        for node in color_aggr['nodes']:
+        for node_id in color_aggr['nodes']:
+            node = color_aggr['nodes'][node_id]
             if len(node['aggregated_nodes_ids']) > 0:
                 aggregations.append({'name': node['name'],
                                      'nodes_ids': node['aggregated_nodes_ids']})

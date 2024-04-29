@@ -43,35 +43,7 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
 
     def _compute_hypergraph(self, data, dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
                             scene_edges=None):
-        # 1) CHECK WHICH EDGES TO SHOW (HAS NODES IN DIM_Y)
-        edges_ori_dict = {}
-        scene_nodes = []
-        hyp_nodes = []
-        hyp_edges = []
-        for edge in data['edges']:
-            if scene_edges is not None:
-                if edge['id'] in scene_edges and len(edge['node_types_ids'][dim_y]) > 0:
-                    edges_ori_dict[edge['id']] = edge
-                scene_nodes = scene_nodes + edge['nodes_ids']
-                hyp_edges.append(edge)
-            else:
-                edges_ori_dict[edge['id']] = edge
-
-        # 2) ADD NECESSRY NODES
-        scene_nodes = list(set(scene_nodes))
-        nodes_ori_dict = {}
-        for node in data['nodes']:
-            if len(scene_nodes) > 0:
-                if node['id'] in scene_nodes:
-                    nodes_ori_dict[node['id']] = node
-                    hyp_nodes.append(node)
-            else:
-                nodes_ori_dict[node['id']] = node
-
-        ori_hyp = {}
-        ori_hyp['edges'] = edges_ori_dict
-        ori_hyp['nodes'] = nodes_ori_dict
-        ori_hyp['relations_matrix'] = data['relations_matrix']
+        ori_hyp = data
         self.original_hyp = copy.deepcopy(ori_hyp)
         self.aggr_hyp = hypergraph_transformer.apply_aggregation(
             data, dim_x, aggr_x)
@@ -89,13 +61,13 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
         nodes_ori_dict = self.original_hyp['nodes']
 
         # CONTAINS IDS ONLY
-        for node in nodes:
-            nodes_dict[node['id']] = node
+        for node_id in nodes:
+            nodes_dict[node_id] = nodes[node_id]
 
         # CREATE ONE OR MORE SCENES PER EDGE
         scenes = []
-        for edge in edges:
-            edge_id = edge['id']
+        for edge_id in edges:
+            edge = edges[edge_id]
             if edge_id not in valid_edges:
                 continue
             chtrs = []
@@ -137,7 +109,8 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
         # for node_id, node in self.original_hyp['nodes'].items():
         #    if node_id not in nodes_dict:
         #        nodes_dict[node['id']] = node
-        for node in nodes:
+        for node_id in nodes:
+            node = nodes[node_id]
             if 'aggregated_nodes_ids' in node:
                 for n_id in node['aggregated_nodes_ids']:
                     if n_id not in nodes_dict:
