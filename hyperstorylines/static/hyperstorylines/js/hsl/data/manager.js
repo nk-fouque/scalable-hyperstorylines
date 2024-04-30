@@ -36,10 +36,10 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // INIT
     /////////////////////////////////////////////////////////////////////////////
-    data.init = function (name, dimensions) {
+    data.init = function (name, dimensions, aggregations) {
         _datasetName = name
         _dimensions = dimensions
-        data.createAggregators()
+        data.createAggregators(aggregations)
         _filter = filterManager().init()
         _selection = selectionManager().init()
         _coloring = colorManager().init()
@@ -286,19 +286,11 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // AGGREGATION
     /////////////////////////////////////////////////////////////////////////////
-    data.createAggregators = function () {
-        for (let d in _dimensions) {
-            const dim = _dimensions[d]
-            _aggregators[dim.IRI] = aggregatorFactory(d)
+    data.createAggregators = function (aggregations) {
+        for (let d in aggregations) {
+            const dim = aggregations[d]
+            _aggregators[dim.entity_type] = aggregatorFactory(_datasetName, dim)
         }
-    }
-
-    data.getAggregator = function (typeEntity) {
-        return _aggregators[typeEntity]
-    }
-
-    data.getAllAggregators = function () {
-        return _aggregators
     }
 
     data.isXDimAggregated = function (xDim, xAggr) {

@@ -62,6 +62,11 @@ export default function uiSelectors() {
         return _aggregations.activeAll()
     }
 
+    uiSelectors.getAllAggregations = function () {
+        return _aggregations.getAll()
+    }
+
+
     uiSelectors.getAllSelections = function () {
         const r = {}
         r['dim'] = _dimensions.activeAll()

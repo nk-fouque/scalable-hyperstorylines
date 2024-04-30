@@ -10,6 +10,7 @@ from hyperstorylines.libs.sparql.data_builder import build_dimensions, build_sou
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions, list_time_dimensions, \
     list_dimensions_literal, get_source_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
+from .libs.hypergraph.aggregator_factory import aggregator_factory
 
 
 def search(request):
@@ -41,14 +42,29 @@ def get_dimensions(request):
                 dims_x = list_time_dimensions(name)
                 dims_y = list_dimensions(name)
                 dims_z = list_dimensions_literal(name)
-                return HttpResponse(json.dumps(build_dimensions(dims_x, dims_y, dims_z)),
-                                    content_type='application/json')
+                dimensions = build_dimensions(dims_x, dims_y, dims_z)
+                aggregations = dict()
+                try:
+                    for dim in dimensions:
+                        aggregations[dim] = aggregator_factory(name, dimensions[dim])
+                except Exception as e:
+                    print("NO AGGR")
+                    print(e)
+
+                data = {
+                    'dimensions': dimensions,
+                    'aggregations': aggregations
+                }
+
+                return HttpResponse(json.dumps(data), content_type='application/json')
             except Exception as e:
                 print(e)
                 return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
         else:
-            return HttpResponse('No dataset specified', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
-
+            return HttpResponse('No dataset specified', content_type='application/json',
+                                status=http.HTTPStatus.BAD_REQUEST)
+    else:
+        return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
 
 
 def get_source(request):
@@ -66,7 +82,10 @@ def get_source(request):
                 print(e)
                 return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
         else:
-            return HttpResponse('No dataset or scene specified', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+            return HttpResponse('No dataset or scene specified', content_type='application/json',
+                                status=http.HTTPStatus.BAD_REQUEST)
+    else:
+        return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
 
 
 def get_scenes(request):
@@ -121,7 +140,10 @@ def get_scenes(request):
                 'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr
             }), content_type='application/json')
         else:
-            return HttpResponse('No dataset specified', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+            return HttpResponse('No dataset specified', content_type='application/json',
+                                status=http.HTTPStatus.BAD_REQUEST)
+    else:
+        return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
 
 
 def get_nested_scenes(request):
@@ -180,4 +202,7 @@ def get_nested_scenes(request):
             return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': []}),
                                 content_type='application/json')
         else:
-            return HttpResponse('No dataset specified', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+            return HttpResponse('No dataset specified', content_type='application/json',
+                                status=http.HTTPStatus.BAD_REQUEST)
+    else:
+        return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)

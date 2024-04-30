@@ -5,6 +5,7 @@ export default function hierarchicalAggregator() {
     var aggregator = {}
 
     var _levels
+    var _ignoredLevels
     var _typeEntity
 
     var _aggregatedValues = {}
@@ -12,9 +13,10 @@ export default function hierarchicalAggregator() {
     // levels must be a list with the aggregation levels
     // They are ordered from the highest level to the lowest
     // The first element represents the higher level
-    aggregator.init = function (typeEntity, levels) {
+    aggregator.init = function (typeEntity, levels, ignoredLevels) {
         _typeEntity = typeEntity
         _levels = levels
+        _ignoredLevels = ignoredLevels
         return aggregator
     }
 
@@ -23,7 +25,7 @@ export default function hierarchicalAggregator() {
     }
 
     aggregator.ignoredLevels = function () {
-        return ['aggr_article']
+        return _ignoredLevels
     }
 
     aggregator.aggregateElement = function (element, aggregationLevel) {

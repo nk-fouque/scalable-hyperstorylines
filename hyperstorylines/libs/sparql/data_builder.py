@@ -3,32 +3,35 @@ from urllib.parse import quote_plus
 from unidecode import unidecode
 
 
-def increment_default(i):
-    if i == 0:
-        return 'y'
-    # elif i == 1:
-    #     return 'z'
-    else:
-        return ''
+def short_name(iri):
+    return re.split(r'[#/]+', iri)[-1]
 
 
 def build_dimensions(dim_time, dim_nodes, dim_literals):
     result = {}
     default = True
     for dim in dim_nodes:
-        dimname = re.split(r'[#/]+', dim)[-1]
-        result[dimname] = {'available': ['y', 'z'], 'default': 'y' if default else '', 'IRI': dim, 'name': dimname}
+        dimname = short_name(dim)
+        result[dimname] = {'available': ['y', 'z'], 'default': 'y' if default else '',
+                           'IRI': dim, 'name': dimname, 'type': 'uri'}
         default = False
     default = True
     for dim in dim_literals:
-        dimname = re.split(r'[#/]+', dim)[-1]
-        result[dimname] = {'available': ['z'], 'default': 'z' if default else '', 'IRI': dim, 'name': dimname}
+        dimname = short_name(dim)
+        result[dimname] = {'available': ['z'], 'default': 'z' if default else '',
+                           'IRI': dim, 'name': dimname, 'type': 'literal'}
         default = False
     default = True
     for dim in dim_time:
-        dimname = re.split(r'[#/]+', dim)[-1]
-        result[dimname] = {'available': ['x', 'z'], 'default': 'x' if default else '', 'IRI': dim, 'name': dimname}
+        dimname = short_name(dim)
+        result[dimname] = {'available': ['x', 'z'], 'default': 'x' if default else '',
+                           'IRI': dim, 'name': dimname, 'type': 'time'}
         default = False
+    return result
+
+
+def build_aggregations(properties):
+    result = {}
     return result
 
 
@@ -261,6 +264,7 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
     }
 
     return data
+
 
 def build_source(data):
     res = {}

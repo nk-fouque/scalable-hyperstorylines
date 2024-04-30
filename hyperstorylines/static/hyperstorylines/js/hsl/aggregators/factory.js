@@ -1,17 +1,7 @@
-import temporalAggregator from './temporal.js'
-import defaultAggregator from './default.js'
-import locationsAggregator from './locations.js'
-import iriaTeamsAggregator from './inria-teams.js'
+import hierarchicalAggregator from "./hierarchical.js";
 
-
-export default function aggregatorFactory(type) {
-    if (type === 'time') {
-        return temporalAggregator()
-    } else if (type === 'locations') {
-        return locationsAggregator()
-    } else if (type === 'authFullName_s') {
-        return iriaTeamsAggregator()
-    } else {
-        return defaultAggregator(type)
-    }
+export default function aggregatorFactory(datasetName, dimension) {
+    const aggregator = hierarchicalAggregator()
+        .init(dimension.entity_type, dimension.levels, dimension.ignored_levels)
+    return aggregator
 }

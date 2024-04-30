@@ -66,14 +66,43 @@ def list_dimensions_literal(dataset_name):
     return dims
 
 
+def list_aggr_class(dataset_name, dimension):
+    query = f"""SELECT DISTINCT ?p 
+    WHERE {{
+    BIND (IRI("{dimension}") AS ?c).
+    ?s a ?c. 
+    ?s ?p [].
+    }}"""
+    print(query)
+    ret = query_endpoint_smart(query, dataset_name)
+
+    aggrs = [r.value for r in ret.getValues('p')]
+    return aggrs
+
+
+def list_aggr_property(dataset_name, dimension):
+    query = f"""SELECT DISTINCT ?p 
+    WHERE {{
+    BIND (IRI("{dimension}") AS ?q).
+    ?s ?q ?o. 
+    ?o ?p [].
+    }}"""
+    print(query)
+    ret = query_endpoint_smart(query, dataset_name)
+
+    aggrs = [r.value for r in ret.getValues('p')]
+    return aggrs
+
+
 def select_variable(var, dim):
-    query_part = """
+    query = dim_iri(dim)
+    query_part = f"""
     {{ ?n [] ?{var}. ?{var} a {query}. }}
     UNION
     {{ ?n {query} ?{var} }}
     OPTIONAL {{ ?{var} rdfs:label ?{var}LabelOp.}}
     BIND (IF (bound(?{var}LabelOp), ?{var}LabelOp, "") AS ?{var}Label)
-    """.format(var=var, query=dim_iri(dim))
+    """
     return query_part
 
 
@@ -86,19 +115,18 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims=None):
     if optional_dims is not None:
         for idx, dim in enumerate(optional_dims):
             var = 'dim' + str(idx)
-            variable_optional += "?{var} ?{var}Label".format(var=var)
+            variable_optional += f"?{var} ?{var}Label"
             select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
 
-    query = """
-    SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {optVar}
+    query = f"""
+    SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional}
     WHERE {{
-    {y_select}
-    {x_select}
-    OPTIONAL {{ {z_select} }}
-    {opt_select}
+    {select_y}
+    {select_x}
+    OPTIONAL {{ {select_z} }}
+    {select_optional}
     }} ORDER BY ?x
-    """.format(y_select=select_y, x_select=select_x, z_select=select_z,
-               optVar=variable_optional, opt_select=select_optional)
+    """
     return query
 
 
@@ -109,20 +137,20 @@ def get_nested_query(dim_x, dim_y, dim_z, scene_edges):
 
     edge = scene_edges[0]
 
-    query = """
+    query = f"""
     SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel
     WHERE {{
     BIND (IRI("{edge}") AS ?n)
-    {y_select}
-    {x_select}
-    {z_select}
+    {select_y}
+    {select_x}
+    {select_z}
     }}
-    """.format(edge=edge, y_select=select_y, x_select=select_x, z_select=select_z)
+    """
     return query
 
 
 def get_source_query(edge):
-    query = """
+    query = f"""
     SELECT DISTINCT ?p ?o
     WHERE {{
     BIND (IRI("{edge}") AS ?n)
@@ -132,7 +160,7 @@ def get_source_query(edge):
     OPTIONAL {{ ?oTemp rdfs:label ?oLabelOp.}}
     BIND (IF (bound(?oLabelOp), ?oLabelOp, ?oTemp) AS ?o)
     }}
-    """.format(edge=edge)
+    """
     return query
 
 

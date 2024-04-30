@@ -13,7 +13,7 @@ class HypergraphAggregator:
         self.entity_type = entity_type
 
     def ignored_levels(self):
-        return ['aggr_article']
+        return ['aggr_default']
 
     def aggregate_element(self, elto, aggr_level):
         return elto['name']

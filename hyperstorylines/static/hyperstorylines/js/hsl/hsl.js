@@ -72,8 +72,8 @@ export default function hsl() {
         return hsl
     }
 
-    hsl.data = function (name, dimensions) {
-        _data = data().init(name, dimensions)
+    hsl.data = function (name, dimensions, aggregations) {
+        _data = data().init(name, dimensions, aggregations)
         return hsl
     }
 
@@ -599,7 +599,7 @@ export default function hsl() {
         const narrative = _data.narrative()
         const activeEdges = _view.getAllExpandedScenes()
         const selections = _uiSelectors.getAllSelections()
-        const aggregators = _data.getAllAggregators()
+        const aggregators = _uiSelectors.getAllAggregations()
         // This is the one in charge of drawing
         // TODO: maybe move somewhere else
         if (activeEdges.length === 0 || edge_index >= activeEdges.length) {
@@ -663,8 +663,8 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeDataset = function (name) {
         const url = getDimensionsURL(name)
-        d3.json(url).then((dimensionsData) => {
-            hsl.data(name, dimensionsData).reset().show()
+        d3.json(url).then((jsonData) => {
+            hsl.data(name, jsonData.dimensions, jsonData.aggregations).reset().show()
             d3.select('#dataset-selector-label').node().innerHTML = name
         })
     }

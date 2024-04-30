@@ -97,7 +97,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
     }
 
     for (let a in selections.aggr) {
-        url += '&' + a + 'Aggr=' + selections.aggr[a]
+        url += '&' + a + 'Aggr=' + encodeURIComponent(selections.aggr[a])
     }
     url += '&xDimOrder=' + selections.order.x
     url += '&yDimOrder=' + selections.order.y
@@ -147,7 +147,7 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
         url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d])
     }
     for (let a in selections.aggr) {
-        url += '&' + a + 'Aggr=' + selections.aggr[a]
+        url += '&' + a + 'Aggr=' + encodeURIComponent(selections.aggr[a])
     }
     url += '&scene_edges='
     for (let s in scene.edge.original_edges_ids) {
