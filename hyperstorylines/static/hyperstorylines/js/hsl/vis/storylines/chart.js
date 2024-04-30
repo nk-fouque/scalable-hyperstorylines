@@ -82,7 +82,7 @@ export default function chart() {
 
     chart.updateSizeShift = function (narrative, width, height) {
         chart.width += width
-        chart.height += height
+        chart.height = _localNarrative.getGreatestYValue()
         chart.updateSize()
         return chart
     }
@@ -122,7 +122,7 @@ export default function chart() {
     }
 
     chart.updateScroll = function (narrative, animationDuration, yLegendWidth, geometries) {
-        _yAxis.updateScroll(narrative, animationDuration, yLegendWidth, geometries)
+        return _yAxis.updateScroll(narrative, animationDuration, yLegendWidth, geometries)
     }
 
     chart.clean = function () {
@@ -230,9 +230,11 @@ export default function chart() {
         return chart
     }
 
-    chart.updateShift = function (narrative, animationDuration, width, height, scene) {
-        if (_keyEntity !== undefined) _localNarrative.unfoldOriginLayout(scene, width, height)
-        chart.updateSizeShift(_localNarrative, width, height)
+    chart.updateShift = function (narrative, animationDuration, shiftDirection, scene) {
+        const shift = chart.getShiftValuesExpandedScene(scene, shiftDirection)
+        if (shift[0] === 0 && shift[1] === 0) return
+        _localNarrative.unfoldOriginLayout(scene, shift[0], shift[1])
+        chart.updateSizeShift(_localNarrative, shift[0], shift[1])
         return chart.update(_localNarrative, animationDuration)
     }
 
@@ -337,7 +339,7 @@ export default function chart() {
         var newScene
         if (_keyEntity !== undefined) {
             newScene = _localNarrative.getScene(scene.id)
-            if (newScene === null) return [-10000, -10000]
+            if (newScene === null) return [0, 0]
             newScene.isOpen = scene.isOpen
             if (scene.openSize) newScene.openSize = scene.openSize
         } else {

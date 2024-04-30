@@ -494,7 +494,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // NESTED SCENES
     //////////////////////////////////////////////////////////////////////////////
-    hsl.expandScene = function (scene, callback = false) {
+    hsl.expandScene = function (scene, callback) {
         const animationDuration = 500
         const selections = _uiSelectors.getAllSelections()
         var shiftDirection = 1
@@ -533,7 +533,7 @@ export default function hsl() {
                     })
                     hsl.addArticles(scene)
                     // I really don't like this:
-                    if (callback) {
+                    if (callback !== undefined) {
                         callback()
                     }
                 })
@@ -582,14 +582,11 @@ export default function hsl() {
     }
 
     function updateAfterExpandScene(scene, shiftDirection, animationDuration) {
-        const shift = _view.getShiftValuesExpandedScene(scene, shiftDirection)
-        _data.narrative().unfoldOriginLayout(scene, shift[0], shift[1])
         const promises = _view.updateShift(
             _data.narrative(),
             animationDuration,
-            shift[0],
-            shift[1],
-            scene
+            shiftDirection,
+            scene,
         )
         return promises
     }

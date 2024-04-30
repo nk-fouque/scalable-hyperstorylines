@@ -235,10 +235,10 @@ export default function splitView() {
         return view
     }
 
-    view.updateShift = function (narrative, animationDuration, width, height, scene) {
+    view.updateShift = function (narrative, animationDuration, shiftDirection, scene) {
         var promises = []
         _panels.storylines.forEach(c => {
-            promises = promises.concat(c.updateShift(narrative, animationDuration, width, height, scene))
+            promises = promises.concat(c.updateShift(narrative, animationDuration, shiftDirection, scene))
         })
         return promises
     }

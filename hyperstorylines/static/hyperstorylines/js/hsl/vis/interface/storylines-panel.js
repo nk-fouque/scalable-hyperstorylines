@@ -138,15 +138,15 @@ export default function storylinesSplitPanel() {
     }
 
     panel.updateScrollDelayed = function (narrative, animationDuration) {
-        _parent.updateScrollDelayed(narrative, animationDuration)
+        return _parent.updateScrollDelayed(narrative, animationDuration)
     }
 
     panel.updateScrollHorizontalDelayed = function (narrative, animationDuration) {
-        _parent.updateScrollHorizontalDelayed(narrative, animationDuration)
+        return _parent.updateScrollHorizontalDelayed(narrative, animationDuration)
     }
 
     panel.updateScrollVerticalDelayed = function (narrative, animationDuration) {
-        _parent.updateScrollVerticalDelayed(narrative, animationDuration)
+        return _parent.updateScrollVerticalDelayed(narrative, animationDuration)
     }
 
     panel.updateScroll = function (narrative, animationDuration, yLegendWidth, geometries) {
@@ -196,9 +196,9 @@ export default function storylinesSplitPanel() {
         return panel
     }
 
-    panel.updateShift = function (narrative, animationDuration, width, height, scene) {
+    panel.updateShift = function (narrative, animationDuration, shiftDirection, scene) {
         var promises = []
-        promises = _charts.map(c => promises.concat(c.updateShift(narrative, animationDuration, width, height, scene)))
+        _charts.forEach(c => promises.push(c.updateShift(narrative, animationDuration, shiftDirection, scene)))
         promises = promises.concat(_xAxis.update(narrative, animationDuration))
         return promises
     }
@@ -220,8 +220,9 @@ export default function storylinesSplitPanel() {
     }
 
     panel.updateExtraLinks = function (narrative, animationDuration) {
-        // _charts.forEach(c => c.updateExtraLinks(narrative, animationDuration))
-        updateExtraLinks(narrative, animationDuration, _divId)
+        var promises = []
+        _charts.forEach(c => promises.push(c.updateExtraLinks(narrative, animationDuration)))
+        return promises
     }
 
     panel.getShiftValuesExpandedScene = function (scene, shiftDirection) {

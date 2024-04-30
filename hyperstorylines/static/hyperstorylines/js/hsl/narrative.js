@@ -439,28 +439,39 @@ d3.narrative = function () {
     };
 
     narrative.unfoldOriginLayout = function (openscene, foldingWidth, foldingHeight) {
+        if (foldingHeight < 0) {
+            openscene.y = openscene.y + foldingHeight;
+        }
         scenes.forEach(function (scene) {
+            if (!scene.originalX) {
+                scene.originalX = scene.x
+                scene.originalY = scene.y
+            }
             if (scene.id !== openscene.id && scene.x > openscene.x) {
                 scene.x = scene.x + foldingWidth;
             }
-            if (scene.id !== openscene.id) {
-                scene.y = scene.y + foldingHeight;
-            } else {
-                scene.y = scene.y + foldingHeight
-            }
+            scene.y = scene.originalY + foldingHeight;
         })
 
         introductions.forEach(function (intro) {
-            if (intro.x > openscene.x) {
-                intro.x = intro.x + foldingWidth;
+            if (!intro.originalX) {
+                intro.originalX = intro.x
+                intro.originalY = intro.y
             }
-            intro.y = intro.y + foldingHeight;
+            if (intro.x > openscene.x) {
+                intro.x = intro.originalX + foldingWidth;
+            }
+            intro.y = intro.originalY + foldingHeight;
         })
         outliers.forEach(function (intro) {
-            if (intro.x > openscene.x) {
-                intro.x = intro.x + foldingWidth;
+            if (!intro.originalX) {
+                intro.originalX = intro.x
+                intro.originalY = intro.y
             }
-            intro.y = intro.y + foldingHeight;
+            if (intro.x > openscene.x) {
+                intro.x = intro.originalX + foldingWidth;
+            }
+            intro.y = intro.originalY + foldingHeight;
         })
 
         return narrative;
