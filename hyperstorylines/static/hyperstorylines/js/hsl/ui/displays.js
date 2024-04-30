@@ -105,19 +105,19 @@ export default function displays() {
     }
 
     function initActive() {
+        const allDims = _uiSelectors.getAllDimensions()
         for (let d in _availableGeometry) {
             d3.select('#coordinatedDimSelects')
                 .append('a')
                 .attr('class', 'dropdown-item')
-                .attr('id', d)
+                .attr('id', validCssSelector(allDims[d]))
                 .html(d)
         }
-        const allDims = _uiSelectors.getAllDimensions()
         for (let d in allDims) {
             d3.select('#timesplitDimSelects')
                 .append('a')
                 .attr('class', 'dropdown-item')
-                .attr('id', d)
+                .attr('id', validCssSelector(allDims[d]))
                 .attr('uri', allDims[d])
                 .html(d)
         }
