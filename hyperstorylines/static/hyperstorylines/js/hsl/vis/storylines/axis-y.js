@@ -152,7 +152,6 @@ export default function yAxis() {
             // TODO: why this gives an error?
             //promises.push(transition.end())
         }
-
         return promises
     }
 

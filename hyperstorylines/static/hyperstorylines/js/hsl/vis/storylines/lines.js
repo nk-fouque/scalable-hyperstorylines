@@ -78,7 +78,7 @@ export default function lines() {
         // MASK
         var mask = linkG
             .append('clipPath')
-            .attr('id', (d, i) => 'mask-' + getLinkGroupId(d, i))
+            .attr('id', (d, i) => _divId + '-mask-' + getLinkGroupId(d, i))
 
         if (mode === 'cluster-glyph') {
             // RECTANGLES NOT NECESSARY FOR THE CLIPPATH
@@ -147,7 +147,7 @@ export default function lines() {
             .attr('class', 'link')
             .attr('d', narrative.link())
             .attr('clip-path', (d, i) => {
-                return 'url(#mask-' + getLinkGroupId(d, i) + ')'
+                return 'url(# ' + _divId + ' -mask-' + getLinkGroupId(d, i) + ')'
             })
             .style('stroke', 'red')
             .style('opacity', 1)

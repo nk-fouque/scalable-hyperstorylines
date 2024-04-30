@@ -123,7 +123,7 @@ function createLinkInsideOpenScene(
         .data([scene])
         .enter()
         .append('clipPath')
-        .attr('id', (d) => 'clipPath_inside-0-' + validCssSelector(scene.id))
+        .attr('id', (d) => divId + '-clipPath_inside-0-' + validCssSelector(scene.id))
         .append('rect')
         .attr('width', (d) => d.openSize.width)
         .attr('height', (d) => d.openSize.height)
@@ -140,7 +140,7 @@ function createLinkInsideOpenScene(
 
     linkGroup
         .append('path')
-        .attr('clip-path', (d) => 'url(#clipPath_inside-0-' + validCssSelector(scene.id) + ')')
+        .attr('clip-path', (d) => 'url(#' + divId + 'clipPath_inside-0-' + validCssSelector(scene.id) + ')')
         .attr('class', (d) => 'link')
         .attr('d', openStory.link())
         .style('fill', 'none')
@@ -168,7 +168,7 @@ function createLinkInsideOpenScene(
     // MASK
     var mask = linkG
         .append('clipPath')
-        .attr('id', (d) => 'clipPath_inside-1-' + validCssSelector(d.originalPathId))
+        .attr('id', (d) => divId + '-clipPath_inside-1-' + validCssSelector(d.originalPathId))
 
     // SOURCE
     mask
@@ -193,7 +193,7 @@ function createLinkInsideOpenScene(
         .attr('class', 'link')
         .attr('d', openStory.link())
         .attr('clip-path', (d, i) => {
-            return 'url(#clipPath_inside-1-' + validCssSelector(d.originalPathId) + ')'
+            return 'url(#' + divId + '-clipPath_inside-1-' + validCssSelector(d.originalPathId) + ')'
         })
         .style('stroke', 'red')
         .style('opacity', 0)
@@ -248,7 +248,7 @@ function createLinkOutsideOpenScene(
     // MASK
     var mask = linkGLayer1
         .append('clipPath')
-        .attr('id', (d, i) => 'clipPath_outside-1-' + validCssSelector(d.originalPathId))
+        .attr('id', (d, i) => divId + '-clipPath_outside-1-' + validCssSelector(d.originalPathId))
 
     // SOURCE
     mask
@@ -274,7 +274,7 @@ function createLinkOutsideOpenScene(
         .attr('class', 'link')
         .attr('d', openStory.link())
         .attr('clip-path', (d, i) => {
-            return 'url(#clipPath_outside-1-' + validCssSelector(d.originalPathId) + ')'
+            return 'url(#' + divId + 'clipPath_outside-1-' + validCssSelector(d.originalPathId) + ')'
         })
         .style('opacity', 0)
         .style('fill', 'none')
@@ -290,7 +290,7 @@ function getExtraLink(
     narrative,
     divId
 ) {
-    const div = d3.select('.'+divId)
+    const div = d3.select('.' + divId)
     //return
     var source = div
         .select('#hsl-main')
@@ -436,7 +436,7 @@ function extraLinkSuffix(next) {
 }
 
 export function removeExtraLinks(scene, animationDuration, narrative, divId) {
-    const div = d3.select('.'+divId)
+    const div = d3.select('.' + divId)
     div.select('#hsl-lines-open-inside-0')
         .selectAll('g#links-open-scene-' + validCssSelector(scene.id))
         .selectAll('.link-substitute')
@@ -445,7 +445,7 @@ export function removeExtraLinks(scene, animationDuration, narrative, divId) {
             if (d.next) {
                 var target = narrative.getScene(d.targetId)
                 if (!target.isOpen) {
-                    d3
+                    div
                         //.select('#hsl-lines-0')
                         .selectAll('g#link-' + validCssSelector(d.originalPathId))
                         .style('visibility', 'visible')
@@ -453,7 +453,7 @@ export function removeExtraLinks(scene, animationDuration, narrative, divId) {
                 }
             } else {
                 if (d.visibility !== 'hidden')
-                    d3.selectAll('g#link-' + validCssSelector(d.originalPathId))
+                    div.selectAll('g#link-' + validCssSelector(d.originalPathId))
                         .style('visibility', 'visible')
                         .style('active', 'activated')
             }
@@ -479,7 +479,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
     var extraLinks = []
     var promises = []
     var transition
-    const div = d3.select('.'+divId)
+    const div = d3.select('.' + divId)
     // GET THE EXTRA LINK DATA
     div.selectAll('#hsl-lines-open-inside-0')
         .selectAll('g.link-substitute')
@@ -576,7 +576,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
         promises.push(transition.end())
     }
 
-    linksGroups = d3
+    linksGroups = div
         .selectAll('#hsl-lines-open-inside-1')
         .selectAll('g.link-substitute')
         .data(extraLinks)
