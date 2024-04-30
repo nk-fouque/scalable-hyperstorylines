@@ -135,8 +135,8 @@ class HypergraphAggregator:
                         nodes[n_id]['related_nodes'][entity_type] = nodes[n_id]['related_nodes'][entity_type] + \
                                                                     built_edge['node_types_ids'][entity_type]
 
-        self.hypergraph['nodes'] = list(nodes.values())
-        self.hypergraph['edges'] = list(edges.values())
+        self.hypergraph['nodes'] = nodes
+        self.hypergraph['edges'] = edges
         self.compute_relationship_matrix()
         return self.hypergraph
 
@@ -149,8 +149,8 @@ class HypergraphAggregator:
             for dim2_n in self.hypergraph['dimensions']:
                 dim2 = self.hypergraph['dimensions'][dim2_n]['IRI']
                 self.hypergraph['relations_matrix'][dim1][dim2] = []
-        for edge in self.hypergraph['edges']:
-            edge_id = edge['id']
+        for edge_id in self.hypergraph['edges']:
+            edge = self.hypergraph['edges'][edge_id]
             for dim1 in edge['node_types_ids']:
                 for dim2 in edge['node_types_ids']:
                     if len(edge['node_types_ids'][dim1]) > 0 and len(edge['node_types_ids'][dim2]) > 0:
