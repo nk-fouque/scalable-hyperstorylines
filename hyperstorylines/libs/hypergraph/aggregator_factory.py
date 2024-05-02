@@ -4,15 +4,19 @@ from hyperstorylines.libs.hypergraph.aggregator_sparql_property import Hypergrap
 from hyperstorylines.libs.hypergraph.aggregator_time import HypergraphTimeAggregator
 
 
-def aggregator_factory(dataset_name, dimension):
-    if dimension['type'] == 'time':
-        aggregator = HypergraphTimeAggregator(None)
-    elif dimension['type'] == 'uri':
-        aggregator = HypergraphSPARQLNodeAggregator(None, dimension['IRI'], dataset_name)
-    elif dimension['type'] == 'literal':
-        aggregator = HypergraphSPARQLPropertyAggregator(None, dimension['IRI'], dataset_name)
+def aggregator_factory(hypergraph, dataset_name, entity_type, aggr_type):
+    if aggr_type == 'time':
+        aggregator = HypergraphTimeAggregator(hypergraph, entity_type)
+    elif aggr_type == 'uri':
+        aggregator = HypergraphSPARQLNodeAggregator(hypergraph, entity_type, dataset_name)
+    elif aggr_type == 'literal':
+        aggregator = HypergraphSPARQLPropertyAggregator(hypergraph, entity_type, dataset_name)
     else:
-        aggregator = HypergraphDefaultAggregator(None, dimension['IRI'])
+        aggregator = HypergraphDefaultAggregator(hypergraph, entity_type)
+    return aggregator
+
+def aggregator_factory_serialize(dataset_name, dimension):
+    aggregator = aggregator_factory(None, dataset_name, dimension['IRI'], dimension['type'])
     return {
         'entity_type': dimension['IRI'],
         'aggregator_type': dimension['type'],

@@ -274,7 +274,7 @@ export default function data() {
         const r = {}
         for (let d in _dimensions) {
             const dim = _dimensions[d]
-            r[dim.IRI] = _aggregators[dim.IRI].getLevels()
+            r[dim.IRI] = _aggregators[dim.IRI]
         }
         return r
     }

@@ -72,6 +72,7 @@ export default function uiSelectors() {
         r['dim'] = _dimensions.activeAll()
         r['dimNames'] = _dimensions.getActiveNames()
         r['aggr'] = _aggregations.activeAll()
+        r['aggrTypes'] = _aggregations.activeTypes()
         r['order'] = _order.activeAll()
         r['displays'] = _displays.getActiveDisplays()
         return r

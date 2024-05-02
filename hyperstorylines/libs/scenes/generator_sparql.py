@@ -1,17 +1,18 @@
 import copy
 import functools
 import locale
+import hyperstorylines.libs.hypergraph.transformer as hypergraph_transformer
 from hyperstorylines.libs.scenes.generator import ScenesGenerator
 from hyperstorylines.libs.sparql.query_builder import get_edges, get_nested, list_dimensions_literal, list_dimensions, \
     list_time_dimensions
 from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions
-import hyperstorylines.libs.hypergraph.transformer as hypergraph_transformer
 
 
 class ScenesGeneratorSPARQL(ScenesGenerator):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
                    filtered_entities, terms_for_entities, terms_for_relationships,
-                   aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
+                   aggr_x, aggr_y, aggr_z, aggr_type_x, aggr_type_y, aggr_type_z,
+                   order_x, order_y, order_z,
                    optional_dims, edges_limit):
 
         self.time = dim_x
@@ -30,9 +31,13 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
         #                   terms_for_relationships, sources_ids)
         #
         # 3) COMPUTE AGGREGATION
-        self._compute_hypergraph(data, dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z)
+        # self._compute_hypergraph(data, dim_x, dim_y, dim_z,
+        #                          aggr_x, aggr_y, aggr_z, aggr_type_x, aggr_type_y, aggr_type_z,
+        #                          order_x, order_y, order_z)
+        self.original_hyp = copy.deepcopy(data)
+        self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_x, aggr_x, aggr_type_x, dataset_name)
 
-        self._compute_color_aggregation(data, dim_y, aggr_y)
+        self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
 
         # # 4) ADD TERM NODES IF NECESSARY
         # # self._process_searched_terms_for_relationships(
@@ -41,12 +46,15 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
         # # 5) RETURN COMPUTED NESTED SCENES
         return self._compute_scenes(dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z)
 
-    def _compute_hypergraph(self, data, dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
-                            scene_edges=None):
-        ori_hyp = data
-        self.original_hyp = copy.deepcopy(ori_hyp)
-        self.aggr_hyp = hypergraph_transformer.apply_aggregation(
-            data, dim_x, aggr_x)
+    def _compute_color_aggregation(self, data, dim_y, aggr_y, aggr_type_y, dataset_name):
+        color_aggr = hypergraph_transformer.apply_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
+        aggregations = []
+        for node_id in color_aggr['nodes']:
+            node = color_aggr['nodes'][node_id]
+            if len(node['aggregated_nodes_ids']) > 0:
+                aggregations.append({'name': node['name'],
+                                     'nodes_ids': node['aggregated_nodes_ids']})
+        self.color_aggr = aggregations
 
     def _compute_scenes(self, dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
                         scene_keynode_name=None):
@@ -204,7 +212,8 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
 class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
                    filtered_entities, terms_for_entities, terms_for_relationships,
-                   aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
+                   aggr_x, aggr_y, aggr_z, aggr_type_x, aggr_type_y, aggr_type_z,
+                   order_x, order_y, order_z,
                    optional_dims, edges_limit,
                    scene_edges, scene_keynode_name):
         # 1) LOAD THE DATA
@@ -232,12 +241,13 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         #                   terms_for_entities, terms_for_relationships, sources_ids)
 
         # 3) COMPUTE AGGREGATION
-        self._compute_hypergraph(data, dim_x, dim_y, dim_z,
-                                 aggr_x, aggr_y, aggr_z,
-                                 order_x, order_y, order_z,
-                                 scene_edges)
-
-        self._compute_color_aggregation(data, dim_y, None)
+        # self._compute_hypergraph(data, dim_x, dim_y, dim_z,
+        #                          aggr_x, aggr_y, aggr_z,
+        #                          order_x, order_y, order_z,
+        #                          scene_edges)
+        self.original_hyp = copy.deepcopy(data)
+        self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_x, aggr_x, aggr_type_x, dataset_name)
+        self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
 
         # 4) ADD TERM NODES IF NECESSARY
         # self._process_searched_terms_for_relationships(

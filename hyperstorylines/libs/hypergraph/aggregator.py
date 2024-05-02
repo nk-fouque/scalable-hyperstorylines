@@ -142,12 +142,11 @@ class HypergraphAggregator:
 
     # I'll be modifying the same data all the time
     def compute_relationship_matrix(self):
+        ori_matrix = self.hypergraph['relations_matrix']
         self.hypergraph['relations_matrix'] = {}
-        for dim1_n in self.hypergraph['dimensions']:
-            dim1 = self.hypergraph['dimensions'][dim1_n]['IRI']
+        for dim1 in ori_matrix:
             self.hypergraph['relations_matrix'][dim1] = {}
-            for dim2_n in self.hypergraph['dimensions']:
-                dim2 = self.hypergraph['dimensions'][dim2_n]['IRI']
+            for dim2 in ori_matrix:
                 self.hypergraph['relations_matrix'][dim1][dim2] = []
         for edge_id in self.hypergraph['edges']:
             edge = self.hypergraph['edges'][edge_id]
@@ -156,10 +155,8 @@ class HypergraphAggregator:
                     if len(edge['node_types_ids'][dim1]) > 0 and len(edge['node_types_ids'][dim2]) > 0:
                         self.hypergraph['relations_matrix'][dim1][dim2].append(edge_id)
                         self.hypergraph['relations_matrix'][dim2][dim1].append(edge_id)
-        for dim1_n in self.hypergraph['dimensions']:
-            dim1 = self.hypergraph['dimensions'][dim1_n]['IRI']
-            for dim2_n in self.hypergraph['dimensions']:
-                dim2 = self.hypergraph['dimensions'][dim2_n]['IRI']
+        for dim1 in ori_matrix:
+            for dim2 in ori_matrix:
                 self.hypergraph['relations_matrix'][dim1][dim2] = list(
                     set(self.hypergraph['relations_matrix'][dim1][dim2]))
 

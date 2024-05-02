@@ -98,7 +98,7 @@ export default function aggregations() {
                     d3.select(event.target).classed('active', true)
                     _active[d] = d3.select(event.target).node().id
                     d3.select('#' + d + 'AggrSelects_label').node().innerHTML =
-                        'Aggregation (' + _AggrsConfig[activeDim[d]][_active[d]] + ')'
+                        'Aggregation (' + _AggrsConfig[activeDim[d]].getLevels()[_active[d]] + ')'
                     _uiSelectors.changeAggregation()
                 })
         }
@@ -125,8 +125,9 @@ export default function aggregations() {
             .selectAll('.hsl-xselector')
             .selectAll('#xAggrSelects')
         btXAggrDrop.selectAll('.dropdown-item').remove()
+        const xLevels = _AggrsConfig[xType].getLevels()
         var first = true
-        for (let a in _AggrsConfig[xType]) {
+        for (let a in xLevels) {
             var cssClass = 'dropdown-item'
             if (first) {
                 cssClass += ' active'
@@ -137,10 +138,10 @@ export default function aggregations() {
                 .append('a')
                 .attr('class', cssClass)
                 .attr('id', a)
-                .html(_AggrsConfig[xType][a])
+                .html(xLevels[a])
         }
         d3.select('#xAggrSelects_label').node().innerHTML =
-            'Aggregation (' + _AggrsConfig[activeDim['x']][_active['x']] + ')'
+            'Aggregation (' + xLevels[_active['x']] + ')'
 
         // Y
         const yType = activeDim['y']
@@ -148,8 +149,9 @@ export default function aggregations() {
             .selectAll('.hsl-yselector')
             .selectAll('#yAggrSelects')
         btYAggrDrop.selectAll('.dropdown-item').remove()
-        var first = true
-        for (let a in _AggrsConfig[yType]) {
+        const yLevels = _AggrsConfig[yType].getLevels()
+        first = true
+        for (let a in yLevels) {
             var cssClass = 'dropdown-item'
             if (first) {
                 cssClass += ' active'
@@ -160,10 +162,10 @@ export default function aggregations() {
                 .append('a')
                 .attr('class', cssClass)
                 .attr('id', a)
-                .html(_AggrsConfig[yType][a])
+                .html(yLevels[a])
         }
         d3.select('#yAggrSelects_label').node().innerHTML =
-            'Aggregation (' + _AggrsConfig[activeDim['y']][_active['y']] + ')'
+            'Aggregation (' + yLevels[_active['y']] + ')'
 
         // Z
         const zType = activeDim['z']
@@ -171,8 +173,9 @@ export default function aggregations() {
             .selectAll('.hsl-zselector')
             .selectAll('#zAggrSelects')
         btZAggrDrop.selectAll('.dropdown-item').remove()
-        var first = true
-        for (let a in _AggrsConfig[zType]) {
+        const zLevels = _AggrsConfig[zType].getLevels()
+        first = true
+        for (let a in zLevels) {
             var cssClass = 'dropdown-item'
             if (first) {
                 cssClass += ' active'
@@ -183,10 +186,10 @@ export default function aggregations() {
                 .append('a')
                 .attr('class', cssClass)
                 .attr('id', a)
-                .html(_AggrsConfig[zType][a])
+                .html(zLevels[a])
         }
         d3.select('#zAggrSelects_label').node().innerHTML =
-            'Aggregation (' + _AggrsConfig[activeDim['z']][_active['z']] + ')'
+            'Aggregation (' + zLevels[_active['z']] + ')'
         addListeners()
     }
 
@@ -201,6 +204,15 @@ export default function aggregations() {
 
     aggregations.activeAll = function () {
         return _active
+    }
+
+    aggregations.activeTypes = function () {
+        const dims = _uiSelectors.getActiveDimensions()
+        var r = {}
+        for (let d in dims) {
+            r[d] = _AggrsConfig[dims[d]].aggregatorType()
+        }
+        return r
     }
     return aggregations
 }

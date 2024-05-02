@@ -57,8 +57,6 @@ class ScenesGenerator(ScenesGeneratorAbstract):
             data, dim_x, aggr_x)
 
     def _compute_color_aggregation(self, data, dim_y, aggr_y):
-        print(dim_y)
-        print(aggr_y)
         color_aggr = hypergraph_transformer.apply_aggregation(data, dim_y, aggr_y)
         aggregations = []
         for node_id in color_aggr['nodes']:

@@ -95,9 +95,11 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
             }
         }
     }
-
     for (let a in selections.aggr) {
         url += '&' + a + 'Aggr=' + encodeURIComponent(selections.aggr[a])
+    }
+    for (let a in selections.aggrTypes) {
+        url += '&' + a + 'AggrType=' + encodeURIComponent(selections.aggrTypes[a])
     }
     url += '&xDimOrder=' + selections.order.x
     url += '&yDimOrder=' + selections.order.y
@@ -148,6 +150,9 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
     }
     for (let a in selections.aggr) {
         url += '&' + a + 'Aggr=' + encodeURIComponent(selections.aggr[a])
+    }
+    for (let a in selections.aggrTypes) {
+        url += '&' + a + 'AggrType=' + encodeURIComponent(selections.aggrTypes[a])
     }
     url += '&scene_edges='
     for (let s in scene.edge.original_edges_ids) {

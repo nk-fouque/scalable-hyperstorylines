@@ -3,13 +3,12 @@ from .aggregator import HypergraphAggregator
 
 class HypergraphTimeAggregator(HypergraphAggregator):
 
-    def __init__(self, hyp):
+    def __init__(self, hyp, entity_type):
         levels = {'aggr_default': 'None',
                   'aggr_day': 'Day',
                   'aggr_month': 'Month',
                   'aggr_year': 'Year',
                   }
-        entity_type = 'time'
         super().__init__(hyp, levels, entity_type)
 
     def ignored_levels(self):

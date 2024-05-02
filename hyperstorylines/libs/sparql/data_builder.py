@@ -96,12 +96,12 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
         if binding['x']['type'] == 'uri':
             if binding['xLabel']['value'] != '':
                 x_name = binding['xLabel']['value']
-                x_id = create_id_literal(x_name)
+                x_id = create_id_uri(binding['x']['value'])
             else:
                 x_name = binding['x']['value']
                 x_id = create_id_uri(x_name)
         else:
-            x_id = 'node_x_' + binding['x']['value']
+            x_id = 'literal_' + create_id_literal(binding['x']['value'])
             x_name = binding['x']['value']
         if x_id not in nodes:
             nodes[x_id] = {
@@ -122,13 +122,13 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
         if binding['y']['type'] == 'uri':
             if binding['yLabel']['value'] != '':
                 y_name = binding['yLabel']['value']
-                y_id = create_id_literal(y_name)
+                y_id = create_id_uri(binding['y']['value'])
             else:
                 y_name = binding['y']['value']
                 y_id = create_id_uri(y_name)
         else:
             y_name = binding['y']['value']
-            y_id = 'node_y_' + binding['y']['value']
+            y_id = 'literal_' + create_id_literal(binding['y']['value'])
         if y_id not in nodes:
             nodes[y_id] = {
                 'id': y_id,
@@ -167,13 +167,13 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
             if binding['z']['type'] == 'uri':
                 if binding['zLabel']['value'] != '':
                     z_name = binding['zLabel']['value']
-                    z_id = create_id_literal(z_name)
+                    z_id = create_id_uri(z_name)
                 else:
                     z_name = binding['z']['value']
                     z_id = create_id_uri(z_name)
             else:
                 z_name = binding['z']['value']
-                z_id = 'node_z_' + binding['z']['value']
+                z_id = 'literal_' + create_id_literal(binding['z']['value'])
             if z_id not in nodes:
                 nodes[z_id] = {
                     'id': z_id,
@@ -206,13 +206,13 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
                 if binding[dim_var]['type'] == 'uri':
                     if binding[dim_var + 'Label']['value'] != '':
                         opt_name = binding[dim_var + 'Label']['value']
-                        opt_id = create_id_literal(opt_name)
+                        opt_id = create_id_uri(opt_name)
                     else:
                         opt_name = binding[dim_var]['value']
                         opt_id = create_id_uri(opt_name)
                 else:
                     opt_name = binding[dim_var]['value']
-                    opt_id = 'node_opt_' + binding[dim_var]['value']
+                    opt_id = 'literal_' + create_id_literal(binding[dim_var]['value'])
                 if opt_id not in nodes:
                     nodes[opt_id] = {
                         'id': opt_id,

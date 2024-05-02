@@ -10,7 +10,7 @@ from hyperstorylines.libs.sparql.data_builder import build_dimensions, build_sou
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions, list_time_dimensions, \
     list_dimensions_literal, get_source_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
-from .libs.hypergraph.aggregator_factory import aggregator_factory
+from .libs.hypergraph.aggregator_factory import aggregator_factory_serialize
 
 
 def search(request):
@@ -46,7 +46,7 @@ def get_dimensions(request):
                 aggregations = dict()
                 try:
                     for dim in dimensions:
-                        aggregations[dim] = aggregator_factory(name, dimensions[dim])
+                        aggregations[dim] = aggregator_factory_serialize(name, dimensions[dim])
                 except Exception as e:
                     print("NO AGGR")
                     print(e)
@@ -97,6 +97,9 @@ def get_scenes(request):
         aggr_x = request.GET.get('xAggr', None)
         aggr_y = request.GET.get('yAggr', None)
         aggr_z = request.GET.get('zAggr', None)
+        aggr_type_x = request.GET.get('xAggrType', None)
+        aggr_type_y = request.GET.get('yAggrType', None)
+        aggr_type_z = request.GET.get('zAggrType', None)
         order_x = request.GET.get('xDimOrder', None)
         order_y = request.GET.get('yDimOrder', None)
         order_z = request.GET.get('zDimOrder', None)
@@ -133,6 +136,7 @@ def get_scenes(request):
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z,
+                aggr_type_x, aggr_type_y, aggr_type_z,
                 order_x, order_y, order_z,
                 optional_dims, edges_limit)
             # geometry = get_geometry(name)
@@ -155,6 +159,9 @@ def get_nested_scenes(request):
         aggr_x = request.GET.get('xAggr', None)
         aggr_y = request.GET.get('yAggr', None)
         aggr_z = request.GET.get('zAggr', None)
+        aggr_type_x = request.GET.get('xAggrType', None)
+        aggr_type_y = request.GET.get('yAggrType', None)
+        aggr_type_z = request.GET.get('zAggrType', None)
         order_x = request.GET.get('xDimOrder', None)
         order_y = request.GET.get('yDimOrder', None)
         order_z = request.GET.get('zDimOrder', None)
@@ -192,7 +199,7 @@ def get_nested_scenes(request):
             scenes, nodes_dict, _ = NestedScenesGeneratorSPARQL().get_scenes(
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
-                aggr_x, aggr_y, aggr_z,
+                aggr_x, aggr_y, aggr_z, aggr_type_x, aggr_type_y, aggr_type_z,
                 order_x, order_y, order_z,
                 optional_dims, edges_limit,
                 scene_edges, scene_keynode_name)

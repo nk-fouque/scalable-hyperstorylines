@@ -295,7 +295,7 @@ function getExtraLink(
     var source = div
         .select('#hsl-main')
         .selectAll('#scene_' + validCssSelector(scene.id))
-        .selectAll('#sceneCircle_' + anAppe.character.id)
+        .selectAll('#sceneCircle_' + validCssSelector(anAppe.character.id))
         .node()
     var parentSource = source.parentNode
     var anAppeNodeM = getTranslateCoordinates(parentSource)
@@ -311,7 +311,7 @@ function getExtraLink(
 
     // SEARCH FOR THE TARGET DOM ELEMENT TO BE LINKED TO
     div.select('#hsl-main')
-        .selectAll('.entityDom_' + anAppe.character.id)
+        .selectAll('.entityDom_' + validCssSelector(anAppe.character.id))
         .each(function () {
             var d = d3.select(this).node()
             var m = getTranslateCoordinates(d.parentNode)

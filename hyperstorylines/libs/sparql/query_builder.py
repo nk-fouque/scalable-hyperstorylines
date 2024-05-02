@@ -94,10 +94,28 @@ def list_aggr_property(dataset_name, dimension):
     return aggrs
 
 
+def get_aggregation_node(dataset_name, entity, aggr_property):
+    query = f"""SELECT DISTINCT ?oLabel
+    WHERE {{  
+    BIND (IRI("{entity}") AS ?q).
+    BIND (IRI("{aggr_property}") AS ?p).
+    ?q ?p ?o.
+    OPTIONAL {{ ?o rdfs:label ?oLabelOp }}
+    BIND (IF (bound(?oLabelOp), ?oLabelOp, ?o) AS ?oLabel).
+    }}
+    """
+    print(query)
+
+    ret = query_endpoint_smart(query, dataset_name)
+
+    aggrs = [r.value for r in ret.getValues('oLabel')]
+    return aggrs
+
+
 def select_variable(var, dim):
     query = dim_iri(dim)
     query_part = f"""
-    {{ ?n a {query}. ?n rdfs:label ?{var} }}
+    {{ ?n a {query}. BIND(?n AS ?{var}) }}
     UNION
     {{ ?n [] ?{var}. ?{var} a {query}. }}
     UNION
