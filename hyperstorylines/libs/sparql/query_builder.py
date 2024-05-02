@@ -97,11 +97,13 @@ def list_aggr_property(dataset_name, dimension):
 def select_variable(var, dim):
     query = dim_iri(dim)
     query_part = f"""
+    {{ ?n a {query}. ?n rdfs:label ?{var} }}
+    UNION
     {{ ?n [] ?{var}. ?{var} a {query}. }}
     UNION
     {{ ?n {query} ?{var} }}
     OPTIONAL {{ ?{var} rdfs:label ?{var}LabelOp.}}
-    BIND (IF (bound(?{var}LabelOp), ?{var}LabelOp, "") AS ?{var}Label)
+    BIND (IF (bound(?{var}LabelOp), ?{var}LabelOp, ?{var}) AS ?{var}Label)
     """
     return query_part
 
