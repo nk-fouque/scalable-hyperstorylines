@@ -167,7 +167,7 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
             if binding['z']['type'] == 'uri':
                 if binding['zLabel']['value'] != '':
                     z_name = binding['zLabel']['value']
-                    z_id = create_id_uri(z_name)
+                    z_id = create_id_uri(binding['z']['value'])
                 else:
                     z_name = binding['z']['value']
                     z_id = create_id_uri(z_name)
@@ -206,7 +206,7 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
                 if binding[dim_var]['type'] == 'uri':
                     if binding[dim_var + 'Label']['value'] != '':
                         opt_name = binding[dim_var + 'Label']['value']
-                        opt_id = create_id_uri(opt_name)
+                        opt_id = create_id_uri(binding[dim_var]['value'])
                     else:
                         opt_name = binding[dim_var]['value']
                         opt_id = create_id_uri(opt_name)

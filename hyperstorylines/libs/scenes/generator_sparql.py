@@ -246,7 +246,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         #                          order_x, order_y, order_z,
         #                          scene_edges)
         self.original_hyp = copy.deepcopy(data)
-        self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_x, aggr_x, aggr_type_x, dataset_name)
+        self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_z, aggr_z, aggr_type_z, dataset_name)
         self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
 
         # 4) ADD TERM NODES IF NECESSARY

@@ -50,6 +50,7 @@ class HypergraphAggregator:
                     # First time I find this element
                     if new_value not in name_nodeid:
                         new_node_id = 'node_aggr_' + str(last_id)
+                        new_node_id = node['id']
                         nodesBuiltRawMap[new_node_id] = []
                         nodes[new_node_id] = copy.deepcopy(node)
                         nodes[new_node_id]['name'] = new_value
