@@ -18,7 +18,8 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
         self.time = dim_x
 
         # 1) LOAD THE DATA & COMPUTE BASIC STATS
-        query_result = get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims, filtered_entities)
+        query_result = get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
+                                 filtered_entities, terms_for_entities, terms_for_relationships)
         data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, edges_limit)
         # TODO: this is kinda ugly
         # base_node = data['nodes'][0]

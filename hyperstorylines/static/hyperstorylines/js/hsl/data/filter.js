@@ -85,9 +85,7 @@ export default function filterManager() {
     filter.searchRelationshipsByTerm = function (text) {
         _filterActive = true
         text = text.toLowerCase()
-        const index = _searchedTermsForRelationships.indexOf(text)
-        if (index >= 0) return
-        _searchedTermsForRelationships.push(text)
+        if (_searchedTermsForRelationships.indexOf(text) < 0) _searchedTermsForRelationships.push(text)
     }
 
     filter.removeTermForRelationships = function (text) {

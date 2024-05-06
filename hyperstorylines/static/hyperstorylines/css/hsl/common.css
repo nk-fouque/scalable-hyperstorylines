@@ -190,3 +190,7 @@ div.tooltip {
 .btn {
     white-space: normal;
 }
+
+pre {
+    white-space: pre-wrap;
+}
