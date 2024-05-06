@@ -5,7 +5,7 @@ import hyperstorylines.libs.hypergraph.transformer as hypergraph_transformer
 from hyperstorylines.libs.scenes.generator import ScenesGenerator
 from hyperstorylines.libs.sparql.query_builder import get_edges, get_nested, list_dimensions_literal, list_dimensions, \
     list_time_dimensions
-from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions
+from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions, build_nested_empty
 
 
 class ScenesGeneratorSPARQL(ScenesGenerator):
@@ -221,8 +221,9 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         # data = json.load(file_data)
         self.time = dim_x
 
-        query_result = get_nested(dataset_name, dim_x, dim_y, dim_z, scene_edges)
+        query_result = get_nested(dataset_name, dim_x, dim_y, dim_z, optional_dims, scene_edges)
         data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, edges_limit)
+        data = build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims)
         print(len(data['nodes']))
         print(len(data['edges']))
 

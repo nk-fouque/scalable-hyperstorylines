@@ -126,7 +126,7 @@ def select_variable(var, dim):
     return query_part
 
 
-def get_edges_query(dim_x, dim_y, dim_z, optional_dims=None):
+def get_edges_query(dim_x, dim_y, dim_z, optional_dims):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
@@ -154,10 +154,17 @@ def forced_edge_query(query):
     return f"""{{ BIND(IRI("{query}") AS ?n) }}"""
 
 
-def get_nested_query(dim_x, dim_y, dim_z, scene_edges):
+def get_nested_query(dim_x, dim_y, dim_z, optional_dims, scene_edges):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
+    variable_optional = ""
+    select_optional = ""
+    if optional_dims is not None:
+        for idx, dim in enumerate(optional_dims):
+            var = 'dim' + str(idx)
+            variable_optional += f"?{var} ?{var}Label"
+            select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
 
     edge_queries = [forced_edge_query(edge) for edge in scene_edges]
     edge_queries_union = "UNION".join(edge_queries)
@@ -168,7 +175,8 @@ def get_nested_query(dim_x, dim_y, dim_z, scene_edges):
     {edge_queries_union}
     {select_y}
     {select_x}
-    {select_z}
+    OPTIONAL {{ {select_z} }}
+    {select_optional}
     }}
     """
     return query
@@ -196,8 +204,8 @@ def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims):
     return ret
 
 
-def get_nested(dataset_name, dim_x, dim_y, dim_z, edges):
-    query = get_nested_query(dim_x, dim_y, dim_z, edges)
+def get_nested(dataset_name, dim_x, dim_y, dim_z, optional_dims, edges):
+    query = get_nested_query(dim_x, dim_y, dim_z, optional_dims, edges)
     print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret

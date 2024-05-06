@@ -44,7 +44,7 @@ def create_id_literal(literal):
     return re.sub(r'[ ~!@$%^&*()+=,./\';:"?><\[\]\\{}|`#]', '_', unidecode(literal))
 
 
-def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
+def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
     nodes = dict()
     edges = dict()
     matrix = {
@@ -76,7 +76,7 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
         for dim_j in optional_dims:
             matrix[dim][dim_j] = set()
     node_idx = 0
-    for binding in data['results']['bindings']:
+    for binding in result_data['results']['bindings']:
         edge_id = create_id_uri(binding['n']['value'])
         if edge_id not in edges:
             if len(edges) > edges_limit:
@@ -262,6 +262,32 @@ def build_nodes_edges(data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
         'edges': edges,
         'relations_matrix': matrix
     }
+
+    return data
+
+
+def build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims):
+    print(data)
+    for edge_id in data['edges']:
+        edge = data['edges'][edge_id]
+        if len(edge['node_types_ids'][dim_z]) == 0:
+            extra_node_z_id = edge['id'] + 'no_' + short_name(dim_z)
+            extra_node_z = {
+                'id': extra_node_z_id,
+                'name': 'no_' + short_name(dim_z),
+                'type': dim_z,
+                'related_edges': [],
+                'first_appearance': edge['node_types_ids'][dim_x][0],
+                'related_nodes': {
+                    dim_x: edge['node_types_ids'][dim_x],
+                    dim_y: edge['node_types_ids'][dim_y],
+                    dim_z: []
+                },
+                'isEmptyEntityType': True
+            }
+            edge['nodes_ids'].append(extra_node_z_id)
+            edge['node_types_ids'][dim_z].append(extra_node_z_id)
+            data['nodes'][extra_node_z_id] = extra_node_z
 
     return data
 
