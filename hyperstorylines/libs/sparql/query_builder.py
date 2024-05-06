@@ -80,7 +80,7 @@ def list_aggr_class(dataset_name, dimension):
     ?s a ?c. 
     ?s ?p [].
     }}"""
-    print(query)
+    # print(query)
     ret = query_endpoint_smart(query, dataset_name)
 
     aggrs = [r.value for r in ret.getValues('p')]
@@ -94,7 +94,7 @@ def list_aggr_property(dataset_name, dimension):
     ?s ?q ?o. 
     ?o ?p [].
     }}"""
-    print(query)
+    # print(query)
     ret = query_endpoint_smart(query, dataset_name)
 
     aggrs = [r.value for r in ret.getValues('p')]
@@ -111,7 +111,7 @@ def get_aggregation_node(dataset_name, entity, aggr_property):
     BIND (IF (bound(?oLabelOp), ?oLabelOp, ?o) AS ?oLabel).
     }}
     """
-    print(query)
+    # print(query)
 
     ret = query_endpoint_smart(query, dataset_name)
 
@@ -219,20 +219,20 @@ def get_source_query(edge):
 
 def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims, filtered_entities):
     query = get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities)
-    print(query)
+    # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
 
 def get_nested(dataset_name, dim_x, dim_y, dim_z, optional_dims, edges):
     query = get_nested_query(dim_x, dim_y, dim_z, optional_dims, edges)
-    print(query)
+    # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
 
 def get_source_data(dataset_name, edge):
     query = get_source_query(edge)
-    print(query)
+    # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret

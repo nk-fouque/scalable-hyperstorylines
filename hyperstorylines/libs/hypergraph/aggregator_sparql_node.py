@@ -17,7 +17,6 @@ class HypergraphSPARQLNodeAggregator(HypergraphAggregator):
         return ['aggr_default']
 
     def aggregate_element(self, elto, aggr_level):
-        print(elto)
         if aggr_level in self.ignored_levels():
             return elto['name']
         else:

@@ -279,7 +279,7 @@ export function addInnerXAxis(
         .select('#hsl-lines-open-inside-0')
         .selectAll('#open-scene-' + validCssSelector(scene.id))
         .selectAll('#innerXAxis')
-        .attr('transform', 'translate(' + -sceneStyle.leftPadding() + ',0)')
+        .attr('transform', 'translate(' + -sceneStyle.leftPadding() + ', -100)')
     openStoryGroupLines
         .selectAll('xDimLegend')
         .data(values)
