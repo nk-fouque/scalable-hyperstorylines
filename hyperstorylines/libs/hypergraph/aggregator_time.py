@@ -8,6 +8,7 @@ class HypergraphTimeAggregator(HypergraphAggregator):
                   'aggr_day': 'Day',
                   'aggr_month': 'Month',
                   'aggr_year': 'Year',
+                  'aggr_year_relative': 'Relative to Year',
                   }
         super().__init__(hyp, levels, entity_type)
 
@@ -21,3 +22,5 @@ class HypergraphTimeAggregator(HypergraphAggregator):
             return elto['name'][0:7]
         elif aggr_level == 'aggr_year':
             return elto['name'][0:4]
+        elif aggr_level == 'aggr_year_relative':
+            return elto['name'][5:]
