@@ -1,8 +1,15 @@
 import re
 from SPARQLWrapper import SPARQLWrapper, SPARQLWrapper2, JSON, TURTLE
-from urllib.parse import unquote
+from urllib.parse import unquote, unquote_plus
 
 SPARQL_ENDPOINT = 'http://localhost:8890/sparql/'
+
+
+def iri_or_literal(s):
+    if s.startswith('literal_'):
+        return unquote_plus(s[8:])
+    else:
+        return '<' + s + '>'
 
 
 def dim_iri(dim):
@@ -126,7 +133,17 @@ def select_variable(var, dim):
     return query_part
 
 
-def get_edges_query(dim_x, dim_y, dim_z, optional_dims):
+def filter_entity(entity):
+    query = iri_or_literal(entity)
+    query_part = f"""
+    {{ BIND({query} AS ?n) }}
+    UNION
+    {{ ?n [] {query} }}
+    """
+    return query_part
+
+
+def get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
@@ -137,6 +154,8 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims):
             var = 'dim' + str(idx)
             variable_optional += f"?{var} ?{var}Label"
             select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
+    entity_queries = [filter_entity(entity) for entity in filtered_entities]
+    filtered_entities_query = "UNION".join(entity_queries)
 
     query = f"""
     SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional}
@@ -145,6 +164,7 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims):
     {select_x}
     OPTIONAL {{ {select_z} }}
     {select_optional}
+    {filtered_entities_query}
     }} ORDER BY ?x
     """
     return query
@@ -197,8 +217,8 @@ def get_source_query(edge):
     return query
 
 
-def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims):
-    query = get_edges_query(dim_x, dim_y, dim_z, optional_dims)
+def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims, filtered_entities):
+    query = get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities)
     print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret

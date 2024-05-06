@@ -40,8 +40,12 @@ def create_id_uri(uri):
     return uri
 
 
-def create_id_literal(literal):
-    return re.sub(r'[ ~!@$%^&*()+=,./\';:"?><\[\]\\{}|`#]', '_', unidecode(literal))
+def create_id_literal(literal, datatype=''):
+    if datatype == '':
+        return quote_plus('"' + unidecode(literal) + '"')
+    else:
+        return quote_plus(
+            '"' + unidecode(literal) + '"^^' + datatype.replace("http://www.w3.org/2001/XMLSchema#", 'xsd:'))
 
 
 def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
@@ -100,9 +104,12 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             else:
                 x_name = binding['x']['value']
                 x_id = create_id_uri(x_name)
-        else:
-            x_id = 'literal_' + create_id_literal(binding['x']['value'])
+        elif binding['x']['type'] == 'typed-literal':
             x_name = binding['x']['value']
+            x_id = 'literal_' + create_id_literal(binding['x']['value'], binding['x']['datatype'])
+        else:
+            x_name = binding['x']['value']
+            x_id = 'literal_' + create_id_literal(binding['x']['value'])
         if x_id not in nodes:
             nodes[x_id] = {
                 'id': x_id,
@@ -126,6 +133,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             else:
                 y_name = binding['y']['value']
                 y_id = create_id_uri(y_name)
+        elif binding['y']['type'] == 'typed-literal':
+            y_name = binding['y']['value']
+            y_id = 'literal_' + create_id_literal(binding['y']['value'], binding['y']['datatype'])
         else:
             y_name = binding['y']['value']
             y_id = 'literal_' + create_id_literal(binding['y']['value'])
@@ -171,6 +181,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                 else:
                     z_name = binding['z']['value']
                     z_id = create_id_uri(z_name)
+            elif binding['z']['type'] == 'typed-literal':
+                z_name = binding['z']['value']
+                z_id = 'literal_' + create_id_literal(binding['z']['value'], binding['z']['datatype'])
             else:
                 z_name = binding['z']['value']
                 z_id = 'literal_' + create_id_literal(binding['z']['value'])
@@ -210,9 +223,13 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                     else:
                         opt_name = binding[dim_var]['value']
                         opt_id = create_id_uri(opt_name)
+                elif binding[dim_var]['type'] == 'typed-literal':
+                    opt_name = binding[dim_var]['value']
+                    opt_id = 'literal_' + create_id_literal(binding[dim_var]['value'], binding[dim_var]['datatype'])
                 else:
                     opt_name = binding[dim_var]['value']
                     opt_id = 'literal_' + create_id_literal(binding[dim_var]['value'])
+
                 if opt_id not in nodes:
                     nodes[opt_id] = {
                         'id': opt_id,
@@ -267,7 +284,6 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
 
 
 def build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims):
-    print(data)
     for edge_id in data['edges']:
         edge = data['edges'][edge_id]
         if len(edge['node_types_ids'][dim_z]) == 0:
@@ -285,6 +301,8 @@ def build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims):
                 },
                 'isEmptyEntityType': True
             }
+            for dim_opt in optional_dims:
+                extra_node_z['related_nodes'][dim_opt] = []
             edge['nodes_ids'].append(extra_node_z_id)
             edge['node_types_ids'][dim_z].append(extra_node_z_id)
             data['nodes'][extra_node_z_id] = extra_node_z

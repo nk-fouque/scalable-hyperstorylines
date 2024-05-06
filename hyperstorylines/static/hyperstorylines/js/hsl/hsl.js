@@ -164,7 +164,7 @@ export default function hsl() {
         const datasetName = _data.datasetName()
         var url = getScenesURL(selections,
             datasetName,
-            _data.filteredEntities(),
+            _data.allFilteredEntities(),
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships())
         loading()
@@ -209,7 +209,7 @@ export default function hsl() {
         const datasetName = _data.datasetName()
         var url = getScenesURL(selections,
             datasetName,
-            _data.filteredEntities(),
+            _data.allFilteredEntities(),
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships())
         d3.json(url)
@@ -343,7 +343,8 @@ export default function hsl() {
         }
         var statsString = ''
         for (let type in stats) {
-            statsString += ', ' + stats[type] + ' ' + type
+            if (type !== 'relationships') statsString += ', ' + stats[type] + ' ' + _uiSelectors.getSingleDimensionName(type)
+            else statsString += ', ' + stats[type] + ' relationships'
         }
         if (statsString === '') {
             statsString = '  0 results'
@@ -437,6 +438,7 @@ export default function hsl() {
     }
 
     hsl.filterByEntity = function (entity) {
+        console.log(entity)
         _data.filterByEntity(entity)
         const stats = {}
         stats[entity.type] = 1

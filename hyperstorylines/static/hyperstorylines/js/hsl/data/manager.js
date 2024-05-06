@@ -370,6 +370,20 @@ export default function data() {
         return _filter.filteredEntities()
     }
 
+    data.allFilteredEntities = function () {
+        const filteredEntities = _filter.filteredEntities()
+        var res = []
+        for (let entityId of filteredEntities) {
+            var entity = data.getOriginalEntity(entityId)
+            if (entity.aggregated_nodes_ids.length > 0) {
+                res = res.concat(entity.aggregated_nodes_ids)
+            } else {
+                res.push(entityId)
+            }
+        }
+        return res
+    }
+
     data.removeFilteredEntity = function (entityId) {
         return _filter.removeFilteredEntity(entityId)
     }
