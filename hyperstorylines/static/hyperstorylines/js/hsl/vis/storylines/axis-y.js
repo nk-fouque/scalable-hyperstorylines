@@ -16,7 +16,7 @@ export default function yAxis() {
     }
 
     axis.createContainers = function () {
-        const svg = d3.select('.'+_divId)
+        const svg = d3.select('.' + _divId)
             .select('.hsl-legend-y')
             .append('svg')
             .attr('id', 'hsl-legend-y-svg')
@@ -24,7 +24,7 @@ export default function yAxis() {
             .append('g')
             .attr('id', 'hsl-legend-y-g')
             .attr('transform', 'translate(0, 25)')
-        d3.select('.'+_divId)
+        d3.select('.' + _divId)
             .selectAll('#hsl-main')
             .append('g')
             .attr('id', 'hsl-legend-y-g')
@@ -33,7 +33,7 @@ export default function yAxis() {
 
     axis.updateSize = function (chartHeight, width) {
         const bbox = $('.hsl-legend-y').width()
-        d3.select('.'+_divId)
+        d3.select('.' + _divId)
             .select('#hsl-legend-y-svg')
             .attr('width', bbox)
             .attr('height', chartHeight)
@@ -41,20 +41,20 @@ export default function yAxis() {
     }
 
     axis.clean = function () {
-        d3.select('.'+_divId).selectAll('#hsl-legend-y-g').selectAll('*').remove()
+        d3.select('.' + _divId).selectAll('#hsl-legend-y-g').selectAll('*').remove()
     }
 
     axis.draw = function (narrative, height, entityInteractions, backgroundInteractions) {
-        d3.select('.'+_divId)
+        d3.select('.' + _divId)
             .select('#hsl-legend-y-svg')
             .style('background-color', '#f7f7f7')
             .on('click', (event) => backgroundInteractions.click(event))
-        d3.select('.'+_divId)
+        d3.select('.' + _divId)
             .select('#hsl-legend-y-g')
             .attr('transform', 'translate(' + 0 + ', 25)')
 
         // DRAW ENTITIES' LABELS
-        var introG = d3.select('.'+_divId)
+        var introG = d3.select('.' + _divId)
             .selectAll('#hsl-main')
             .select('#hsl-legend-y-g')
             .selectAll('.intro')
@@ -76,7 +76,7 @@ export default function yAxis() {
                 return 'translate(' + [x, y] + ')'
             })
         introG.append('rect')
-            .attr('class', d => 'entityDom_' + validCssSelector(validCssSelector(d.character.id)))
+            .attr('class', d => 'entityDom_' + validCssSelector(d.character.id))
             .attr('typeDom', 'char')
             .attr('y', -4)
             .attr('x', -4)
@@ -92,11 +92,11 @@ export default function yAxis() {
             .on('mouseout', () => entityInteractions.mouseOut())
 
         // LEFT RECT
-        d3.select('.'+_divId)
+        d3.select('.' + _divId)
             .select('#hsl-legend-y-svg')
             .select('g')
             .selectAll('.intro').remove()
-        var introGR = d3.select('.'+_divId)
+        var introGR = d3.select('.' + _divId)
             .select('#hsl-legend-y-svg')
             .select('#hsl-legend-y-g')
             .selectAll('.intro')
@@ -104,7 +104,7 @@ export default function yAxis() {
             .enter()
             .append('g')
             .attr('class', 'intro')
-            .attr('id', d => 'intro_' + validCssSelector(validCssSelector(d.character.id)))
+            .attr('id', d => 'intro_' + validCssSelector(d.character.id))
             .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
             .on('contextmenu', (event, d) => {
                 const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
@@ -140,30 +140,33 @@ export default function yAxis() {
     }
 
     axis.update = function (narrative, animationDuration) {
-        const transition = d3.select('.'+_divId)
+        const promises = []
+        const transition = d3.select('.' + _divId)
             .selectAll('#hsl-legend-y-g')
             .selectAll('.intro')
             .data(narrative.introductions().filter(d => !d.character.isFake))
             .transition()
             .duration(animationDuration)
-            .attr('transform', d => 'translate(' + [d.x, d.y] + ')')
-        const promises = [axis.updateScroll(narrative, animationDuration)]
+            .attr('transform', d => {
+                return 'translate(' + [d.x, d.y] + ')'
+            })
         if (!transition.empty()) {
-            // TODO: why this gives an error?
-            //promises.push(transition.end())
+            promises.push(transition.end())
         }
+        const promise_scroll = axis.updateScroll(narrative, animationDuration)
+        if (promise_scroll !== undefined) promises.push(promise_scroll)
         return promises
     }
 
     axis.updateScroll = function (narrative, animationDuration = 0, yLegendWidth = 195, panels = []) {
-        var node = d3.select('.'+_divId)
+        var node = d3.select('.' + _divId)
             .selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
         panels.forEach(p => {
             p.prepareScroll()
         })
         const transition = d3
-            .select('.'+_divId)
+            .select('.' + _divId)
             .selectAll('#hsl-legend-y-svg')
             .selectAll('.intro')
             .transition()
@@ -171,22 +174,28 @@ export default function yAxis() {
             .attr('transform', function (d) {
                 // TODO: OPTIMIZE THIS
                 var xPos = Math.max(d.x + t.x + yLegendWidth, yLegendWidth)
-                var yPos
-                var y = Math.round(d.y)
+                var yPos = Math.round(d.y)
                 var maxYPath = 0
                 var path
                 // var charPaths = d3.selectAll('#hsl-lines-open-outside-0').selectAll('.link-g-' + d.character.id).selectAll('.link').nodes()
                 // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-0').selectAll('.link-g-' + d.character.id + '[active=activated]').selectAll('.link').nodes())
                 // charPaths = charPaths.concat(d3.selectAll('#hsl-lines-open-inside-0').selectAll('g.link-' + d.character.id).selectAll('.link').nodes())
-                var charPaths = d3.select('.'+_divId)
-                    .selectAll('.link-g-' + validCssSelector(validCssSelector(d.character.id))) //TODO PERFORMANCE CHOKEPOINT
+                var charPaths = d3.select('.' + _divId)
+                    .selectAll('.link-g-' + validCssSelector(d.character.id)) //TODO PERFORMANCE CHOKEPOINT
                     .selectAll('.link')
                     .nodes()
                 charPaths.forEach(function (p) {
                     var bbox = p.getBBox()
-                    maxYPath = Math.max(maxYPath, bbox.x + bbox.width)
+                    var parent3rd = p.parentNode.parentNode.parentNode
+                    var openSceneTranslate = {x: 0, y: 0}
+                    // If 3rd grandparent node is not hsl-main, then it's open scene and has additional
+                    // translation applied to it that must be considered for path coordinates
+                    if (parent3rd.id !== 'hsl-main') {
+                        openSceneTranslate = getTranslateCoordinates(parent3rd)
+                    }
+                    maxYPath = Math.max(maxYPath, bbox.x + bbox.width - openSceneTranslate.x)
                     var startPoint = -t.x
-                    if (startPoint <= (bbox.x + bbox.width) && startPoint >= bbox.x) {
+                    if (startPoint <= (bbox.x + bbox.width + openSceneTranslate.x) && startPoint >= bbox.x + openSceneTranslate.x) {
                         var beginning = 0
                         var end = p.getTotalLength() //TODO PERFORMANCE CHOKEPOINT
                         var target = 0
@@ -197,25 +206,21 @@ export default function yAxis() {
                             if ((target === end || target === beginning) && pos.x !== startPoint) {
                                 break
                             }
-                            if (pos.x > startPoint) {
+                            if (pos.x + openSceneTranslate.x > startPoint) {
                                 end = target
-                            } else if (pos.x < startPoint) {
+                            } else if (pos.x + openSceneTranslate.x < startPoint) {
                                 beginning = target
                             } else {
                                 break
                             }
                         }
-                        yPos = pos.y
+                        yPos = pos.y + openSceneTranslate.y
                         path = p
                     }
                 })
                 // When the introduction dissapears because there no more scenes for it
                 if (maxYPath < -t.x) {
                     xPos = -2000
-                    path = undefined
-                }
-                if (yPos === undefined) {
-                    yPos = y
                     path = undefined
                 }
                 if (path !== undefined) {
@@ -238,7 +243,7 @@ export default function yAxis() {
     axis.updateSelected = function (data, selections) {
         const isSelectionActive = data.isSelectionActive()
         d3
-            .select('.'+_divId)
+            .select('.' + _divId)
             .selectAll('.intro')
             .selectAll('text')
             .style('fill', d => {
@@ -256,7 +261,7 @@ export default function yAxis() {
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
             })
         d3
-            .select('.'+_divId)
+            .select('.' + _divId)
             .selectAll('.intro')
             .selectAll('rect')
             .style('fill-opacity', d => {
@@ -267,7 +272,7 @@ export default function yAxis() {
     }
 
     axis.transitionFilter = function (visibleEntities) {
-        const selection = d3.select('.'+_divId)
+        const selection = d3.select('.' + _divId)
             .select('#hsl-legend-y-svg')
             .selectAll('.intro')
             .filter(function (d) {

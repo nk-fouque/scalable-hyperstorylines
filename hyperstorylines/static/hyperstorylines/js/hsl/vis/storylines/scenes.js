@@ -379,9 +379,6 @@ export default function scenes() {
         var selection = div.selectAll('.scene').filter(function (d) {
             var flag = false
             d.characters.forEach(function (element) {
-                if (element === undefined) {
-                    console.log(d)
-                }
                 if (visibleEntities.indexOf(element.id) >= 0) {
                     flag = true
                 }

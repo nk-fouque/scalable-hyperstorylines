@@ -1,10 +1,15 @@
 export function getTranslateCoordinates(node) {
     const transform = node.getAttribute('transform')
-    const indexStartParentesis = transform.indexOf('(')
-    const indexComma = transform.indexOf(',')
-    const result = {}
-    result.x = Number(transform.substring(indexStartParentesis + 1, indexComma))
-    result.y = Number(transform.substring(indexComma + 1, transform.length - 1))
+    const result = {
+        x: 0,
+        y: 0
+    }
+    if (transform !== null) {
+        const indexStartParentesis = transform.indexOf('(')
+        const indexComma = transform.indexOf(',')
+        result.x = Number(transform.substring(indexStartParentesis + 1, indexComma))
+        result.y = Number(transform.substring(indexComma + 1, transform.length - 1))
+    }
     return result
 }
 
@@ -80,7 +85,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
         }
     }
     for (let d of selections.displays['time-glyph']) {
-        if (dims.indexOf(d) <0) {
+        if (dims.indexOf(d) < 0) {
             optDims.push(d)
         }
     }
@@ -110,7 +115,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
         url += '&filteredEntities='
         for (let i in filteredEntities) {
             const entityId = filteredEntities[i]
-            url += entityId
+            url += encodeURIComponent(entityId)
             if (i < filteredEntities.length - 1) {
                 url += '+'
             }
@@ -122,7 +127,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
         url += '&termsForEntities='
         for (let i in termsForEntities) {
             const entityTerm = termsForEntities[i]
-            url += entityTerm
+            url += encodeURIComponent(entityTerm)
             if (i < termsForEntities.length - 1) {
                 url += '+'
             }
@@ -134,7 +139,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
         url += '&termsForRelationships='
         for (let i in termsForRelationships) {
             const entityId = termsForRelationships[i]
-            url += entityId
+            url += encodeURIComponent(entityId)
             if (i < termsForRelationships.length - 1) {
                 url += '+'
             }
@@ -173,7 +178,7 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
         url += '&filteredEntities='
         for (let i in filteredEntities) {
             const entityId = filteredEntities[i]
-            url += entityId
+            url += encodeURIComponent(entityId)
             if (i < filteredEntities.length - 1) {
                 url += '+'
             }
@@ -185,7 +190,7 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
         url += '&termsForEntities='
         for (let i in termsForEntities) {
             const entityTerm = termsForEntities[i]
-            url += entityTerm
+            url += encodeURIComponent(entityTerm)
             if (i < termsForEntities.length - 1) {
                 url += '+'
             }
@@ -197,7 +202,7 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
         url += '&termsForRelationships='
         for (let i in termsForRelationships) {
             const entityId = termsForRelationships[i]
-            url += entityId
+            url += encodeURIComponent(entityId)
             if (i < termsForRelationships.length - 1) {
                 url += '+'
             }

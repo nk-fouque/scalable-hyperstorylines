@@ -370,7 +370,7 @@ export default function nestedScenes() {
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
         var introLegend = div.select('#hsl-legend-y-g')
             .select('#intros-open-scene-' + validCssSelector(scene.id))
-            .selectAll('.innerIntro')
+            .selectAll('.intro')
             .data(outsideOutliers)
             .enter()
             .append('g')
@@ -493,14 +493,14 @@ export default function nestedScenes() {
             .selectAll('.open-scene')
             .transition()
             .duration(animationDuration)
-            .attr('transform', d => 'translate(' + (d.x + 5 + sceneStyle.leftPadding()) + ',' + (d.y - 100) + ')')
+            .attr('transform', d => 'translate(' + (d.x + 5 + sceneStyle.leftPadding()) + ',' + d.y + ')')
         if (!transition.empty()) {
             promises.push(transition.end())
         }
 
-        transition = d3.select('.'+_divId)
+        transition = div
             .selectAll('#hsl-lines-open-outside-1')
-            .selectAll('.intro')
+            .selectAll('.innerIntro')
             .transition()
             .duration(animationDuration)
             .attr('transform', d => 'translate(' + [d.x, d.y] + ')')

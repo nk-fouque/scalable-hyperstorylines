@@ -18,7 +18,7 @@ export async function addExtraLinks(
             // Get the starting points inside the open scene
             if (cId in firstAppearancesInside) {
                 // Why does this work? Should be firstAppearancesInside[cId].scene.x?
-                if (validCssSelector(a.scene.id) !== validCssSelector(scene.id) && a.scene.x < firstAppearancesInside[cId].x)
+                if (a.scene.x < firstAppearancesInside[cId].scene.x)
                     firstAppearancesInside[cId] = a
             } else {
                 firstAppearancesInside[cId] = a
@@ -26,7 +26,7 @@ export async function addExtraLinks(
 
             // Get the ending points inside the open scene
             if (cId in lastAppearancesInside) {
-                if (validCssSelector(a.scene.id) !== validCssSelector(scene.id) && a.scene.x > lastAppearancesInside[cId].x)
+                if (a.scene.x > lastAppearancesInside[cId].scene.x)
                     lastAppearancesInside[cId] = a
             } else {
                 lastAppearancesInside[cId] = a
@@ -419,7 +419,7 @@ function getExtraLink(
     // HIDE ORIGINAL LINK
     div.selectAll('g#link-' + validCssSelector(originalPathId))
         .style('visibility', 'hidden')
-        .style('active', 'deactivated')
+        .attr('active', 'deactivated')
     return newLink
 }
 
@@ -449,13 +449,13 @@ export function removeExtraLinks(scene, animationDuration, narrative, divId) {
                         //.select('#hsl-lines-0')
                         .selectAll('g#link-' + validCssSelector(d.originalPathId))
                         .style('visibility', 'visible')
-                        .style('active', 'activated')
+                        .attr('active', 'activated')
                 }
             } else {
                 if (d.visibility !== 'hidden')
                     div.selectAll('g#link-' + validCssSelector(d.originalPathId))
                         .style('visibility', 'visible')
-                        .style('active', 'activated')
+                        .attr('active', 'activated')
             }
         })
         .remove()

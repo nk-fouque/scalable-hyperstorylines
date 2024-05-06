@@ -333,7 +333,7 @@ function computeValues(nestedScenes) {
     for (var index in scenes) {
         var aScene = scenes[index]
         if (aScene.keyZ in listXDict) {
-            listXDict[aScene.keyZ]['ids'].push(validCssSelector(aScene.id))
+            listXDict[aScene.keyZ]['ids'].push(aScene.id)
             if (aScene.x < 0) {
                 continue
             }
@@ -344,7 +344,7 @@ function computeValues(nestedScenes) {
             }
         } else {
             listXDict[aScene.keyZ] = {xpos: aScene.x}
-            listXDict[aScene.keyZ]['ids'] = [validCssSelector(aScene.id)]
+            listXDict[aScene.keyZ]['ids'] = [aScene.id]
             listXDict[aScene.keyZ]['keyEntity'] = aScene.keyEntity
             listXDict[aScene.keyZ]['keyEntityZ'] = aScene.keyEntityZ
         }

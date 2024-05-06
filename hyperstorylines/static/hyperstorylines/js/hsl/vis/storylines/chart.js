@@ -2,7 +2,7 @@ import stories from './stories.js'
 import * as style from '../style/stories.js'
 import {getChartDimensions, layout} from "../style/layout.js";
 import yAxis from "./axis-y.js";
-import {cleanName} from "../../hsl-utils.js";
+import {cleanName, validCssSelector} from "../../hsl-utils.js";
 
 export default function chart() {
     var chart = {
@@ -118,11 +118,11 @@ export default function chart() {
         // _localNarrative = chart.filterNarrative(narrative)
         const promises_y = _yAxis.update(_localNarrative, animationDuration)
         const promises_stories = _stories.update(_localNarrative, animationDuration)
-        return promises_stories.concat(promises_y)
+        return promises_y.concat(promises_stories)
     }
 
     chart.updateScroll = function (narrative, animationDuration, yLegendWidth, geometries) {
-        return _yAxis.updateScroll(narrative, animationDuration, yLegendWidth, geometries)
+        return _yAxis.updateScroll(_localNarrative, animationDuration, yLegendWidth, geometries)
     }
 
     chart.clean = function () {
@@ -160,7 +160,7 @@ export default function chart() {
     chart.updateAfterFilterAndSearch = function (filteredEntities, termsForRelationships) {
         const div = d3.select('.' + _divId)
         filteredEntities.forEach(entityId => {
-            var g = div.selectAll('#intro_' + entityId)
+            var g = div.selectAll('#intro_' + validCssSelector(entityId))
             if (!g.empty() && g.select('.filteredFrame').empty()) {
                 const entityNode = g.selectAll('text').node()
                 const bbox = entityNode.getBBox()
@@ -178,7 +178,7 @@ export default function chart() {
                     rect.attr('transform', 'rotate(135), translate(5, 0)')
                 }
             }
-            g = div.selectAll('#xaxis_' + entityId)
+            g = div.selectAll('#xaxis_' + validCssSelector(entityId))
             if (!g.empty() && g.select('.filteredFrame').empty()) {
                 const entityNode = g.selectAll('text').node()
                 const bbox = entityNode.getBBox()
@@ -197,7 +197,7 @@ export default function chart() {
             }
         })
         termsForRelationships.forEach(entityId => {
-            var g = d3.selectAll('#intro_' + entityId)
+            var g = d3.selectAll('#intro_' + validCssSelector(entityId))
             if (!g.empty() && g.select('.filteredFrame').empty()) {
                 const entityNode = g.selectAll('text').node()
                 const bbox = entityNode.getBBox()
@@ -231,6 +231,7 @@ export default function chart() {
     }
 
     chart.updateShift = function (narrative, animationDuration, shiftDirection, scene) {
+        _localNarrative = chart.filterNarrative(narrative)
         const shift = chart.getShiftValuesExpandedScene(scene, shiftDirection)
         if (shift[0] === 0 && shift[1] === 0) return
         _localNarrative.unfoldOriginLayout(scene, shift[0], shift[1])
