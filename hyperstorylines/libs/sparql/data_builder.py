@@ -49,6 +49,8 @@ def create_id_literal(literal, datatype=''):
 
 
 def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
+    # BUILD EMPTY DICT
+    # WE USE SETS INSTEAD OF LISTS TO ENSURE NO DUPLICATE IDS
     nodes = dict()
     edges = dict()
     matrix = {
@@ -79,11 +81,14 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
         }
         for dim_j in optional_dims:
             matrix[dim][dim_j] = set()
-    node_idx = 0
+
+    # FOR EACH SPARQL RESULT LINE
     for binding in result_data['results']['bindings']:
         edge_id = create_id_uri(binding['n']['value'])
+        # CREATE EDGE
         if edge_id not in edges:
             if len(edges) > edges_limit:
+                # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                 continue
             edges[edge_id] = {
                 'id': edge_id,
@@ -97,7 +102,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             }
             for dim in optional_dims:
                 edges[edge_id]['node_types_ids'][dim] = set()
-        # Process IDs and add non existing to nodes
+        # PROCESS IDS OF NODES AND ADD NON EXISTING TO DICT
         if binding['x']['type'] == 'uri':
             if binding['xLabel']['value'] != '':
                 x_name = binding['xLabel']['value']
@@ -126,7 +131,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             }
             for dim_opt in optional_dims:
                 nodes[x_id]['related_nodes'][dim_opt] = set()
-
+        # SAME FOR Y DIM
         if binding['y']['type'] == 'uri':
             if binding['yLabel']['value'] != '':
                 y_name = binding['yLabel']['value']
@@ -155,7 +160,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             }
             for dim_opt in optional_dims:
                 nodes[y_id]['related_nodes'][dim_opt] = set()
-        # Process X
+
+        # LINK X NODE TO EDGE AND REFERENCES
         edges[edge_id]['nodes_ids'].add(x_id)
         edges[edge_id]['node_types_ids'][dim_x].add(x_id)
         nodes[x_id]['related_edges'].add(edge_id)
@@ -163,17 +169,18 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
         matrix[dim_x][dim_z].add(edge_id)
 
         nodes[x_id]['related_nodes'][dim_y].add(y_id)
-        # Process Y
+
+        # LINK Y NODE TO EDGE AND REFERENCES
         edges[edge_id]['nodes_ids'].add(y_id)
         edges[edge_id]['node_types_ids'][dim_y].add(y_id)
         nodes[y_id]['related_edges'].add(edge_id)
         matrix[dim_y][dim_x].add(edge_id)
         matrix[dim_y][dim_z].add(edge_id)
 
-        nodes[y_id]['related_nodes'][dim_x].add(x_id)
+        nodes[y_id]['related_nodes'][dim_x].add(x_id)  # LINK X AND Y NODES
 
-        opt_nodes = []
-        # Same for optional Dimensions
+        # SAME FOR OPTIONAL DIMENSIONS
+        opt_nodes = []  # STORE NODES OF OPTIONAL DIMENSION TO LINK LATER
         if 'z' in binding:
             if binding['z']['type'] == 'uri':
                 if binding['zLabel']['value'] != '':
@@ -262,6 +269,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                 nodes[n_i]['related_nodes'][dim_j].add(n_j)
                 matrix[dim_i][dim_j].add(edge_id)
 
+        # ADD ADDITIONAL NODE FOR SEARCHED TERMS
         if 'term' in binding:
             term = binding['term']['value']
             extra_node_term_id = 'term_node' + term
@@ -288,8 +296,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             nodes[extra_node_term_id]['related_nodes'][dim_x].add(x_id)
             nodes[extra_node_term_id]['related_nodes'][dim_y].add(y_id)
 
-
-    # # Convert sets to lists
+    # CONVERT SETS TO LISTS FOR JSON SERIALIZATION
     for node in nodes.values():
         node['related_edges'] = list(node['related_edges'])
         for dim_opt in node['related_nodes']:

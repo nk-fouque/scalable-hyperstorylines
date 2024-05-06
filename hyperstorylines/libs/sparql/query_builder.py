@@ -142,6 +142,7 @@ def filter_entity(entity):
     """
     return query_part
 
+
 def filter_term_entities(term):
     query_part = f"""
     {{FILTER (
@@ -164,6 +165,8 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities, terms
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
+
+    # Create a variable and selection query for each optional dimension
     variable_optional = ""
     select_optional = ""
     if optional_dims is not None:
@@ -172,19 +175,23 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities, terms
             variable_optional += f"?{var} ?{var}Label"
             select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
 
+    # Create a line querying for specific entity in any dimension
     entity_queries = [filter_entity(entity) for entity in filtered_entities]
     filtered_entities_query = "UNION".join(entity_queries)
 
+    # Create a line querying for term in the label of entities in any dimension
     terms_queries = [filter_term_entities(term) for term in terms_for_entities]
     filtered_terms_query = "UNION".join(terms_queries)
 
+    # Create a line querying for term in the properties that lead to strings
     varTerm = ""
     if terms_for_relationships is not None:
         if len(terms_for_relationships) > 0:
-            varTerm  = "?term"
+            varTerm = "?term"
     terms_queries_relationships = [filter_term_sources(term) for term in terms_for_relationships]
     filtered_terms_sources_query = "UNION".join(terms_queries_relationships)
 
+    # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
     SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}
     WHERE {{
@@ -247,9 +254,11 @@ def get_source_query(edge):
     return query
 
 
-def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims, filtered_entities, terms_for_entities, terms_for_relationships):
-    query = get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities, terms_for_entities, terms_for_relationships)
-    print(query)
+def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
+              filtered_entities, terms_for_entities, terms_for_relationships):
+    query = get_edges_query(dim_x, dim_y, dim_z, optional_dims,
+                            filtered_entities, terms_for_entities, terms_for_relationships)
+    # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
