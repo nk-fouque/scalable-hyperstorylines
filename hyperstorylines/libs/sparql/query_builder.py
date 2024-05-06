@@ -155,7 +155,7 @@ def filter_term_entities(term):
 
 def filter_term_sources(term):
     query_part = f"""
-    {{?n [] ?s. FILTER (DATATYPE(?s) = xsd:string && CONTAINS(LCASE(STR(?s)), "{str.lower(term)}"))}}
+    {{?n [] ?s. BIND ("{str.lower(term)}" AS ?term). FILTER (DATATYPE(?s) = xsd:string && CONTAINS(LCASE(STR(?s)), ?term))}}
     """
     return query_part
 
@@ -178,11 +178,15 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities, terms
     terms_queries = [filter_term_entities(term) for term in terms_for_entities]
     filtered_terms_query = "UNION".join(terms_queries)
 
+    varTerm = ""
+    if terms_for_relationships is not None:
+        if len(terms_for_relationships) > 0:
+            varTerm  = "?term"
     terms_queries_relationships = [filter_term_sources(term) for term in terms_for_relationships]
     filtered_terms_sources_query = "UNION".join(terms_queries_relationships)
 
     query = f"""
-    SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional}
+    SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}
     WHERE {{
     {select_y}
     {select_x}

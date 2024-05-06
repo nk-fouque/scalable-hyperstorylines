@@ -8,7 +8,6 @@ class HypergraphSPARQLPropertyAggregator(HypergraphAggregator):
     def __init__(self, hyp, entity_type, dataset_name):
         levels = {'aggr_default': 'None'}
         properties = list_aggr_property(dataset_name, entity_type)
-        levels = {'aggr_default': 'None'}
         for prop in properties:
             levels[prop] = short_name(prop)
         super().__init__(hyp, levels, entity_type)

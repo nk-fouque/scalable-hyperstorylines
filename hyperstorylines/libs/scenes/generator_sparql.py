@@ -84,6 +84,9 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
             for node_id in y_dim_nodes:
                 # if node_id in related_nodes_y:
                 chtrs.append(node_id)
+            term_nodes = edge['node_types_ids']['term']
+            for node_id in term_nodes:
+                chtrs.append(node_id)
 
             chtrs = sorted(chtrs)
 

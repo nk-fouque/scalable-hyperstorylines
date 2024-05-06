@@ -91,7 +91,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                 'node_types_ids': {
                     dim_x: set(),
                     dim_y: set(),
-                    dim_z: set()
+                    dim_z: set(),
+                    'term': set()
                 }
             }
             for dim in optional_dims:
@@ -260,6 +261,33 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             for n_j, dim_j in opt_nodes:
                 nodes[n_i]['related_nodes'][dim_j].add(n_j)
                 matrix[dim_i][dim_j].add(edge_id)
+
+        if 'term' in binding:
+            term = binding['term']['value']
+            extra_node_term_id = 'term_node' + term
+            if extra_node_term_id not in nodes:
+                nodes[extra_node_term_id] = {
+                    'id': extra_node_term_id,
+                    'name': term,
+                    'type': 'term',
+                    'related_edges': set(),
+                    'first_appearance': x_name,
+                    'related_nodes': {
+                        dim_x: set(),
+                        dim_y: set(),
+                        dim_z: set()
+                    },
+                    'isTerm': True,
+                }
+                for dim_opt in optional_dims:
+                    nodes[extra_node_term_id]['related_nodes'][dim_opt] = set()
+            edges[edge_id]['nodes_ids'].add(extra_node_term_id)
+            edges[edge_id]['node_types_ids']['term'].add(extra_node_term_id)
+            nodes[extra_node_term_id]['related_edges'].add(edge_id)
+
+            nodes[extra_node_term_id]['related_nodes'][dim_x].add(x_id)
+            nodes[extra_node_term_id]['related_nodes'][dim_y].add(y_id)
+
 
     # # Convert sets to lists
     for node in nodes.values():

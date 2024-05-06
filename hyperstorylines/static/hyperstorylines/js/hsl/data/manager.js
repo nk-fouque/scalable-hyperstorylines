@@ -146,7 +146,7 @@ export default function data() {
             const node = nodes[nId]
             if (node.isTerm) {
                 termsStats['relationships'][node.name] = {}
-                termsStats['relationships'][node.name]['all_relationships'] = node.all_related_edges.length
+                termsStats['relationships'][node.name]['all_relationships'] = node.related_edges.length
                 termsStats['relationships'][node.name]['visible_relationships'] = 0
             }
             termsEntities.forEach(term => {
@@ -256,7 +256,7 @@ export default function data() {
     }
 
     data.isEdgeVisible = function (edge, yDim) {
-        return edge.node_types_ids[yDim].length === 0
+        return edge.node_types_ids[yDim].length === 0 || edge.node_types_ids['term'].length === 0
     }
 
     /////////////////////////////////////////////////////////////////////////////
