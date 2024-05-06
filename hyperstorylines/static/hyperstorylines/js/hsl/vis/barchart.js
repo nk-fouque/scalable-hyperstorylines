@@ -1,4 +1,5 @@
 import * as style from './style/stories.js'
+import {validCssSelector} from "../hsl-utils.js";
 
 export default function barchart() {
     var barchart = {}
@@ -233,7 +234,7 @@ export default function barchart() {
             return barchart
         }
         selectedEntities.forEach(entityId => {
-            const g = d3.selectAll('#bar_g_' + entityId)
+            const g = d3.selectAll('#bar_g_' + validCssSelector(entityId))
             if (!g.empty()) {
                 g
                     .append('rect')
