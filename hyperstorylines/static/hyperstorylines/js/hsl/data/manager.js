@@ -256,7 +256,7 @@ export default function data() {
     }
 
     data.isEdgeVisible = function (edge, yDim) {
-        return edge.node_types_ids[yDim].length === 0 || edge.node_types_ids['term'].length === 0
+        return edge.node_types_ids[yDim].length > 0 || edge.node_types_ids['term'].length > 0
     }
 
     /////////////////////////////////////////////////////////////////////////////

@@ -9,7 +9,7 @@ export function addArticles(_data, scene, yDim) {
         const edge = e.edge
         if (showedEdges[edge.id]) return
         // Don't show the articles that don't have entities in the active Y dimension
-        if (_data.isEdgeVisible(edge, yDim)) return
+        if (!_data.isEdgeVisible(edge, yDim)) return
         // UGLY HACK< IS THERE SOMETHING WRONG WITH THE GENERATION OF THE GRAPH?
         showedEdges[edge.id] = true
 
