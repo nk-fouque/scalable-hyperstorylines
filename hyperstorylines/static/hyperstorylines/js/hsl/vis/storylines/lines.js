@@ -74,6 +74,7 @@ export default function lines() {
             .attr('class', (d) => 'link-g link-g-' + validCssSelector(d.character.id))
             .attr('id', (d, i) => getLinkGroupId(d, i))
             .attr('active', 'activated')
+            .style('pointer-events', 'none')
 
         // MASK
         var mask = linkG

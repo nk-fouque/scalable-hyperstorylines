@@ -249,11 +249,11 @@ export function getSourceURL(sourceName, datasetName) {
 
 
 export function loading() {
-    d3.selectAll('.hsl-container').style('opacity', 0.7).style('pointer-events', 'none')
-    d3.select('.loading').style('visibility', 'visible')
+    d3.selectAll('.hsl-container').style('opacity', 0.7)
+    d3.select('.loading').style('visibility', 'visible').style('pointer-events', 'all')
 }
 
 export function ready() {
-    d3.selectAll('.hsl-container').style('opacity', 1).style('pointer-events', 'all')
-    d3.select('.loading').style('visibility', 'hidden')
+    d3.selectAll('.hsl-container').style('opacity', 1)
+    d3.select('.loading').style('visibility', 'hidden').style('pointer-events', 'none')
 }
