@@ -143,12 +143,19 @@ def filter_entity(entity):
     return query_part
 
 
-def filter_term_entities(term):
+def filter_term_entities(term, dim_x, dim_y, dim_z):
+    # TODO might be overspec'ed if it's not necessary for the entity to be on one of the selected axes
+    select_x = select_variable('x2', dim_x)
+    select_y = select_variable('y2', dim_y)
+    select_z = select_variable('z2', dim_z)
+
     query_part = f"""
-    {{FILTER (
-    CONTAINS(LCASE(STR(?xLabel)), "{str.lower(term)}") ||
-    CONTAINS(LCASE(STR(?yLabel)), "{str.lower(term)}") ||
-    CONTAINS(LCASE(STR(?zLabel)), "{str.lower(term)}")
+    {{
+    {select_x} {select_y} {select_z}
+    FILTER (
+    CONTAINS(LCASE(STR(?x2Label)), "{str.lower(term)}") ||
+    CONTAINS(LCASE(STR(?y2Label)), "{str.lower(term)}") ||
+    CONTAINS(LCASE(STR(?z2Label)), "{str.lower(term)}")
     )}}
     """
     return query_part
@@ -180,7 +187,7 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities, terms
     filtered_entities_query = "UNION".join(entity_queries)
 
     # Create a line querying for term in the label of entities in any dimension
-    terms_queries = [filter_term_entities(term) for term in terms_for_entities]
+    terms_queries = [filter_term_entities(term, dim_x, dim_y, dim_z) for term in terms_for_entities]
     filtered_terms_query = "UNION".join(terms_queries)
 
     # Create a line querying for term in the properties that lead to strings
