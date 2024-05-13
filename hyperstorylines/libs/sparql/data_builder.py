@@ -94,10 +94,10 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                 'id': edge_id,
                 'nodes_ids': set(),
                 'node_types_ids': {
+                    'term': set(),
                     dim_x: set(),
                     dim_y: set(),
                     dim_z: set(),
-                    'term': set()
                 }
             }
             for dim in optional_dims:
@@ -124,6 +124,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                 'related_edges': set(),
                 'first_appearance': x_name,
                 'related_nodes': {
+                    'term': set(),
                     dim_x: set(),
                     dim_y: set(),
                     dim_z: set()
@@ -153,6 +154,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                 'related_edges': set(),
                 'first_appearance': x_name,
                 'related_nodes': {
+                    'term': set(),
                     dim_x: set(),
                     dim_y: set(),
                     dim_z: set()
@@ -203,6 +205,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                     'related_edges': set(),
                     'first_appearance': x_name,
                     'related_nodes': {
+                    'term': set(),
                         dim_x: set(),
                         dim_y: set(),
                         dim_z: set()
@@ -246,6 +249,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                         'related_edges': set(),
                         'first_appearance': x_name,
                         'related_nodes': {
+                            'term': set(),
                             dim_x: set(),
                             dim_y: set(),
                             dim_z: set()
@@ -281,6 +285,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                     'related_edges': set(),
                     'first_appearance': x_name,
                     'related_nodes': {
+                        'term': set(),
                         dim_x: set(),
                         dim_y: set(),
                         dim_z: set()
