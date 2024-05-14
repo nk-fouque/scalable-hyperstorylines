@@ -1,4 +1,5 @@
 import {alertError} from "./errors.js";
+import {validCssSelector} from "../hsl-utils.js";
 
 export default function dimensions() {
     var dimensions = {}
@@ -85,9 +86,9 @@ export default function dimensions() {
                 .on('click', (event) => {
                     d3.select('#' + d + 'DimSelects').selectAll('.dropdown-item').classed('active', false)
                     d3.select(event.target).classed('active', true)
-                    const dimName = d3.select(event.target).node().id
-                    _activeNames[d] = dimName
-                    _active[d] = _allDimensions[dimName]
+                    const dimUri = d3.select(event.target).node().getAttribute('uri')
+                    _activeNames[d] = dimensions.getSingleName(dimUri)
+                    _active[d] = dimUri
                     updateAllDimensions()
                     _hsl.changeDimension()
                 })
@@ -128,6 +129,7 @@ export default function dimensions() {
 
     function initActive() {
         _activeNames = {}
+        console.log(_dimsConfig)
         for (let d in _dimsConfig) {
             const dim = _dimsConfig[d]
             if (dim.default !== "") {
@@ -138,7 +140,8 @@ export default function dimensions() {
                 d3.select('#' + a + 'DimSelects')
                     .append('a')
                     .attr('class', 'dropdown-item')
-                    .attr('id', dim.name)
+                    .attr('id', validCssSelector(dim.IRI))
+                    .attr('uri', dim.IRI)
                     .html(dim.name)
             }
         }
@@ -152,13 +155,14 @@ export default function dimensions() {
 
     function updateAllDimensions() {
         clearAllDimensions()
-        d3.select('#xDimSelects').select('#' + _activeNames['y']).classed('disabled', true)
-        d3.select('#yDimSelects').select('#' + _activeNames['x']).classed('disabled', true)
-        d3.select('#zDimSelects').select('#' + _activeNames['y']).classed('disabled', true)
-        d3.select('#zDimSelects').select('#' + _activeNames['x']).classed('disabled', true)
-        d3.select('#xDimSelects').select('#' + _activeNames['x']).classed('active', true)
-        d3.select('#yDimSelects').select('#' + _activeNames['y']).classed('active', true)
-        d3.select('#zDimSelects').select('#' + _activeNames['z']).classed('active', true)
+        console.log(_active)
+        d3.select('#xDimSelects').select('#' + validCssSelector(_active['y'])).classed('disabled', true)
+        d3.select('#yDimSelects').select('#' + validCssSelector(_active['x'])).classed('disabled', true)
+        d3.select('#zDimSelects').select('#' + validCssSelector(_active['y'])).classed('disabled', true)
+        d3.select('#zDimSelects').select('#' + validCssSelector(_active['x'])).classed('disabled', true)
+        d3.select('#xDimSelects').select('#' + validCssSelector(_active['x'])).classed('active', true)
+        d3.select('#yDimSelects').select('#' + validCssSelector(_active['y'])).classed('active', true)
+        d3.select('#zDimSelects').select('#' + validCssSelector(_active['z'])).classed('active', true)
         d3.select('#xDimSelects_label').node().innerHTML = 'Related-by entities (' + _activeNames['x'] + ') →'
         d3.select('#yDimSelects_label').node().innerHTML = '↓ Story entities (' + _activeNames['y'] + ')'
         d3.select('#zDimSelects_label').node().innerHTML = '<text class="inner-button-text"> &nbsp Nested entities (' + _activeNames['z'] + ') </text>'
@@ -166,18 +170,19 @@ export default function dimensions() {
 
     function clearAllDimensions() {
         for (var currentDim in _allDimensions) {
-            d3.select('#xDimSelects').select('#' + currentDim).classed('disabled', false)
-            d3.select('#yDimSelects').select('#' + currentDim).classed('disabled', false)
-            d3.select('#zDimSelects').select('#' + currentDim).classed('disabled', false)
-            d3.select('#xDimSelects').select('#' + currentDim).classed('active', false)
-            d3.select('#yDimSelects').select('#' + currentDim).classed('active', false)
-            d3.select('#zDimSelects').select('#' + currentDim).classed('active', false)
+            d3.select('#xDimSelects').select('#' + validCssSelector(_allDimensions[currentDim])).classed('disabled', false)
+            d3.select('#yDimSelects').select('#' + validCssSelector(_allDimensions[currentDim])).classed('disabled', false)
+            d3.select('#zDimSelects').select('#' + validCssSelector(_allDimensions[currentDim])).classed('disabled', false)
+            d3.select('#xDimSelects').select('#' + validCssSelector(_allDimensions[currentDim])).classed('active', false)
+            d3.select('#yDimSelects').select('#' + validCssSelector(_allDimensions[currentDim])).classed('active', false)
+            d3.select('#zDimSelects').select('#' + validCssSelector(_allDimensions[currentDim])).classed('active', false)
         }
         if (_active['z'] === _active['x'] || _active['z'] === _active['y']) {
             _active['z'] = ''
             for (var dim in _allDimensions) {
                 if (dim !== _active['x'] && dim !== _active['y']) {
-                    _active['z'] = dim
+                    _activeNames['z'] = dim
+                    _active['z'] = _allDimensions[dim]
                     break
                 }
             }
