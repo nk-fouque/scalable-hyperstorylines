@@ -152,7 +152,7 @@ export default function hsl() {
             _backgroundInteractions,
             _entityInteractions,
         )
-        _sidebar.updateAfterFilterAndSearch(_data.filteredEntities())
+        _sidebar.updateAfterFilterAndSearch(_data.allFilteredEntitiesIds())
         _sidebar.updateSelected(_data)
     }
 
@@ -164,7 +164,7 @@ export default function hsl() {
         const datasetName = _data.datasetName()
         var url = getScenesURL(selections,
             datasetName,
-            _data.allFilteredEntities(),
+            _data.allFilteredEntitiesIds(),
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships())
         loading()
@@ -209,7 +209,7 @@ export default function hsl() {
         const datasetName = _data.datasetName()
         var url = getScenesURL(selections,
             datasetName,
-            _data.allFilteredEntities(),
+            _data.allFilteredEntitiesIds(),
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships())
         d3.json(url)
@@ -409,13 +409,15 @@ export default function hsl() {
 
     hsl.addAllFilteredEntitiesBoxes = function () {
         const filteredEntities = _data.filteredEntities()
-        filteredEntities.forEach(eId => {
-            const entity = _data.getOriginalEntity(eId)
+        for (let eId in filteredEntities) {
+            var entity = _data.getOriginalNode(eId)
+            if (entity === undefined) entity = filteredEntities[eId]
+            else filteredEntities[eId] = entity
             const stats = {}
             stats[entity.type] = 1
             stats['relationships'] = _data.getNumberOfRelationships(entity) + '/' + _data.getNumberOfAllRelationships(entity)
             hsl.addSearchedTermBox(entity.name, entity.id, stats, 'entity')
-        })
+        }
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -506,7 +508,7 @@ export default function hsl() {
             const url = getNestedScenesURL(scene,
                 selections,
                 datasetName,
-                _data.filteredEntities(),
+                _data.allFilteredEntitiesIds(),
                 _data.searchedTermsForEntities(),
                 _data.searchedTermsForRelationships())
             d3.json(url)
@@ -569,7 +571,7 @@ export default function hsl() {
             const url = getNestedScenesURL(scene,
                 selections,
                 datasetName,
-                _data.filteredEntities(),
+                _data.allFilteredEntitiesIds(),
                 _data.searchedTermsForEntities(),
                 _data.searchedTermsForRelationships())
             d3.json(url)
@@ -709,7 +711,7 @@ export default function hsl() {
     }
 
     hsl.isEntityFiltered = function (entity) {
-        return _data.filteredEntities().includes(entity.id)
+        return _data.allFilteredEntitiesIds().includes(entity.id)
     }
 
     return hsl

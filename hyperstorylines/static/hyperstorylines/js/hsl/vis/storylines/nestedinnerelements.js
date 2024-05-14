@@ -206,7 +206,7 @@ export function addInnerElements(
         .style('fill', (d) => {
             return 'black'
         })
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.keyEntity.name))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.keyEntityZ.name))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) => {
             if (isXDimAggr) {

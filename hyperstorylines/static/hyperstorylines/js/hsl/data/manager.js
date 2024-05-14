@@ -208,10 +208,6 @@ export default function data() {
         return undefined
     }
 
-    data.getOriginalEntity = function (id) {
-        return data.getOriginalNode(id)
-    }
-
     data.datasetName = function () {
         return _datasetName
     }
@@ -349,7 +345,7 @@ export default function data() {
     }
 
     data.filteredAndSearchedEntities = function () {
-        const r = _searchedEntities.concat(data.filteredEntities())
+        const r = _searchedEntities.concat(data.allFilteredEntitiesIds())
         return Array.from(new Set(r))
     }
 
@@ -370,11 +366,11 @@ export default function data() {
         return _filter.filteredEntities()
     }
 
-    data.allFilteredEntities = function () {
+    data.allFilteredEntitiesIds = function () {
         const filteredEntities = _filter.filteredEntities()
         var res = []
-        for (let entityId of filteredEntities) {
-            var entity = data.getOriginalEntity(entityId)
+        for (let entityId in filteredEntities) {
+            var entity = filteredEntities[entityId]
             if (entity.aggregated_nodes_ids.length > 0) {
                 res = res.concat(entity.aggregated_nodes_ids)
             } else {
@@ -483,7 +479,7 @@ export default function data() {
         for (const g_agg of color_aggr) {
             let group = []
             for (const nId of g_agg.nodes_ids) {
-                group.push(data.getOriginalEntity(nId))
+                group.push(data.getOriginalNode(nId))
             }
             g_agg.nodes = group
         }

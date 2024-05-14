@@ -8,7 +8,7 @@ export default function filterManager() {
     // GENERAL METHODS
     filter.init = function () {
         _filterActive = false
-        _filteredEntities = []
+        _filteredEntities = {}
         _searchedTermsForRelationships = []
         _searchedTermsForEntities = []
         return filter
@@ -19,14 +19,14 @@ export default function filterManager() {
     }
 
     filter.resetFilterAndSearch = function () {
-        _filteredEntities = []
+        _filteredEntities = {}
         _searchedTermsForRelationships = []
         _searchedTermsForEntities = []
         _filterActive = false
     }
 
     filter.updateFilterActive = function () {
-        _filterActive = !(_filteredEntities.length === 0 && _searchedTermsForRelationships.length === 0 && _searchedTermsForEntities.length === 0);
+        _filterActive = !(Object.keys(_filteredEntities).length === 0 && _searchedTermsForRelationships.length === 0 && _searchedTermsForEntities.length === 0);
     }
 
     // FILTER BY CLICKING
@@ -34,13 +34,12 @@ export default function filterManager() {
         if (entity.isFake) {
             return data.filterByEntity(entity.name.substring(0, 7))
         }
-        const index = _filteredEntities.indexOf(entity.id)
-        if (index >= 0) {
-            _filteredEntities.splice(index, 1)
+        if (entity.id in _filteredEntities) {
             entity.isFiltered = false
+            delete _filteredEntities[entity.id]
         } else {
-            _filteredEntities.push(entity.id)
             entity.isFiltered = true
+            _filteredEntities[entity.id] = entity
         }
         filter.updateFilterActive()
     }
@@ -50,10 +49,7 @@ export default function filterManager() {
     }
 
     filter.removeFilteredEntity = function (entityId) {
-        const index = _filteredEntities.indexOf(entityId)
-        if (index >= 0) {
-            _filteredEntities.splice(index, 1)
-        }
+        delete _filteredEntities[entityId]
         filter.updateFilterActive()
     }
 
