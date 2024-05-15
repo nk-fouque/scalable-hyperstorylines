@@ -251,6 +251,11 @@ export default function data() {
         return entitiesNamesperDim
     }
 
+    data.getAllEdges = function () {
+        return Object.values(_nodesDict).map(n => n.related_edges)
+            .reduce((total, current) => total.concat(current.filter(e => total.indexOf(e) < 0)), [])
+    }
+
     data.isEdgeVisible = function (edge, yDim) {
         return edge.node_types_ids[yDim].length > 0 || edge.node_types_ids['term'].length > 0
     }

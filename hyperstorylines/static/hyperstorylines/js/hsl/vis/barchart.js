@@ -44,11 +44,11 @@ export default function barchart() {
                     d3
                         .select(event.target)
                         .classed('active', true)
-                    const type = d3.select(event.target).node().id
+                    const type = d3.select(event.target).node()
                     d3
                         .select('#summarySelect_label')
-                        .html('Type of entity (' + type + ')')
-                    _hsl.drawSummary(type)
+                        .html('Type of entity (' + type.id + ')')
+                    _hsl.drawSummary(type.getAttribute('uri'))
                 })
         }
         d3
@@ -56,48 +56,38 @@ export default function barchart() {
             .html('Type of entity (' + yDim + ')')
     }
 
-    barchart.draw = function (entitiesDict, backgroundInteractions, entityInteractions) {
-        // TODO BARCHART SHOULD HAVE ITS OWN BACKEND QUERY
-        const type = d3
-            .select('#summarySelect')
-            .select('.dropdown-item.active')
-            .attr('uri')
+    barchart.draw = function (entitiesDict, dataObj, backgroundInteractions, entityInteractions) {
         d3.select('.hsl-barchart').selectAll('*').remove()
+        const dataEdges = dataObj.getAllEdges()
         // CHECK: MAKE SURE THINGS ARE FILTERED
         var data = []
         for (let entityId in entitiesDict) {
             const entity = entitiesDict[entityId]
-            if (entity.isTerm) continue
-            if (entity.type === type) {
-                data.push(entity)
+            const entityNode = dataObj.getOriginalNode(entityId)
+            if (entityNode !== undefined) {
+                entity.related_edges = entityNode.related_edges
+                entity.entity_visible = 1
+                entityNode.original_edges_ids = entity.original_edges_ids
+            } else {
+                entity.related_edges = entity.original_edges_ids.filter(e => dataEdges.indexOf(e) >= 0)
+                entity.entity_visible = 0
             }
+            data.push(entity)
         }
-        if (type !== 'time') {
-            function compareValue(a, b) {
-                if (a.original_edges_ids.length < b.original_edges_ids.length) {
-                    return -1
-                }
-                if (a.original_edges_ids.length > b.original_edges_ids.length) {
-                    return 1
-                }
-                return 0
-            }
 
-            data.sort(compareValue)
-            data.reverse()
-        } else {
-            function compareValue(a, b) {
-                if (a.name < b.name) {
-                    return -1
-                }
-                if (a.name > b.name) {
-                    return 1
-                }
-                return 0
-            }
+        console.log(data)
 
-            data.sort(compareValue)
+        function compareValue(a, b) {
+            var diff = a.entity_visible - b.entity_visible
+            if (diff !== 0) return diff
+            diff = a.related_edges.length - b.related_edges.length
+            if (diff !== 0) return diff
+            return a.original_edges_ids.length - b.original_edges_ids.length
         }
+
+        data.sort(compareValue)
+        data.reverse()
+
         const margin = ({top: 15, right: 0, bottom: 10, left: 60})
         const width = 200
         const barHeight = 20
@@ -183,7 +173,7 @@ export default function barchart() {
             .attr('x', _x(0))
             .attr('y', 0)
             .attr('height', _y.bandwidth())
-            .attr('width', d => _x(d.related_edges.length) - _x(0))
+            .attr('width', d => _x(d.related_edges.length + d.entity_visible) - _x(0))
             .style('fill', color)
             .style('stroke', '#3182bd')
             .style('stroke-width', 0)
@@ -260,6 +250,13 @@ export default function barchart() {
         var text = entity.name + ': ' + visibleEdges + '/'
         text += originalEdges + ' relationships'
         return text
+    }
+
+    barchart.getDim = function () {
+        return d3
+            .select('#summarySelect')
+            .select('.dropdown-item.active')
+            .attr('uri')
     }
 
     return barchart.init()

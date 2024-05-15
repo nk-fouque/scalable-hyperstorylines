@@ -1,4 +1,5 @@
 import http
+import traceback
 
 from django.http import HttpResponse
 from .index import Index
@@ -6,9 +7,9 @@ import json
 from django.templatetags.static import static
 from hyperstorylines.libs.scenes.generator_nested import NestedScenesGenerator
 from hyperstorylines.libs.scenes.geometry import get_geometry
-from hyperstorylines.libs.sparql.data_builder import build_dimensions, build_source
+from hyperstorylines.libs.sparql.data_builder import build_dimensions, build_source, build_barchart
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions, list_time_dimensions, \
-    list_dimensions_literal, get_source_data
+    list_dimensions_literal, get_source_data, get_barchart_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from .libs.hypergraph.aggregator_factory import aggregator_factory_serialize
 
@@ -72,11 +73,29 @@ def get_source(request):
         name = request.GET.get('q', None)
         dataset_name = request.GET.get('i', None)  # Dataset name
         if dataset_name is not None and name is not None:
-            print(name)
-
             try:
                 data_rdf = get_source_data(dataset_name, name)
                 data = build_source(data_rdf)
+                return HttpResponse(json.dumps(data), content_type='application/json')
+            except Exception as e:
+                print(e)
+                return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse('No dataset or scene specified', content_type='application/json',
+                                status=http.HTTPStatus.BAD_REQUEST)
+    else:
+        return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+
+def get_barchart(request):
+    if request.method == 'GET':
+        dataset_name = request.GET.get('name', None)  # Dataset name
+        dim = request.GET.get('dim', None)
+        if dataset_name is not None and dim is not None:
+            try:
+                print(dim)
+                data_rdf = get_barchart_data(dataset_name, dim)
+                data = build_barchart(data_rdf, dim)
                 return HttpResponse(json.dumps(data), content_type='application/json')
             except Exception as e:
                 print(e)
@@ -129,7 +148,7 @@ def get_scenes(request):
         else:
             optional_dims = []
 
-        edges_limit = request.GET.get('edgesLimit', 100)
+        edges_limit = request.GET.get('edgesLimit', 200)
 
         if name is not None:
             scenes, nodes_dict, color_aggr = ScenesGeneratorSPARQL().get_scenes(

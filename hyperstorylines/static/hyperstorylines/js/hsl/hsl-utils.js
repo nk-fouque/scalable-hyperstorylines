@@ -231,7 +231,7 @@ export function narrativeLink(d) {
 
 export function getBarchartDataURL(datasetName, dim) {
     var url = '/hyperstorylines/get_barchart_data/?name=' + datasetName
-    url += '&dim=' + dim
+    url += '&dim=' + encodeURIComponent(dim)
     return url
 }
 

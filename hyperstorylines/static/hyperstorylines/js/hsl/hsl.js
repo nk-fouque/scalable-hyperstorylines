@@ -9,7 +9,7 @@ import {
     getDimensionsURL,
     getDatasetsAvailableURL,
     loading,
-    ready
+    ready, getBarchartDataURL
 } from './hsl-utils.js'
 // HERE
 import entityInteractions from './interactions/entity.js'
@@ -123,11 +123,16 @@ export default function hsl() {
                 _uiSelectors.getActiveDisplays()
             )
         }
-        _sidebar.draw(
-            _data.entitiesDictionary(),
-            _backgroundInteractions,
-            _entityInteractions,
-        )
+        const url = getBarchartDataURL(_data.datasetName(), _sidebar.getBarchartDim())
+        d3.json(url)
+            .then(function (jsonData) {
+                _sidebar.draw(
+                    jsonData,
+                    _data,
+                    _backgroundInteractions,
+                    _entityInteractions,
+                )
+            })
         hsl.updateAfterFilterAndSearch()
         hsl.updateSelected()
         _view.resetScrollbars()
@@ -146,14 +151,19 @@ export default function hsl() {
         return hsl
     }
 
-    hsl.drawSummary = function () {
-        _sidebar.draw(
-            _data.entitiesDictionary(),
-            _backgroundInteractions,
-            _entityInteractions,
-        )
-        _sidebar.updateAfterFilterAndSearch(_data.allFilteredEntitiesIds())
-        _sidebar.updateSelected(_data)
+    hsl.drawSummary = function (type) {
+        const url = getBarchartDataURL(_data.datasetName(), type)
+        d3.json(url)
+            .then(function (jsonData) {
+                _sidebar.draw(
+                    jsonData,
+                    _data,
+                    _backgroundInteractions,
+                    _entityInteractions,
+                )
+                _sidebar.updateAfterFilterAndSearch(_data.allFilteredEntitiesIds())
+                _sidebar.updateSelected(_data)
+            })
     }
 
     //////////////////////////////////////////////////////////////////////////////

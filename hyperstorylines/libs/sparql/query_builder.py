@@ -261,6 +261,16 @@ def get_source_query(edge):
     return query
 
 
+def get_barchart_query(dim):
+    select = select_variable('var', dim)
+    query = f"""SELECT DISTINCT ?n ?var ?varLabel
+    WHERE {{
+    {select}
+    }}
+    """
+    return query
+
+
 def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
               filtered_entities, terms_for_entities, terms_for_relationships):
     query = get_edges_query(dim_x, dim_y, dim_z, optional_dims,
@@ -280,5 +290,12 @@ def get_nested(dataset_name, dim_x, dim_y, dim_z, optional_dims, edges):
 def get_source_data(dataset_name, edge):
     query = get_source_query(edge)
     # print(query)
+    ret = query_endpoint_base(query, dataset_name)
+    return ret
+
+
+def get_barchart_data(dataset_name, dim):
+    query = get_barchart_query(dim)
+    print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret

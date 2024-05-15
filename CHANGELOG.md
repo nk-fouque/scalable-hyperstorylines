@@ -1,5 +1,141 @@
 # Changelog
 
+<a name="0.6.5"></a>
+## 0.6.5 (2024-05-15)
+
+### Added
+
+- ✨ Barchart works on an independent query and represents the difference between real data and displayed visualization [83a83ee]
+- ✨ Search in sources and entities separated [236f26d]
+
+### Changed
+
+- ♻️ Changed filtered entities to dict to have data to fall back on [988759c]
+
+### Fixed
+
+- 🐛 Fixed conflicts in dimensions selected [d307546]
+- 🐛 Fixed nNested not correct when using search in entities [8bc1a29]
+- 🐛 Fixed articles not added anymore [51c4a5a]
+- 🐛 Fixed aggregation bug [2361cba]
+- 🐛 Fixed interactions with lines [05cd2e6]
+- 🐛 Fixed searched term confused with y dimension [6dc489e]
+- 🐛 Fix inner x axis bars [91a48d8]
+
+### Miscellaneous
+
+- 💡 Commented new generator class [19c9203]
+
+
+<a name="0.6.4"></a>
+## 0.6.4 (2024-05-06)
+
+### Added
+
+- ✨ Filter entities based on RDF Store data [c60350b]
+- ✨ Addded sliding window time aggregator [ce91065]
+
+### Fixed
+
+- 🐛 Fixed node for empty z dimension [485779b]
+- 🐛 Fixed barchart selector [56d9db2]
+- 🐛 Fixed aggregation in z broken y axis [f3e2e3c]
+- 🐛 Fixed aggregation in z [8a1f9cd]
+
+
+<a name="0.6.3"></a>
+## 0.6.3 (2024-05-02)
+
+### Added
+
+- ✨ Aggregating nodes from backend data [c0f299e]
+- ✨ Get aggregations details from backend [620cde4]
+
+### Removed
+
+- 🔥 Deleted code related to SQL aggregator [48a608b]
+
+### Fixed
+
+- 🐛 Allowed edge node to be used in one of the dimensions (displays its label) [6a262a7]
+- 🐛 Fixed time glyph not showing active selection [b7f9001]
+- 🐛 Changed aggregator to work with dictionaries [f7ac121]
+- 🐛 Changed scene expanding code execution to return to the original method (reverted 62bcdae) [f2907f6]
+- 🐛 Fixed lines inside open scenes broken in split storylines [d926bb9]
+
+
+<a name="0.6.2"></a>
+## 0.6.2 (2024-04-29)
+
+### Added
+
+- ✨ Time Split now possible on additional dimension different from x,y,z [e8eab25]
+
+### Changed
+
+- ♻️ Removed conversion to dictionary back and forth [ef17e62]
+- ♻️ Moved edge limit to query parameter [9bfd098]
+
+### Fixed
+
+- 🐛 Cleaned id uris in intros [317cd22]
+- 🐛 Fixed usage of URI in display dim [5eb6815]
+- 🐛 Fixed x labels [30cdad4]
+- 🐛 Fixed dimension labels different from parameter [7a314d8]
+- 🐛 Fixed incomplete query results [4ba8c07]
+- 🐛 Fixed intro position [2642d3d]
+
+### Miscellaneous
+
+- 🥅 Implemented HTTP BAD_REQUEST for missing non optional parameters [cde6188]
+
+
+<a name="0.6.1"></a>
+## 0.6.1 (2024-04-26)
+
+### Added
+
+- ✨ Expand scenes with the new backend [b194fcf]
+- 🔊 Alert when one axis doesn&#x27;t have any dimension available [9a9483b]
+- ✨ Possibility to show errors on the UI [6565a77]
+
+### Changed
+
+- 🚚 Disambiguated &#x27;get_data&#x27; url into &#x27;get_dimensions&#x27; [60b3d16]
+
+### Fixed
+
+- 🐛 Removed duplicate scenes by using sets in hypergraph [e8dc22c]
+
+
+<a name="0.6.0"></a>
+## 0.6.0 (2024-04-26)
+
+### Changed
+
+- 🗃️ SPARQL query builder for creating the hypergraph [134a134]
+- 🗃️ New data generation script to generate rdf data [ddd3dc7]
+
+
+<a name="0.5.1"></a>
+## 0.5.1 (2024-04-19)
+
+### Changed
+
+- ⚡ Reduced updateScroll to the storylines on screen [2b90e8f]
+- ⚡ Changed updateSelected to be called only once for all storylines. Reducing the amount of D3 selections [2f9f7c2]
+- ⏪ Relaxed some of the forced placement to avoid creating giant empty charts [90b87bf]
+
+### Fixed
+
+- 🐛 Fixed lines and points in time glyph after filter [7d8059a]
+- 🐛 Fixed lines and points in time glyph [d49f6cc]
+- 🐛 Restrained split storylines character placement a bit more [8829b28]
+- 🐛 Fixed placements of time glyph [3f293c0]
+- 🐛 Fixed placement for horizontal scrollbar [e3dec17]
+- 🐛 Fixed placements for split timeline without geometry [8866d25]
+
+
 <a name="0.5.0"></a>
 ## 0.5.0 (2024-04-18)
 

@@ -32,8 +32,8 @@ export default function sidebar() {
         )
     }
 
-    sidebar.draw = function (entitiesDict, backgroundInteractions, entityInteractions) {
-        return _barchart.draw(entitiesDict, backgroundInteractions, entityInteractions)
+    sidebar.draw = function (entitiesDict, data, backgroundInteractions, entityInteractions) {
+        return _barchart.draw(entitiesDict, data, backgroundInteractions, entityInteractions)
     }
 
     function open() {
@@ -66,6 +66,10 @@ export default function sidebar() {
 
     sidebar.updateSelected = function (data) {
         _barchart.updateSelected(data)
+    }
+
+    sidebar.getBarchartDim = function () {
+        return _barchart.getDim()
     }
 
     return sidebar

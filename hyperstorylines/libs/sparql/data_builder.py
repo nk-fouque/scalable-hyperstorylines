@@ -205,7 +205,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                     'related_edges': set(),
                     'first_appearance': x_name,
                     'related_nodes': {
-                    'term': set(),
+                        'term': set(),
                         dim_x: set(),
                         dim_y: set(),
                         dim_z: set()
@@ -357,4 +357,28 @@ def build_source(data):
         if binding['p']['value'] not in res:
             res[binding['p']['value']] = []
         res[binding['p']['value']].append(binding['o']['value'])
+    return res
+
+
+def build_barchart(data, type):
+    # print(data)
+    edges = {}
+    labels = {}
+    bindings = data['results']['bindings']
+    for binding in bindings:
+        i = binding['var']['value']
+        if i not in edges:
+            edges[i] = set()
+            labels[i] = binding['varLabel']['value']
+        edges[i].add(binding['n']['value'])
+    res = {}
+    for i in edges:
+        res[i] = {
+            'id': i,
+            'name': labels[i],
+            'related_edges': list(edges[i]),
+            'original_edges_ids': list(edges[i]),
+            'aggregated_nodes_ids': [],
+            'type': type
+        }
     return res
