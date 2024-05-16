@@ -18,7 +18,7 @@ def build_dimensions(dim_time, dim_nodes, dim_literals):
     default = True
     for dim in dim_literals:
         dimname = short_name(dim)
-        result[dimname] = {'available': ['z'], 'default': 'z' if default else '',
+        result[dimname] = {'available': ['y', 'z'], 'default': 'z' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'literal'}
         default = False
     default = True
