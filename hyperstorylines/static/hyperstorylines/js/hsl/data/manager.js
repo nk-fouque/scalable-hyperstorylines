@@ -225,7 +225,8 @@ export default function data() {
     }
 
     data.getNumberOfRelationships = function (entity) {
-        return entity.related_edges.length
+        const edges = data.getAllEdges()
+        return entity.related_edges.filter(e => edges.indexOf(e) >= 0).length
     }
 
     data.getNumberOfAllRelationships = function (entity) {
