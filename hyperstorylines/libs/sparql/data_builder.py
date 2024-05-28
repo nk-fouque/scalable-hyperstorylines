@@ -366,7 +366,12 @@ def build_barchart(data, type):
     labels = {}
     bindings = data['results']['bindings']
     for binding in bindings:
-        i = binding['var']['value']
+        if binding['var']['type'] == 'uri':
+            i = create_id_uri(binding['var']['value'])
+        elif binding['var']['type'] == 'typed-literal':
+            i = 'literal_' + create_id_literal(binding['var']['value'], binding['var']['datatype'])
+        else:
+            i = 'literal_' + create_id_literal(binding['var']['value'])
         if i not in edges:
             edges[i] = set()
             labels[i] = binding['varLabel']['value']
