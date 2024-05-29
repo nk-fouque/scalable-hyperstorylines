@@ -263,12 +263,23 @@ def get_source_query(edge):
 
 def get_barchart_query(dim):
     select = select_variable('var', dim)
-    query = f"""SELECT DISTINCT ?n ?var ?varLabel
+    query = f"""SELECT DISTINCT (COUNT(DISTINCT ?n) as ?countn) ?var ?varLabel
     WHERE {{
     {select}
     }}
     """
     return query
+
+def get_barchart_entity_query(entity):
+    query = f"""SELECT DISTINCT ?n
+    WHERE {{
+    {{?n [] {entity} }}
+    UNION
+    {{{entity} a []. BIND ({entity} AS ?n) }}
+    }}
+    """
+    return query
+
 
 
 def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
@@ -297,5 +308,11 @@ def get_source_data(dataset_name, edge):
 def get_barchart_data(dataset_name, dim):
     query = get_barchart_query(dim)
     print(query)
+    ret = query_endpoint_base(query, dataset_name)
+    return ret
+
+def get_barchart_entity_data(dataset_name, entity):
+    query = get_barchart_entity_query(entity)
+    # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret

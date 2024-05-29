@@ -75,8 +75,6 @@ export default function barchart() {
             data.push(entity)
         }
 
-        console.log(data)
-
         function compareValue(a, b) {
             var diff = a.entity_visible - b.entity_visible
             if (diff !== 0) return diff
@@ -173,7 +171,7 @@ export default function barchart() {
             .attr('x', _x(0))
             .attr('y', 0)
             .attr('height', _y.bandwidth())
-            .attr('width', d => _x(d.related_edges.length + d.entity_visible) - _x(0))
+            .attr('width', d => _x(d.related_edges.length) - _x(0))
             .style('fill', color)
             .style('stroke', '#3182bd')
             .style('stroke-width', 0)

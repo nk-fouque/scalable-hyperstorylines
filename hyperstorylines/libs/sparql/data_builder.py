@@ -2,6 +2,8 @@ import re
 from urllib.parse import quote_plus
 from unidecode import unidecode
 
+from hyperstorylines.libs.sparql.query_builder import get_barchart_entity_data
+
 
 def short_name(iri):
     return re.split(r'[#/]+', iri)[-1]
@@ -360,30 +362,30 @@ def build_source(data):
     return res
 
 
-def build_barchart(data, type):
-    # print(data)
-    edges = {}
-    labels = {}
+def build_barchart(data, dataset_name, type):
     bindings = data['results']['bindings']
+    res = {}
+
+    # TODO querying for all entities creates performance chokepoint
     for binding in bindings:
         if binding['var']['type'] == 'uri':
             i = create_id_uri(binding['var']['value'])
+            all_edges = get_barchart_entity_data(dataset_name, '<' + binding['var']['value'] + '>')
         elif binding['var']['type'] == 'typed-literal':
             i = 'literal_' + create_id_literal(binding['var']['value'], binding['var']['datatype'])
+            all_edges = get_barchart_entity_data(dataset_name, '"' + quote_plus(binding['var']['value']) + '"^^<' + binding['var']['datatype'] + '>')
         else:
             i = 'literal_' + create_id_literal(binding['var']['value'])
-        if i not in edges:
-            edges[i] = set()
-            labels[i] = binding['varLabel']['value']
-        edges[i].add(binding['n']['value'])
-    res = {}
-    for i in edges:
+            all_edges = get_barchart_entity_data(dataset_name, '"' + binding['var']['value'] + '"')
+
+        edges = set()
+        for edge_binding in all_edges['results']['bindings']:
+            edges.add(create_id_uri(edge_binding['n']['value']))
+
         res[i] = {
             'id': i,
-            'name': labels[i],
-            'related_edges': list(edges[i]),
-            'original_edges_ids': list(edges[i]),
-            'aggregated_nodes_ids': [],
+            'name': binding['varLabel']['value'],
+            'original_edges_ids': list(edges),
             'type': type
         }
     return res

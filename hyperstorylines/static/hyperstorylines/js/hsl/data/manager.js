@@ -89,7 +89,9 @@ export default function data() {
             e.edge.nodes_ids.forEach(cId => {
                 if (nodes[cId] !== undefined) {
                     const node = nodes[cId]
-                    node.related_edges.push(e.edge.id)
+                    if (node.related_edges.indexOf(e.edge.id) < 0) {
+                        node.related_edges.push(e.edge.id)
+                    }
                 }
             })
         })
@@ -226,7 +228,8 @@ export default function data() {
 
     data.getNumberOfRelationships = function (entity) {
         const edges = data.getAllEdges()
-        return entity.related_edges.filter(e => edges.indexOf(e) >= 0).length
+        const visible_edges = Array.from(new Set(entity.related_edges.filter(e => edges.indexOf(e) >= 0)))
+        return visible_edges.length
     }
 
     data.getNumberOfAllRelationships = function (entity) {
