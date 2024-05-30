@@ -257,3 +257,13 @@ export function ready() {
     d3.selectAll('.hsl-container').style('opacity', 1)
     d3.select('.loading').style('visibility', 'hidden').style('pointer-events', 'none')
 }
+
+export function loadingSummary() {
+    d3.selectAll('.hsl-barchart').style('opacity', 0.7)
+    d3.select('.loading-summary').style('display', 'block').style('pointer-events', 'all')
+}
+
+export function readySummary() {
+    d3.selectAll('.hsl-barchart').style('opacity', 1)
+    d3.select('.loading-summary').style('display', 'none').style('pointer-events', 'none')
+}

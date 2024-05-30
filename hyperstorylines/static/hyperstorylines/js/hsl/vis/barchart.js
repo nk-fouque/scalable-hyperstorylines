@@ -1,5 +1,5 @@
 import * as style from './style/stories.js'
-import {validCssSelector} from "../hsl-utils.js";
+import {loadingSummary, readySummary, validCssSelector} from "../hsl-utils.js";
 
 export default function barchart() {
     var barchart = {}
@@ -48,7 +48,7 @@ export default function barchart() {
                     d3
                         .select('#summarySelect_label')
                         .html('Type of entity (' + type.id + ')')
-                    _hsl.drawSummary(type.getAttribute('uri'))
+                    _hsl.drawSummary()
                 })
         }
         d3
@@ -57,7 +57,6 @@ export default function barchart() {
     }
 
     barchart.draw = function (entitiesDict, dataObj, backgroundInteractions, entityInteractions) {
-        d3.select('.hsl-barchart').selectAll('*').remove()
         const dataEdges = dataObj.getAllEdges()
         // CHECK: MAKE SURE THINGS ARE FILTERED
         var data = []
@@ -191,7 +190,12 @@ export default function barchart() {
                 entityInteractions.mouseOut()
             })
             .on('click', (event, d) => entityInteractions.click(event, 'barchart', d, 'barchart'))
-        //})
+        readySummary()
+    }
+
+    barchart.clean = function () {
+        loadingSummary()
+        d3.select('.hsl-barchart').selectAll('*').remove()
     }
 
     barchart.updateSelected = function (data) {

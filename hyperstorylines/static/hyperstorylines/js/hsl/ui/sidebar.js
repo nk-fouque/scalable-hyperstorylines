@@ -33,7 +33,17 @@ export default function sidebar() {
     }
 
     sidebar.draw = function (entitiesDict, data, backgroundInteractions, entityInteractions) {
-        return _barchart.draw(entitiesDict, data, backgroundInteractions, entityInteractions)
+        // Check if entity type is still the right type, can be wrong if barchart dimension has been changed while another barchart was loading
+        const entitiesType = Object.values(entitiesDict)[0].type
+        if (entitiesType === _barchart.getDim()) {
+            _barchart.draw(entitiesDict, data, backgroundInteractions, entityInteractions)
+        } else {
+            console.warn("Skipped drawing barchart for " + entitiesType)
+        }
+    }
+
+    sidebar.clean = function () {
+        return _barchart.clean()
     }
 
     function open() {
@@ -44,6 +54,7 @@ export default function sidebar() {
         document.getElementById("searchByTerm-panel").style.marginLeft = "-120px"
         var w = Number(document.getElementById("svgHorizontalScrollbar").getAttribute("width")) - 250
         document.getElementById("svgHorizontalScrollbar").setAttribute("width", w)
+        _hsl.drawSummary()
     }
 
     function close() {
@@ -56,10 +67,6 @@ export default function sidebar() {
         document.getElementById("svgHorizontalScrollbar").setAttribute("width", w)
     }
 
-    sidebar.updateSelected = function (data) {
-        _barchart.updateSelected(data)
-    }
-
     sidebar.updateAfterFilterAndSearch = function (selectedEntities) {
         _barchart.updateAfterFilterAndSearch(selectedEntities)
     }
@@ -70,6 +77,10 @@ export default function sidebar() {
 
     sidebar.getBarchartDim = function () {
         return _barchart.getDim()
+    }
+
+    sidebar.isOpen = function () {
+        return _opened
     }
 
     return sidebar

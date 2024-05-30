@@ -180,6 +180,11 @@ div.tooltip {
     margin-top: 200px;
 }
 
+.loading-summary {
+    opacity: 0.6;
+    text-align: center;
+}
+
 .alert-container {
     grid-column: 1;
     grid-row: 1;

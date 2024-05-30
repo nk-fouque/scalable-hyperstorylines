@@ -12,6 +12,7 @@
 
 <script type="module">
     import hsl from "{% static 'hyperstorylines/js/hsl/hsl.js'%}";
+
     var sl = hsl()
     sl.init()
 </script>
@@ -32,7 +33,13 @@
                     <div class="dropdown-menu" id="summarySelect">
                     </div>
                 </div>
-                <div class="hsl-barchart"></div>
+                <div class="loading-summary">
+                    <img src="{% static 'hyperstorylines/images/loading.gif' %}" alt="Loading"
+                         width="150"
+                         height="150">
+                </div>
+                <div class="hsl-barchart">
+                </div>
             </div>
         </div>
     </div>
@@ -54,7 +61,7 @@
         <div class="vis-container">
             <div class='hsl-container'></div>
             <div class="loading">
-                <img src="{% static 'hyperstorylines/images/loading.gif' %}" alt="Simply Easy Learning" width="150"
+                <img src="{% static 'hyperstorylines/images/loading.gif' %}" alt="Loading" width="150"
                      height="150">
             </div>
             <div class="alert-container"></div>

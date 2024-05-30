@@ -9,7 +9,7 @@ import {
     getDimensionsURL,
     getDatasetsAvailableURL,
     loading,
-    ready, getBarchartDataURL
+    ready, getBarchartDataURL, loadingSummary, readySummary
 } from './hsl-utils.js'
 // HERE
 import entityInteractions from './interactions/entity.js'
@@ -114,6 +114,7 @@ export default function hsl() {
         d3.selectAll('#hsl-scene-svg').attr('visibility', 'hidden')
         if (_data.narrative().scenes().length === 0) {
             _view.drawNoData(_backgroundInteractions)
+            _sidebar.drawNoData()
         } else {
             _view.draw(
                 _data.narrative(),
@@ -123,17 +124,8 @@ export default function hsl() {
                 _uiSelectors.getActiveDisplays()
             )
         }
-        const url = getBarchartDataURL(_data.datasetName(), _sidebar.getBarchartDim())
-        d3.json(url)
-            .then(function (jsonData) {
-                _sidebar.draw(
-                    jsonData,
-                    _data,
-                    _backgroundInteractions,
-                    _entityInteractions,
-                )
-            })
         hsl.updateAfterFilterAndSearch()
+        hsl.drawSummary()
         hsl.updateSelected()
         _view.resetScrollbars()
         // TODO: when reopen scenes open those articles too
@@ -151,19 +143,24 @@ export default function hsl() {
         return hsl
     }
 
-    hsl.drawSummary = function (type) {
-        const url = getBarchartDataURL(_data.datasetName(), type)
-        d3.json(url)
-            .then(function (jsonData) {
-                _sidebar.draw(
-                    jsonData,
-                    _data,
-                    _backgroundInteractions,
-                    _entityInteractions,
-                )
-                _sidebar.updateAfterFilterAndSearch(_data.allFilteredEntitiesIds())
-                _sidebar.updateSelected(_data)
-            })
+    hsl.drawSummary = function () {
+        if (_sidebar.isOpen()) {
+            const url = getBarchartDataURL(_data.datasetName(), _sidebar.getBarchartDim())
+            loadingSummary()
+            _sidebar.clean()
+            d3.json(url)
+                .then(function (jsonData) {
+                    readySummary()
+                    _sidebar.draw(
+                        jsonData,
+                        _data,
+                        _backgroundInteractions,
+                        _entityInteractions,
+                    )
+                    _sidebar.updateAfterFilterAndSearch(_data.allFilteredEntitiesIds())
+                    _sidebar.updateSelected(_data)
+                })
+        }
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -366,7 +363,7 @@ export default function hsl() {
 
     hsl.updateAfterFilterAndSearch = function () {
         _view.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities(), _data.termEntities())
-        _sidebar.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities())
+        // _sidebar.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities())
     }
 
     hsl.resetFilterAndSearch = function () {
@@ -393,6 +390,7 @@ export default function hsl() {
             const text = d3.select('#searchInput').node().value
             hsl.resetFilterAndSearch()
             hsl.updateAfterFilterAndSearch()
+            hsl.drawSummary()
             hsl.animatedTransition()
         })
     }
