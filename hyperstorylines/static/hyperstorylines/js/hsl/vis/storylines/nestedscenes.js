@@ -101,8 +101,19 @@ export default function nestedScenes() {
     function injectCharacterPositions(outerScene, nestedScenes) {
         nestedScenes.forEach((scene) => {
             scene.characters.forEach((character) => {
-                var charInOuterScene = outerScene.appearances.filter(d => d.character.id === character.id)[0]
-                character.forcedPos = charInOuterScene.y
+                outerScene.appearances.forEach(a => {
+                    if (a.character.aggr) {
+                        a.character.aggregated_nodes.forEach(n => {
+                            if (n.id === character.id) {
+                                character.forcedPos = a.character.introduction.y
+                            }
+                        })
+                    } else {
+                        if (a.character.id === character.id) {
+                            character.forcedPos = a.character.y
+                        }
+                    }
+                })
             })
         })
     }

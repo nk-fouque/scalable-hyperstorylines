@@ -53,6 +53,7 @@ def create_id_literal(literal, datatype=''):
 def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
     # BUILD EMPTY DICT
     # WE USE SETS INSTEAD OF LISTS TO ENSURE NO DUPLICATE IDS
+    visible_edges = set()
     nodes = dict()
     edges = dict()
     matrix = {
@@ -89,12 +90,13 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
         edge_id = create_id_uri(binding['n']['value'])
         # CREATE EDGE
         if edge_id not in edges:
-            if len(edges) > edges_limit:
+            if len(visible_edges) > edges_limit:
                 # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                 continue
             edges[edge_id] = {
                 'id': edge_id,
                 'nodes_ids': set(),
+                'original_edges_ids': [edge_id],
                 'node_types_ids': {
                     'term': set(),
                     dim_x: set(),
@@ -104,6 +106,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             }
             for dim in optional_dims:
                 edges[edge_id]['node_types_ids'][dim] = set()
+        aggr_edge = False
+        aggr_edge_id = 'aggr_' + edge_id
         # PROCESS IDS OF NODES AND ADD NON EXISTING TO DICT
         if binding['x']['type'] == 'uri':
             if binding['xLabel']['value'] != '':
@@ -124,6 +128,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                 'name': x_name,
                 'type': dim_x,
                 'related_edges': set(),
+                'aggregated_nodes_ids': [],
                 'first_appearance': x_name,
                 'related_nodes': {
                     'term': set(),
@@ -134,6 +139,49 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             }
             for dim_opt in optional_dims:
                 nodes[x_id]['related_nodes'][dim_opt] = set()
+        # If node should be aggregated, process aggregation node
+        if 'x_aggr' in binding:
+            aggr_edge = True
+            if binding['x_aggr']['type'] == 'uri':
+                if 'xLabel_aggr' in binding:
+                    x_aggr_name = binding['xLabel_aggr']['value']
+                    x_aggr_id = "aggr_" + binding['x_aggr']['value']
+                else:
+                    x_aggr_name = binding['x_aggr']['value']
+                    x_aggr_id = 'aggr_' + create_id_uri(x_aggr_name)
+
+            elif binding['x_aggr']['type'] == 'typed-literal':
+                x_aggr_name = binding['x_aggr']['value']
+                x_aggr_id = 'literal_aggr_' + create_id_literal(binding['x_aggr']['value'], binding['x_aggr']['datatype'])
+            else:
+                x_aggr_name = binding['x_aggr']['value']
+                x_aggr_id = 'literal_aggr_' + create_id_literal(binding['x_aggr']['value'])
+
+            # Add aggregation node if not already created
+            if x_aggr_id not in nodes:
+                nodes[x_aggr_id] = {
+                    'id': x_aggr_id,
+                    'name': x_aggr_name,
+                    'type': dim_x,
+                    'aggr': True,
+                    'related_edges': set(),
+                    'aggregated_nodes_ids': set(),
+                    'first_appearance': x_name,
+                    'related_nodes': {
+                        'term': set(),
+                        dim_x: set(),
+                        dim_y: set(),
+                        dim_z: set()
+                    }
+                }
+                for dim_opt in optional_dims:
+                    nodes[x_aggr_id]['related_nodes'][dim_opt] = set()
+            # Add current node to aggregation's list of aggregated_nodes
+            nodes[x_aggr_id]['aggregated_nodes_ids'].add(x_id)
+            # Make it so that everything that should be linked to X in the future is linked to the aggregated node instead
+            x_id = x_aggr_id
+            aggr_edge_id = 'aggr_' + x_id
+
         # SAME FOR Y DIM
         if binding['y']['type'] == 'uri':
             if binding['yLabel']['value'] != '':
@@ -154,6 +202,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                 'name': y_name,
                 'type': dim_y,
                 'related_edges': set(),
+                'aggregated_nodes_ids': [],
                 'first_appearance': x_name,
                 'related_nodes': {
                     'term': set(),
@@ -164,23 +213,87 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             }
             for dim_opt in optional_dims:
                 nodes[y_id]['related_nodes'][dim_opt] = set()
+            # If node should be aggregated, process aggregation node
+        if 'y_aggr' in binding:
+            aggr_edge = True
+            if binding['y_aggr']['type'] == 'uri':
+                if 'yLabel_aggr' in binding:
+                    y_aggr_name = binding['yLabel_aggr']['value']
+                    y_aggr_id = "aggr_" + create_id_uri(binding['y_aggr']['value'])
+                else:
+                    y_aggr_name = binding['y_aggr']['value']
+                    y_aggr_id = 'aggr_' + create_id_uri(y_aggr_name)
+            elif binding['y_aggr']['type'] == 'typed-literal':
+                y_aggr_name = binding['y_aggr']['value']
+                y_aggr_id = 'literal_aggr_' + create_id_literal(binding['y_aggr']['value'], binding['y_aggr']['datatype'])
+            else:
+                y_aggr_name = binding['y_aggr']['value']
+                y_aggr_id = 'literal_aggr_' + create_id_literal(binding['y_aggr']['value'])
+            # Add aggregation node if not already created
+            if y_aggr_id not in nodes:
+                nodes[y_aggr_id] = {
+                    'id': y_aggr_id,
+                    'name': y_aggr_name,
+                    'type': dim_y,
+                    'aggr': True,
+                    'related_edges': set(),
+                    'aggregated_nodes_ids': set(),
+                    'first_appearance': x_name,
+                    'related_nodes': {
+                        'term': set(),
+                        dim_x: set(),
+                        dim_y: set(),
+                        dim_z: set()
+                    }
+                }
+                for dim_opt in optional_dims:
+                    nodes[y_aggr_id]['related_nodes'][dim_opt] = set()
+            # Add current node to aggregation's list of aggregated_nodes
+            nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
+            # Make it so that everything that should be linked to X in the future is linked to the aggregated node instead
+            y_id = y_aggr_id
 
-        # LINK X NODE TO EDGE AND REFERENCES
+        if aggr_edge:
+            # CREATE EDGE
+            if aggr_edge_id not in edges:
+                if len(visible_edges) > edges_limit:
+                    # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
+                    continue
+                edges[aggr_edge_id] = {
+                    'id': aggr_edge_id,
+                    'aggr': True,
+                    'nodes_ids': set(),
+                    'original_edges_ids': set(),
+                    'node_types_ids': {
+                        'term': set(),
+                        dim_x: set(),
+                        dim_y: set(),
+                        dim_z: set(),
+                    }
+                }
+                for dim in optional_dims:
+                    edges[aggr_edge_id]['node_types_ids'][dim] = set()
+            edges[aggr_edge_id]['original_edges_ids'].add(edge_id)
+            edge_id = aggr_edge_id
+        visible_edges.add(edge_id)
+
+        # Link X node (aggregated or not) to edge
         edges[edge_id]['nodes_ids'].add(x_id)
         edges[edge_id]['node_types_ids'][dim_x].add(x_id)
         nodes[x_id]['related_edges'].add(edge_id)
+        # Add reference in matrix
         matrix[dim_x][dim_y].add(edge_id)
         matrix[dim_x][dim_z].add(edge_id)
 
-        nodes[x_id]['related_nodes'][dim_y].add(y_id)
-
-        # LINK Y NODE TO EDGE AND REFERENCES
+        # Link Y (aggregated or not) node to edge
         edges[edge_id]['nodes_ids'].add(y_id)
         edges[edge_id]['node_types_ids'][dim_y].add(y_id)
         nodes[y_id]['related_edges'].add(edge_id)
+        # Add reference in matrix
         matrix[dim_y][dim_x].add(edge_id)
         matrix[dim_y][dim_z].add(edge_id)
 
+        nodes[x_id]['related_nodes'][dim_y].add(y_id)
         nodes[y_id]['related_nodes'][dim_x].add(x_id)  # LINK X AND Y NODES
 
         # SAME FOR OPTIONAL DIMENSIONS
@@ -205,6 +318,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                     'name': z_name,
                     'type': dim_z,
                     'related_edges': set(),
+                    'aggregated_nodes_ids': [],
                     'first_appearance': x_name,
                     'related_nodes': {
                         'term': set(),
@@ -249,6 +363,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                         'name': opt_name,
                         'type': dim_opt,
                         'related_edges': set(),
+                        'aggregated_nodes_ids': [],
                         'first_appearance': x_name,
                         'related_nodes': {
                             'term': set(),
@@ -285,6 +400,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
                     'name': term,
                     'type': 'term',
                     'related_edges': set(),
+                    'aggregated_nodes_ids': [],
                     'first_appearance': x_name,
                     'related_nodes': {
                         'term': set(),
@@ -306,10 +422,13 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
     # CONVERT SETS TO LISTS FOR JSON SERIALIZATION
     for node in nodes.values():
         node['related_edges'] = list(node['related_edges'])
+        node['original_edges_ids'] = node['related_edges']
+        node['aggregated_nodes_ids'] = list(node['aggregated_nodes_ids'])
         for dim_opt in node['related_nodes']:
             node['related_nodes'][dim_opt] = list(node['related_nodes'][dim_opt])
     for edge in edges.values():
         edge['nodes_ids'] = list(edge['nodes_ids'])
+        edge['original_edges_ids'] = list(edge['original_edges_ids'])
         for dim_opt in edge['node_types_ids']:
             edge['node_types_ids'][dim_opt] = list(edge['node_types_ids'][dim_opt])
     for dim_a in matrix:
@@ -329,25 +448,26 @@ def build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims):
     for edge_id in data['edges']:
         edge = data['edges'][edge_id]
         if len(edge['node_types_ids'][dim_z]) == 0:
-            extra_node_z_id = edge['id'] + 'no_' + short_name(dim_z)
-            extra_node_z = {
-                'id': extra_node_z_id,
-                'name': 'no_' + short_name(dim_z),
-                'type': dim_z,
-                'related_edges': [],
-                'first_appearance': edge['node_types_ids'][dim_x][0],
-                'related_nodes': {
-                    dim_x: edge['node_types_ids'][dim_x],
-                    dim_y: edge['node_types_ids'][dim_y],
-                    dim_z: []
-                },
-                'isEmptyEntityType': True
-            }
-            for dim_opt in optional_dims:
-                extra_node_z['related_nodes'][dim_opt] = []
-            edge['nodes_ids'].append(extra_node_z_id)
-            edge['node_types_ids'][dim_z].append(extra_node_z_id)
-            data['nodes'][extra_node_z_id] = extra_node_z
+            if len(edge['node_types_ids'][dim_x]) != 0:
+                extra_node_z_id = edge['id'] + 'no_' + short_name(dim_z)
+                extra_node_z = {
+                    'id': extra_node_z_id,
+                    'name': 'no_' + short_name(dim_z),
+                    'type': dim_z,
+                    'related_edges': [],
+                    'first_appearance': edge['node_types_ids'][dim_x][0],
+                    'related_nodes': {
+                        dim_x: edge['node_types_ids'][dim_x],
+                        dim_y: edge['node_types_ids'][dim_y],
+                        dim_z: []
+                    },
+                    'isEmptyEntityType': True
+                }
+                for dim_opt in optional_dims:
+                    extra_node_z['related_nodes'][dim_opt] = []
+                edge['nodes_ids'].append(extra_node_z_id)
+                edge['node_types_ids'][dim_z].append(extra_node_z_id)
+                data['nodes'][extra_node_z_id] = extra_node_z
 
     return data
 
@@ -373,7 +493,9 @@ def build_barchart(data, dataset_name, type):
             all_edges = get_barchart_entity_data(dataset_name, '<' + binding['var']['value'] + '>')
         elif binding['var']['type'] == 'typed-literal':
             i = 'literal_' + create_id_literal(binding['var']['value'], binding['var']['datatype'])
-            all_edges = get_barchart_entity_data(dataset_name, '"' + quote_plus(binding['var']['value']) + '"^^<' + binding['var']['datatype'] + '>')
+            all_edges = get_barchart_entity_data(dataset_name,
+                                                 '"' + quote_plus(binding['var']['value']) + '"^^<' + binding['var'][
+                                                     'datatype'] + '>')
         else:
             i = 'literal_' + create_id_literal(binding['var']['value'])
             all_edges = get_barchart_entity_data(dataset_name, '"' + binding['var']['value'] + '"')
@@ -386,6 +508,7 @@ def build_barchart(data, dataset_name, type):
             'id': i,
             'name': binding['varLabel']['value'],
             'original_edges_ids': list(edges),
+            'aggregated_nodes_ids': [],
             'type': type
         }
     return res

@@ -1,0 +1,32 @@
+from .aggregator_sparql import HypergraphAggregatorSPARQL
+from .data_builder import short_name
+from .query_builder import list_aggr_class
+
+
+class HypergraphNodeAggregatorSPARQL(HypergraphAggregatorSPARQL):
+
+    def __init__(self, hyp, entity_type, dataset_name):
+        self.dataset_name = dataset_name
+        properties = list_aggr_class(dataset_name, entity_type)
+        levels = {'aggr_default': 'None'}
+        for prop in properties:
+            levels[prop] = short_name(prop)
+        super().__init__(hyp, levels, entity_type)
+
+    def aggregation_query_part(self, level, var):
+        aggr_var = self.aggregation_var(level, var)
+        aggr_var_label = self.aggregation_var(level, var+'Label')
+        if level in self.ignored_levels():
+            return ""
+        else:
+            return f"""
+            OPTIONAL {{  
+                ?{var} <{level}> {aggr_var}.
+                OPTIONAL {{
+                    {aggr_var} rdfs:label {aggr_var_label} .
+                }}
+            }}"""
+        return f"""BIND ("" AS {aggr_var})."""
+
+
+

@@ -168,10 +168,19 @@ def filter_term_sources(term):
     return query_part
 
 
-def get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities, terms_for_entities, terms_for_relationships):
+def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
+                    aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
+                    filtered_entities, terms_for_entities, terms_for_relationships):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
+    aggr_variables = ' '.join([aggregator_x.aggregation_var(aggr_x, 'x'),
+                               aggregator_x.aggregation_var(aggr_x, 'xLabel'),
+                               aggregator_y.aggregation_var(aggr_y, 'y'),
+                               aggregator_y.aggregation_var(aggr_y, 'yLabel'),
+                               aggregator_z.aggregation_var(aggr_z, 'z'),
+                               aggregator_z.aggregation_var(aggr_z, 'zLabel')
+                               ])
 
     # Create a variable and selection query for each optional dimension
     variable_optional = ""
@@ -200,17 +209,19 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims, filtered_entities, terms
 
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
-    SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}
-    WHERE {{
-    {select_y}
-    {select_x}
-    OPTIONAL {{ {select_z} }}
-    {select_optional}
-    {filtered_entities_query}
-    {filtered_terms_query}
-    {filtered_terms_sources_query}
-    }} ORDER BY ?x
-    """
+        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}  {aggr_variables}
+        WHERE {{
+            {select_y}
+            {aggregator_y.aggregation_query_part(aggr_y, 'y')}
+            {select_x}
+            {aggregator_x.aggregation_query_part(aggr_x, 'x')}
+            OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
+            {select_optional}
+            {filtered_entities_query}
+            {filtered_terms_query}
+            {filtered_terms_sources_query}
+            }} ORDER BY ?x
+        """
     return query
 
 
@@ -218,10 +229,21 @@ def forced_edge_query(query):
     return f"""{{ BIND(IRI("{query}") AS ?n) }}"""
 
 
-def get_nested_query(dim_x, dim_y, dim_z, optional_dims, scene_edges):
+def get_nested_query(dim_x, dim_y, dim_z,
+                     aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
+                     optional_dims, scene_edges):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
+
+    aggr_variables = ' '.join([aggregator_x.aggregation_var(aggr_x, 'x'),
+                               aggregator_x.aggregation_var(aggr_x, 'xLabel'),
+                               aggregator_y.aggregation_var(aggr_y, 'y'),
+                               aggregator_y.aggregation_var(aggr_y, 'yLabel'),
+                               aggregator_z.aggregation_var(aggr_z, 'z'),
+                               aggregator_z.aggregation_var(aggr_z, 'zLabel')
+                               ])
+
     variable_optional = ""
     select_optional = ""
     if optional_dims is not None:
@@ -234,14 +256,16 @@ def get_nested_query(dim_x, dim_y, dim_z, optional_dims, scene_edges):
     edge_queries_union = "UNION".join(edge_queries)
 
     query = f"""
-    SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel
-    WHERE {{
-    {edge_queries_union}
-    {select_y}
-    {select_x}
-    OPTIONAL {{ {select_z} }}
-    {select_optional}
-    }}
+        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables}
+        WHERE {{
+            {edge_queries_union}
+            {select_y}
+            {aggregator_y.aggregation_query_part(aggr_y, 'y')}
+            {select_x}
+            {aggregator_x.aggregation_query_part(aggr_x, 'x')}
+            OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
+            {select_optional}
+        }}
     """
     return query
 
@@ -270,6 +294,7 @@ def get_barchart_query(dim):
     """
     return query
 
+
 def get_barchart_entity_query(entity):
     query = f"""SELECT DISTINCT ?n
     WHERE {{
@@ -281,18 +306,23 @@ def get_barchart_entity_query(entity):
     return query
 
 
-
 def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
+              aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
               filtered_entities, terms_for_entities, terms_for_relationships):
     query = get_edges_query(dim_x, dim_y, dim_z, optional_dims,
+                            aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
                             filtered_entities, terms_for_entities, terms_for_relationships)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
 
-def get_nested(dataset_name, dim_x, dim_y, dim_z, optional_dims, edges):
-    query = get_nested_query(dim_x, dim_y, dim_z, optional_dims, edges)
+def get_nested(dataset_name, dim_x, dim_y, dim_z,
+               aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
+               optional_dims, edges):
+    query = get_nested_query(dim_x, dim_y, dim_z,
+                             aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
+                             optional_dims, edges)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
@@ -310,6 +340,7 @@ def get_barchart_data(dataset_name, dim):
     print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
+
 
 def get_barchart_entity_data(dataset_name, entity):
     query = get_barchart_entity_query(entity)

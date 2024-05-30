@@ -11,7 +11,7 @@ from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_di
 class ScenesGeneratorSPARQL(ScenesGenerator):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
                    filtered_entities, terms_for_entities, terms_for_relationships,
-                   aggr_x, aggr_y, aggr_z, aggr_type_x, aggr_type_y, aggr_type_z,
+                   aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
                    optional_dims, edges_limit):
 
@@ -19,6 +19,7 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
 
         # 1) LOAD THE DATA FROM DATABASE
         query_result = get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
+                                 aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
                                  filtered_entities, terms_for_entities, terms_for_relationships)
 
         # 2) COMPUTE HYPERGRAPH
@@ -26,21 +27,44 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
         self.original_hyp = copy.deepcopy(data)
 
         # 3) COMPUTE AGGREGATION
-        self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_x, aggr_x, aggr_type_x, dataset_name)
-        self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
+        # self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_x, aggr_x, aggr_type_x, dataset_name)
+        # self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
+        self.aggr_hyp = copy.deepcopy(data)
+        self.compute_relationship_matrix()
+        self.color_aggr = []
 
         # 4) RETURN COMPUTED NESTED SCENES
         return self._compute_scenes(dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z)
 
-    def _compute_color_aggregation(self, data, dim_y, aggr_y, aggr_type_y, dataset_name):
-        color_aggr = hypergraph_transformer.apply_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
-        aggregations = []
-        for node_id in color_aggr['nodes']:
-            node = color_aggr['nodes'][node_id]
-            if len(node['aggregated_nodes_ids']) > 0:
-                aggregations.append({'name': node['name'],
-                                     'nodes_ids': node['aggregated_nodes_ids']})
-        self.color_aggr = aggregations
+    # def _compute_color_aggregation(self, data, dim_y, aggr_y, aggr_type_y, dataset_name):
+    #     color_aggr = hypergraph_transformer.apply_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
+    #     aggregations = []
+    #     for node_id in color_aggr['nodes']:
+    #         node = color_aggr['nodes'][node_id]
+    #         if len(node['aggregated_nodes_ids']) > 0:
+    #             aggregations.append({'name': node['name'],
+    #                                  'nodes_ids': node['aggregated_nodes_ids']})
+    #     self.color_aggr = aggregations
+
+    def compute_relationship_matrix(self):
+        ori_matrix = self.aggr_hyp['relations_matrix']
+        self.aggr_hyp['relations_matrix'] = {}
+        for dim1 in ori_matrix:
+            self.aggr_hyp['relations_matrix'][dim1] = {}
+            for dim2 in ori_matrix:
+                self.aggr_hyp['relations_matrix'][dim1][dim2] = []
+        for edge_id in self.aggr_hyp['edges']:
+            edge = self.aggr_hyp['edges'][edge_id]
+            for dim1 in edge['node_types_ids']:
+                for dim2 in edge['node_types_ids']:
+                    if len(edge['node_types_ids'][dim1]) > 0 and len(edge['node_types_ids'][dim2]) > 0:
+                        self.aggr_hyp['relations_matrix'][dim1][dim2].append(edge_id)
+                        self.aggr_hyp['relations_matrix'][dim2][dim1].append(edge_id)
+        for dim1 in ori_matrix:
+            for dim2 in ori_matrix:
+                self.aggr_hyp['relations_matrix'][dim1][dim2] = list(
+                    set(self.aggr_hyp['relations_matrix'][dim1][dim2]))
+
 
     def _compute_scenes(self, dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
                         scene_keynode_name=None):
@@ -93,6 +117,7 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
                             dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
                             ori_valid_edges, edges_ori_dict, node_x, node_z)
                         new_scene['edge'] = edge
+                        new_scene['nNested'] = len(set(edge['node_types_ids'][dim_z]))
                         scenes.append(new_scene)
                 else:
                     new_scene = self._create_scene(
@@ -100,6 +125,7 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
                         dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
                         ori_valid_edges, edges_ori_dict, node_x)
                     new_scene['edge'] = edge
+                    new_scene['nNested'] = len(set(edge['node_types_ids'][dim_z]))
                     scenes.append(new_scene)
 
         # ADD ALL ORIGINAL NODES TO SHOW THEM WITH THE ARTICLES
@@ -144,23 +170,6 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
         #     }
         #     }
         # })
-        # IM ASSUMING THIS IS ALWAYS A NON NESTED SCENES
-        edges_to_consider = []
-        z_dim_to_consider = []
-        for edge_id in edge['original_edges_ids']:
-            if edge_id in valid_edges:
-                edges_to_consider.append(edge_id)
-        for edge_id in edges_to_consider:
-            edge_to_consider = edges_dict[edge_id]
-            if len(edge_to_consider['node_types_ids'][dim_y]) == 0:
-                continue
-            if len(edge_to_consider['node_types_ids'][dim_z]) == 0:
-                pass
-            else:
-                z_dim_to_consider = z_dim_to_consider + \
-                                    edge_to_consider['node_types_ids'][dim_z]
-            z_dim_to_consider = list(set(z_dim_to_consider))
-            new_scene['nNested'] = len(z_dim_to_consider)
 
         return new_scene
 
@@ -201,13 +210,15 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
 class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
                    filtered_entities, terms_for_entities, terms_for_relationships,
-                   aggr_x, aggr_y, aggr_z, aggr_type_x, aggr_type_y, aggr_type_z,
+                   aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
                    optional_dims, edges_limit,
                    scene_edges, scene_keynode_name):
         # 1) LOAD THE DATA FROM DATABASE
         self.time = dim_x
-        query_result = get_nested(dataset_name, dim_x, dim_y, dim_z, optional_dims, scene_edges)
+        query_result = get_nested(dataset_name, dim_x, dim_y, dim_z,
+                                  aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
+                                  optional_dims, scene_edges)
 
         dims_x = list_time_dimensions(dataset_name)
         dims_y = list_dimensions(dataset_name)
@@ -220,8 +231,11 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         self.original_hyp = copy.deepcopy(data)
 
         # 3) COMPUTE AGGREGATION
-        self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_z, aggr_z, aggr_type_z, dataset_name)
-        self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
+        # self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_z, aggr_z, aggr_type_z, dataset_name)
+        # self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
+        self.aggr_hyp = copy.deepcopy(data)
+        self.compute_relationship_matrix()
+        self.color_aggr = []
 
         # 4) RETURN COMPUTED NESTED SCENES
         return self._compute_scenes(dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,

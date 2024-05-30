@@ -64,14 +64,22 @@ export default function barchart() {
         for (let entityId in entitiesDict) {
             const entity = entitiesDict[entityId]
             const entityNode = dataObj.getOriginalNode(entityId)
+            entity.related_edges = entity.original_edges_ids.filter(e => dataEdges.indexOf(e) >= 0)
             if (entityNode !== undefined) {
-                entity.related_edges = entityNode.related_edges
                 entity.entity_visible = 1
                 entityNode.original_edges_ids = entity.original_edges_ids
             } else {
-                entity.related_edges = entity.original_edges_ids.filter(e => dataEdges.indexOf(e) >= 0)
                 entity.entity_visible = 0
             }
+            // Links entities back to their scenes in case barchart dimension is different from displayed dimensions
+            entity.related_edges.forEach(eId => {
+                dataObj.narrative().scenes().forEach((s) => {
+                    if (s.edge.id === eId || s.edge.original_edges_ids.indexOf(eId) >= 0) {
+                        s.allRelatedEntities.push(entityId)
+                        s.edge.nodes_ids.push(entityId)
+                    }
+                 })
+            })
             data.push(entity)
         }
 

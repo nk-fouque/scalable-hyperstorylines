@@ -256,8 +256,10 @@ export default function data() {
     }
 
     data.getAllEdges = function () {
-        return Object.values(_nodesDict).map(n => n.related_edges)
-            .reduce((total, current) => total.concat(current.filter(e => total.indexOf(e) < 0)), [])
+        const edges = _narrative.scenes()
+            .map(s => s.edge.original_edges_ids)
+            .reduce((total, current) => total.concat(current), [])
+        return Array.from(new Set(edges))
     }
 
     data.isEdgeVisible = function (edge, yDim) {

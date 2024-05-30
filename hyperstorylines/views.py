@@ -11,7 +11,8 @@ from hyperstorylines.libs.sparql.data_builder import build_dimensions, build_sou
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
-from .libs.hypergraph.aggregator_factory import aggregator_factory_serialize
+from hyperstorylines.libs.sparql.aggregator_sparql_factory import aggregator_factory
+from .libs.sparql.aggregator_sparql_factory import aggregator_factory_serialize
 
 
 def search(request):
@@ -150,12 +151,16 @@ def get_scenes(request):
 
         edges_limit = request.GET.get('edgesLimit', 200)
 
+        aggregator_x = aggregator_factory(None, name, dim_x, aggr_type_x)
+        aggregator_y = aggregator_factory(None, name, dim_y, aggr_type_y)
+        aggregator_z = aggregator_factory(None, name, dim_z, aggr_type_z)
+
         if name is not None:
             scenes, nodes_dict, color_aggr = ScenesGeneratorSPARQL().get_scenes(
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z,
-                aggr_type_x, aggr_type_y, aggr_type_z,
+                aggregator_x, aggregator_y, aggregator_z,
                 order_x, order_y, order_z,
                 optional_dims, edges_limit)
             # geometry = get_geometry(name)
@@ -213,12 +218,16 @@ def get_nested_scenes(request):
 
         edges_limit = request.GET.get('edgesLimit', 100)
 
+        aggregator_x = aggregator_factory(None, name, dim_x, aggr_type_x)
+        aggregator_y = aggregator_factory(None, name, dim_y, aggr_type_y)
+        aggregator_z = aggregator_factory(None, name, dim_z, aggr_type_z)
+
         if name is not None:
             scene_edges = scene_edges.split(' ')
             scenes, nodes_dict, _ = NestedScenesGeneratorSPARQL().get_scenes(
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
-                aggr_x, aggr_y, aggr_z, aggr_type_x, aggr_type_y, aggr_type_z,
+                aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                 order_x, order_y, order_z,
                 optional_dims, edges_limit,
                 scene_edges, scene_keynode_name)
