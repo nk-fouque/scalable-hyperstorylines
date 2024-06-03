@@ -69,16 +69,20 @@ export default function barchart() {
                 entityNode.original_edges_ids = entity.original_edges_ids
             } else {
                 entity.entity_visible = 0
+                // Links entities back to their scenes in case barchart dimension is different from displayed dimensions
+                entity.related_edges.forEach(eId => {
+                    dataObj.narrative().scenes().forEach((s) => {
+                        if (s.edge.id === eId || s.edge.original_edges_ids.indexOf(eId) >= 0) {
+                            s.allRelatedEntities.push(entityId)
+                            s.edge.nodes_ids.push(entityId)
+                            s.characters.forEach(n => {
+                                if (n.related_nodes[entity.type] === undefined) n.related_nodes[entity.type] = []
+                                if (n.related_nodes[entity.type].indexOf(entityId) < 0) n.related_nodes[entity.type].push(entityId)
+                            })
+                        }
+                    })
+                })
             }
-            // Links entities back to their scenes in case barchart dimension is different from displayed dimensions
-            entity.related_edges.forEach(eId => {
-                dataObj.narrative().scenes().forEach((s) => {
-                    if (s.edge.id === eId || s.edge.original_edges_ids.indexOf(eId) >= 0) {
-                        s.allRelatedEntities.push(entityId)
-                        s.edge.nodes_ids.push(entityId)
-                    }
-                 })
-            })
             data.push(entity)
         }
 
@@ -217,6 +221,11 @@ export default function barchart() {
             })
         d3
             .selectAll('.bar_entity_all')
+            .style('opacity', d => {
+                const isSelected = data.isSelected(d.id)
+                const isRelatedSelected = data.isRelatedSelected(d.id)
+                return 0.3 * style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
+            })
             .style('fill', d => {
                 const isSelected = data.isSelected(d.id)
                 if (isSelected) {

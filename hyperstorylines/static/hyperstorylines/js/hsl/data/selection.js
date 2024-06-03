@@ -119,13 +119,9 @@ export default function selectionManager() {
     }
 
     selection.isEntityRelatedSelected = function (node, selections) {
-        const xDim = selections.dim.x
-        const yDim = selections.dim.y
-        const zDim = selections.dim.z
         var flag = false
         if (selection.isSelected(node.id)) return true
-        for (let dim_name in selections.dim) {
-            const dim = selections.dim[dim_name]
+        for (let dim in node.related_nodes) {
             if (node.related_nodes[dim] !== undefined) {
                 node.related_nodes[dim].forEach(n_id => {
                     flag = flag || selection.isSelected(n_id)

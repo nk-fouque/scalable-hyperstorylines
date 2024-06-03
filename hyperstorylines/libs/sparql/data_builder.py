@@ -73,6 +73,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
             dim_y: set(),
             dim_z: set()
         },
+        'term': {
+            dim_x: set(),
+            dim_y: set(),
+            dim_z: set()
+        },
     }
     for dim in optional_dims:
         matrix[dim_x][dim] = set()
@@ -295,8 +300,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
         matrix[dim_y][dim_x].add(edge_id)
         matrix[dim_y][dim_z].add(edge_id)
 
+        # LINK X AND Y NODES
         nodes[x_id]['related_nodes'][dim_y].add(y_id)
-        nodes[y_id]['related_nodes'][dim_x].add(x_id)  # LINK X AND Y NODES
+        nodes[y_id]['related_nodes'][dim_x].add(x_id)
 
         # SAME FOR OPTIONAL DIMENSIONS
         opt_nodes = []  # STORE NODES OF OPTIONAL DIMENSION TO LINK LATER
@@ -421,18 +427,25 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
             nodes[extra_node_term_id]['related_nodes'][dim_x].add(x_id)
             nodes[extra_node_term_id]['related_nodes'][dim_y].add(y_id)
 
+    # Relink nodes to nodes of the same dimension linked by the same edge
+    for node in nodes.values():
+        for edge_id in node['related_edges']:
+            edge = edges[edge_id]
+            for n_id in edge['node_types_ids'][node['type']]:
+                node['related_nodes'][node['type']].add(n_id)
+
     # CONVERT SETS TO LISTS FOR JSON SERIALIZATION
     for node in nodes.values():
         node['related_edges'] = list(node['related_edges'])
         node['original_edges_ids'] = node['related_edges']
         node['aggregated_nodes_ids'] = list(node['aggregated_nodes_ids'])
-        for dim_opt in node['related_nodes']:
-            node['related_nodes'][dim_opt] = list(node['related_nodes'][dim_opt])
+        for dim in node['related_nodes']:
+            node['related_nodes'][dim] = list(node['related_nodes'][dim])
     for edge in edges.values():
         edge['nodes_ids'] = list(edge['nodes_ids'])
         edge['original_edges_ids'] = list(edge['original_edges_ids'])
-        for dim_opt in edge['node_types_ids']:
-            edge['node_types_ids'][dim_opt] = list(edge['node_types_ids'][dim_opt])
+        for dim in edge['node_types_ids']:
+            edge['node_types_ids'][dim] = list(edge['node_types_ids'][dim])
     for dim_a in matrix:
         for dim_b in matrix[dim_a]:
             matrix[dim_a][dim_b] = list(matrix[dim_a][dim_b])
@@ -511,6 +524,7 @@ def build_barchart(data, dataset_name, type):
             'name': binding['varLabel']['value'],
             'original_edges_ids': list(edges),
             'aggregated_nodes_ids': [],
+            'related_nodes': dict(),
             'type': type
         }
     return res
