@@ -50,10 +50,11 @@ def create_id_literal(literal, datatype=''):
             '"' + unidecode(literal) + '"^^' + datatype.replace("http://www.w3.org/2001/XMLSchema#", 'xsd:'))
 
 
-def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_limit):
+def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_limit):
     # BUILD EMPTY DICT
     # WE USE SETS INSTEAD OF LISTS TO ENSURE NO DUPLICATE IDS
     visible_edges = set()
+    visible_nodes = set()
     nodes = dict()
     edges = dict()
     matrix = {
@@ -90,7 +91,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
         edge_id = create_id_uri(binding['n']['value'])
         # CREATE EDGE
         if edge_id not in edges:
-            if len(visible_edges) > edges_limit:
+            if len(visible_nodes) > display_limit:
                 # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                 continue
             edges[edge_id] = {
@@ -252,11 +253,12 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, edges_lim
             nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
             # Make it so that everything that should be linked to X in the future is linked to the aggregated node instead
             y_id = y_aggr_id
+        visible_nodes.add(y_id)
 
         if aggr_edge:
             # CREATE EDGE
             if aggr_edge_id not in edges:
-                if len(visible_edges) > edges_limit:
+                if len(visible_nodes) > display_limit:
                     # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                     continue
                 edges[aggr_edge_id] = {

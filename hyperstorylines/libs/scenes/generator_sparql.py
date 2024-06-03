@@ -13,7 +13,7 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
                    filtered_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
-                   optional_dims, edges_limit):
+                   optional_dims, display_limit):
 
         self.time = dim_x
 
@@ -23,7 +23,7 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
                                  filtered_entities, terms_for_entities, terms_for_relationships)
 
         # 2) COMPUTE HYPERGRAPH
-        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, edges_limit)
+        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, display_limit)
         self.original_hyp = copy.deepcopy(data)
 
         # 3) COMPUTE AGGREGATION
@@ -212,7 +212,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                    filtered_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
-                   optional_dims, edges_limit,
+                   optional_dims, display_limit,
                    scene_edges, scene_keynode_name):
         # 1) LOAD THE DATA FROM DATABASE
         self.time = dim_x
@@ -225,7 +225,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         dims_z = list_dimensions_literal(dataset_name)
 
         # 2) COMPUTE HYPERGRAPH
-        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, edges_limit)
+        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, display_limit)
         data = build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims)
         data['dimensions'] = build_dimensions(dims_x, dims_y, dims_z)
         self.original_hyp = copy.deepcopy(data)

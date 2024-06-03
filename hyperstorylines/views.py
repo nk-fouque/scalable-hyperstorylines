@@ -149,7 +149,7 @@ def get_scenes(request):
         else:
             optional_dims = []
 
-        edges_limit = request.GET.get('edgesLimit', 200)
+        display_limit = request.GET.get('edgesLimit', 200)
 
         aggregator_x = aggregator_factory(None, name, dim_x, aggr_type_x)
         aggregator_y = aggregator_factory(None, name, dim_y, aggr_type_y)
@@ -162,7 +162,7 @@ def get_scenes(request):
                 aggr_x, aggr_y, aggr_z,
                 aggregator_x, aggregator_y, aggregator_z,
                 order_x, order_y, order_z,
-                optional_dims, edges_limit)
+                optional_dims, display_limit)
             # geometry = get_geometry(name)
             return HttpResponse(json.dumps({
                 'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr
@@ -216,7 +216,7 @@ def get_nested_scenes(request):
         else:
             optional_dims = []
 
-        edges_limit = request.GET.get('edgesLimit', 100)
+        display_limit = request.GET.get('edgesLimit', 100)
 
         aggregator_x = aggregator_factory(None, name, dim_x, aggr_type_x)
         aggregator_y = aggregator_factory(None, name, dim_y, aggr_type_y)
@@ -229,7 +229,7 @@ def get_nested_scenes(request):
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                 order_x, order_y, order_z,
-                optional_dims, edges_limit,
+                optional_dims, display_limit,
                 scene_edges, scene_keynode_name)
             # geometry = get_geometry(name)
             # TODO: TEST THIS:
