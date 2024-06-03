@@ -45,6 +45,7 @@ export default function hsl() {
         _scenesInteractions = scenesInteractions().hsl(hsl)
         hsl.addSidebarListener()
         hsl.addSearchByTermListeners()
+        hsl.addFilterClearListeners()
         hsl.addColorListener()
         _uiSelectors = uiSelectors().hsl(hsl)
         _view = splitView()
@@ -458,6 +459,12 @@ export default function hsl() {
         } else {
             hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
         }
+    }
+
+    hsl.addFilterClearListeners = function () {
+        d3.selectAll('#clearAllSelectsButton').on('click', () => {
+            hsl.resetSelected()
+        })
     }
 
     //////////////////////////////////////////////////////////////////////////////
