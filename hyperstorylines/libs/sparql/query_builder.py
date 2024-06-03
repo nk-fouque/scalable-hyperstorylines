@@ -236,13 +236,12 @@ def get_nested_query(dim_x, dim_y, dim_z,
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
 
-    aggr_variables = ' '.join([aggregator_x.aggregation_var(aggr_x, 'x'),
-                               aggregator_x.aggregation_var(aggr_x, 'xLabel'),
-                               aggregator_y.aggregation_var(aggr_y, 'y'),
-                               aggregator_y.aggregation_var(aggr_y, 'yLabel'),
-                               aggregator_z.aggregation_var(aggr_z, 'z'),
-                               aggregator_z.aggregation_var(aggr_z, 'zLabel')
-                               ])
+    aggr_variables = ' '.join([
+        aggregator_y.aggregation_var(aggr_y, 'y'),
+        aggregator_y.aggregation_var(aggr_y, 'yLabel'),
+        aggregator_z.aggregation_var(aggr_z, 'z'),
+        aggregator_z.aggregation_var(aggr_z, 'zLabel')
+    ])
 
     variable_optional = ""
     select_optional = ""
@@ -262,7 +261,6 @@ def get_nested_query(dim_x, dim_y, dim_z,
             {select_y}
             {aggregator_y.aggregation_query_part(aggr_y, 'y')}
             {select_x}
-            {aggregator_x.aggregation_query_part(aggr_x, 'x')}
             OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
             {select_optional}
         }}

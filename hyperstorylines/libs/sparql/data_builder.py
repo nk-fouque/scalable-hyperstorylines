@@ -337,6 +337,45 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
                 }
                 for dim_opt in optional_dims:
                     nodes[z_id]['related_nodes'][dim_opt] = set()
+            if 'z_aggr' in binding:
+                aggr_edge = True
+                if binding['z_aggr']['type'] == 'uri':
+                    if 'zLabel_aggr' in binding:
+                        z_aggr_name = binding['zLabel_aggr']['value']
+                        z_aggr_id = "aggr_" + create_id_uri(binding['z_aggr']['value'])
+                    else:
+                        z_aggr_name = binding['z_aggr']['value']
+                        z_aggr_id = 'aggr_' + create_id_uri(z_aggr_name)
+                elif binding['z_aggr']['type'] == 'typed-literal':
+                    z_aggr_name = binding['z_aggr']['value']
+                    z_aggr_id = 'literal_aggr_' + create_id_literal(binding['z_aggr']['value'],
+                                                                    binding['z_aggr']['datatype'])
+                else:
+                    z_aggr_name = binding['z_aggr']['value']
+                    z_aggr_id = 'literal_aggr_' + create_id_literal(binding['z_aggr']['value'])
+                # Add aggregation node if not already created
+                if z_aggr_id not in nodes:
+                    nodes[z_aggr_id] = {
+                        'id': z_aggr_id,
+                        'name': z_aggr_name,
+                        'type': dim_z,
+                        'aggr': True,
+                        'related_edges': set(),
+                        'aggregated_nodes_ids': set(),
+                        'first_appearance': x_name,
+                        'related_nodes': {
+                            'term': set(),
+                            dim_x: set(),
+                            dim_y: set(),
+                            dim_z: set()
+                        }
+                    }
+                    for dim_opt in optional_dims:
+                        nodes[z_aggr_id]['related_nodes'][dim_opt] = set()
+                # Add current node to aggregation's list of aggregated_nodes
+                nodes[z_aggr_id]['aggregated_nodes_ids'].add(z_id)
+                # Make it so that everything that should be linked to Z in the future is linked to the aggregated node instead
+                z_id = z_aggr_id
             edges[edge_id]['nodes_ids'].add(z_id)
             edges[edge_id]['node_types_ids'][dim_z].add(z_id)
             nodes[z_id]['related_edges'].add(edge_id)
