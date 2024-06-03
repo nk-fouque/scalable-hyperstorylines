@@ -74,6 +74,8 @@ def get_source(request):
         name = request.GET.get('q', None)
         dataset_name = request.GET.get('i', None)  # Dataset name
         if dataset_name is not None and name is not None:
+            if name.startswith('aggr_'):
+                name = name[5:]
             try:
                 data_rdf = get_source_data(dataset_name, name)
                 data = build_source(data_rdf)
