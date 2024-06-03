@@ -213,12 +213,12 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
                    optional_dims, display_limit,
-                   scene_edges, scene_keynode_name):
+                   scene_x, scene_keynode_name):
         # 1) LOAD THE DATA FROM DATABASE
         self.time = dim_x
         query_result = get_nested(dataset_name, dim_x, dim_y, dim_z,
                                   aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                                  optional_dims, scene_edges)
+                                  optional_dims, scene_x)
 
         dims_x = list_time_dimensions(dataset_name)
         dims_y = list_dimensions(dataset_name)

@@ -191,7 +191,7 @@ def get_nested_scenes(request):
         order_x = request.GET.get('xDimOrder', None)
         order_y = request.GET.get('yDimOrder', None)
         order_z = request.GET.get('zDimOrder', None)
-        scene_edges = request.GET.get('scene_edges', None)
+        scene_x = request.GET.get('scene_to_expand', None)
         scene_keynode_name = request.GET.get('keyEntityName', None)
 
         filtered_entities = request.GET.get('filteredEntities', None)
@@ -225,14 +225,13 @@ def get_nested_scenes(request):
         aggregator_z = aggregator_factory(None, name, dim_z, aggr_type_z)
 
         if name is not None:
-            scene_edges = scene_edges.split(' ')
             scenes, nodes_dict, _ = NestedScenesGeneratorSPARQL().get_scenes(
                 name, dim_x, dim_y, dim_z,
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                 order_x, order_y, order_z,
                 optional_dims, display_limit,
-                scene_edges, scene_keynode_name)
+                scene_x, scene_keynode_name)
             # geometry = get_geometry(name)
             # TODO: TEST THIS:
             # scenes, nodes_dict = IdsCleaner.clean(scenes, nodes_dict)

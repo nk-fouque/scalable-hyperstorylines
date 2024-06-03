@@ -159,13 +159,12 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
     for (let a in selections.aggrTypes) {
         url += '&' + a + 'AggrType=' + encodeURIComponent(selections.aggrTypes[a])
     }
-    url += '&scene_edges='
-    for (let s in scene.edge.original_edges_ids) {
-        const edge_id = scene.edge.original_edges_ids[s]
-        url += encodeURIComponent(edge_id)
-        if (s < scene.edge.original_edges_ids.length - 1) {
-            url += '+'
-        }
+    url += '&scene_to_expand='
+    if (scene.edge.aggr) {
+        const x_id = scene.keyEntity.id
+        url += encodeURIComponent(x_id)
+    } else {
+        url += encodeURIComponent(scene.edge.id)
     }
     url += '&xDimOrder=' + selections.order.x
     url += '&yDimOrder=' + selections.order.y

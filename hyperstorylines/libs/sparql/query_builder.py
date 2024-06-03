@@ -231,7 +231,7 @@ def forced_edge_query(query):
 
 def get_nested_query(dim_x, dim_y, dim_z,
                      aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                     optional_dims, scene_edges):
+                     optional_dims, scene_x):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
@@ -251,16 +251,22 @@ def get_nested_query(dim_x, dim_y, dim_z,
             variable_optional += f"?{var} ?{var}Label"
             select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
 
-    edge_queries = [forced_edge_query(edge) for edge in scene_edges]
-    edge_queries_union = "UNION".join(edge_queries)
+    aggr_x_var = aggregator_x.aggregation_var(aggr_x, 'x')
+    if aggr_x_var != "":
+        x_aggr_value = iri_or_literal(scene_x)
+        if x_aggr_value.startswith('aggr_'):
+            x_aggr_value = x_aggr_value[5:]
+        aggr_x_query_part = aggregator_x.aggregation_query_part(aggr_x, 'x')
+        aggr_x_scene_select = select_x + aggr_x_query_part + f""" FILTER(?x_aggr = {x_aggr_value}) """
+    else:
+        aggr_x_scene_select = f""" BIND({iri_or_literal(scene_x)} AS ?n) """ + select_x
 
     query = f"""
         SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables}
         WHERE {{
-            {edge_queries_union}
+            {aggr_x_scene_select}
             {select_y}
             {aggregator_y.aggregation_query_part(aggr_y, 'y')}
-            {select_x}
             OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
             {select_optional}
         }}
@@ -317,10 +323,10 @@ def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
 
 def get_nested(dataset_name, dim_x, dim_y, dim_z,
                aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-               optional_dims, edges):
+               optional_dims, scene_x):
     query = get_nested_query(dim_x, dim_y, dim_z,
                              aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                             optional_dims, edges)
+                             optional_dims, scene_x)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
