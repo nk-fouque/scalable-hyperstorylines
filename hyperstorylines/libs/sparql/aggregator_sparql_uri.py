@@ -13,9 +13,9 @@ class HypergraphNodeAggregatorSPARQL(HypergraphAggregatorSPARQL):
             levels[prop] = short_name(prop)
         super().__init__(hyp, levels, entity_type)
 
-    def aggregation_query_part(self, level, var):
-        aggr_var = self.aggregation_var(level, var)
-        aggr_var_label = self.aggregation_var(level, var+'Label')
+    def aggregation_query_part(self, level, var, forced_var=None):
+        aggr_var = self.aggregation_var(level, var, forced_var)
+        aggr_var_label = aggr_var + 'Label'
         if level in self.ignored_levels():
             return ""
         else:

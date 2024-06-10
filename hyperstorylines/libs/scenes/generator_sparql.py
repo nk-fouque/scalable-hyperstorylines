@@ -13,14 +13,14 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
                    filtered_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
-                   optional_dims, display_limit):
+                   color_y, optional_dims, display_limit):
 
         self.time = dim_x
 
         # 1) LOAD THE DATA FROM DATABASE
         query_result = get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
                                  aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                                 filtered_entities, terms_for_entities, terms_for_relationships)
+                                 color_y, filtered_entities, terms_for_entities, terms_for_relationships)
 
         # 2) COMPUTE HYPERGRAPH
         data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, display_limit)
@@ -31,7 +31,7 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
         # self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
         self.aggr_hyp = copy.deepcopy(data)
         self.compute_relationship_matrix()
-        self.color_aggr = []
+        self.color_aggr = data['colors']
 
         # 4) RETURN COMPUTED NESTED SCENES
         return self._compute_scenes(dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z)
@@ -212,13 +212,13 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                    filtered_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
-                   optional_dims, display_limit,
+                   color_y, optional_dims, display_limit,
                    scene_x, scene_keynode_name):
         # 1) LOAD THE DATA FROM DATABASE
         self.time = dim_x
         query_result = get_nested(dataset_name, dim_x, dim_y, dim_z,
                                   aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                                  optional_dims, scene_x)
+                                  color_y, optional_dims, scene_x)
 
         dims_x = list_time_dimensions(dataset_name)
         dims_y = list_dimensions(dataset_name)
@@ -235,7 +235,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         # self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
         self.aggr_hyp = copy.deepcopy(data)
         self.compute_relationship_matrix()
-        self.color_aggr = []
+        self.color_aggr = data['colors']
 
         # 4) RETURN COMPUTED NESTED SCENES
         return self._compute_scenes(dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,

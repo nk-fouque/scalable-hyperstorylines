@@ -79,6 +79,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
             dim_z: set()
         },
     }
+    colors = dict()
     for dim in optional_dims:
         matrix[dim_x][dim] = set()
         matrix[dim_y][dim] = set()
@@ -259,6 +260,41 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
             # Make it so that everything that should be linked to X in the future is linked to the aggregated node instead
             y_id = y_aggr_id
         visible_nodes.add(y_id)
+
+        if 'yColor' in binding:
+            if binding['yColor']['type'] == 'uri':
+                if '?yColorLabel' in binding:
+                    y_color_name = binding['?yColorLabel']['value']
+                else:
+                    y_color_name = binding['yColor']['value']
+                y_color_id = create_id_uri(binding['yColor']['value'])
+            elif binding['yColor']['type'] == 'typed-literal':
+                y_color_name = binding['yColor']['value']
+                y_color_id = create_id_literal(binding['yColor']['value'], binding['yColor']['datatype'])
+            else:
+                y_color_name = binding['yColor']['value']
+                y_color_id = create_id_literal(binding['yColor']['value'])
+            # Add aggregation node if not already created
+            if y_color_id not in colors:
+                colors[y_color_id] = {
+                    'id': y_color_id,
+                    'name': y_color_name,
+                    'type': dim_y,
+                    'aggr': True,
+                    'related_edges': set(),
+                    'aggregated_nodes_ids': set(),
+                    'first_appearance': x_name,
+                    'related_nodes': {
+                        'term': set(),
+                        dim_x: set(),
+                        dim_y: set(),
+                        dim_z: set()
+                    }
+                }
+                for dim_opt in optional_dims:
+                    colors[y_color_id]['related_nodes'][dim_opt] = set()
+            # Add current node to aggregation's list of aggregated_nodes
+            colors[y_color_id]['aggregated_nodes_ids'].add(y_id)
 
         if aggr_edge:
             # CREATE EDGE
@@ -488,11 +524,18 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
     for dim_a in matrix:
         for dim_b in matrix[dim_a]:
             matrix[dim_a][dim_b] = list(matrix[dim_a][dim_b])
+    for node in colors.values():
+        node['related_edges'] = list(node['related_edges'])
+        node['original_edges_ids'] = node['related_edges']
+        node['aggregated_nodes_ids'] = list(node['aggregated_nodes_ids'])
+        for dim in node['related_nodes']:
+            node['related_nodes'][dim] = list(node['related_nodes'][dim])
 
     data = {
         'nodes': nodes,
         'edges': edges,
-        'relations_matrix': matrix
+        'relations_matrix': matrix,
+        'colors': colors
     }
 
     return data

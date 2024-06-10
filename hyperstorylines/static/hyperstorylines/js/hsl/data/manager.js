@@ -487,14 +487,15 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     data.colorAggregation = function (raw_data) {
         let color_aggr = raw_data.color_aggr
-        for (const g_agg of color_aggr) {
-            let group = []
-            for (const nId of g_agg.nodes_ids) {
+        for (const nId_agg in color_aggr) {
+            const node_agg = color_aggr[nId_agg]
+            const group = []
+            for (const nId of node_agg.aggregated_nodes_ids) {
                 group.push(data.getOriginalNode(nId))
             }
-            g_agg.nodes = group
+            node_agg.aggregated_nodes = group
         }
-        return _coloring.colorAggregation(raw_data.color_aggr)
+        return _coloring.colorAggregation(color_aggr)
     }
 
     data.addColor = function (entity, color) {

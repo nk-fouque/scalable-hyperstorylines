@@ -65,6 +65,7 @@ export default function hsl() {
             .hsl(hsl)
             .dimensions(_data.dimensions())
             .aggregations(_data.aggregations())
+            .colors(_data.aggregations())
             .addHelp()
         _view.dataAndSelectors(_data, _uiSelectors)
         _view.dimensions(_uiSelectors.getAllDimensions())
@@ -255,10 +256,15 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeDimension = function () {
         _uiSelectors.updateAggregators()
+        _uiSelectors.updateColors()
         hsl.updateNarrative()
     }
 
     hsl.changeAggregation = function () {
+        hsl.updateNarrative()
+    }
+
+    hsl.changeColor = function () {
         hsl.updateNarrative()
     }
 

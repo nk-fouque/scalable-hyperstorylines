@@ -109,6 +109,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
     url += '&xDimOrder=' + selections.order.x
     url += '&yDimOrder=' + selections.order.y
     url += '&zDimOrder=' + selections.order.z
+    url += '&yColors=' + encodeURIComponent(selections.colors)
 
     // FILTERED ENTITIES
     if (filteredEntities.length > 0) {
@@ -169,6 +170,8 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
     url += '&xDimOrder=' + selections.order.x
     url += '&yDimOrder=' + selections.order.y
     url += '&zDimOrder=' + selections.order.z
+
+    url += '&yColors=' + encodeURIComponent(selections.colors)
     // TODO: is there a smarter way to have this info?
     url += '&keyEntityName=' + scene.keyEntity.name
 

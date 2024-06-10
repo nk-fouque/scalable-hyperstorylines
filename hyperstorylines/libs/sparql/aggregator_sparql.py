@@ -11,14 +11,17 @@ class HypergraphAggregatorSPARQL:
     def ignored_levels(self):
         return ['aggr_default']
 
-    def aggregation_query_part(self, level, var):
+    def aggregation_query_part(self, level, var, forced_var=None):
         if level in self.ignored_levels():
             return ""
         else:
             return ""  # Change this part in your aggregator
 
-    def aggregation_var(self, level, var):
+    def aggregation_var(self, level, var, forced_var=None):
         if level in self.ignored_levels():
             return ""
         else:
-            return f"?{var}_aggr"
+            if forced_var is None:
+                return f"?{var}_aggr"
+            else:
+                return f"?{forced_var}"

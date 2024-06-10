@@ -43,6 +43,7 @@ export default function colorManager() {
             _coloredEntities[id].entity.addedColor = false
         }
         _coloredEntities = {}
+        d3.select('.hsl-legend-color').selectAll('svg').remove()
     }
 
     coloring.randomColor = function () {
@@ -68,21 +69,24 @@ export default function colorManager() {
     coloring.colorAggregation = function (aggregations) {
         coloring.resetColors()
         _coloredAggregations = {}
-        let palette = coloring.createPalette(aggregations.length)
-        let i = 0
-        for (let agg_node of aggregations) {
-            let color = palette[i]
-            _coloredAggregations[agg_node.name] = color
-            for (let node of agg_node.nodes) {
-                coloring.addColor(node, color)
+        const size = Object.keys(aggregations).length
+        if (size > 0) {
+            let palette = coloring.createPalette(size)
+            let i = 0
+            for (let agg_node_id in aggregations) {
+                let color = palette[i]
+                const agg_node = aggregations[agg_node_id]
+                _coloredAggregations[agg_node.name] = color
+                for (let node of agg_node.aggregated_nodes) {
+                    coloring.addColor(node, color)
+                }
+                i++
             }
-            i++
+            coloring.createLegend(aggregations)
         }
-        coloring.createLegend(aggregations)
     }
 
     coloring.createLegend = function (aggregations) {
-        d3.select('.hsl-legend-color').selectAll('svg').remove()
         const legend = d3.select('.hsl-legend-color')
             .append('svg')
             .attr('height', 20 + aggregations.length * 25)

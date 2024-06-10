@@ -12,5 +12,5 @@ class HypergraphLiteralAggregatorSPARQL(HypergraphAggregatorSPARQL):
         #     levels[prop] = short_name(prop)
         super().__init__(hyp, levels, entity_type)
 
-    def aggregation_query_part(self, level, var):
+    def aggregation_query_part(self, level, var, forced_var=None):
         return ""

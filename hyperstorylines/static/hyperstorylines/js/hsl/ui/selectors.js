@@ -4,10 +4,12 @@ import order from './order.js'
 import datasets from './dataset.js'
 import {helpText} from './help.js'
 import displays from "./displays.js";
+import colors from "./colors.js";
 
 export default function uiSelectors() {
     var _dimensions
     var _aggregations
+    var _colors
     var _order
     var _hsl
     var _displays
@@ -18,6 +20,7 @@ export default function uiSelectors() {
         _hsl = hsl
         _dimensions = dimensions().hsl(hsl)
         _aggregations = aggregations().init(uiSelectors)
+        _colors = colors().init(uiSelectors)
         _order = order().init()
         datasets().hsl(hsl)
         _displays = displays().init(uiSelectors)
@@ -37,6 +40,16 @@ export default function uiSelectors() {
 
     uiSelectors.updateAggregators = function () {
         _aggregations.updateAggregators()
+        return uiSelectors
+    }
+
+    uiSelectors.colors = function (values) {
+        _colors.setConfig(values)
+        return uiSelectors
+    }
+
+    uiSelectors.updateColors = function () {
+        _colors.updateColors()
         return uiSelectors
     }
 
@@ -66,6 +79,9 @@ export default function uiSelectors() {
         return _aggregations.getAll()
     }
 
+    uiSelectors.getActiveColors = function () {
+        return _colors.active()
+    }
 
     uiSelectors.getAllSelections = function () {
         const r = {}
@@ -73,6 +89,7 @@ export default function uiSelectors() {
         r['dimNames'] = _dimensions.getActiveNames()
         r['aggr'] = _aggregations.activeAll()
         r['aggrTypes'] = _aggregations.activeTypes()
+        r['colors'] = _colors.active()
         r['order'] = _order.activeAll()
         r['displays'] = _displays.getActiveDisplays()
         return r
@@ -113,6 +130,10 @@ export default function uiSelectors() {
 
     uiSelectors.changeAggregation = function () {
         _hsl.changeAggregation()
+    }
+
+    uiSelectors.changeColor = function () {
+        _hsl.changeColor()
     }
 
     uiSelectors.changeSceneMode = function () {

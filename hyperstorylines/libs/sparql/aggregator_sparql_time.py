@@ -11,8 +11,8 @@ class HypergraphTimeAggregatorSPARQL(HypergraphAggregatorSPARQL):
                   }
         super().__init__(hyp, levels, entity_type)
 
-    def aggregation_query_part(self, level, var):
-        aggr_var = self.aggregation_var(level, var)
+    def aggregation_query_part(self, level, var, forced_var=None):
+        aggr_var = self.aggregation_var(level, var, forced_var)
         if level in self.ignored_levels():
             return ""
         else:

@@ -125,6 +125,7 @@ def get_scenes(request):
         order_x = request.GET.get('xDimOrder', None)
         order_y = request.GET.get('yDimOrder', None)
         order_z = request.GET.get('zDimOrder', None)
+        color_y = request.GET.get('yColors', None)
 
         filtered_entities = request.GET.get('filteredEntities', None)
         if filtered_entities is not None:
@@ -164,7 +165,7 @@ def get_scenes(request):
                 aggr_x, aggr_y, aggr_z,
                 aggregator_x, aggregator_y, aggregator_z,
                 order_x, order_y, order_z,
-                optional_dims, display_limit)
+                color_y, optional_dims, display_limit)
             # geometry = get_geometry(name)
             return HttpResponse(json.dumps({
                 'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr
@@ -191,6 +192,7 @@ def get_nested_scenes(request):
         order_x = request.GET.get('xDimOrder', None)
         order_y = request.GET.get('yDimOrder', None)
         order_z = request.GET.get('zDimOrder', None)
+        color_y = request.GET.get('yColors', None)
         scene_x = request.GET.get('scene_to_expand', None)
         scene_keynode_name = request.GET.get('keyEntityName', None)
 
@@ -230,7 +232,7 @@ def get_nested_scenes(request):
                 filtered_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                 order_x, order_y, order_z,
-                optional_dims, display_limit,
+                color_y, optional_dims, display_limit,
                 scene_x, scene_keynode_name)
             # geometry = get_geometry(name)
             # TODO: TEST THIS:

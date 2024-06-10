@@ -10,5 +10,5 @@ class HypergraphDefaultAggregatorSPARQL(HypergraphAggregatorSPARQL):
     def ignored_levels(self):
         return ['aggr_default']
 
-    def aggregation_query_part(self, level, var):
+    def aggregation_query_part(self, level, var, forced_var=None):
         return ""
