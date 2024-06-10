@@ -1,4 +1,4 @@
-from hyperstorylines.libs.sparql.aggregator_sparql import HypergraphAggregatorSPARQL
+from hyperstorylines.libs.hypergraph.aggregator_sparql import HypergraphAggregatorSPARQL
 
 
 class HypergraphDefaultAggregatorSPARQL(HypergraphAggregatorSPARQL):

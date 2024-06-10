@@ -1,7 +1,7 @@
-from hyperstorylines.libs.hypergraph.aggregator_default import HypergraphDefaultAggregator
-from hyperstorylines.libs.hypergraph.aggregator_sparql_node import HypergraphSPARQLNodeAggregator
-from hyperstorylines.libs.hypergraph.aggregator_sparql_property import HypergraphSPARQLPropertyAggregator
-from hyperstorylines.libs.hypergraph.aggregator_time import HypergraphTimeAggregator
+from hyperstorylines.libs.legacy.hypergraph.aggregator_default import HypergraphDefaultAggregator
+from hyperstorylines.libs.legacy.hypergraph.aggregator_sparql_node import HypergraphSPARQLNodeAggregator
+from hyperstorylines.libs.legacy.hypergraph.aggregator_sparql_property import HypergraphSPARQLPropertyAggregator
+from hyperstorylines.libs.legacy.hypergraph.aggregator_time import HypergraphTimeAggregator
 
 
 def aggregator_factory(hypergraph, dataset_name, entity_type, aggr_type):

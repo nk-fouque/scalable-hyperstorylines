@@ -5,14 +5,13 @@ from django.http import HttpResponse
 from .index import Index
 import json
 from django.templatetags.static import static
-from hyperstorylines.libs.scenes.generator_nested import NestedScenesGenerator
 from hyperstorylines.libs.scenes.geometry import get_geometry
 from hyperstorylines.libs.sparql.data_builder import build_dimensions, build_source, build_barchart
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
-from hyperstorylines.libs.sparql.aggregator_sparql_factory import aggregator_factory
-from .libs.sparql.aggregator_sparql_factory import aggregator_factory_serialize
+from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_factory
+from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_factory_serialize
 
 
 def search(request):

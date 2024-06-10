@@ -1,6 +1,6 @@
 from .aggregator import HypergraphAggregator
-from ..sparql.data_builder import short_name
-from ..sparql.query_builder import list_aggr_class, get_aggregation_node
+from hyperstorylines.libs.sparql.data_builder import short_name
+from hyperstorylines.libs.sparql.query_builder import list_aggr_class, get_aggregation_node
 
 
 class HypergraphSPARQLNodeAggregator(HypergraphAggregator):

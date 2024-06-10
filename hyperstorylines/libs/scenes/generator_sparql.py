@@ -1,14 +1,13 @@
 import copy
 import functools
 import locale
-import hyperstorylines.libs.hypergraph.transformer as hypergraph_transformer
-from hyperstorylines.libs.scenes.generator import ScenesGenerator
+from hyperstorylines.libs.scenes.generator_abstract import ScenesGeneratorAbstract
 from hyperstorylines.libs.sparql.query_builder import get_edges, get_nested, list_dimensions_literal, list_dimensions, \
     list_time_dimensions
 from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions, build_nested_empty
 
 
-class ScenesGeneratorSPARQL(ScenesGenerator):
+class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
                    filtered_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
@@ -132,12 +131,12 @@ class ScenesGeneratorSPARQL(ScenesGenerator):
         # for node_id, node in self.original_hyp['nodes'].items():
         #    if node_id not in nodes_dict:
         #        nodes_dict[node['id']] = node
-        for node_id in nodes:
-            node = nodes[node_id]
-            if 'aggregated_nodes_ids' in node:
-                for n_id in node['aggregated_nodes_ids']:
-                    if n_id not in nodes_dict:
-                        nodes_dict[n_id] = nodes_ori_dict[n_id]
+        # for node_id in nodes:
+        #     node = nodes[node_id]
+        #     if 'aggregated_nodes_ids' in node:
+        #         for n_id in node['aggregated_nodes_ids']:
+        #             if n_id not in nodes_dict:
+        #                 nodes_dict[n_id] = nodes_ori_dict[n_id]
 
         scenes = self._sort_scenes(scenes, order_x)
 

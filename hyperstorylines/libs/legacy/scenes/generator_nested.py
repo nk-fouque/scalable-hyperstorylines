@@ -1,11 +1,10 @@
 import copy
 import locale
 import functools
-import hyperstorylines.libs.hypergraph.transformer as hypergraph_transformer
+import hyperstorylines.libs.legacy.hypergraph.transformer as hypergraph_transformer
 import json
 from django.templatetags.static import static
 from hyperstorylines.libs.index import Index
-from hyperstorylines.libs.scenes.ids_cleaner import IdsCleaner
 from hyperstorylines.libs.scenes.generator_abstract import ScenesGeneratorAbstract
 
 
