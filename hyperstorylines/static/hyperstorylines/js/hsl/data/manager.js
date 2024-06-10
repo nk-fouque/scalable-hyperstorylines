@@ -55,7 +55,6 @@ export default function data() {
 
         for (let nId in nodes) {
             const node = nodes[nId]
-            if (!node.aggregated_nodes_ids) continue
             nodes[nId].aggregated_nodes = []
             node.aggregated_nodes_ids.forEach(aggrId => {
                 nodes[nId].aggregated_nodes.push(nodes[aggrId])
@@ -381,12 +380,16 @@ export default function data() {
         const filteredEntities = _filter.filteredEntities()
         var res = []
         for (let entityId in filteredEntities) {
-            var entity = filteredEntities[entityId]
-            if (entity.aggregated_nodes_ids.length > 0) {
-                res = res.concat(entity.aggregated_nodes_ids)
-            } else {
-                res.push(entityId)
-            }
+            res.push(entityId)
+        }
+        return res
+    }
+
+    data.allFilteredEntitiesAggrIds = function () {
+        const filteredAggrEntities = _filter.filteredAggrEntities()
+        var res = []
+        for (let entityId in filteredAggrEntities) {
+            res.push(entityId)
         }
         return res
     }

@@ -1,5 +1,4 @@
 import http
-import traceback
 
 from django.http import HttpResponse
 from .index import Index
@@ -132,6 +131,12 @@ def get_scenes(request):
         else:
             filtered_entities = []
 
+        filtered_aggr_entities = request.GET.get('filteredAggrEntities', None)
+        if filtered_aggr_entities is not None:
+            filtered_aggr_entities = filtered_aggr_entities.split(' ')
+        else:
+            filtered_aggr_entities = []
+
         terms_for_entities = request.GET.get('termsForEntities', None)
         if terms_for_entities is not None:
             terms_for_entities = terms_for_entities.split(' ')
@@ -160,7 +165,7 @@ def get_scenes(request):
         if name is not None:
             scenes, nodes_dict, color_aggr = ScenesGeneratorSPARQL().get_scenes(
                 name, dim_x, dim_y, dim_z,
-                filtered_entities, terms_for_entities, terms_for_relationships,
+                filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z,
                 aggregator_x, aggregator_y, aggregator_z,
                 order_x, order_y, order_z,
@@ -201,6 +206,12 @@ def get_nested_scenes(request):
         else:
             filtered_entities = []
 
+        filtered_aggr_entities = request.GET.get('filteredAggrEntities', None)
+        if filtered_aggr_entities is not None:
+            filtered_aggr_entities = filtered_aggr_entities.split(' ')
+        else:
+            filtered_aggr_entities = []
+
         terms_for_entities = request.GET.get('termsForEntities', None)
         if terms_for_entities is not None:
             terms_for_entities = terms_for_entities.split(' ')
@@ -228,7 +239,7 @@ def get_nested_scenes(request):
         if name is not None:
             scenes, nodes_dict, _ = NestedScenesGeneratorSPARQL().get_scenes(
                 name, dim_x, dim_y, dim_z,
-                filtered_entities, terms_for_entities, terms_for_relationships,
+                filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                 aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                 order_x, order_y, order_z,
                 color_y, optional_dims, display_limit,

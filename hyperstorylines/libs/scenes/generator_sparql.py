@@ -9,7 +9,7 @@ from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_di
 
 class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
-                   filtered_entities, terms_for_entities, terms_for_relationships,
+                   filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
                    color_y, optional_dims, display_limit):
@@ -19,10 +19,13 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
         # 1) LOAD THE DATA FROM DATABASE
         query_result = get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
                                  aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                                 color_y, filtered_entities, terms_for_entities, terms_for_relationships)
+                                 color_y,
+                                 filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
 
         # 2) COMPUTE HYPERGRAPH
-        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, display_limit)
+        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims,
+                                 aggr_x, aggr_y, aggr_z,
+                                 display_limit)
         self.original_hyp = copy.deepcopy(data)
 
         # 3) COMPUTE AGGREGATION
@@ -208,7 +211,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
 
 class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
     def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
-                   filtered_entities, terms_for_entities, terms_for_relationships,
+                   filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
                    color_y, optional_dims, display_limit,
@@ -224,7 +227,9 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         dims_z = list_dimensions_literal(dataset_name)
 
         # 2) COMPUTE HYPERGRAPH
-        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims, display_limit)
+        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims,
+                                 aggr_x, aggr_y, aggr_z,
+                                 display_limit)
         data = build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims)
         data['dimensions'] = build_dimensions(dims_x, dims_y, dims_z)
         self.original_hyp = copy.deepcopy(data)

@@ -50,7 +50,9 @@ def create_id_literal(literal, datatype=''):
             '"' + unidecode(literal) + '"^^' + datatype.replace("http://www.w3.org/2001/XMLSchema#", 'xsd:'))
 
 
-def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_limit):
+def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
+                      aggr_x_dim, aggr_y_dim, aggr_z_dim,
+                      display_limit):
     # BUILD EMPTY DICT
     # WE USE SETS INSTEAD OF LISTS TO ENSURE NO DUPLICATE IDS
     visible_edges = set()
@@ -119,10 +121,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
         if binding['x']['type'] == 'uri':
             if binding['xLabel']['value'] != '':
                 x_name = binding['xLabel']['value']
-                x_id = create_id_uri(binding['x']['value'])
             else:
                 x_name = binding['x']['value']
-                x_id = create_id_uri(x_name)
+            x_id = create_id_uri(binding['x']['value'])
         elif binding['x']['type'] == 'typed-literal':
             x_name = binding['x']['value']
             x_id = 'literal_' + create_id_literal(binding['x']['value'], binding['x']['datatype'])
@@ -150,13 +151,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
         if 'x_aggr' in binding:
             aggr_edge = True
             if binding['x_aggr']['type'] == 'uri':
-                if 'xLabel_aggr' in binding:
-                    x_aggr_name = binding['xLabel_aggr']['value']
-                    x_aggr_id = "aggr_" + binding['x_aggr']['value']
+                if 'x_aggrLabel' in binding:
+                    x_aggr_name = binding['x_aggrLabel']['value']
                 else:
                     x_aggr_name = binding['x_aggr']['value']
-                    x_aggr_id = 'aggr_' + create_id_uri(x_aggr_name)
-
+                x_aggr_id = "aggr_" + binding['x_aggr']['value']
             elif binding['x_aggr']['type'] == 'typed-literal':
                 x_aggr_name = binding['x_aggr']['value']
                 x_aggr_id = 'literal_aggr_' + create_id_literal(binding['x_aggr']['value'], binding['x_aggr']['datatype'])
@@ -193,10 +192,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
         if binding['y']['type'] == 'uri':
             if binding['yLabel']['value'] != '':
                 y_name = binding['yLabel']['value']
-                y_id = create_id_uri(binding['y']['value'])
             else:
                 y_name = binding['y']['value']
-                y_id = create_id_uri(y_name)
+            y_id = create_id_uri(binding['y']['value'])
         elif binding['y']['type'] == 'typed-literal':
             y_name = binding['y']['value']
             y_id = 'literal_' + create_id_literal(binding['y']['value'], binding['y']['datatype'])
@@ -224,18 +222,17 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
         if 'y_aggr' in binding:
             aggr_edge = True
             if binding['y_aggr']['type'] == 'uri':
-                if 'yLabel_aggr' in binding:
-                    y_aggr_name = binding['yLabel_aggr']['value']
-                    y_aggr_id = "aggr_" + create_id_uri(binding['y_aggr']['value'])
+                if 'y_aggrLabel' in binding:
+                    y_aggr_name = binding['y_aggrLabel']['value']
                 else:
                     y_aggr_name = binding['y_aggr']['value']
-                    y_aggr_id = 'aggr_' + create_id_uri(y_aggr_name)
+                y_aggr_id = 'aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_uri(binding['y_aggr']['value'])
             elif binding['y_aggr']['type'] == 'typed-literal':
                 y_aggr_name = binding['y_aggr']['value']
-                y_aggr_id = 'literal_aggr_' + create_id_literal(binding['y_aggr']['value'], binding['y_aggr']['datatype'])
+                y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(binding['y_aggr']['value'], binding['y_aggr']['datatype'])
             else:
                 y_aggr_name = binding['y_aggr']['value']
-                y_aggr_id = 'literal_aggr_' + create_id_literal(binding['y_aggr']['value'])
+                y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(binding['y_aggr']['value'])
             # Add aggregation node if not already created
             if y_aggr_id not in nodes:
                 nodes[y_aggr_id] = {
@@ -346,10 +343,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
             if binding['z']['type'] == 'uri':
                 if binding['zLabel']['value'] != '':
                     z_name = binding['zLabel']['value']
-                    z_id = create_id_uri(binding['z']['value'])
                 else:
                     z_name = binding['z']['value']
-                    z_id = create_id_uri(z_name)
+                z_id = create_id_uri(binding['z']['value'])
             elif binding['z']['type'] == 'typed-literal':
                 z_name = binding['z']['value']
                 z_id = 'literal_' + create_id_literal(binding['z']['value'], binding['z']['datatype'])
@@ -376,12 +372,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
             if 'z_aggr' in binding:
                 aggr_edge = True
                 if binding['z_aggr']['type'] == 'uri':
-                    if 'zLabel_aggr' in binding:
-                        z_aggr_name = binding['zLabel_aggr']['value']
-                        z_aggr_id = "aggr_" + create_id_uri(binding['z_aggr']['value'])
+                    if 'z_aggrLabel' in binding:
+                        z_aggr_name = binding['z_aggrLabel']['value']
                     else:
                         z_aggr_name = binding['z_aggr']['value']
-                        z_aggr_id = 'aggr_' + create_id_uri(z_aggr_name)
+                    z_aggr_id = "aggr_" + create_id_uri(binding['z_aggr']['value'])
                 elif binding['z_aggr']['type'] == 'typed-literal':
                     z_aggr_name = binding['z_aggr']['value']
                     z_aggr_id = 'literal_aggr_' + create_id_literal(binding['z_aggr']['value'],
@@ -429,10 +424,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims, display_l
                 if binding[dim_var]['type'] == 'uri':
                     if binding[dim_var + 'Label']['value'] != '':
                         opt_name = binding[dim_var + 'Label']['value']
-                        opt_id = create_id_uri(binding[dim_var]['value'])
                     else:
                         opt_name = binding[dim_var]['value']
-                        opt_id = create_id_uri(opt_name)
+                    opt_id = create_id_uri(binding[dim_var]['value'])
                 elif binding[dim_var]['type'] == 'typed-literal':
                     opt_name = binding[dim_var]['value']
                     opt_id = 'literal_' + create_id_literal(binding[dim_var]['value'], binding[dim_var]['datatype'])

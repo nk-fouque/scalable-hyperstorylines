@@ -45,7 +45,7 @@ export default function hsl() {
         _scenesInteractions = scenesInteractions().hsl(hsl)
         hsl.addSidebarListener()
         hsl.addSearchByTermListeners()
-        hsl.addFilterClearListeners()
+        hsl.addSelectClearListeners()
         hsl.addColorListener()
         _uiSelectors = uiSelectors().hsl(hsl)
         _view = splitView()
@@ -174,6 +174,7 @@ export default function hsl() {
         var url = getScenesURL(selections,
             datasetName,
             _data.allFilteredEntitiesIds(),
+            _data.allFilteredEntitiesAggrIds(),
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships())
         loading()
@@ -219,6 +220,7 @@ export default function hsl() {
         var url = getScenesURL(selections,
             datasetName,
             _data.allFilteredEntitiesIds(),
+            _data.allFilteredEntitiesAggrIds(),
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships())
         d3.json(url)
@@ -303,6 +305,12 @@ export default function hsl() {
     hsl.resetSelected = function () {
         _data.resetSelected()
         hsl.updateSelected()
+    }
+
+    hsl.addSelectClearListeners = function () {
+        d3.selectAll('#clearAllSelectsButton').on('click', () => {
+            hsl.resetSelected()
+        })
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -455,22 +463,19 @@ export default function hsl() {
     }
 
     hsl.filterByEntity = function (entity) {
-        console.log(entity)
         _data.filterByEntity(entity)
         const stats = {}
-        stats[entity.type] = 1
+        if (entity.aggr) {
+            stats[entity.type] = entity.aggregated_nodes.length
+        } else {
+            stats[entity.type] = 1
+        }
         stats['relationships'] = _data.getNumberOfRelationships(entity)
         if (hsl.isEntityFiltered(entity)) {
             hsl.addSearchedTermBox(entity.name, entity.id, stats, 'entity')
         } else {
             hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
         }
-    }
-
-    hsl.addFilterClearListeners = function () {
-        d3.selectAll('#clearAllSelectsButton').on('click', () => {
-            hsl.resetSelected()
-        })
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -530,6 +535,7 @@ export default function hsl() {
                 selections,
                 datasetName,
                 _data.allFilteredEntitiesIds(),
+                _data.allFilteredEntitiesAggrIds(),
                 _data.searchedTermsForEntities(),
                 _data.searchedTermsForRelationships())
             d3.json(url)
@@ -593,6 +599,7 @@ export default function hsl() {
                 selections,
                 datasetName,
                 _data.allFilteredEntitiesIds(),
+                _data.allFilteredEntitiesAggrIds(),
                 _data.searchedTermsForEntities(),
                 _data.searchedTermsForRelationships())
             d3.json(url)
@@ -732,7 +739,7 @@ export default function hsl() {
     }
 
     hsl.isEntityFiltered = function (entity) {
-        return _data.allFilteredEntitiesIds().includes(entity.id)
+        return entity.isFiltered || _data.allFilteredEntitiesIds().includes(entity.id)
     }
 
     return hsl

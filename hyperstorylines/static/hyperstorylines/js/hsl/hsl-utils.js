@@ -71,7 +71,7 @@ export function validCssSelector(str) {
     return str.replaceAll(regex, '_')
 }
 
-export function getScenesURL(selections, datasetName, filteredEntities, termsForEntities, termsForRelationships) {
+export function getScenesURL(selections, datasetName, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_scenes/?name=' + datasetName
     var dims = []
     for (let d in selections.dim) {
@@ -123,6 +123,18 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
         }
     }
 
+    // FILTERED AGGR ENTITIES
+    if (filteredAggrEntities.length > 0) {
+        url += '&filteredAggrEntities='
+        for (let i in filteredAggrEntities) {
+            const entityId = filteredAggrEntities[i]
+            url += encodeURIComponent(entityId)
+            if (i < filteredAggrEntities.length - 1) {
+                url += '+'
+            }
+        }
+    }
+
     // SEARCHED TERMS FOR ENTITIES
     if (termsForEntities.length > 0) {
         url += '&termsForEntities='
@@ -149,7 +161,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, termsFor
     return url
 }
 
-export function getNestedScenesURL(scene, selections, datasetName, filteredEntities, termsForEntities, termsForRelationships) {
+export function getNestedScenesURL(scene, selections, datasetName, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_nested_scenes/?name=' + datasetName
     for (let d in selections.dim) {
         url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d])
@@ -182,6 +194,18 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
             const entityId = filteredEntities[i]
             url += encodeURIComponent(entityId)
             if (i < filteredEntities.length - 1) {
+                url += '+'
+            }
+        }
+    }
+
+    // FILTERED AGGR ENTITIES
+    if (filteredAggrEntities.length > 0) {
+        url += '&filteredAggrEntities='
+        for (let i in filteredAggrEntities) {
+            const entityId = filteredAggrEntities[i]
+            url += encodeURIComponent(entityId)
+            if (i < filteredAggrEntities.length - 1) {
                 url += '+'
             }
         }

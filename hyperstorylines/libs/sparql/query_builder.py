@@ -142,6 +142,18 @@ def filter_entity(entity):
     """
     return query_part
 
+def filter_entity_aggr(entity_query, index):
+    entity_query_split = entity_query.split('>')
+    dim = iri_or_literal(entity_query_split[1])
+    aggr_dim = iri_or_literal(entity_query_split[2])
+    entity = iri_or_literal(entity_query_split[3])
+    query_part = f"""
+    {{
+    {{?n [] ?f{index}. ?f{index} a {dim}.}}  UNION {{ ?n {dim} ?f{index}. }}
+    ?f{index} {aggr_dim} {entity}.
+    }}
+    """
+    return query_part
 
 def filter_term_entities(term, dim_x, dim_y, dim_z):
     # TODO might be overspec'ed if it's not necessary for the entity to be on one of the selected axes
@@ -170,20 +182,19 @@ def filter_term_sources(term):
 
 def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
                     aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                    color_y, filtered_entities, terms_for_entities, terms_for_relationships):
+                    color_y,
+                    filtered_entities, filtered_aggr_entities,
+                    terms_for_entities, terms_for_relationships):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
-    aggr_variables = ' '.join([
+    aggr_variables = [
         aggregator_x.aggregation_var(aggr_x, 'x'),
-        aggregator_x.aggregation_var(aggr_x, 'xLabel'),
         aggregator_y.aggregation_var(aggr_y, 'y'),
-        aggregator_y.aggregation_var(aggr_y, 'yLabel'),
         aggregator_y.aggregation_var(color_y, 'y', 'yColor'),
-        aggregator_y.aggregation_var(color_y, 'yLabel', 'yColorLabel'),
         aggregator_z.aggregation_var(aggr_z, 'z'),
-        aggregator_z.aggregation_var(aggr_z, 'zLabel')
-    ])
+    ]
+    aggr_variables_q = ' '.join(f"{var} {var}Label" for var in aggr_variables if var != '')
 
     # Create a variable and selection query for each optional dimension
     variable_optional = ""
@@ -197,6 +208,9 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
     # Create a line querying for specific entity in any dimension
     entity_queries = [filter_entity(entity) for entity in filtered_entities]
     filtered_entities_query = "UNION".join(entity_queries)
+
+    aggr_entity_queries = [filter_entity_aggr(entity, i) for i, entity in enumerate(filtered_aggr_entities)]
+    filtered_aggr_entities_query = "UNION".join(aggr_entity_queries)
 
     # Create a line querying for term in the label of entities in any dimension
     terms_queries = [filter_term_entities(term, dim_x, dim_y, dim_z) for term in terms_for_entities]
@@ -212,16 +226,17 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
 
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
-        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}  {aggr_variables}
+        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}  {aggr_variables_q}
         WHERE {{
             {select_y}
+            {filtered_aggr_entities_query}
+            {filtered_entities_query}
             {aggregator_y.aggregation_query_part(aggr_y, 'y')}
             {aggregator_y.aggregation_query_part(color_y, 'y', 'yColor')}
             {select_x}
             {aggregator_x.aggregation_query_part(aggr_x, 'x')}
             OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
             {select_optional}
-            {filtered_entities_query}
             {filtered_terms_query}
             {filtered_terms_sources_query}
             }} ORDER BY ?x
@@ -240,14 +255,13 @@ def get_nested_query(dim_x, dim_y, dim_z,
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
 
-    aggr_variables = ' '.join([
+
+    aggr_variables = [
         aggregator_y.aggregation_var(aggr_y, 'y'),
-        aggregator_y.aggregation_var(aggr_y, 'yLabel'),
         aggregator_y.aggregation_var(color_y, 'y', 'yColor'),
-        aggregator_y.aggregation_var(color_y, 'y', 'yColorLabel'),
         aggregator_z.aggregation_var(aggr_z, 'z'),
-        aggregator_z.aggregation_var(aggr_z, 'zLabel')
-    ])
+    ]
+    aggr_variables_q = ' '.join(f"{var} {var}Label" for var in aggr_variables if var != '')
 
     variable_optional = ""
     select_optional = ""
@@ -268,7 +282,7 @@ def get_nested_query(dim_x, dim_y, dim_z,
         aggr_x_scene_select = f""" BIND({iri_or_literal(scene_x)} AS ?n) """ + select_x
 
     query = f"""
-        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables}
+        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables_q}
         WHERE {{
             {aggr_x_scene_select}
             {select_y}
@@ -319,11 +333,13 @@ def get_barchart_entity_query(entity):
 
 def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
               aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-              color_y, filtered_entities, terms_for_entities, terms_for_relationships):
+              color_y,
+              filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships):
     query = get_edges_query(dim_x, dim_y, dim_z, optional_dims,
                             aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                            color_y, filtered_entities, terms_for_entities, terms_for_relationships)
-    # print(query)
+                            color_y,
+                            filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
+    print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
