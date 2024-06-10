@@ -174,8 +174,9 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
     }
     url += '&scene_to_expand='
     if (scene.edge.aggr) {
-        const x_id = scene.keyEntity.id
-        url += encodeURIComponent(x_id)
+        var s_id = scene.edge.id
+        if (s_id.startsWith('aggr_')) s_id = s_id.substring(5)
+        url += encodeURIComponent(s_id)
     } else {
         url += encodeURIComponent(scene.edge.id)
     }
