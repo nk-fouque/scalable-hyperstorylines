@@ -60,8 +60,11 @@ def get_team_members(team_name, from_year, to_year):
 
 
 def hal_request_parameters(team_name, from_year, to_year):
-    response_fields = ['docid', 'abstract_s', 'authFullName_s', 'label_s', 'rteamStructAcronym_s', 'title_s',
-                       'keyword_s', 'submittedDate_s', 'publicationLocation_s', 'conferenceTitle_s']
+    response_fields = ['docid', 'submittedDate_s', 'releasedDate_s', 'title_s', 'abstract_s', 'label_s',
+                       'authFullName_s', 'rteamStructAcronym_s',
+                       'keyword_s',  'acm_s', 'acm2012_s', 'domain_s',
+                       'conferenceTitle_s', 'conferenceStartDate_s', 'conferenceEndDate_s', 'publisher_s',
+                       'journalTitle_s', 'language_s', 'city_s', 'country_s']
     return {
         'q': 'rteamStructAcronym_s:' + team_name,
         'wt': 'json',
