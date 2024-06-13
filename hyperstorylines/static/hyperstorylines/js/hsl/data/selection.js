@@ -112,8 +112,10 @@ export default function selectionManager() {
 
     // BY ENTITY
     selection.isEntitySelected = function (node) {
-        // TODO: THERE SHOULD'T BE AN UNDEFINED NODE
-        if (node === undefined) return false
+        if (node === undefined) {
+            console.warn("There shouldn't be an undefined node")
+            return false
+        }
         return selection.isSelected(node.id) || selection.isEntityAggregatedSelected(node)
     }
 
@@ -138,9 +140,7 @@ export default function selectionManager() {
     selection.isSceneSelected = function (scene, selections) {
         var flag = false
         const yDim = selections.dim.y
-        scene.edge.nodes_ids.forEach(n => {
-            flag = flag || selection.isSelected(n)
-        })
+        flag = flag || scene.edge.nodes_ids.some(n => selection.isSelected(n))
         for (let n in _selectedEntities) {
             if (n.includes('No ')) {
                 const t = n.substring(3)
@@ -148,11 +148,7 @@ export default function selectionManager() {
                     flag = true
                 }
                 if (scene.edge.original_edges) {
-                    scene.edge.original_edges.forEach(e => {
-                        if (e.node_types_ids[t].length === 0) {
-                            flag = true
-                        }
-                    })
+                    flag = flag || scene.edge.original_edges.some(e => (e.node_types_ids[t].length === 0))
                 }
             }
         }
@@ -161,12 +157,9 @@ export default function selectionManager() {
 
     selection.isSceneRelatedSelected = function (scene) {
         var flag = false
-        scene.characters.forEach(function (element) {
-            if (element === undefined)
-                return
-            if (selection.isRelatedSelected(element.id)) {
-                flag = true
-            }
+        flag = flag || scene.characters.some(function (element) {
+            if (element === undefined) return false
+            return selection.isRelatedSelected(element.id)
         })
         return flag
     }
