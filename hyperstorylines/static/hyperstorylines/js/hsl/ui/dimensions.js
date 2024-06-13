@@ -129,7 +129,6 @@ export default function dimensions() {
 
     function initActive() {
         _activeNames = {}
-        console.log(_dimsConfig)
         for (let d in _dimsConfig) {
             const dim = _dimsConfig[d]
             if (dim.default !== "") {
@@ -155,7 +154,6 @@ export default function dimensions() {
 
     function updateAllDimensions() {
         clearAllDimensions()
-        console.log(_active)
         d3.select('#xDimSelects').select('#' + validCssSelector(_active['y'])).classed('disabled', true)
         d3.select('#yDimSelects').select('#' + validCssSelector(_active['x'])).classed('disabled', true)
         d3.select('#zDimSelects').select('#' + validCssSelector(_active['y'])).classed('disabled', true)

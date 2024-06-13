@@ -9,6 +9,7 @@ export default function entityInteractions() {
         return interaction
     }
     interaction.click = function (event, source, entity, dim, toCopy = undefined) {
+        console.debug(entity)
         event.stopPropagation();
         if (interaction.clickedOnce) {
             interaction.runDoubleClick(source, entity, dim)

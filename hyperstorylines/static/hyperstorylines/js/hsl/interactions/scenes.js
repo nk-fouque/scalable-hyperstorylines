@@ -12,7 +12,7 @@ export default function scenesInteractions() {
     interaction.click = function (event, scene, sceneMode) {
         event.stopPropagation();
         scene.isOpen = !scene.isOpen
-
+        console.debug(scene)
         if (sceneMode === 'cluster-glyph') {
             _hsl.expandGlyph(scene)
         } else {
