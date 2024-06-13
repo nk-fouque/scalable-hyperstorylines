@@ -114,21 +114,24 @@ export default function selectionManager() {
     selection.isEntitySelected = function (node) {
         // TODO: THERE SHOULD'T BE AN UNDEFINED NODE
         if (node === undefined) return false
-        const rawSelected = selection.isSelected(node.id)
-        return rawSelected
+        return selection.isSelected(node.id) || selection.isEntityAggregatedSelected(node)
     }
 
     selection.isEntityRelatedSelected = function (node, selections) {
         var flag = false
         if (selection.isSelected(node.id)) return true
+        if (selection.isEntityAggregatedSelected(node)) return true
         for (let dim in node.related_nodes) {
             if (node.related_nodes[dim] !== undefined) {
-                node.related_nodes[dim].forEach(n_id => {
-                    flag = flag || selection.isSelected(n_id)
-                })
+                flag = flag || node.related_nodes[dim].some(n_id => selection.isSelected(n_id))
             }
+            if (flag) return flag // To break out of the loop early if possible
         }
         return flag
+    }
+
+    selection.isEntityAggregatedSelected = function (node) {
+        return node.aggregated_nodes_ids.some((nId) => selection.isSelected(nId))
     }
 
     // BY SCENE
