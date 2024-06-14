@@ -32,13 +32,21 @@ export default function sidebar() {
         )
     }
 
-    sidebar.draw = function (entitiesDict, data, backgroundInteractions, entityInteractions) {
+    sidebar.data = function (entitiesDict, data) {
         // Check if entity type is still the right type, can be wrong if barchart dimension has been changed while another barchart was loading
         const entitiesType = Object.values(entitiesDict)[0].type
         if (entitiesType === _barchart.getDim()) {
-            _barchart.draw(entitiesDict, data, backgroundInteractions, entityInteractions)
+            _barchart.data(entitiesDict, data)
         } else {
-            console.warn("Skipped drawing barchart for " + entitiesType)
+            console.warn("Skipped updating barchart data for " + entitiesType)
+        }
+    }
+
+    sidebar.draw = function (backgroundInteractions, entityInteractions) {
+        if (_barchart.dataChanged()) {
+            _barchart.draw(backgroundInteractions, entityInteractions)
+        } else {
+            console.warn("Barchart hasn't changed")
         }
     }
 
@@ -54,7 +62,7 @@ export default function sidebar() {
         document.getElementById("searchByTerm-panel").style.marginLeft = "-120px"
         var w = Number(document.getElementById("svgHorizontalScrollbar").getAttribute("width")) - 250
         document.getElementById("svgHorizontalScrollbar").setAttribute("width", w)
-        _hsl.drawSummary()
+        sidebar.draw()
     }
 
     function close() {

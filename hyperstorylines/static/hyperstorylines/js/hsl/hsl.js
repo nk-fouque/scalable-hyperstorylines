@@ -116,7 +116,6 @@ export default function hsl() {
         d3.selectAll('#hsl-scene-svg').attr('visibility', 'hidden')
         if (_data.narrative().scenes().length === 0) {
             _view.drawNoData(_backgroundInteractions)
-            _sidebar.drawNoData()
         } else {
             _view.draw(
                 _data.narrative(),
@@ -146,23 +145,17 @@ export default function hsl() {
     }
 
     hsl.drawSummary = function () {
-        if (_sidebar.isOpen()) {
-            const url = getBarchartDataURL(_data.datasetName(), _sidebar.getBarchartDim())
-            loadingSummary()
-            _sidebar.clean()
-            d3.json(url)
-                .then(function (jsonData) {
-                    readySummary()
-                    _sidebar.draw(
-                        jsonData,
-                        _data,
-                        _backgroundInteractions,
-                        _entityInteractions,
-                    )
-                    _sidebar.updateAfterFilterAndSearch(_data.allFilteredEntitiesIds())
-                    _sidebar.updateSelected(_data)
-                })
-        }
+        const url = getBarchartDataURL(_data.datasetName(), _sidebar.getBarchartDim())
+        loadingSummary()
+        _sidebar.clean()
+        d3.json(url)
+            .then(function (jsonData) {
+                readySummary()
+                _sidebar.data(jsonData, _data)
+                _sidebar.draw(_backgroundInteractions, _entityInteractions)
+                _sidebar.updateAfterFilterAndSearch(_data.allFilteredEntitiesIds())
+                hsl.updateSelected(_data)
+            })
     }
 
     //////////////////////////////////////////////////////////////////////////////

@@ -6,7 +6,11 @@ export default function barchart() {
     var _x
     var _y
     var _hsl
+    var _data
+    var _dataChanged
+
     barchart.init = function () {
+        _data = []
         return barchart
     }
 
@@ -56,10 +60,11 @@ export default function barchart() {
             .html('Type of entity (' + yDim + ')')
     }
 
-    barchart.draw = function (entitiesDict, dataObj, backgroundInteractions, entityInteractions) {
+    barchart.data = function (entitiesDict, dataObj) {
+        _dataChanged = true
         const dataEdges = dataObj.getAllEdges()
         // CHECK: MAKE SURE THINGS ARE FILTERED
-        var data = []
+        _data = []
         for (let entityId in entitiesDict) {
             const entity = entitiesDict[entityId]
             const entityNode = dataObj.getOriginalNode(entityId)
@@ -83,7 +88,7 @@ export default function barchart() {
                     })
                 })
             }
-            data.push(entity)
+            _data.push(entity)
         }
 
         function compareValue(a, b) {
@@ -94,22 +99,24 @@ export default function barchart() {
             return a.original_edges_ids.length - b.original_edges_ids.length
         }
 
-        data.sort(compareValue)
-        data.reverse()
+        _data.sort(compareValue)
+        _data.reverse()
+    }
 
+    barchart.draw = function (backgroundInteractions, entityInteractions) {
         const margin = ({top: 15, right: 0, bottom: 10, left: 60})
         const width = 200
         const barHeight = 20
-        const height = Math.ceil((data.length + 0.1) * barHeight) + margin.top + margin.bottom
+        const height = Math.ceil((_data.length + 0.1) * barHeight) + margin.top + margin.bottom
         const color = '#bdbdbd'
         const selectedColor = style.selectedColor()
 
         _x = d3.scaleLinear()
-            .domain([0, d3.max(data, d => d.original_edges_ids.length)])
+            .domain([0, d3.max(_data, d => d.original_edges_ids.length)])
             .range([margin.left, width - margin.right - margin.left])
 
         _y = d3.scaleBand()
-            .domain(d3.range(data.length))
+            .domain(d3.range(_data.length))
             .rangeRound([margin.top, height - margin.bottom])
             .padding(0.1)
 
@@ -122,7 +129,7 @@ export default function barchart() {
         const yAxis = g => g
             .attr("transform", `translate(${margin.left},0)`)
             .call(d3.axisLeft(_y)
-                .tickFormat(i => data[i].name).tickSizeOuter(0))
+                .tickFormat(i => _data[i].name).tickSizeOuter(0))
             .classed('yAxisLabel', true)
 
         const svg = d3.select('.hsl-barchart')
@@ -143,17 +150,17 @@ export default function barchart() {
             .select('.yAxisLabel')
             .selectAll('.tick')
             .on('mouseover', (event, d) => {
-                const entity = data[d]
+                const entity = _data[d]
                 const text = barchart.entityDescriptionText(entity)
                 entityInteractions.mouseOver(event, text)
             })
             .on('mouseout', () => {
                 entityInteractions.mouseOut()
             })
-            .on('click', (event, d) => entityInteractions.click(event, 'barchart', data[d], 'barchart'))
+            .on('click', (event, d) => entityInteractions.click(event, 'barchart', _data[d], 'barchart'))
         const groups = svg.append('g')
             .selectAll('.bar_g')
-            .data(data)
+            .data(_data)
             .enter()
             .append('g')
             .attr('id', d => 'bar_g_' + d.id)
@@ -194,6 +201,7 @@ export default function barchart() {
                 entityInteractions.mouseOut()
             })
             .on('click', (event, d) => entityInteractions.click(event, 'barchart', d, 'barchart'))
+        _dataChanged = false
         readySummary()
     }
 
@@ -276,6 +284,11 @@ export default function barchart() {
             .select('#summarySelect')
             .select('.dropdown-item.active')
             .attr('uri')
+    }
+
+    // Indicates if data has changed since last drawing
+    barchart.dataChanged = function () {
+        return _dataChanged
     }
 
     return barchart.init()
