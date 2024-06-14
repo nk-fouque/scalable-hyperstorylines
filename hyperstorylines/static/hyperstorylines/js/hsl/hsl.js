@@ -476,16 +476,20 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // SEARCH ENTITY BY TERM
     hsl.searchEntitiesByTerm = function (text) {
-        _data.searchEntitiesByTerm(text)
-        hsl.cleanSearchInput()
-        hsl.animatedTransition()
+        if (text !== '') {
+            _data.searchEntitiesByTerm(text)
+            hsl.cleanSearchInput()
+            hsl.animatedTransition()
+        }
     }
 
     // SEARCH BY KEYWORDS
     hsl.searchRelationshipsByTerm = function (text) {
-        _data.searchRelationshipsByTerm(text)
-        hsl.cleanSearchInput()
-        hsl.animatedTransition()
+        if (text !== '') {
+            _data.searchRelationshipsByTerm(text)
+            hsl.cleanSearchInput()
+            hsl.animatedTransition()
+        }
     }
 
     hsl.cleanSearchInput = function () {
