@@ -148,7 +148,7 @@ export default function lines() {
             .attr('class', 'link')
             .attr('d', narrative.link())
             .attr('clip-path', (d, i) => {
-                return 'url(# ' + _divId + ' -mask-' + getLinkGroupId(d, i) + ')'
+                return 'url(#' + _divId + '-mask-' + getLinkGroupId(d, i) + ')'
             })
             .style('stroke', 'red')
             .style('opacity', 1)

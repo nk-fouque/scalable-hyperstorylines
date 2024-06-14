@@ -149,7 +149,7 @@ export function addInnerElements(
         .attr('class', 'link')
         .attr('d', openStory.link())
         .attr('clip-path', (d, i) => {
-            return 'url(#' + divId + 'clipPath_inside-intra-1-' + getLinkGroupId(d) + ')'
+            return 'url(#' + divId + '-clipPath_inside-intra-1-' + getLinkGroupId(d) + ')'
         })
         .style('stroke', 'red')
         .style('opacity', 0)

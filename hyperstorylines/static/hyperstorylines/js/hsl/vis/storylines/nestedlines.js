@@ -140,7 +140,7 @@ function createLinkInsideOpenScene(
 
     linkGroup
         .append('path')
-        .attr('clip-path', (d) => 'url(#' + divId + 'clipPath_inside-0-' + validCssSelector(scene.id) + ')')
+        .attr('clip-path', (d) => 'url(#' + divId + '-clipPath_inside-0-' + validCssSelector(scene.id) + ')')
         .attr('class', (d) => 'link')
         .attr('d', openStory.link())
         .style('fill', 'none')
@@ -274,7 +274,7 @@ function createLinkOutsideOpenScene(
         .attr('class', 'link')
         .attr('d', openStory.link())
         .attr('clip-path', (d, i) => {
-            return 'url(#' + divId + 'clipPath_outside-1-' + validCssSelector(d.originalPathId) + ')'
+            return 'url(#' + divId + '-clipPath_outside-1-' + validCssSelector(d.originalPathId) + ')'
         })
         .style('opacity', 0)
         .style('fill', 'none')
