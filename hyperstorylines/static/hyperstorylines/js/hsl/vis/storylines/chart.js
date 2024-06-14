@@ -244,6 +244,7 @@ export default function chart() {
         const scene = $('.' + _divId + ' .hsl-scene')
         const width = scene.width()
         const height = scene.height()
+        const fontSize = 20
         const div = d3.select('.' + _divId)
         div.select('#hsl-main')
             .attr('transform', 'translate(' + (-chart.left) + ',25)')
@@ -263,8 +264,8 @@ export default function chart() {
             .text('No data')
             .attr('class', 'no-data')
             .attr('x', width / 2)
-            .attr('y', height / 2)
-            .style('font-size', '20px')
+            .attr('y', (height / 2) - fontSize)
+            .style('font-size', fontSize + 'px')
         _yAxis.drawNoData(chart.width, chart.height, backgroundInteractions)
     }
 
