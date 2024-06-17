@@ -2,6 +2,8 @@ import re
 from SPARQLWrapper import SPARQLWrapper, SPARQLWrapper2, JSON, TURTLE
 from urllib.parse import unquote, unquote_plus
 
+from .query_keyword_parser import parse_keywords, generate_search_in_entities
+
 SPARQL_ENDPOINT = 'http://localhost:8890/sparql/'
 
 
@@ -213,8 +215,14 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
     filtered_aggr_entities_query = "UNION".join(aggr_entity_queries)
 
     # Create a line querying for term in the label of entities in any dimension
-    terms_queries = [filter_term_entities(term, dim_x, dim_y, dim_z) for term in terms_for_entities]
-    filtered_terms_query = "UNION".join(terms_queries)
+    # terms_queries = [filter_term_entities(term, dim_x, dim_y, dim_z) for term in terms_for_entities]
+    # filtered_terms_query = "UNION".join(terms_queries)
+    terms_entities_query = parse_keywords(terms_for_entities)
+    print(terms_entities_query)
+    if len(terms_entities_query) > 0:
+        filtered_terms_query = generate_search_in_entities(terms_entities_query, 0)
+    else:
+        filtered_terms_query = ""
 
     # Create a line querying for term in the properties that lead to strings
     varTerm = ""
@@ -228,6 +236,8 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
     query = f"""
         SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}  {aggr_variables_q}
         WHERE {{
+            {filtered_terms_query}
+            {filtered_terms_sources_query}
             {select_y}
             {filtered_aggr_entities_query}
             {filtered_entities_query}
@@ -237,8 +247,6 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
             {aggregator_x.aggregation_query_part(aggr_x, 'x')}
             OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
             {select_optional}
-            {filtered_terms_query}
-            {filtered_terms_sources_query}
             }} ORDER BY ?x
         """
     return query

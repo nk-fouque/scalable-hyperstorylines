@@ -9,7 +9,7 @@ import {
     getDimensionsURL,
     getDatasetsAvailableURL,
     loading,
-    ready, getBarchartDataURL, loadingSummary, readySummary
+    ready, getBarchartDataURL, loadingSummary, readySummary, validCssSelector
 } from './hsl-utils.js'
 // HERE
 import entityInteractions from './interactions/entity.js'
@@ -310,7 +310,7 @@ export default function hsl() {
     // SEARCH AND FILTER COMMON
     //////////////////////////////////////////////////////////////////////////////
     hsl.addSearchedTermBox = function (text, entityId, stats, type) {
-        const clean_text = removeSpecialCharacters(text)
+        const clean_text = validCssSelector(text)
         // Don't add a new box if there is already one
         var box = d3.select('#searchbyTermContainer').select('#search-kw-' + clean_text + '_' + type)
         if (box.empty()) {
@@ -498,7 +498,7 @@ export default function hsl() {
 
     // SEARCH HISTORY
     hsl.removeSearchedTerm = function (text, entityId, type) {
-        const text_no_spaces = removeSpecialCharacters(text)
+        const text_clean = validCssSelector(text)
         if (type === 'term_relationship') {
             _data.removeTermForRelationships(text)
         } else if (type === 'term_entity') {
@@ -508,7 +508,7 @@ export default function hsl() {
         } else {
             // THERE IS AN ERROR IF THERE IS SOMETHING ELSE
         }
-        d3.select('#search-kw-' + text_no_spaces + '_' + type).remove()
+        d3.select('#search-kw-' + text_clean + '_' + type).remove()
         hsl.animatedTransition()
     }
 

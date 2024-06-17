@@ -130,7 +130,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, filtered
             const entityId = filteredAggrEntities[i]
             url += encodeURIComponent(entityId)
             if (i < filteredAggrEntities.length - 1) {
-                url += '+'
+                url += encodeURIComponent('&')
             }
         }
     }
@@ -142,7 +142,7 @@ export function getScenesURL(selections, datasetName, filteredEntities, filtered
             const entityTerm = termsForEntities[i]
             url += encodeURIComponent(entityTerm)
             if (i < termsForEntities.length - 1) {
-                url += '+'
+                url += encodeURIComponent('&')
             }
         }
     }
@@ -219,7 +219,7 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
             const entityTerm = termsForEntities[i]
             url += encodeURIComponent(entityTerm)
             if (i < termsForEntities.length - 1) {
-                url += '+'
+                url += encodeURIComponent('&')
             }
         }
     }

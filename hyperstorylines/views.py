@@ -137,11 +137,7 @@ def get_scenes(request):
         else:
             filtered_aggr_entities = []
 
-        terms_for_entities = request.GET.get('termsForEntities', None)
-        if terms_for_entities is not None:
-            terms_for_entities = terms_for_entities.split(' ')
-        else:
-            terms_for_entities = []
+        terms_for_entities = request.GET.get('termsForEntities', "")
 
         terms_for_relationships = request.GET.get(
             'termsForRelationships', None)
