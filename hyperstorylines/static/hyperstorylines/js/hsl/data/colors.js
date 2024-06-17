@@ -89,7 +89,7 @@ export default function colorManager() {
     coloring.createLegend = function (aggregations) {
         const legend = d3.select('.hsl-legend-color')
             .append('svg')
-            .attr('height', 20 + aggregations.length * 25)
+            .attr('height', 20 + Object.keys(aggregations).length * 25)
             .attr('width', '100%')
         legend.selectAll('svg')
             .data(Object.keys(_coloredAggregations))

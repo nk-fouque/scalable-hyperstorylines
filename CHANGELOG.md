@@ -1,5 +1,72 @@
 # Changelog
 
+<a name="0.6.8"></a>
+## 0.6.8 (2024-06-17)
+
+### Added
+
+- ✨ More complex keyword searching in entities [64e186b]
+- ✨ Selected entities now make their aggregated level selected [b5738f4]
+- 🔊 Proper log debug levels [11c2098]
+
+### Changed
+
+- 💄 Fixed placement of &quot;No Data&quot; [d2c6d1c]
+- ♻️ Separated updating summary data and drawing it [ced12ad]
+- 🗃️ New data enrichment script for inria hal dataset [71df507]
+- ⚡ Optimized selection checks with Array.some() [433e3e7]
+- 🗃️ New fields in the inria dataset [114ab23]
+
+### Fixed
+
+- 🐛 Fixed color legend size [715f46f]
+- 🐛 Fixed search on empty keyword [0ced604]
+- 🐛 Fixed some lines appearing on top of objects they shouldn&#x27;t [3e7a9e2]
+- 🐛 Fixed opening scenes linked to aggregated y [6728bda]
+
+
+<a name="0.6.7"></a>
+## 0.6.7 (2024-06-10)
+
+### Added
+
+- ✨ Allowed filtering on aggregated entity [c6ed736]
+- ✨ Reintroduced colors on another button [1fb922a]
+- ✨ Add button to reset selection [867d35a]
+
+### Changed
+
+- 💄 Changed name of &quot;search in sources&quot; [c3efa63]
+- ⚡ Apply limit of visible elements on entities [0c28b7b]
+- ♻️ Changed how barchart is called and added a way to forgo its drawing if the response arrives late [cd0f670]
+
+### Fixed
+
+- 🐛 Fixed opening big aggregated scenes [dd0234f]
+- 🐛 Fixed aggregation in z axis [ea7c47f]
+- 🐛 Fixed selection interaction with barchart [e006aa9]
+- 🐛 Fixed sources not displayed for aggregated nodes [2167c02]
+
+### Miscellaneous
+
+- 🗑️ Moved code from original implementation to a &quot;legacy&quot; directory [4abf9f5]
+
+
+<a name="0.6.6"></a>
+## 0.6.6 (2024-05-30)
+
+### Added
+
+- ✨ Aggregation relying on SPARQL instead of Python [2d7014e]
+- ✨ Allow literal property on x axis [9d210de]
+
+### Fixed
+
+- 🐛 Fixed number of relationships in barchart [0f0cec9]
+- 🐛 Fixed id of entities in barchart to allow proper interactions [7e3620a]
+- 🐛 Fixed number of relationship in filtered term box [32af1a8]
+
+
 <a name="0.6.5"></a>
 ## 0.6.5 (2024-05-15)
 
