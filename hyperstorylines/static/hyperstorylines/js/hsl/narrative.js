@@ -1431,7 +1431,7 @@ d3.narrative = function () {
         var collidables, intros;
 
         // Get a list of things introductions can collide with.
-        collidables = introductions.concat(scenes).concat(outliers);
+        collidables = introductions.concat(scenes).concat(outliers).concat(scenes);
 
         // Use a copy of the introductions array so we can sort it without changing
         // the main array's order.
