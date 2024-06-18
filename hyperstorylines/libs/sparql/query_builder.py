@@ -110,7 +110,7 @@ def get_aggregation_node(dataset_name, entity, aggr_property):
     BIND (IRI("{aggr_property}") AS ?p).
     ?q ?p ?o.
     OPTIONAL {{ ?o rdfs:label ?oLabelOp }}
-    BIND (IF (bound(?oLabelOp), ?oLabelOp, ?o) AS ?oLabel).
+    BIND ( COALESCE(?oLabelOp, ?o) AS ?oLabel).
     }}
     """
     # print(query)
@@ -130,7 +130,7 @@ def select_variable(var, dim):
     UNION
     {{ ?n {query} ?{var} }}
     OPTIONAL {{ ?{var} rdfs:label ?{var}LabelOp.}}
-    BIND (IF (bound(?{var}LabelOp), ?{var}LabelOp, ?{var}) AS ?{var}Label)
+    BIND ( COALESCE(?{var}LabelOp, ?{var}) AS ?{var}Label)
     """
     return query_part
 
@@ -310,9 +310,9 @@ def get_source_query(edge):
     BIND (IRI("{edge}") AS ?n)
     ?n ?pTemp ?oTemp
     OPTIONAL {{ ?pTemp rdfs:label ?pLabelOp.}}
-    BIND (IF (bound(?pLabelOp), ?pLabelOp, ?pTemp) AS ?p)
+    BIND (COALESCE(?pLabelOp, ?pTemp) AS ?p)
     OPTIONAL {{ ?oTemp rdfs:label ?oLabelOp.}}
-    BIND (IF (bound(?oLabelOp), ?oLabelOp, ?oTemp) AS ?o)
+    BIND (COALESCE(?oLabelOp, ?oTemp) AS ?o)
     }}
     """
     return query
