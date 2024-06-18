@@ -257,21 +257,25 @@ export default function hsl() {
     }
 
     hsl.changeAggregation = function (dim, dim_aggr) {
-        hsl.updateNarrative()
+        // Changes the dimensions in the color selector to go with the aggregated level
         if (dim === 'y') {
-            const dim_uri = _uiSelectors.getSingleActiveDimension('y')
-            const datasetName = _data.datasetName()
-            const url = getDimensionsForAggrURL(datasetName, dim_uri)
-            d3.json(url).then((data) => {
-                const color_aggregators = {}
-                for (let d in data.aggregations) {
-                    const dim = data.aggregations[d]
-                    color_aggregators[dim.entity_type] = aggregatorFactory(datasetName, dim)
-                }
-                _uiSelectors.colors(color_aggregators)
-                _uiSelectors.updateColors(dim_aggr)
-            })
+            if (dim_aggr !== undefined) {
+                const dim_uri = _uiSelectors.getSingleActiveDimension('y')
+                const datasetName = _data.datasetName()
+                const url = getDimensionsForAggrURL(datasetName, dim_uri)
+                d3.json(url).then((data) => {
+                    const color_aggregators = {}
+                    for (let d in data.aggregations) {
+                        const dim = data.aggregations[d]
+                        color_aggregators[dim.entity_type] = aggregatorFactory(datasetName, dim)
+                    }
+                    _uiSelectors.colors(color_aggregators).updateColors(dim_aggr)
+                })
+            } else {
+                _uiSelectors.colors(_data.aggregations()).updateColors(dim_aggr)
+            }
         }
+        hsl.updateNarrative()
     }
 
     hsl.changeColor = function () {
