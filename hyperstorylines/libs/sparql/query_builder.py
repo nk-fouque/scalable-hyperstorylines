@@ -78,9 +78,7 @@ def list_dimensions_literal(dataset_name):
 def list_aggr_class(dataset_name, dimension):
     query = f"""SELECT DISTINCT ?p 
     WHERE {{
-    BIND (IRI("{dimension}") AS ?c).
-    ?s a ?c. 
-    ?s ?p [].
+    ?s a <{dimension}>. ?s ?p [].
     }}"""
     # print(query)
     ret = query_endpoint_smart(query, dataset_name)
@@ -92,8 +90,7 @@ def list_aggr_class(dataset_name, dimension):
 def list_aggr_property(dataset_name, dimension):
     query = f"""SELECT DISTINCT ?p 
     WHERE {{
-    BIND (IRI("{dimension}") AS ?q).
-    ?s ?q ?o. 
+    ?s <{dimension}> ?o. 
     ?o ?p [].
     }}"""
     # print(query)
@@ -196,7 +193,7 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
         aggregator_y.aggregation_var(color_y, 'y', 'yColor'),
         aggregator_z.aggregation_var(aggr_z, 'z'),
     ]
-    aggr_variables_q = ' '.join(f"{var} {var}Label" for var in aggr_variables if var != '')
+    aggr_variables_q = ' '.join(f"?{var} ?{var}Label" for var in aggr_variables if var != '')
 
     # Create a variable and selection query for each optional dimension
     variable_optional = ""
@@ -269,7 +266,7 @@ def get_nested_query(dim_x, dim_y, dim_z,
         aggregator_y.aggregation_var(color_y, 'y', 'yColor'),
         aggregator_z.aggregation_var(aggr_z, 'z'),
     ]
-    aggr_variables_q = ' '.join(f"{var} {var}Label" for var in aggr_variables if var != '')
+    aggr_variables_q = ' '.join(f"?{var} ?{var}Label" for var in aggr_variables if var != '')
 
     variable_optional = ""
     select_optional = ""

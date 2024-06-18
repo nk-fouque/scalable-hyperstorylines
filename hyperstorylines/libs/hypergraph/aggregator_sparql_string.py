@@ -1,6 +1,5 @@
 from .aggregator_sparql import HypergraphAggregatorSPARQL
 from hyperstorylines.libs.sparql.data_builder import short_name
-from hyperstorylines.libs.sparql.query_builder import list_aggr_property
 
 
 class HypergraphLiteralAggregatorSPARQL(HypergraphAggregatorSPARQL):

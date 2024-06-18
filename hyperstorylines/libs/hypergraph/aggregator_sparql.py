@@ -22,6 +22,6 @@ class HypergraphAggregatorSPARQL:
             return ""
         else:
             if forced_var is None:
-                return f"?{var}_aggr"
+                return f"{var}_aggr"
             else:
-                return f"?{forced_var}"
+                return f"{forced_var}"

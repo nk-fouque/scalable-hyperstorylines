@@ -21,9 +21,9 @@ class HypergraphNodeAggregatorSPARQL(HypergraphAggregatorSPARQL):
         else:
             return f"""
             OPTIONAL {{  
-                ?{var} <{level}> {aggr_var}.
+                ?{var} <{level}> ?{aggr_var}.
                 OPTIONAL {{
-                    {aggr_var} rdfs:label {aggr_var_label} .
+                    ?{aggr_var} rdfs:label ?{aggr_var_label} .
                 }}
             }}"""
         return f"""BIND ("" AS {aggr_var})."""
