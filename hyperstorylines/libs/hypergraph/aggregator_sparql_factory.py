@@ -1,4 +1,5 @@
 from .aggregator_sparql_default import HypergraphDefaultAggregatorSPARQL
+from .aggregator_sparql_property import HypergraphPropertyNodeAggregatorSPARQL
 from .aggregator_sparql_time import HypergraphTimeAggregatorSPARQL
 from .aggregator_sparql_uri import HypergraphNodeAggregatorSPARQL
 from .aggregator_sparql_string import HypergraphLiteralAggregatorSPARQL
@@ -9,6 +10,8 @@ def aggregator_factory(hypergraph, dataset_name, entity_type, aggr_type):
         aggregator = HypergraphTimeAggregatorSPARQL(hypergraph, entity_type)
     elif aggr_type == 'uri':
         aggregator = HypergraphNodeAggregatorSPARQL(hypergraph, entity_type, dataset_name)
+    elif aggr_type == 'property':
+        aggregator = HypergraphPropertyNodeAggregatorSPARQL(hypergraph, entity_type, dataset_name)
     elif aggr_type == 'literal':
         aggregator = HypergraphLiteralAggregatorSPARQL(hypergraph, entity_type, dataset_name)
     else:

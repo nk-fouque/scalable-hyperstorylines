@@ -266,6 +266,12 @@ export function getDimensionsURL(name) {
     return '/hyperstorylines/get_dimensions/?q=' + name
 }
 
+export function getDimensionsForAggrURL(name, dim_id) {
+    var url = '/hyperstorylines/get_dimensions_aggr/?q=' + name
+    url += '&aggDim=' + encodeURIComponent(dim_id)
+    return url
+}
+
 export function getDatasetsAvailableURL() {
     return '/hyperstorylines/datasets-available'
 }

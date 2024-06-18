@@ -2,9 +2,9 @@ import copy
 import functools
 import locale
 from hyperstorylines.libs.scenes.generator_abstract import ScenesGeneratorAbstract
-from hyperstorylines.libs.sparql.query_builder import get_edges, get_nested, list_dimensions_literal, list_dimensions, \
+from hyperstorylines.libs.sparql.query_builder import get_edges, get_nested, list_dimensions_literal, list_dimensions_classes, \
     list_time_dimensions
-from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions, build_nested_empty
+from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions_default, build_nested_empty
 
 
 class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
@@ -223,7 +223,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                                   color_y, optional_dims, scene_x)
 
         dims_x = list_time_dimensions(dataset_name)
-        dims_y = list_dimensions(dataset_name)
+        dims_y = list_dimensions_classes(dataset_name)
         dims_z = list_dimensions_literal(dataset_name)
 
         # 2) COMPUTE HYPERGRAPH
@@ -231,7 +231,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                                  aggr_x, aggr_y, aggr_z,
                                  display_limit)
         data = build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims)
-        data['dimensions'] = build_dimensions(dims_x, dims_y, dims_z)
+        data['dimensions'] = build_dimensions_default(dims_x, dims_y, dims_z)
         self.original_hyp = copy.deepcopy(data)
 
         # 3) COMPUTE AGGREGATION

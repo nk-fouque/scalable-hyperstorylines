@@ -60,8 +60,15 @@ def list_time_dimensions(dataset_name):
     return dims
 
 
-def list_dimensions(dataset_name):
+def list_dimensions_classes(dataset_name):
     query = "SELECT DISTINCT ?c WHERE {[] a ?c}"
+    ret = query_endpoint_smart(query, dataset_name)
+    dims = [r.value for r in ret.getValues('c')]
+    return dims
+
+
+def list_dimensions_uri_properties(dataset_name):
+    query = "SELECT DISTINCT ?p WHERE {[] ?p ?l. FILTER (isURI(?l))}"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('c')]
     return dims
@@ -72,6 +79,28 @@ def list_dimensions_literal(dataset_name):
     ret = query_endpoint_smart(query, dataset_name)
 
     dims = [r.value for r in ret.getValues('p')]
+    return dims
+
+
+def list_dimensions_next_node_classes(dataset_name, agg_dim):
+    query = f"""SELECT DISTINCT ?d WHERE {{  
+    {{[] {iri_or_literal(agg_dim)} ?n}} UNION {{?n a {iri_or_literal(agg_dim)}}}
+    ?n ?d ?o.
+    ?o a [].
+    }}"""
+    ret = query_endpoint_smart(query, dataset_name)
+    dims = [r.value for r in ret.getValues('d')]
+    return dims
+
+
+def list_dimensions_next_node_literal(dataset_name, agg_dim):
+    query = f"""SELECT DISTINCT ?d WHERE {{  
+    {{[] {iri_or_literal(agg_dim)} ?n}} UNION {{?n a {iri_or_literal(agg_dim)}}}
+    ?n ?d ?l.
+    FILTER (isLiteral(?l))
+    }}"""
+    ret = query_endpoint_smart(query, dataset_name)
+    dims = [r.value for r in ret.getValues('d')]
     return dims
 
 
@@ -187,10 +216,13 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
+
+    aggr_var_y = aggregator_y.aggregation_var(aggr_y, 'y')
+    var_color = aggr_var_y if aggr_var_y[1:] != '' else 'y'
     aggr_variables = [
         aggregator_x.aggregation_var(aggr_x, 'x'),
         aggregator_y.aggregation_var(aggr_y, 'y'),
-        aggregator_y.aggregation_var(color_y, 'y', 'yColor'),
+        aggregator_y.aggregation_var(color_y, var_color, 'yColor'),
         aggregator_z.aggregation_var(aggr_z, 'z'),
     ]
     aggr_variables_q = ' '.join(f"?{var} ?{var}Label" for var in aggr_variables if var != '')
@@ -215,7 +247,7 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
     # terms_queries = [filter_term_entities(term, dim_x, dim_y, dim_z) for term in terms_for_entities]
     # filtered_terms_query = "UNION".join(terms_queries)
     terms_entities_query = parse_keywords(terms_for_entities)
-    print(terms_entities_query)
+    # print(terms_entities_query)
     if len(terms_entities_query) > 0:
         filtered_terms_query = generate_search_in_entities(terms_entities_query, 0)
     else:
@@ -239,7 +271,7 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
             {filtered_aggr_entities_query}
             {filtered_entities_query}
             {aggregator_y.aggregation_query_part(aggr_y, 'y')}
-            {aggregator_y.aggregation_query_part(color_y, 'y', 'yColor')}
+            {aggregator_y.aggregation_query_part(color_y, aggr_var_y, 'yColor')}
             {select_x}
             {aggregator_x.aggregation_query_part(aggr_x, 'x')}
             OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
@@ -260,10 +292,11 @@ def get_nested_query(dim_x, dim_y, dim_z,
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
 
-
+    aggr_var_y = aggregator_y.aggregation_var(aggr_y, 'y')
+    var_color = aggr_var_y if aggr_var_y != '' else 'y'
     aggr_variables = [
         aggregator_y.aggregation_var(aggr_y, 'y'),
-        aggregator_y.aggregation_var(color_y, 'y', 'yColor'),
+        aggregator_y.aggregation_var(color_y, var_color, 'yColor'),
         aggregator_z.aggregation_var(aggr_z, 'z'),
     ]
     aggr_variables_q = ' '.join(f"?{var} ?{var}Label" for var in aggr_variables if var != '')

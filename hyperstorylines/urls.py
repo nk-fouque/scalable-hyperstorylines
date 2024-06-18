@@ -13,6 +13,7 @@ urlpatterns = (
             path('search/', views.search, name='search'),
             path('datasets-available/', views.get_available_datasets, name='available_datasets'),
             path('get_dimensions/', views.get_dimensions, name='get_dimensions'),
+            path('get_dimensions_aggr/', views.get_dimensions_after_agg, name='get_dimensions_aggr'),
             path('get_source/', views.get_source, name='get_source'),
             path('get_scenes/', views.get_scenes, name='get_scenes'),
             path('get_nested_scenes/', views.get_nested_scenes, name='get_nested_scenes'),

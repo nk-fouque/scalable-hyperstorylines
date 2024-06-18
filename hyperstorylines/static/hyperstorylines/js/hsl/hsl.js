@@ -6,7 +6,7 @@ import {
     getScenesURL,
     getNestedScenesURL,
     removeSpecialCharacters,
-    getDimensionsURL,
+    getDimensionsURL, getDimensionsForAggrURL,
     getDatasetsAvailableURL,
     loading,
     ready, getBarchartDataURL, loadingSummary, readySummary, validCssSelector
@@ -19,6 +19,7 @@ import {updateExtraLinks} from './vis/storylines/nestedlines.js'
 import {getChartDimensions} from "./vis/style/layout.js";
 import sidebar from "./ui/sidebar.js";
 import splitView from "./vis/interface/split-view.js";
+import aggregatorFactory from "./aggregators/factory.js";
 
 
 // TODO: this is horrible
@@ -65,7 +66,7 @@ export default function hsl() {
             .hsl(hsl)
             .dimensions(_data.dimensions())
             .aggregations(_data.aggregations())
-            .colors(_data.aggregations())
+            .colors(_data.aggregations()).updateColors()
             .addHelp()
         _view.dataAndSelectors(_data, _uiSelectors)
         _view.dimensions(_uiSelectors.getAllDimensions())
@@ -255,8 +256,22 @@ export default function hsl() {
         hsl.updateNarrative()
     }
 
-    hsl.changeAggregation = function () {
+    hsl.changeAggregation = function (dim, dim_aggr) {
         hsl.updateNarrative()
+        if (dim === 'y') {
+            const dim_uri = _uiSelectors.getSingleActiveDimension('y')
+            const datasetName = _data.datasetName()
+            const url = getDimensionsForAggrURL(datasetName, dim_uri)
+            d3.json(url).then((data) => {
+                const color_aggregators = {}
+                for (let d in data.aggregations) {
+                    const dim = data.aggregations[d]
+                    color_aggregators[dim.entity_type] = aggregatorFactory(datasetName, dim)
+                }
+                _uiSelectors.colors(color_aggregators)
+                _uiSelectors.updateColors(dim_aggr)
+            })
+        }
     }
 
     hsl.changeColor = function () {

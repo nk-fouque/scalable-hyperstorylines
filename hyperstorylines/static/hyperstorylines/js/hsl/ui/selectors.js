@@ -48,8 +48,8 @@ export default function uiSelectors() {
         return uiSelectors
     }
 
-    uiSelectors.updateColors = function () {
-        _colors.updateColors()
+    uiSelectors.updateColors = function (dim) {
+        _colors.updateColors(dim)
         return uiSelectors
     }
 
@@ -128,8 +128,8 @@ export default function uiSelectors() {
         return _displays.setGeometryData(geometryData)
     }
 
-    uiSelectors.changeAggregation = function () {
-        _hsl.changeAggregation()
+    uiSelectors.changeAggregation = function (dim, dim_id) {
+        _hsl.changeAggregation(dim, dim_id)
     }
 
     uiSelectors.changeColor = function () {

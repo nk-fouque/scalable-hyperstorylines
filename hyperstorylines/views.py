@@ -5,9 +5,11 @@ from .index import Index
 import json
 from django.templatetags.static import static
 from hyperstorylines.libs.scenes.geometry import get_geometry
-from hyperstorylines.libs.sparql.data_builder import build_dimensions, build_source, build_barchart
-from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions, list_time_dimensions, \
-    list_dimensions_literal, get_source_data, get_barchart_data
+from hyperstorylines.libs.sparql.data_builder import build_dimensions_default, build_source, build_barchart, \
+    build_dimension, build_dimension_hidden
+from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
+    list_dimensions_literal, list_dimensions_next_node_classes, list_dimensions_next_node_literal, get_source_data, \
+    get_barchart_data, list_dimensions_uri_properties
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_factory
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_factory_serialize
@@ -40,19 +42,58 @@ def get_dimensions(request):
         if name is not None:
             try:
                 dims_x = list_time_dimensions(name)
-                dims_y = list_dimensions(name)
+                dims_y = list_dimensions_classes(name)
                 dims_z = list_dimensions_literal(name)
-                dimensions = build_dimensions(dims_x, dims_y, dims_z)
+                dimensions = build_dimensions_default(dims_x, dims_y, dims_z)
+
+                dims_hidden = list_dimensions_uri_properties(name)
+                dimensions_hidden = build_dimension_hidden(dims_hidden)
                 aggregations = dict()
                 try:
                     for dim in dimensions:
                         aggregations[dim] = aggregator_factory_serialize(name, dimensions[dim])
+                    for dim in dimensions_hidden:
+                        aggregations[dim] = aggregator_factory_serialize(name, dimensions_hidden[dim])
                 except Exception as e:
                     print("NO AGGR")
                     print(e)
 
                 data = {
                     'dimensions': dimensions,
+                    'aggregations': aggregations
+                }
+
+                return HttpResponse(json.dumps(data), content_type='application/json')
+            except Exception as e:
+                print(e)
+                return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse('No dataset specified', content_type='application/json',
+                                status=http.HTTPStatus.BAD_REQUEST)
+    else:
+        return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+
+def get_dimensions_after_agg(request):
+    if request.method == 'GET':
+        name = request.GET.get('q', None)
+        agg_dim = request.GET.get('aggDim', None)
+        if name is not None:
+            try:
+                dims_agg_classes = list_dimensions_next_node_classes(name, agg_dim)
+                dims_agg_literals = list_dimensions_next_node_literal(name, agg_dim)
+                dimensions = build_dimension(dims_agg_classes, dims_agg_literals)
+                aggregations = dict()
+                try:
+                    for dim in dimensions:
+                        aggregations[dim] = aggregator_factory_serialize(name, dimensions[dim])
+
+                    print(aggregations)
+                except Exception as e:
+                    print("NO AGGR")
+                    print(e)
+
+                data = {
                     'aggregations': aggregations
                 }
 

@@ -9,7 +9,30 @@ def short_name(iri):
     return re.split(r'[#/]+', iri)[-1]
 
 
-def build_dimensions(dim_time, dim_nodes, dim_literals):
+def build_dimension_hidden(dims):
+    result = {}
+    for dim in dims:
+        dimname = short_name(dim)
+        result[dimname] = {'available': [''], 'default': '',
+                           'IRI': dim, 'name': dimname, 'type': 'property'}
+    return result
+
+def build_dimension(dim_nodes, dim_literals):
+    result = {}
+    default = True
+    for dim in dim_nodes:
+        dimname = short_name(dim)
+        result[dimname] = {'available': ['y'], 'default': 'y' if default else '',
+                           'IRI': dim, 'name': dimname, 'type': 'property'}
+        default = False
+    for dim in dim_literals:
+        dimname = short_name(dim)
+        result[dimname] = {'available': ['y'], 'default': '',
+                           'IRI': dim, 'name': dimname, 'type': 'literals'}
+    return result
+
+
+def build_dimensions_default(dim_time, dim_nodes, dim_literals):
     result = {}
     default = True
     for dim in dim_nodes:

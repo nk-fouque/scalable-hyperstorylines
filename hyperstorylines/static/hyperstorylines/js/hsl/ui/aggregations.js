@@ -99,7 +99,7 @@ export default function aggregations() {
                     _active[d] = d3.select(event.target).node().id
                     d3.select('#' + d + 'AggrSelects_label').node().innerHTML =
                         'Aggregation (' + _AggrsConfig[activeDim[d]].getLevels()[_active[d]] + ')'
-                    _uiSelectors.changeAggregation()
+                    _uiSelectors.changeAggregation(d, d3.select(event.target).node().id)
                 })
         }
     }

@@ -41,7 +41,7 @@ export default function colors() {
 
     }
 
-    function addListeners() {
+    function addListeners(yType) {
         d3.select('#yColorSelects')
             .selectAll('.dropdown-item')
             .on('click', (event) => {
@@ -52,7 +52,7 @@ export default function colors() {
                 d3.select(event.target).classed('active', true)
                 _yActiveColor = d3.select(event.target).node().id
                 d3.select('#yColorSelects_label').node().innerHTML =
-                    'Colors (' + _AggrsConfig[activeDim['y']].getLevels()[_yActiveColor] + ')'
+                    'Colors (' + _AggrsConfig[yType].getLevels()[_yActiveColor] + ')'
                 _uiSelectors.changeColor()
             })
     }
@@ -63,17 +63,19 @@ export default function colors() {
         for (let a in aggrs) {
             _allAggregations.push(a)
         }
-        initActive()
     }
 
-    colors.updateColors = function () {
-        initActive()
+    colors.updateColors = function (dim) {
+        initActive(dim)
     }
 
-    function initActive() {
+    function initActive(dim) {
         const activeDim = _uiSelectors.getActiveDimensions()
+        console.log(_AggrsConfig)
         // Y
-        const yType = activeDim['y']
+        console.log(dim)
+        const yType = dim !== undefined ? dim : activeDim['y']
+        console.log(yType)
         const btYAggrDrop = d3
             .selectAll('.hsl-yselector')
             .selectAll('#yColorSelects')
@@ -96,7 +98,7 @@ export default function colors() {
         d3.select('#yColorSelects_label').node().innerHTML =
             'Colors (' + yLevels[_yActiveColor] + ')'
 
-        addListeners()
+        addListeners(yType)
     }
 
     // GETTERS
