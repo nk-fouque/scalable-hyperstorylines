@@ -22,12 +22,12 @@ def build_dimension(dim_nodes, dim_literals):
     default = True
     for dim in dim_nodes:
         dimname = short_name(dim)
-        result[dimname] = {'available': ['y'], 'default': 'y' if default else '',
+        result[dimname] = {'available': [''], 'default': '' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'property'}
         default = False
     for dim in dim_literals:
         dimname = short_name(dim)
-        result[dimname] = {'available': ['y'], 'default': '',
+        result[dimname] = {'available': [''], 'default': '',
                            'IRI': dim, 'name': dimname, 'type': 'literals'}
     return result
 
@@ -122,7 +122,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         edge_id = create_id_uri(binding['n']['value'])
         # CREATE EDGE
         if edge_id not in edges:
-            if len(visible_nodes) > display_limit:
+            if len(visible_nodes) > display_limit or len(visible_edges) > display_limit*10:
                 # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                 continue
             edges[edge_id] = {
@@ -319,7 +319,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         if aggr_edge:
             # CREATE EDGE
             if aggr_edge_id not in edges:
-                if len(visible_nodes) > display_limit:
+                if len(visible_nodes) > display_limit or len(visible_edges) > display_limit*10:
                     # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                     continue
                 edges[aggr_edge_id] = {
