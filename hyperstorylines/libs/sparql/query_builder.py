@@ -218,13 +218,18 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
     select_z = select_variable('z', dim_z)
 
     aggr_var_y = aggregator_y.aggregation_var(aggr_y, 'y')
-    var_color = aggr_var_y if aggr_var_y[1:] != '' else 'y'
     aggr_variables = [
         aggregator_x.aggregation_var(aggr_x, 'x'),
-        aggregator_y.aggregation_var(aggr_y, 'y'),
-        aggregator_y.aggregation_var(color_y, var_color, 'yColor'),
+        aggr_var_y,
         aggregator_z.aggregation_var(aggr_z, 'z'),
     ]
+    if aggr_var_y != '':
+        var_color = aggr_var_y if aggr_var_y != '' else 'y'
+        aggr_variables += [aggregator_y.aggregation_var(color_y, var_color, 'yColor')]
+        aggr_y_query = aggregator_y.aggregation_query_part(aggr_y, 'y',
+                                                           add_query=aggregator_y.aggregation_query_part(color_y, var_color, 'yColor'))
+    else:
+        aggr_y_query = aggregator_y.aggregation_query_part(color_y, 'y', 'yColor')
     aggr_variables_q = ' '.join(f"?{var} ?{var}Label" for var in aggr_variables if var != '')
 
     # Create a variable and selection query for each optional dimension
@@ -270,8 +275,7 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
             {select_y}
             {filtered_aggr_entities_query}
             {filtered_entities_query}
-            {aggregator_y.aggregation_query_part(aggr_y, 'y')}
-            {aggregator_y.aggregation_query_part(color_y, aggr_var_y, 'yColor')}
+            {aggr_y_query}
             {select_x}
             {aggregator_x.aggregation_query_part(aggr_x, 'x')}
             OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
@@ -293,12 +297,17 @@ def get_nested_query(dim_x, dim_y, dim_z,
     select_z = select_variable('z', dim_z)
 
     aggr_var_y = aggregator_y.aggregation_var(aggr_y, 'y')
-    var_color = aggr_var_y if aggr_var_y != '' else 'y'
     aggr_variables = [
-        aggregator_y.aggregation_var(aggr_y, 'y'),
-        aggregator_y.aggregation_var(color_y, var_color, 'yColor'),
+        aggr_var_y,
         aggregator_z.aggregation_var(aggr_z, 'z'),
     ]
+    if aggr_var_y != '':
+        var_color = aggr_var_y if aggr_var_y != '' else 'y'
+        aggr_variables += [aggregator_y.aggregation_var(color_y, var_color, 'yColor')]
+        aggr_y_query = aggregator_y.aggregation_query_part(aggr_y, 'y',
+                                                           add_query=aggregator_y.aggregation_query_part(color_y, 'y', 'yColor'))
+    else:
+        aggr_y_query = aggregator_y.aggregation_query_part(color_y, 'y', 'yColor')
     aggr_variables_q = ' '.join(f"?{var} ?{var}Label" for var in aggr_variables if var != '')
 
     variable_optional = ""
@@ -324,8 +333,7 @@ def get_nested_query(dim_x, dim_y, dim_z,
         WHERE {{
             {aggr_x_scene_select}
             {select_y}
-            {aggregator_y.aggregation_query_part(aggr_y, 'y')}
-            {aggregator_y.aggregation_query_part(color_y, 'y', 'yColor')}
+            {aggr_y_query}
             OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
             {select_optional}
         }}
