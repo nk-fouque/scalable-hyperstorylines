@@ -1,5 +1,30 @@
 # Changelog
 
+<a name="next"></a>
+## next
+
+### Added
+
+- ✨ Color by property of aggregation [a6c904c]
+
+### Changed
+
+- ♻️ Moved color query inside aggregation if one is present [18b0a4c]
+- ♻️ Cleaned SPARQL variables [21bc2de]
+- ⚡ Replaced IF BOUND with COALESCE [8b6f7a2]
+
+### Fixed
+
+- 🐛 Fixed variables [9daef42]
+- 🐛 Fixed color selector when removing aggregation [01be92e]
+- 🐛 Fixed intro overlaps with scenes [078f9e8]
+- 🐛 Fixed terms for entities in nested scene (still unused) [912da81]
+
+### Miscellaneous
+
+- 🩹 Limited visible edges to avoid flooding the display [cd7865a]
+
+
 <a name="0.6.8"></a>
 ## 0.6.8 (2024-06-17)
 

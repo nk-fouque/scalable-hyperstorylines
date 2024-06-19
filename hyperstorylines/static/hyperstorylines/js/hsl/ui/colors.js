@@ -71,11 +71,8 @@ export default function colors() {
 
     function initActive(dim) {
         const activeDim = _uiSelectors.getActiveDimensions()
-        console.log(_AggrsConfig)
         // Y
-        console.log(dim)
         const yType = dim !== undefined ? dim : activeDim['y']
-        console.log(yType)
         const btYAggrDrop = d3
             .selectAll('.hsl-yselector')
             .selectAll('#yColorSelects')
