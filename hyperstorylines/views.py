@@ -53,7 +53,8 @@ def get_dimensions(request):
                     for dim in dimensions:
                         aggregations[dim] = aggregator_factory_serialize(name, dimensions[dim])
                     for dim in dimensions_hidden:
-                        aggregations[dim] = aggregator_factory_serialize(name, dimensions_hidden[dim])
+                        if dim not in aggregations:
+                            aggregations[dim] = aggregator_factory_serialize(name, dimensions_hidden[dim])
                 except Exception as e:
                     print("NO AGGR")
                     print(e)

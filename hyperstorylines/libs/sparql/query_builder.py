@@ -70,7 +70,7 @@ def list_dimensions_classes(dataset_name):
 def list_dimensions_uri_properties(dataset_name):
     query = "SELECT DISTINCT ?p WHERE {[] ?p ?l. FILTER (isURI(?l))}"
     ret = query_endpoint_smart(query, dataset_name)
-    dims = [r.value for r in ret.getValues('c')]
+    dims = [r.value for r in ret.getValues('p')]
     return dims
 
 
