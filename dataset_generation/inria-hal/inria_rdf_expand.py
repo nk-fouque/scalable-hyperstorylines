@@ -365,7 +365,7 @@ def clean_conf_title(conf_title):
     res = valid_conf_title(conf_title)
     for i, word in enumerate(conf_split):
         priority = i
-        if len(word) < 2 or word == '--':
+        if len(word) < 2 or word in ['--', 'IEEE', 'ACM']:
             continue
         if word[0].isdigit():
             priority += 100
@@ -468,6 +468,16 @@ def extract_abstracts(g_in, g_out, keyword_property='abstract_s'):
     df.to_csv('abstracts.csv', index=False, sep='\t')
 
 
+def handle_abstracts(g_in, g_out):
+    print("Abstracts...")
+    df = pd.read_csv('abstracts_keywords.csv', sep='\t')
+    df.keywords.fillna('', inplace=True)
+    for row in df.iloc:
+        doc_uri = row['doc_uri']
+        keywords = row['keywords'].strip('[]').split(', ')
+        for kw in keywords:
+            if kw != '':
+                g_out.add((URIRef(doc_uri), iri(g_out, 'keyword_topic'), Literal(kw.strip("'"), datatype=XSD.string)))
 
 
 def reload_memory(graph, memory_file):
@@ -505,13 +515,15 @@ def main(input_file, output_file, memory_file):
 
     # handle_geo(g, g_out)
 
-    handle_doc_keywords(g, g_out)
-    handle_team_keywords(g, g_out)
-    handle_acm2012_keywords(g, g_out)
-    handle_acm1998_keywords(g, g_out)
+    # handle_doc_keywords(g, g_out)
+    # handle_team_keywords(g, g_out)
+    # handle_acm2012_keywords(g, g_out)
+    # handle_acm1998_keywords(g, g_out)
 
-    handle_conference_title(g, g_out)
-    handle_publisher(g, g_out)
+    # handle_conference_title(g, g_out)
+    # handle_publisher(g, g_out)
+
+    handle_abstracts(g, g_out)
 
 
     print("Saving RDF...")
