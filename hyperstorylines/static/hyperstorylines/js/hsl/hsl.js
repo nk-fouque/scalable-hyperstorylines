@@ -252,7 +252,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeDimension = function () {
         _uiSelectors.updateAggregators()
-        _uiSelectors.updateColors()
+        _uiSelectors.colors(_data.aggregations()).updateColors()
         hsl.updateNarrative()
     }
 
