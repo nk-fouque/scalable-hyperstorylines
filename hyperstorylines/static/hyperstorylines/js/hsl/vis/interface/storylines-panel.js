@@ -36,6 +36,7 @@ export default function storylinesSplitPanel() {
                     name: 'no_' + dim.name,
                     type: dim.uri,
                     related_nodes: {},
+                    aggregated_nodes_ids: [],
                     nodim: true
                 }
                 if (Object.keys(entityDict).length > 0) {
