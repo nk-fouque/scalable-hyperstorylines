@@ -273,10 +273,6 @@ export default function splitView() {
         })
     }
 
-    view.getShiftValuesExpandedScene = function (scene, shiftDirection) {
-        return _panels.storylines[0].getShiftValuesExpandedScene(scene, shiftDirection)
-    }
-
     view.getAllExpandedScenes = function () {
         var activeEdges = []
         _panels.storylines.forEach(c => {

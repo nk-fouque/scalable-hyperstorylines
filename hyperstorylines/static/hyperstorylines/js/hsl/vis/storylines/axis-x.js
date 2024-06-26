@@ -81,9 +81,7 @@ export default function xAxis() {
 
     axis.update = function (narrative, animationDuration) {
         computeValues(narrative)
-        const promises = []
-        const p_li = updateLines(animationDuration)
-        promises.push(p_li)
+        const promises = updateLines(animationDuration)
         const p_la = updateLabels(animationDuration)
         promises.push(p_la)
         return promises

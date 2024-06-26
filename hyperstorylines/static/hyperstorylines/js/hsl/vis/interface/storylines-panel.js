@@ -199,7 +199,10 @@ export default function storylinesSplitPanel() {
 
     panel.updateShift = function (narrative, animationDuration, shiftDirection, scene) {
         var promises = []
-        _charts.forEach(c => promises.push(c.updateShift(narrative, animationDuration, shiftDirection, scene)))
+        const shift = panel.getShiftValuesExpandedScene(scene, shiftDirection)
+        narrative = narrative.unfoldOriginLayout(scene, shift[0], shift[1])
+
+        _charts.forEach(c => promises.push(c.updateShift(narrative, animationDuration, shift, scene)))
         promises = promises.concat(_xAxis.update(narrative, animationDuration))
         return promises
     }
@@ -227,7 +230,12 @@ export default function storylinesSplitPanel() {
     }
 
     panel.getShiftValuesExpandedScene = function (scene, shiftDirection) {
-        return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((max, current) => [Math.max(max[0], current[0]), Math.max(max[1], current[1])]), [-10000, -10000])
+        if (shiftDirection > 0) {
+            return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((max, current) => [Math.max(max[0], current[0]), Math.max(max[1], current[1])]), [-10000, -10000])
+        } else {
+            return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((max, current) => [Math.min(max[0], current[0]), Math.min(max[1], current[1])]), [10000, 10000])
+        }
+        return shift
     }
 
     panel.getAllExpandedScenes = function () {

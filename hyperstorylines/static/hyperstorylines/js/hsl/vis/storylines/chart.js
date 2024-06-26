@@ -230,11 +230,10 @@ export default function chart() {
         return chart
     }
 
-    chart.updateShift = function (narrative, animationDuration, shiftDirection, scene) {
+    chart.updateShift = function (narrative, animationDuration, shift, scene) {
         _localNarrative = chart.filterNarrative(narrative)
-        const shift = chart.getShiftValuesExpandedScene(scene, shiftDirection)
-        if (shift[0] === 0 && shift[1] === 0) return
-        _localNarrative.unfoldOriginLayout(scene, shift[0], shift[1])
+        // if (shift[0] === 0 && shift[1] === 0) return
+        // _localNarrative.unfoldOriginLayout(scene, shift[0], shift[1])
         chart.updateSizeShift(_localNarrative, shift[0], shift[1])
         return chart.update(_localNarrative, animationDuration)
     }
