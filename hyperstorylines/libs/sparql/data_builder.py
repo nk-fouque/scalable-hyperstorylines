@@ -20,12 +20,12 @@ def build_dimension_hidden(dims):
 def build_dimension(dim_nodes, dim_literals):
     result = {}
     default = True
-    for dim in dim_nodes:
+    for dim in sorted(dim_nodes):
         dimname = short_name(dim)
         result[dimname] = {'available': [''], 'default': '' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'property'}
         default = False
-    for dim in dim_literals:
+    for dim in sorted(dim_literals):
         dimname = short_name(dim)
         result[dimname] = {'available': [''], 'default': '',
                            'IRI': dim, 'name': dimname, 'type': 'literals'}
@@ -35,19 +35,19 @@ def build_dimension(dim_nodes, dim_literals):
 def build_dimensions_default(dim_time, dim_nodes, dim_literals):
     result = {}
     default = True
-    for dim in dim_nodes:
+    for dim in sorted(dim_nodes):
         dimname = short_name(dim)
         result[dimname] = {'available': ['y', 'z'], 'default': 'y' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'uri'}
         default = False
     default = True
-    for dim in dim_literals:
+    for dim in sorted(dim_literals):
         dimname = short_name(dim)
         result[dimname] = {'available': ['y', 'z'], 'default': 'z' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'literal'}
         default = False
     default = True
-    for dim in dim_time:
+    for dim in sorted(dim_time):
         dimname = short_name(dim)
         result[dimname] = {'available': ['x', 'z'], 'default': 'x' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'time'}
@@ -569,6 +569,7 @@ def build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims):
                     'name': 'no_' + short_name(dim_z),
                     'type': dim_z,
                     'related_edges': [],
+                    'aggregated_nodes_ids': [],
                     'first_appearance': edge['node_types_ids'][dim_x][0],
                     'related_nodes': {
                         dim_x: edge['node_types_ids'][dim_x],
