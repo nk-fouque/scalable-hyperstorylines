@@ -14,7 +14,6 @@ import {validCssSelector} from "../../hsl-utils.js";
 export default function nestedScenes() {
     var nestedScenes = {}
     var _activeEdges = []
-    var _verticalShifts = {}
     var _divId
 
     nestedScenes.setDiv = function (divId) {
@@ -166,36 +165,6 @@ export default function nestedScenes() {
             .text(d => d.character.name)
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', () => entityInteractions.mouseOut())
-    }
-
-    nestedScenes.getShiftValues = function (scene, direction) {
-        // console.log(scene)
-        // console.log(direction)
-        // console.log(_verticalShifts)
-        var shiftingWidth = scene.openSize.width + 5
-        if (scene.isOpen) {
-            _verticalShifts[scene.id] = {'scene': scene, 'value': scene.originalY + scene.openSize.difY}
-        } else {
-            delete _verticalShifts[scene.id]
-        }
-        var finalVerticalShift = 0
-        var finalVerticalShiftKey
-        if (Object.keys(_verticalShifts).length > 1) {
-            finalVerticalShiftKey = Object.keys(_verticalShifts).reduce(function (max, key) {
-                return (max === undefined || _verticalShifts[key]['value'] > _verticalShifts[max]['value']) ? max : key;
-            })
-        } else {
-            finalVerticalShiftKey = Object.keys(_verticalShifts)[0]
-        }
-
-        if (finalVerticalShiftKey !== undefined) {
-            const currentShift = _verticalShifts[finalVerticalShiftKey]['value']
-            if (currentShift < 0) {
-                finalVerticalShift = Math.abs(currentShift)
-
-            }
-        }
-        return [shiftingWidth * direction, finalVerticalShift]
     }
 
     nestedScenes.reorderExpandedScenes = function (data, selections) {
@@ -544,7 +513,6 @@ export default function nestedScenes() {
 
     nestedScenes.reset = function () {
         _activeEdges = []
-        _verticalShifts = {}
     }
     return nestedScenes
 }

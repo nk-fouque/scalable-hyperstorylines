@@ -16,6 +16,8 @@ export default function storylinesSplitPanel() {
     var _xAxis
     var _scrollbars
 
+    var _verticalShifts = {}
+
     panel.init = function (parent, splitDim, data) {
         _parent = parent
 
@@ -200,6 +202,7 @@ export default function storylinesSplitPanel() {
     panel.updateShift = function (narrative, animationDuration, shiftDirection, scene) {
         var promises = []
         const shift = panel.getShiftValuesExpandedScene(scene, shiftDirection)
+        console.log(shift)
         narrative = narrative.unfoldOriginLayout(scene, shift[0], shift[1])
 
         _charts.forEach(c => promises.push(c.updateShift(narrative, animationDuration, shift, scene)))
@@ -229,13 +232,34 @@ export default function storylinesSplitPanel() {
         return promises
     }
 
-    panel.getShiftValuesExpandedScene = function (scene, shiftDirection) {
-        if (shiftDirection > 0) {
-            return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((max, current) => [Math.max(max[0], current[0]), Math.max(max[1], current[1])]), [-10000, -10000])
+    panel.getShiftValuesExpandedScene = function (scene, direction) {
+        // console.log(scene)
+        // console.log(direction)
+        // console.log(_verticalShifts)
+        var shiftingWidth = scene.openSize.width + 5
+        if (scene.isOpen) {
+            _verticalShifts[scene.id] = {'scene': scene, 'value': scene.originalY + scene.openSize.difY}
         } else {
-            return _charts.map(c => c.getShiftValuesExpandedScene(scene, shiftDirection)).reduce(((max, current) => [Math.min(max[0], current[0]), Math.min(max[1], current[1])]), [10000, 10000])
+            delete _verticalShifts[scene.id]
         }
-        return shift
+        var finalVerticalShift = 0
+        var finalVerticalShiftKey
+        if (Object.keys(_verticalShifts).length > 1) {
+            finalVerticalShiftKey = Object.keys(_verticalShifts).reduce(function (max, key) {
+                return (max === undefined || _verticalShifts[key]['value'] > _verticalShifts[max]['value']) ? max : key;
+            })
+        } else {
+            finalVerticalShiftKey = Object.keys(_verticalShifts)[0]
+        }
+
+        if (finalVerticalShiftKey !== undefined) {
+            const currentShift = _verticalShifts[finalVerticalShiftKey]['value']
+            if (currentShift < 0) {
+                finalVerticalShift = Math.abs(currentShift)
+
+            }
+        }
+        return [shiftingWidth * direction, finalVerticalShift]
     }
 
     panel.getAllExpandedScenes = function () {
@@ -254,6 +278,7 @@ export default function storylinesSplitPanel() {
     }
 
     panel.reset = function () {
+        _verticalShifts = {}
         _charts.forEach(c => c.reset())
         return panel
     }
