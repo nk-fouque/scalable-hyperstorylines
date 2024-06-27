@@ -231,9 +231,9 @@ export default function chart() {
     }
 
     chart.updateShift = function (narrative, animationDuration, shift, scene) {
-        _localNarrative = chart.filterNarrative(narrative)
+        // _localNarrative = chart.filterNarrative(narrative)
         // if (shift[0] === 0 && shift[1] === 0) return
-        // _localNarrative.unfoldOriginLayout(scene, shift[0], shift[1])
+        _localNarrative.unfoldOriginLayout(scene, shift[0], shift[1])
         chart.updateSizeShift(_localNarrative, shift[0], shift[1])
         return chart.update(_localNarrative, animationDuration)
     }

@@ -41,7 +41,7 @@ export default function stories() {
         const promises_scenes = _scenes.update(narrative, animationDuration)
         const promises_nested_scenes = _nestedScenes.update(animationDuration)
         const promises_lines = _lines.update(narrative, animationDuration)
-        return (promises_scenes.concat(promises_lines)).concat(promises_nested_scenes)
+        return promises_scenes.concat(promises_lines).concat(promises_nested_scenes)
     }
 
     stories.createContainers = function () {
