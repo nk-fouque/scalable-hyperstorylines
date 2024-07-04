@@ -102,6 +102,9 @@ def generate_search_in_entities(data, index):
         return f'{{ ?n {var} [rdfs:label ?fl{index}]. FILTER(CONTAINS(LCASE(STR(?fl{index})), "{str.lower(text)}") ) }}'
     elif isinstance(data, list):
         key = data[0]
+        while isinstance(key, list):
+            data = key
+            key = data[0]
         print(key)
         values = data[1:]
 
@@ -109,13 +112,15 @@ def generate_search_in_entities(data, index):
             text = data[1]
             var = DEFAULT_VAR
 
-            if not text.startswith('"') and (':' in text):
-                var, text = text.split(':', 1)
-                print(var, text)
+            # if not text.startswith('"') and (':' in text):
+            #     var, text = text.split(':', 1)
+            #     print(var, text)
+            #
+            # text = text.strip('"')
 
-            text = text.strip('"')
+            value = generate_search_in_entities(values, index)
 
-            return f'FILTER NOT EXISTS {{ ?n {var}[rdfs:label ?fl{index}]. FILTER(CONTAINS(LCASE(STR(?fl{index})), "{str.lower(text)}") ) }}'
+            return f'FILTER NOT EXISTS {{ {value}  }}'
 
         elif key in ['AND']:
             values = [generate_search_in_entities(item, index*100 + j) for j, item in enumerate(values)]
@@ -125,7 +130,7 @@ def generate_search_in_entities(data, index):
             values = [generate_search_in_entities(item, index*100 + j) for j, item in enumerate(values)]
             text = '{' + 'UNION'.join(values) + '}'
         else:
-            text = ""
+            text = generate_search_in_entities(' '.join(values), index)
     else:
         text = ""
 
