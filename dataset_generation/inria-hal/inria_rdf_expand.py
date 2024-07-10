@@ -515,13 +515,13 @@ def main(input_file, output_file, memory_file):
 
     # handle_geo(g, g_out)
 
-    # handle_doc_keywords(g, g_out)
-    # handle_team_keywords(g, g_out)
-    # handle_acm2012_keywords(g, g_out)
-    # handle_acm1998_keywords(g, g_out)
+    handle_doc_keywords(g, g_out)
+    handle_team_keywords(g, g_out)
+    handle_acm2012_keywords(g, g_out)
+    handle_acm1998_keywords(g, g_out)
 
-    # handle_conference_title(g, g_out)
-    # handle_publisher(g, g_out)
+    handle_conference_title(g, g_out)
+    handle_publisher(g, g_out)
 
     handle_abstracts(g, g_out)
 
