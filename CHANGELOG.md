@@ -5,23 +5,42 @@
 
 ### Added
 
+- ➕ Add dependencies update npm lock [e54b94d]
 - ✨ Color by property of aggregation [a6c904c]
 
 ### Changed
 
+- 📌 Generate Piplock [e928632]
+- ♻️ Separated inria_hal generation [6dea836]
+- 🗃️ Regenerate datasets [ffba563]
+- 🗃️ New keyword extraction in data expansion script [236b9ab]
 - ♻️ Moved color query inside aggregation if one is present [18b0a4c]
 - ♻️ Cleaned SPARQL variables [21bc2de]
 - ⚡ Replaced IF BOUND with COALESCE [8b6f7a2]
 
+### Removed
+
+- 🔇 Muted logs and set changelogs [749cf96]
+
 ### Fixed
 
-- 🐛 Fixed variables [9daef42]
+- 🐛 Fix time aggr [a29d2ec]
+- 🐛 Fixed search keywords [aa9ca1a]
+- 🐛 Fixed collapsing scene when another has been expanded [399380f]
+- 🐛 Fixed expanding scene in time glyph [3db2555]
+- 🐛 Fixed interaction between x axis + time glyph + expanding scene [10c2437]
+- 🐛 Sorting dimensions [26b5b21]
+- 🐛 Fixed time glyph aggregated nodes [56a4d47]
+- 🐛 Fixed dimension resetting colors [ec9e909]
+- 🐛 Fixed variables [c79911a]
 - 🐛 Fixed color selector when removing aggregation [01be92e]
 - 🐛 Fixed intro overlaps with scenes [078f9e8]
 - 🐛 Fixed terms for entities in nested scene (still unused) [912da81]
 
 ### Miscellaneous
 
+- 📝 Update README [b34edf8]
+- 📝 Documented dataset generation scripts [4fbe81c]
 - 🩹 Limited visible edges to avoid flooding the display [cd7865a]
 
 
