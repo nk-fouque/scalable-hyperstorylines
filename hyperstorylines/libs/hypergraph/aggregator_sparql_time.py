@@ -17,11 +17,11 @@ class HypergraphTimeAggregatorSPARQL(HypergraphAggregatorSPARQL):
             return ""
         else:
             if level == 'aggr_day':
-                return f"""BIND (CONCAT( STR(YEAR(?{var})), "-",  STR(MONTH(?{var})), "-",  STR(DAY(?{var})) ) AS {aggr_var})."""
+                return f"""BIND (CONCAT( STR(YEAR(?{var})), "-",  STR(MONTH(?{var})), "-",  STR(DAY(?{var})) ) AS ?{aggr_var})."""
             if level == 'aggr_month':
-                return f"""BIND (CONCAT( STR(YEAR(?{var})), "-",  STR(MONTH(?{var})) ) AS {aggr_var})."""
+                return f"""BIND (CONCAT( STR(YEAR(?{var})), "-",  STR(MONTH(?{var})) ) AS ?{aggr_var})."""
             if level == 'aggr_year':
                 return f"""BIND (CONCAT( STR(YEAR(?{var})) ) AS {aggr_var})."""
             if level == 'aggr_year_relative':
-                return f"""BIND (CONCAT( STR(MONTH(?{var})), "-",  STR(DAY(?{var})) ) AS {aggr_var})."""
+                return f"""BIND (CONCAT( STR(MONTH(?{var})), "-",  STR(DAY(?{var})) ) AS ?{aggr_var})."""
         return f"""BIND ("" AS {aggr_var})."""
