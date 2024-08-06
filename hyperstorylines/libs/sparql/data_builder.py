@@ -9,6 +9,14 @@ def short_name(iri):
     return re.split(r'[#/]+', iri)[-1]
 
 
+def build_base_types(types):
+    result = {}
+    for typ in types:
+        name = short_name(typ)
+        result[name] = {'IRI': typ, 'name': name}
+    return result
+
+
 def build_dimension_hidden(dims):
     result = {}
     for dim in dims:
@@ -16,6 +24,7 @@ def build_dimension_hidden(dims):
         result[dimname] = {'available': [''], 'default': '',
                            'IRI': dim, 'name': dimname, 'type': 'property'}
     return result
+
 
 def build_dimension(dim_nodes, dim_literals):
     result = {}
@@ -28,7 +37,7 @@ def build_dimension(dim_nodes, dim_literals):
     for dim in sorted(dim_literals):
         dimname = short_name(dim)
         result[dimname] = {'available': [''], 'default': '',
-                           'IRI': dim, 'name': dimname, 'type': 'literals'}
+                           'IRI': dim, 'name': dimname, 'type': 'literal'}
     return result
 
 
@@ -122,7 +131,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         edge_id = create_id_uri(binding['n']['value'])
         # CREATE EDGE
         if edge_id not in edges:
-            if len(visible_nodes) > display_limit or len(visible_edges) > display_limit*10:
+            if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
                 # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                 continue
             edges[edge_id] = {
@@ -181,7 +190,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 x_aggr_id = "aggr_" + binding['x_aggr']['value']
             elif binding['x_aggr']['type'] == 'typed-literal':
                 x_aggr_name = binding['x_aggr']['value']
-                x_aggr_id = 'literal_aggr_' + create_id_literal(binding['x_aggr']['value'], binding['x_aggr']['datatype'])
+                x_aggr_id = 'literal_aggr_' + create_id_literal(binding['x_aggr']['value'],
+                                                                binding['x_aggr']['datatype'])
             else:
                 x_aggr_name = binding['x_aggr']['value']
                 x_aggr_id = 'literal_aggr_' + create_id_literal(binding['x_aggr']['value'])
@@ -252,10 +262,12 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 y_aggr_id = 'aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_uri(binding['y_aggr']['value'])
             elif binding['y_aggr']['type'] == 'typed-literal':
                 y_aggr_name = binding['y_aggr']['value']
-                y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(binding['y_aggr']['value'], binding['y_aggr']['datatype'])
+                y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(
+                    binding['y_aggr']['value'], binding['y_aggr']['datatype'])
             else:
                 y_aggr_name = binding['y_aggr']['value']
-                y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(binding['y_aggr']['value'])
+                y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(
+                    binding['y_aggr']['value'])
             # Add aggregation node if not already created
             if y_aggr_id not in nodes:
                 nodes[y_aggr_id] = {
@@ -283,8 +295,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
 
         if 'yColor' in binding:
             if binding['yColor']['type'] == 'uri':
-                if '?yColorLabel' in binding:
-                    y_color_name = binding['?yColorLabel']['value']
+                if 'yColorLabel' in binding:
+                    y_color_name = binding['yColorLabel']['value']
                 else:
                     y_color_name = binding['yColor']['value']
                 y_color_id = create_id_uri(binding['yColor']['value'])
@@ -319,7 +331,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         if aggr_edge:
             # CREATE EDGE
             if aggr_edge_id not in edges:
-                if len(visible_nodes) > display_limit or len(visible_edges) > display_limit*10:
+                if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
                     # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                     continue
                 edges[aggr_edge_id] = {

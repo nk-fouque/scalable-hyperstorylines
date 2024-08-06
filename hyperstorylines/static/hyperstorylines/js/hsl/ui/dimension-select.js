@@ -1,0 +1,435 @@
+import {getDimensionsForAggrURL, validCssSelector} from "../hsl-utils.js";
+import {alertError} from "./errors.js";
+
+export default function dimensionSelect() {
+
+    var _hsl
+    var _dimName
+    var _datasetName
+
+    var _available
+    var _active
+    var _activeName
+
+    var _order
+    var _activeOrder
+
+    var _availableAggs = []
+    var _activeAggs = []
+
+    var _color
+    var _availableColors = []
+    var _activeColors
+
+    var selector = {}
+
+    selector.hsl = function (hsl, dimName, order, color) {
+        _hsl = hsl
+        _available = {}
+        _active = undefined
+        _dimName = dimName
+        _order = order
+        _color = color
+        createContainers()
+        return selector
+    }
+
+
+    // INITIALIZATION
+    function createContainers() {
+        const bgMain = d3.select('.hsl-' + _dimName + 'selector').append('div').attr('class', 'btn-group')
+        const bg = bgMain.append('div').attr('class', 'btn-group')
+        bg
+            .append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary dropdown-toggle')
+            .attr('data-bs-toggle', 'dropdown')
+            .attr('aria-haspopup', 'true')
+            .attr('aria-expanded', 'false')
+            .attr('id', _dimName + 'DimSelects_label')
+        const btDrop = bg.append('div').attr('class', 'dropdown-menu').attr('id', _dimName + 'DimSelects')
+    }
+
+    selector.setConfig = function (dims, datasetName) {
+        _datasetName = datasetName
+        _activeName = undefined
+        _active = undefined
+        for (let d in dims) {
+            const dim = dims[d]
+            if (dim.available.indexOf(_dimName) > -1) {
+                _available[d] = dims[d]
+                if (dim.default === _dimName) {
+                    _activeName = d
+                    _active = dims[d].IRI
+                }
+                d3.select('#' + _dimName + 'DimSelects')
+                    .append('a')
+                    .attr('class', 'dropdown-item')
+                    .attr('id', validCssSelector(dim.IRI))
+                    .attr('uri', dim.IRI)
+                    .attr('name', dim.name)
+                    .html(dim.name)
+            }
+        }
+        if (_active === undefined) {
+            alertError("No dimension for axis " + _dimName)
+            console.warn(dims)
+        } else {
+            changeDimension(_active)
+        }
+        addListeners()
+        updateActive()
+    }
+
+    function addListeners() {
+        d3.select('#' + _dimName + 'DimSelects').selectAll('.dropdown-item')
+            .on('click', (event) => {
+                d3.select('#' + _dimName + 'DimSelects').selectAll('.dropdown-item').classed('active', false)
+                d3.select(event.target).classed('active', true)
+                const dimUri = d3.select(event.target).node().getAttribute('uri')
+                changeDimension(dimUri)
+                _hsl.changeDimension()
+            })
+        d3.select('#' + _dimName + 'DimSelects_label')
+            .on('contextmenu', (event, d) => {
+                const dimensionMenu = contextMenu(event.target, 0)
+                d3.contextMenu(dimensionMenu)(event)
+            })
+    }
+
+    function updateActive() {
+        clear()
+        d3.select('#' + _dimName + 'DimSelects').select('#' + validCssSelector(_active)).classed('active', true)
+        var innerHTML = _dimName + ' Axis : ' + _activeName
+        if (_activeOrder) {
+            innerHTML += " ordered by " + _activeOrder
+        }
+        d3.select('#' + _dimName + 'DimSelects_label').node().innerHTML = innerHTML
+        d3.select('#' + _dimName + 'DimSelects_label').attr('uri', _active).attr('name', _activeName)
+
+        for (let agg of _activeAggs) {
+            createContainerAggregation(agg)
+        }
+        if (_activeColors !== undefined) {
+            createContainerColor(_activeColors)
+        }
+    }
+
+    function clear() {
+        d3.select('#' + _dimName + 'DimSelects').selectAll('*').classed('disabled', false)
+        d3.select('#' + _dimName + 'DimSelects').selectAll('*').classed('active', false)
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('.aggr-drop').remove()
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'AggrSelects').remove()
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'ColorSelects_label').remove()
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'ColorSelects').remove()
+    }
+
+    function contextMenu(target, targetIndex) {
+        const menu = [{
+            title: target.name,
+        }]
+        if (_order) {
+            const orderMenu = {
+                title: "Order by",
+                children: [
+                    {
+                        title: 'None',
+                        action: function () {
+                            _activeOrder = undefined
+                            updateActive()
+                            _hsl.changeDimension()
+                        },
+                        disabled: _activeOrder === undefined
+                    },
+                    {
+                        title: 'Chronological order',
+                        action: function () {
+                            _activeOrder = 'time'
+                            updateActive()
+                            _hsl.changeDimension()
+                        },
+                        disabled: _activeOrder === 'time'
+                    },
+                    {
+                        title: 'Alphabetical order',
+                        action: function () {
+                            _activeOrder = 'abc'
+                            updateActive()
+                            _hsl.changeDimension()
+                        },
+                        disabled: _activeOrder === 'abc'
+                    }
+                ]
+            }
+            menu.push(orderMenu)
+        }
+        const aggs = []
+        const availableAggs = _availableAggs[targetIndex]
+        for (let agg_level in availableAggs) {
+            const agg = availableAggs[agg_level]
+            aggs.push({
+                title: agg.name,
+                action: function () {
+                    changeAggregation(targetIndex, agg)
+                },
+                disabled: _activeAggs.indexOf(agg) > -1
+            })
+        }
+        var aggregationMenu
+        if (aggs.length > 0) {
+            aggregationMenu = {
+                title: "Aggregate by",
+                children: aggs
+            }
+        } else {
+            aggregationMenu = {
+                title: "Aggregate by",
+                action: function () {
+                },
+                disabled: true
+            }
+        }
+        menu.push(aggregationMenu)
+        if (_color && targetIndex === _activeAggs.length) {
+            const colors = []
+            const availableColors = _availableColors
+            for (let agg_level in availableColors) {
+                const color = availableColors[agg_level]
+                colors.push({
+                    title: color.name,
+                    action: function () {
+                        changeColor(color)
+                    },
+                    disabled: _activeColors === color
+                })
+            }
+            const colorsMenu = {
+                title: "Color by",
+                children: colors
+            }
+            menu.push(colorsMenu)
+        }
+        return menu
+    }
+
+    function createContainerAggregation(agg) {
+        const bgAgg = d3
+            .select('.hsl-' + _dimName + 'selector')
+            .select('.btn-group')
+            .append('div')
+            .attr('class', 'btn-group aggr-drop')
+        bgAgg
+            .append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary dropdown-toggle')
+            .attr('data-bs-toggle', 'dropdown')
+            .attr('aria-haspopup', 'true')
+            .attr('aria-expanded', 'false')
+            .attr('id', _dimName + 'AggrSelects_label' + agg.dimIndex)
+            .attr('name', agg.name)
+            .html('Aggregated by ' + agg.name)
+            .on('contextmenu', (event) => {
+                const dimensionMenu = contextMenu(event.target, agg.dimIndex + 1)
+                d3.contextMenu(dimensionMenu)(event)
+            })
+
+        const btAggrDrop = bgAgg
+            .append('div')
+            .attr('class', 'dropdown-menu')
+            .attr('id', _dimName + 'AggrSelects' + agg.dimIndex)
+
+        const subitems = _availableAggs[agg.dimIndex]
+        for (let a in subitems) {
+            const otherAgg = subitems[a]
+            var cssClass = 'dropdown-item'
+            var onclick
+            if (otherAgg.entity_type === agg.entity_type) {
+                cssClass += ' active'
+                onclick = function (event) {
+                    removeAggregation(agg.dimIndex)
+                }
+            } else {
+                onclick = function (event) {
+                    changeAggregation(agg.dimIndex, otherAgg)
+                }
+            }
+            btAggrDrop
+                .append('a')
+                .attr('class', cssClass)
+                .attr('id', validCssSelector(otherAgg.entity_type))
+                .attr('uri', otherAgg.entity_type)
+                .html(otherAgg.name)
+                .on('click', onclick)
+        }
+        d3.select('#' + _dimName + 'AggrSelects_label' + agg.dimIndex).node().innerHTML =
+            'Aggregated by : ' + agg.name
+    }
+
+    function createContainerColor(color) {
+        const bgAgg = d3
+            .select('.hsl-' + _dimName + 'selector')
+            .select('.btn-group')
+            .append('div')
+            .attr('class', 'btn-group')
+        bgAgg.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary dropdown-toggle')
+            .attr('data-bs-toggle', 'dropdown')
+            .attr('aria-haspopup', 'true')
+            .attr('aria-expanded', 'false')
+            .attr('id', _dimName + 'ColorSelects_label')
+            .html('Colors')
+
+        const btAggrDrop = bgAgg
+            .append('div')
+            .attr('class', 'dropdown-menu')
+            .attr('id', _dimName + 'ColorSelects')
+
+        const subitems = _availableColors
+        for (let a in subitems) {
+            const otherColor = subitems[a]
+            var cssClass = 'dropdown-item'
+            var onclick
+            if (otherColor.entity_type === color.entity_type) {
+                cssClass += ' active'
+                onclick = function (event) {
+                    removeColor()
+                }
+            } else {
+                onclick = function (event) {
+                    changeColor(otherColor)
+                }
+            }
+            btAggrDrop
+                .append('a')
+                .attr('class', cssClass)
+                .attr('id', validCssSelector(otherColor.entity_type))
+                .attr('uri', otherColor.entity_type)
+                .html(otherColor.name)
+                .on('click', onclick)
+        }
+        d3.select('#' + _dimName + 'ColorSelects_label').node().innerHTML =
+            'Colored by : ' + color.name
+    }
+
+    // GETTERS
+    selector.getActive = function () {
+        return _active
+    }
+
+    selector.getActiveName = function () {
+        return _activeName
+    }
+
+    selector.getSingleName = function (dimURI) {
+        for (let dim in _available) {
+            if (_available[dim].IRI === dimURI) {
+                return dim
+            }
+        }
+    }
+
+    selector.getAggregations = function () {
+        if (_activeAggs.length === 0) {
+            return undefined
+        } else {
+            return _activeAggs
+        }
+    }
+
+    selector.getAggregationsTypes = function () {
+        if (_activeAggs.length === 0) {
+            return undefined
+        } else {
+            return _activeAggs.map((x) => {
+                x.aggregator_type
+            }).join('>')
+        }
+    }
+
+    selector.getColor = function () {
+        if (_activeColors === undefined) {
+            return undefined
+        } else {
+            return _activeColors.entity_type
+        }
+    }
+
+    selector.getColorType = function () {
+        if (_activeColors === undefined) {
+            return undefined
+        } else {
+            return _activeColors.aggregator_type
+        }
+    }
+
+    selector.getOrder = function () {
+        return _activeOrder
+    }
+
+    //SETTERS
+    function changeDimension(dimUri) {
+        _activeName = selector.getSingleName(dimUri)
+        _active = dimUri
+        _availableAggs = []
+        _activeAggs = []
+        _availableColors = []
+        _activeColors = undefined
+        const aggUrl = getDimensionsForAggrURL(_datasetName, get_active_dim_as_agg())
+        d3.json(aggUrl).then((jsonData) => {
+            _availableAggs.push(jsonData.aggregations)
+            _availableColors = jsonData.aggregations
+        })
+        updateActive()
+    }
+
+    function changeAggregation(dimIndex, agg) {
+        agg.dimIndex = dimIndex
+        _activeAggs.splice(dimIndex)
+        _activeAggs.push(agg)
+        _availableAggs.splice(dimIndex + 1)
+        _availableColors = []
+        _activeColors = undefined
+        const aggUrl = getDimensionsForAggrURL(_datasetName, get_active_dim_as_agg().concat(_activeAggs))
+        d3.json(aggUrl).then((jsonData) => {
+            _availableAggs.push(jsonData.aggregations)
+            _availableColors = jsonData.aggregations
+        })
+        updateActive()
+        _hsl.changeAggregation()
+    }
+
+    function removeAggregation(dimIndex) {
+        _activeAggs.splice(dimIndex)
+        _availableAggs.splice(dimIndex + 1)
+        var aggUrl
+        if (_activeAggs.length > 0) {
+            aggUrl = getDimensionsForAggrURL(_datasetName, get_active_dim_as_agg().concat(_activeAggs))
+        } else {
+            aggUrl = getDimensionsForAggrURL(_datasetName, get_active_dim_as_agg())
+        }
+        d3.json(aggUrl).then((jsonData) => {
+            _availableColors = jsonData.aggregations
+        })
+        updateActive()
+        _hsl.changeAggregation()
+    }
+
+    function changeColor(agg) {
+        _activeColors = agg
+        updateActive()
+        _hsl.changeColor()
+    }
+
+    function removeColor() {
+        _activeColors = undefined
+        updateActive()
+        _hsl.changeColor()
+    }
+
+    function get_active_dim_as_agg() {
+        return [{entity_type : _active, aggregator_type : _available[_activeName].type}]
+    }
+
+    return selector
+}

@@ -8,18 +8,18 @@ from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_di
 
 
 class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
-    def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
+    def get_scenes(self, dataset_name, typ, dim_x, dim_y, dim_z,
                    filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
-                   color_y, optional_dims, display_limit):
+                   color_y,  aggregator_color, optional_dims, display_limit):
 
         self.time = dim_x
 
         # 1) LOAD THE DATA FROM DATABASE
-        query_result = get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
-                                 aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                                 color_y,
+        query_result = get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
+                                 aggregator_x, aggregator_y, aggregator_z,
+                                 aggregator_color,
                                  filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
 
         # 2) COMPUTE HYPERGRAPH
@@ -210,21 +210,23 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
 
 
 class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
-    def get_scenes(self, dataset_name, dim_x, dim_y, dim_z,
+    def get_scenes(self, dataset_name, typ, dim_x, dim_y, dim_z,
                    filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
-                   color_y, optional_dims, display_limit,
+                   color_y, aggregator_color,
+                   optional_dims, display_limit,
                    scene_x, scene_keynode_name):
         # 1) LOAD THE DATA FROM DATABASE
         self.time = dim_x
-        query_result = get_nested(dataset_name, dim_x, dim_y, dim_z,
-                                  aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                                  color_y, optional_dims, scene_x)
+        query_result = get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
+                                  aggregator_x, aggregator_y, aggregator_z,
+                                  aggregator_color,
+                                  optional_dims, scene_x)
 
-        dims_x = list_time_dimensions(dataset_name)
-        dims_y = list_dimensions_classes(dataset_name)
-        dims_z = list_dimensions_literal(dataset_name)
+        dims_x = list_time_dimensions(dataset_name, typ)
+        dims_y = list_dimensions_classes(dataset_name, typ)
+        dims_z = list_dimensions_literal(dataset_name, typ)
 
         # 2) COMPUTE HYPERGRAPH
         data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims,

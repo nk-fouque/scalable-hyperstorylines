@@ -12,6 +12,7 @@ urlpatterns = (
                  name='hyperstorylines_start'),
             path('search/', views.search, name='search'),
             path('datasets-available/', views.get_available_datasets, name='available_datasets'),
+            path('get_base_types/', views.get_base_types, name='get_base_types'),
             path('get_dimensions/', views.get_dimensions, name='get_dimensions'),
             path('get_dimensions_aggr/', views.get_dimensions_after_agg, name='get_dimensions_aggr'),
             path('get_source/', views.get_source, name='get_source'),

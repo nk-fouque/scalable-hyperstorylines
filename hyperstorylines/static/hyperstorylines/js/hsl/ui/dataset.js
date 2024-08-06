@@ -5,11 +5,11 @@ export default function datasets() {
 
     datasets.hsl = function (hsl) {
         _hsl = hsl
-        createContainers()
         loadDatasetList()
+        return datasets
     }
 
-    function createContainers() {
+    datasets.createContainers = function () {
         const container = d3
             .select('.toolbar')
             .append('div')

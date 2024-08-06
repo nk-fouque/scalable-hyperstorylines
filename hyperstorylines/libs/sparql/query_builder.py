@@ -6,6 +6,7 @@ from .query_keyword_parser import parse_keywords, generate_search_in_entities
 
 SPARQL_ENDPOINT = 'http://localhost:8890/sparql/'
 
+EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class"]
 
 def iri_or_literal(s):
     if s.startswith('literal_'):
@@ -53,108 +54,87 @@ def list_graphs():
     return valid_graphs(graphs)
 
 
-def list_time_dimensions(dataset_name):
-    query = "SELECT DISTINCT ?p WHERE {[] ?p ?d. FILTER (datatype(?d) = xsd:date)}"
-    ret = query_endpoint_smart(query, dataset_name)
-    dims = [r.value for r in ret.getValues('p')]
-    return dims
-
-
-def list_dimensions_classes(dataset_name):
-    query = "SELECT DISTINCT ?c WHERE {[] a ?c}"
+def list_base_types(dataset_name):
+    # TODO ? Order by Count(?s) ?
+    query = "SELECT DISTINCT ?c WHERE {?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a ?c.}"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('c')]
     return dims
 
 
-def list_dimensions_uri_properties(dataset_name):
-    query = "SELECT DISTINCT ?p WHERE {[] ?p ?l. FILTER (isURI(?l))}"
+def list_time_dimensions(dataset_name, type):
+    t = dim_iri(type)
+    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?d. FILTER (datatype(?d) = xsd:date)}}"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('p')]
     return dims
 
 
-def list_dimensions_literal(dataset_name):
-    query = "SELECT DISTINCT ?p WHERE {[] ?p ?l. FILTER (isLiteral(?l))}"
+def list_dimensions_classes(dataset_name, type):
+    t = dim_iri(type)
+    query = f"SELECT DISTINCT ?c WHERE {{?s a {t}. ?s [] ?o. ?o a ?c}}"
     ret = query_endpoint_smart(query, dataset_name)
-
-    dims = [r.value for r in ret.getValues('p')]
+    dims = [r.value for r in ret.getValues('c')]
     return dims
 
 
-def list_dimensions_next_node_classes(dataset_name, agg_dim):
+def list_dimensions_uri_properties(dataset_name, type):
+    t = dim_iri(type)
+    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isURI(?l))}}"
+    ret = query_endpoint_smart(query, dataset_name)
+    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    return dims
+
+
+def list_dimensions_literal(dataset_name, type):
+    t = dim_iri(type)
+    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isLiteral(?l))}}"
+    ret = query_endpoint_smart(query, dataset_name)
+
+    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    return dims
+
+
+def list_aggr_to_property(dataset_name, prior_line):
     query = f"""SELECT DISTINCT ?d WHERE {{  
-    {{[] {iri_or_literal(agg_dim)} ?n}} UNION {{?n a {iri_or_literal(agg_dim)}}}
+    {prior_line}
     ?n ?d ?o.
     ?o a [].
     }}"""
+    print(query)
     ret = query_endpoint_smart(query, dataset_name)
-    dims = [r.value for r in ret.getValues('d')]
+    dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_next_node_literal(dataset_name, agg_dim):
+def list_aggr_to_class(dataset_name, prior_line):
+    query = f"""SELECT DISTINCT ?c WHERE {{  
+    {prior_line}
+    ?n [] ?o.
+    ?o a ?c.
+    }}"""
+    ret = query_endpoint_smart(query, dataset_name)
+    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    return dims
+
+
+def list_aggr_to_literal(dataset_name, prior_line):
     query = f"""SELECT DISTINCT ?d WHERE {{  
-    {{[] {iri_or_literal(agg_dim)} ?n}} UNION {{?n a {iri_or_literal(agg_dim)}}}
+    {prior_line}
     ?n ?d ?l.
     FILTER (isLiteral(?l))
     }}"""
     ret = query_endpoint_smart(query, dataset_name)
-    dims = [r.value for r in ret.getValues('d')]
+    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
-
-
-def list_aggr_class(dataset_name, dimension):
-    query = f"""SELECT DISTINCT ?p 
-    WHERE {{
-    ?s a <{dimension}>. ?s ?p [].
-    }}"""
-    # print(query)
-    ret = query_endpoint_smart(query, dataset_name)
-
-    aggrs = [r.value for r in ret.getValues('p')]
-    return aggrs
-
-
-def list_aggr_property(dataset_name, dimension):
-    query = f"""SELECT DISTINCT ?p 
-    WHERE {{
-    ?s <{dimension}> ?o. 
-    ?o ?p [].
-    }}"""
-    # print(query)
-    ret = query_endpoint_smart(query, dataset_name)
-
-    aggrs = [r.value for r in ret.getValues('p')]
-    return aggrs
-
-
-def get_aggregation_node(dataset_name, entity, aggr_property):
-    query = f"""SELECT DISTINCT ?oLabel
-    WHERE {{  
-    BIND (IRI("{entity}") AS ?q).
-    BIND (IRI("{aggr_property}") AS ?p).
-    ?q ?p ?o.
-    OPTIONAL {{ ?o rdfs:label ?oLabelOp }}
-    BIND ( COALESCE(?oLabelOp, ?o) AS ?oLabel).
-    }}
-    """
-    # print(query)
-
-    ret = query_endpoint_smart(query, dataset_name)
-
-    aggrs = [r.value for r in ret.getValues('oLabel')]
-    return aggrs
 
 
 def select_variable(var, dim):
     query = dim_iri(dim)
     query_part = f"""
-    {{ ?n a {query}. BIND(?n AS ?{var}) }}
-    UNION
     {{ ?n [] ?{var}. ?{var} a {query}. }}
     UNION
-    {{ ?n {query} ?{var} }}
+    {{ ?n {query} ?{var}. }}
     OPTIONAL {{ ?{var} rdfs:label ?{var}LabelOp.}}
     BIND ( COALESCE(?{var}LabelOp, ?{var}) AS ?{var}Label)
     """
@@ -170,6 +150,7 @@ def filter_entity(entity):
     """
     return query_part
 
+
 def filter_entity_aggr(entity_query, index):
     entity_query_split = entity_query.split('>')
     dim = iri_or_literal(entity_query_split[1])
@@ -182,6 +163,7 @@ def filter_entity_aggr(entity_query, index):
     }}
     """
     return query_part
+
 
 def filter_term_entities(term, dim_x, dim_y, dim_z):
     # TODO might be overspec'ed if it's not necessary for the entity to be on one of the selected axes
@@ -208,29 +190,33 @@ def filter_term_sources(term):
     return query_part
 
 
-def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
-                    aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                    color_y,
+def get_edges_query(typ, dim_x, dim_y, dim_z, optional_dims,
+                    aggregator_x, aggregator_y, aggregator_z,
+                    aggregator_color,
                     filtered_entities, filtered_aggr_entities,
                     terms_for_entities, terms_for_relationships):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
 
-    aggr_var_y = aggregator_y.aggregation_var(aggr_y, 'y')
-    aggr_variables = [
-        aggregator_x.aggregation_var(aggr_x, 'x'),
-        aggr_var_y,
-        aggregator_z.aggregation_var(aggr_z, 'z'),
-    ]
-    if aggr_var_y != '':
-        var_color = aggr_var_y if aggr_var_y != '' else 'y'
-        aggr_variables += [aggregator_y.aggregation_var(color_y, var_color, 'yColor')]
-        aggr_y_query = aggregator_y.aggregation_query_part(aggr_y, 'y',
-                                                           add_query=aggregator_y.aggregation_query_part(color_y, var_color, 'yColor'))
+    aggr_variables_q = ' '.join(f"?{aggregator.aggr_var} ?{aggregator.aggr_var}Label" for aggregator in
+                                [aggregator_x, aggregator_y, aggregator_z, aggregator_color] if aggregator is not None)
+    if aggregator_color is not None:
+        y_add_query = aggregator_color.get_aggregation_query()
     else:
-        aggr_y_query = aggregator_y.aggregation_query_part(color_y, 'y', 'yColor')
-    aggr_variables_q = ' '.join(f"?{var} ?{var}Label" for var in aggr_variables if var != '')
+        y_add_query = ""
+    if aggregator_y is not None:
+        y_aggr_query = aggregator_y.get_aggregation_query(y_add_query)
+    else:
+        y_aggr_query = y_add_query
+    if aggregator_z is not None:
+        z_aggr_query = aggregator_z.get_aggregation_query()
+    else:
+        z_aggr_query = ""
+    if aggregator_x is not None:
+        x_aggr_query = aggregator_x.get_aggregation_query()
+    else:
+        x_aggr_query = ""
 
     # Create a variable and selection query for each optional dimension
     variable_optional = ""
@@ -270,15 +256,16 @@ def get_edges_query(dim_x, dim_y, dim_z, optional_dims,
     query = f"""
         SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}  {aggr_variables_q}
         WHERE {{
+            ?n a {dim_iri(typ)}.
             {filtered_terms_query}
             {filtered_terms_sources_query}
             {select_y}
             {filtered_aggr_entities_query}
             {filtered_entities_query}
-            {aggr_y_query}
+            {y_aggr_query}
             {select_x}
-            {aggregator_x.aggregation_query_part(aggr_x, 'x')}
-            OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
+            {x_aggr_query}
+            OPTIONAL {{ {select_z} {z_aggr_query} }}
             {select_optional}
             }} ORDER BY ?x
         """
@@ -289,26 +276,36 @@ def forced_edge_query(query):
     return f"""{{ BIND(IRI("{query}") AS ?n) }}"""
 
 
-def get_nested_query(dim_x, dim_y, dim_z,
-                     aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                     color_y, optional_dims, scene_x):
+def get_nested_query(typ, dim_x, dim_y, dim_z,
+                     aggregator_x, aggregator_y, aggregator_z,
+                     aggregator_color, optional_dims, scene_x):
     select_x = select_variable('x', dim_x)
     select_y = select_variable('y', dim_y)
     select_z = select_variable('z', dim_z)
 
-    aggr_var_y = aggregator_y.aggregation_var(aggr_y, 'y')
-    aggr_variables = [
-        aggr_var_y,
-        aggregator_z.aggregation_var(aggr_z, 'z'),
-    ]
-    if aggr_var_y != '':
-        var_color = aggr_var_y if aggr_var_y != '' else 'y'
-        aggr_variables += [aggregator_y.aggregation_var(color_y, var_color, 'yColor')]
-        aggr_y_query = aggregator_y.aggregation_query_part(aggr_y, 'y',
-                                                           add_query=aggregator_y.aggregation_query_part(color_y, 'y', 'yColor'))
+    aggr_variables_q = ' '.join(f"?{aggregator.aggr_var} ?{aggregator.aggr_var}Label" for aggregator in
+                                [aggregator_x, aggregator_y, aggregator_z, aggregator_color] if aggregator is not None)
+    if aggregator_color is not None:
+        y_add_query = aggregator_color.get_aggregation_query()
     else:
-        aggr_y_query = aggregator_y.aggregation_query_part(color_y, 'y', 'yColor')
-    aggr_variables_q = ' '.join(f"?{var} ?{var}Label" for var in aggr_variables if var != '')
+        y_add_query = ""
+    if aggregator_y is not None:
+        y_aggr_query = aggregator_y.get_aggregation_query(y_add_query)
+    else:
+        y_aggr_query = y_add_query
+
+    if aggregator_z is not None:
+        z_aggr_query = aggregator_z.get_aggregation_query()
+    else:
+        z_aggr_query = ""
+    if aggregator_x is not None:
+        x_aggr_value = iri_or_literal(scene_x)
+        if x_aggr_value.startswith('aggr_'):
+            x_aggr_value = x_aggr_value[5:]
+        aggr_x_query_part = aggregator_x.get_aggregation_query()
+        aggr_x_scene_select = select_x + aggr_x_query_part + f""" FILTER(?x_aggr = {x_aggr_value}) """
+    else:
+        aggr_x_scene_select = f""" BIND({iri_or_literal(scene_x)} AS ?n) """ + select_x
 
     variable_optional = ""
     select_optional = ""
@@ -318,23 +315,14 @@ def get_nested_query(dim_x, dim_y, dim_z,
             variable_optional += f"?{var} ?{var}Label"
             select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
 
-    aggr_x_var = aggregator_x.aggregation_var(aggr_x, 'x')
-    if aggr_x_var != "":
-        x_aggr_value = iri_or_literal(scene_x)
-        if x_aggr_value.startswith('aggr_'):
-            x_aggr_value = x_aggr_value[5:]
-        aggr_x_query_part = aggregator_x.aggregation_query_part(aggr_x, 'x')
-        aggr_x_scene_select = select_x + aggr_x_query_part + f""" FILTER(?x_aggr = {x_aggr_value}) """
-    else:
-        aggr_x_scene_select = f""" BIND({iri_or_literal(scene_x)} AS ?n) """ + select_x
-
     query = f"""
         SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables_q}
         WHERE {{
             {aggr_x_scene_select}
+            ?n a {dim_iri(typ)}
             {select_y}
-            {aggr_y_query}
-            OPTIONAL {{ {select_z} {aggregator_z.aggregation_query_part(aggr_z, 'z')} }}
+            {y_aggr_query}
+            OPTIONAL {{ {select_z} {z_aggr_query} }}
             {select_optional}
         }}
     """
@@ -377,26 +365,26 @@ def get_barchart_entity_query(entity):
     return query
 
 
-def get_edges(dataset_name, dim_x, dim_y, dim_z, optional_dims,
-              aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-              color_y,
+def get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
+              aggregator_x, aggregator_y, aggregator_z,
+              aggregator_color,
               filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships):
-    query = get_edges_query(dim_x, dim_y, dim_z, optional_dims,
-                            aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                            color_y,
+    query = get_edges_query(typ, dim_x, dim_y, dim_z, optional_dims,
+                            aggregator_x, aggregator_y, aggregator_z,
+                            aggregator_color,
                             filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
     print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
 
-def get_nested(dataset_name, dim_x, dim_y, dim_z,
-               aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-               color_y, optional_dims, scene_x):
-    query = get_nested_query(dim_x, dim_y, dim_z,
-                             aggr_x, aggregator_x, aggr_y, aggregator_y, aggr_z, aggregator_z,
-                             color_y, optional_dims, scene_x)
-    # print(query)
+def get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
+               aggregator_x, aggregator_y, aggregator_z,
+               aggregator_color, optional_dims, scene_x):
+    query = get_nested_query(typ, dim_x, dim_y, dim_z,
+                             aggregator_x, aggregator_y, aggregator_z,
+                             aggregator_color, optional_dims, scene_x)
+    print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 

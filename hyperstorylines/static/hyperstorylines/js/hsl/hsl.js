@@ -1,6 +1,6 @@
 import data from './data/manager.js'
 import chart from './vis/storylines/chart.js'
-import uiSelectors from './ui/selectors.js'
+import uiSelectors from './ui/selectors-build.js'
 import {addArticles, removeArticles} from './hsl-articles.js'
 import {
     getScenesURL,
@@ -9,7 +9,7 @@ import {
     getDimensionsURL, getDimensionsForAggrURL,
     getDatasetsAvailableURL,
     loading,
-    ready, getBarchartDataURL, loadingSummary, readySummary, validCssSelector
+    ready, getBarchartDataURL, loadingSummary, readySummary, validCssSelector, getBaseTypesURL
 } from './hsl-utils.js'
 // HERE
 import entityInteractions from './interactions/entity.js'
@@ -48,7 +48,7 @@ export default function hsl() {
         hsl.addSearchByTermListeners()
         hsl.addSelectClearListeners()
         hsl.addColorListener()
-        _uiSelectors = uiSelectors().hsl(hsl)
+        _uiSelectors = uiSelectors().hsl(hsl).createContainers()
         _view = splitView()
         const url = getDatasetsAvailableURL()
         loading()
@@ -62,12 +62,9 @@ export default function hsl() {
     hsl.show = function () {
         _view.setView(_data, _uiSelectors)
         hsl.createContainers()
-        _uiSelectors = uiSelectors()
-            .hsl(hsl)
-            .dimensions(_data.dimensions())
-            .aggregations(_data.aggregations())
-            .colors(_data.aggregations()).updateColors()
-            .addHelp()
+        _uiSelectors
+            .show()
+            .dimensions(_data.dimensions(), _data.datasetName())
         _view.dataAndSelectors(_data, _uiSelectors)
         _view.dimensions(_uiSelectors.getAllDimensions())
         _sidebar.dimensions(_uiSelectors)
@@ -251,30 +248,12 @@ export default function hsl() {
     // REACT TO UI SELECTORS
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeDimension = function () {
-        _uiSelectors.updateAggregators()
-        _uiSelectors.colors(_data.aggregations()).updateColors()
+        // _uiSelectors.updateAggregators()
+        // _uiSelectors.colors(_data.aggregations()).updateColors()
         hsl.updateNarrative()
     }
 
     hsl.changeAggregation = function (dim, dim_aggr) {
-        // Changes the dimensions in the color selector to go with the aggregated level
-        if (dim === 'y') {
-            if (dim_aggr !== undefined) {
-                const dim_uri = _uiSelectors.getSingleActiveDimension('y')
-                const datasetName = _data.datasetName()
-                const url = getDimensionsForAggrURL(datasetName, dim_uri)
-                d3.json(url).then((data) => {
-                    const color_aggregators = {}
-                    for (let d in data.aggregations) {
-                        const dim = data.aggregations[d]
-                        color_aggregators[dim.entity_type] = aggregatorFactory(datasetName, dim)
-                    }
-                    _uiSelectors.colors(color_aggregators).updateColors(dim_aggr)
-                })
-            } else {
-                _uiSelectors.colors(_data.aggregations()).updateColors(dim_aggr)
-            }
-        }
         hsl.updateNarrative()
     }
 
@@ -646,8 +625,6 @@ export default function hsl() {
     hsl.expandSceneRecursive = function (edge_index, scene_index) {
         const narrative = _data.narrative()
         const activeEdges = _view.getAllExpandedScenes()
-        const selections = _uiSelectors.getAllSelections()
-        const aggregators = _uiSelectors.getAllAggregations()
         // This is the one in charge of drawing
         // TODO: maybe move somewhere else
         if (activeEdges.length === 0 || edge_index >= activeEdges.length) {
@@ -710,10 +687,19 @@ export default function hsl() {
     // DATASET SELECTOR
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeDataset = function (name) {
-        const url = getDimensionsURL(name)
+        const url = getBaseTypesURL(name)
         d3.json(url).then((jsonData) => {
-            hsl.data(name, jsonData.dimensions, jsonData.aggregations).reset().show()
+            _uiSelectors.baseType(name, jsonData.types)
             d3.select('#dataset-selector-label').node().innerHTML = name
+        })
+    }
+
+
+    hsl.changeBaseType = function (dataset, typename, uri) {
+        const url = getDimensionsURL(dataset, uri)
+        d3.json(url).then((jsonData) => {
+            d3.select('#base-type-selector-label').node().innerHTML = typename
+            hsl.data(dataset, jsonData.dimensions, jsonData.aggregations).reset().show()
         })
     }
 

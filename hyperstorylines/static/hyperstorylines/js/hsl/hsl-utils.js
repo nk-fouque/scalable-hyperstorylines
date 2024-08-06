@@ -73,6 +73,7 @@ export function validCssSelector(str) {
 
 export function getScenesURL(selections, datasetName, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_scenes/?name=' + datasetName
+    url += '&type=' + encodeURIComponent(selections.baseType)
     var dims = []
     for (let d in selections.dim) {
         url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d])
@@ -101,15 +102,19 @@ export function getScenesURL(selections, datasetName, filteredEntities, filtered
         }
     }
     for (let a in selections.aggr) {
-        url += '&' + a + 'Aggr=' + encodeURIComponent(selections.aggr[a])
-    }
-    for (let a in selections.aggrTypes) {
-        url += '&' + a + 'AggrType=' + encodeURIComponent(selections.aggrTypes[a])
+        const aggr = selections.aggr[a]
+        if (aggr === undefined) continue
+        url += '&' + a + 'Aggr=' + encodeURIComponent(aggr.map(x => x.entity_type).join('>'))
+        url += '&' + a + 'AggrType=' + encodeURIComponent(aggr.map(x => x.aggregator_type).join('>'))
     }
     url += '&xDimOrder=' + selections.order.x
     url += '&yDimOrder=' + selections.order.y
     url += '&zDimOrder=' + selections.order.z
-    url += '&yColors=' + encodeURIComponent(selections.colors)
+
+    if (selections.colors !== undefined) {
+        url += '&yColors=' + encodeURIComponent(selections.colors)
+        url += '&colorAggrType=' + encodeURIComponent(selections.colorType)
+    }
 
     // FILTERED ENTITIES
     if (filteredEntities.length > 0) {
@@ -163,14 +168,15 @@ export function getScenesURL(selections, datasetName, filteredEntities, filtered
 
 export function getNestedScenesURL(scene, selections, datasetName, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_nested_scenes/?name=' + datasetName
+    url += '&type=' + encodeURIComponent(selections.baseType)
     for (let d in selections.dim) {
         url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d])
     }
     for (let a in selections.aggr) {
-        url += '&' + a + 'Aggr=' + encodeURIComponent(selections.aggr[a])
-    }
-    for (let a in selections.aggrTypes) {
-        url += '&' + a + 'AggrType=' + encodeURIComponent(selections.aggrTypes[a])
+        const aggr = selections.aggr[a]
+        if (aggr === undefined) continue
+        url += '&' + a + 'Aggr=' + encodeURIComponent(aggr.map(x => x.entity_type).join('>'))
+        url += '&' + a + 'AggrType=' + encodeURIComponent(aggr.map(x => x.aggregator_type).join('>'))
     }
     url += '&scene_to_expand='
     if (scene.edge.aggr) {
@@ -184,7 +190,10 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
     url += '&yDimOrder=' + selections.order.y
     url += '&zDimOrder=' + selections.order.z
 
-    url += '&yColors=' + encodeURIComponent(selections.colors)
+    if (selections.colors !== undefined) {
+        url += '&yColors=' + encodeURIComponent(selections.colors)
+        url += '&colorAggrType=' + encodeURIComponent(selections.colorType)
+    }
     // TODO: is there a smarter way to have this info?
     url += '&keyEntityName=' + scene.keyEntity.name
 
@@ -262,13 +271,18 @@ export function getBarchartDataURL(datasetName, dim) {
     return url
 }
 
-export function getDimensionsURL(name) {
-    return '/hyperstorylines/get_dimensions/?q=' + name
+export function getBaseTypesURL(name) {
+    return '/hyperstorylines/get_base_types/?q=' + name
 }
 
-export function getDimensionsForAggrURL(name, dim_id) {
+export function getDimensionsURL(name, uri) {
+    return '/hyperstorylines/get_dimensions/?q=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(uri)
+}
+
+export function getDimensionsForAggrURL(name, aggr) {
     var url = '/hyperstorylines/get_dimensions_aggr/?q=' + name
-    url += '&aggDim=' + encodeURIComponent(dim_id)
+    url += '&aggDim=' + encodeURIComponent(aggr.map(x => x.entity_type).join('>'))
+    url += '&dimType=' + encodeURIComponent(aggr.map(x => x.aggregator_type).join('>'))
     return url
 }
 

@@ -31,7 +31,7 @@ export default function splitView() {
         const chartMode = _uiSelectors.getChartMode()
         const splitDimsURI = _uiSelectors.getActiveDisplays()['time-glyph']
         const splitDims = splitDimsURI.map(d => {
-            return {uri: d, name: _uiSelectors.getSingleDimensionName(d)}
+            return {uri: d, name: _uiSelectors.getSingleActiveDimensionName(d)}
         })
         const defaultChart = storylinesPanel().init(view, splitDims, data)
         if (chartMode === 'default') {
