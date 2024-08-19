@@ -139,7 +139,7 @@ def handle_acm1998_keywords(g_in, g_out, keyword_property='acm_s'):
 
     cls = iri(g_out, 'ACM1998Keyword')
     for keyword in keyword_dictionary:
-        kw_uri = iri(g_out, keyword.replace('.', '_'))
+        kw_uri = iri(g_out, keyword.strip('.').replace('.', '_'))
         g_out.add((kw_uri, RDF.type, cls))
         g_out.add((kw_uri, RDFS.label, Literal(keyword_dictionary[keyword], datatype=XSD.string)))
         kw_split = keyword.split('.')
@@ -279,15 +279,15 @@ def main(input_file, output_file):
     g_out = Graph()
     prefixes(g_out)
 
-    # handle_doc_keywords(g, g_out)
-    # handle_team_keywords(g, g_out)
-    # handle_acm2012_keywords(g, g_out)
-    # handle_acm1998_keywords(g, g_out)
-    #
-    # handle_conference_title(g, g_out)
-    # handle_publisher(g, g_out)
+    handle_doc_keywords(g, g_out)
+    handle_team_keywords(g, g_out)
+    handle_acm2012_keywords(g, g_out)
+    handle_acm1998_keywords(g, g_out)
 
-    handle_abstracts(g, g_out)
+    handle_conference_title(g, g_out)
+    handle_publisher(g, g_out)
+
+    # handle_abstracts(g, g_out)
 
     print("Saving RDF...")
     with open(output_file, 'w') as f:
