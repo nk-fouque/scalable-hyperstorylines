@@ -99,7 +99,7 @@ def list_aggr_to_property(dataset_name, prior_line):
     query = f"""SELECT DISTINCT ?d WHERE {{  
     {prior_line}
     ?n ?d ?o.
-    ?o a [].
+    FILTER (!isLiteral(?o))
     }}"""
     print(query)
     ret = query_endpoint_smart(query, dataset_name)
@@ -125,7 +125,7 @@ def list_aggr_to_literal(dataset_name, prior_line):
     FILTER (isLiteral(?l))
     }}"""
     ret = query_endpoint_smart(query, dataset_name)
-    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
     return dims
 
 

@@ -80,6 +80,10 @@ def get_levels_property(dataset_name, entity_type, prior_line=None):
     for prop in properties:
         levels[prop] = short_name(prop)
         aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
+    properties = list_aggr_to_literal(dataset_name, prior_line)
+    for prop in properties:
+        levels[prop] = short_name(prop)
+        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
     classes = list_aggr_to_class(dataset_name, prior_line)
     for cls in classes:
         levels[cls] = short_name(cls)
