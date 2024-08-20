@@ -202,8 +202,6 @@ export default function storylinesSplitPanel() {
     panel.updateShift = function (narrative, animationDuration, shiftDirection, scene) {
         var promises = []
         const shift = panel.getShiftValuesExpandedScene(scene, shiftDirection)
-        console.log(shift)
-        narrative = narrative.unfoldOriginLayout(scene, shift[0], shift[1])
 
         _charts.forEach(c => promises.push(c.updateShift(narrative, animationDuration, shift, scene)))
         promises = promises.concat(_xAxis.update(narrative, animationDuration))
@@ -237,6 +235,7 @@ export default function storylinesSplitPanel() {
         // console.log(direction)
         // console.log(_verticalShifts)
         var shiftingWidth = scene.openSize.width + 5
+        console.log(shiftingWidth)
         if (scene.isOpen) {
             _verticalShifts[scene.id] = {'scene': scene, 'value': scene.originalY + scene.openSize.difY}
         } else {
