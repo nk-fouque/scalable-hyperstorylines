@@ -459,7 +459,7 @@ d3.narrative = function () {
                 intro.originalY = intro.y
             }
             if (intro.x > openscene.x) {
-                intro.x = intro.originalX + foldingWidth;
+                intro.x = intro.x + foldingWidth;
             }
             intro.y = intro.originalY + foldingHeight;
         })
@@ -469,7 +469,7 @@ d3.narrative = function () {
                 intro.originalY = intro.y
             }
             if (intro.x > openscene.x) {
-                intro.x = intro.originalX + foldingWidth;
+                intro.x = intro.x + foldingWidth;
             }
             intro.y = intro.originalY + foldingHeight;
         })
