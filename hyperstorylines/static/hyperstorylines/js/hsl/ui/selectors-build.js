@@ -136,6 +136,10 @@ export default function uiSelectors() {
         return _dimension[axis].getActiveName()
     }
 
+    uiSelectors.getDimensionName = function (uri) {
+        return Object.keys(_allDims).find(key => _allDims[key] === uri);
+    }
+
     uiSelectors.getActiveOrders = function () {
         const result = {}
         result['x'] = _xDimension.getOrder()
