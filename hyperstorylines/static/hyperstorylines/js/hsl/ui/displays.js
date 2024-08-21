@@ -31,8 +31,8 @@ export default function displays() {
     function createContainers() {
         // TODO move somewhere other than Z selectors
         const bgGeometry = d3
-            .select('.hsl-zselector')
-            .select('.btn-group')
+            .select('.hsl-timelineselector')
+            .append('btn-group')
             .append('div')
             .attr('class', 'btn-group')
         bgGeometry

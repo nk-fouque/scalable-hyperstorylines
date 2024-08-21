@@ -83,7 +83,7 @@ export default function hsl() {
             .append('div')
             .attr('class', 'hsl-selectors')
             .attr('id', 'dimension-select')
-        const dims = ['x', 'y', 'z']
+        const dims = ['x', 'y', 'z', 'timeline']
         dims.forEach((d) => {
             selectors.append('div').attr('class', 'hsl-' + d + 'selector')
         })
