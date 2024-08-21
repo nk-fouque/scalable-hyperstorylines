@@ -1,6 +1,6 @@
 import data from './data/manager.js'
 import chart from './vis/storylines/chart.js'
-import uiSelectors from './ui/selectors-build.js'
+import uiSelectors from './ui/selectors.js'
 import {addArticles, removeArticles} from './hsl-articles.js'
 import {
     getScenesURL,
