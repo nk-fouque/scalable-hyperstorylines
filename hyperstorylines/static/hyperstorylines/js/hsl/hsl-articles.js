@@ -5,26 +5,25 @@ export function addArticles(_data, scene, yDim) {
     const sceneDiv = d3.select('.hsl-article').append('div').attr('id', 'article_' + validCssSelector(scene.id))
     const showedEdges = {}
     const datasetName = _data.datasetName()
-    scene.nestedScenes.forEach(e => {
-        const edge = e.edge
-        if (showedEdges[edge.id]) return
+    const edge = scene.edge
+    scene.edge.original_edges_ids.forEach(e => {
+        if (showedEdges[e]) return
         // Don't show the articles that don't have entities in the active Y dimension
         if (!_data.isEdgeVisible(edge, yDim)) return
         // UGLY HACK< IS THERE SOMETHING WRONG WITH THE GENERATION OF THE GRAPH?
-        showedEdges[edge.id] = true
+        showedEdges[e] = true
 
         const edgeDiv = sceneDiv.append('div')
-        edgeDiv.append('h4').html('EDGE URI: ' + edge.id)
+        edgeDiv.append('h4').html('EDGE URI: ' + e)
 
         const namesPerDim = _data.getAllEntitiesNamesPerDimension(edge)
         var allNames = []
         for (let dim in namesPerDim) {
             allNames = allNames.concat(namesPerDim[dim])
-            var title = dim.charAt(0).toUpperCase() + dim.slice(1);
-            edgeDiv.append('h4').html(title + ': <b class=highlightEntity>' + namesPerDim[dim].join(', ')) + '</b>'
+            // var title = dim.charAt(0).toUpperCase() + dim.slice(1);
+            // edgeDiv.append('h4').html(title + ': <b class=highlightEntity>' + namesPerDim[dim].join(', ')) + '</b>'
         }
-        const p = edge.id
-        const url = getSourceURL(p, datasetName)
+        const url = getSourceURL(e, datasetName)
         d3.json(url).then(function (jsonData) {
             jsonData = JSON.stringify(jsonData, null, '\t')
             const pubDiv = edgeDiv.append('div')

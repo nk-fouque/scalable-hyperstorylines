@@ -235,7 +235,6 @@ export default function storylinesSplitPanel() {
         // console.log(direction)
         // console.log(_verticalShifts)
         var shiftingWidth = scene.openSize.width + 5
-        console.log(shiftingWidth)
         if (scene.isOpen) {
             _verticalShifts[scene.id] = {'scene': scene, 'value': scene.originalY + scene.openSize.difY}
         } else {
