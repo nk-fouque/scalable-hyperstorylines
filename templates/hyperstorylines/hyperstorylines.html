@@ -23,8 +23,16 @@
 <div>
     <div class="hsl-nav">
         <div id="mySidebar" class="sidebar">
-            <div class="summary-barchart">
-                <a class="sidebar-btn closebtn">×</a>
+            <a class="sidebar-btn closebtn">×</a>
+            <div class="btn-group menuselector">
+                <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
+                        aria-haspopup="true"
+                        aria-expanded="false" id="sidebarSelect_label"> Active Menu
+                </button>
+                <div class="dropdown-menu" id="sidebarSelect">
+                </div>
+            </div>
+            <div id="summary-barchart" class="sidebar-submenu">
                 <div class="btn-group entityselector">
                     <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
                             aria-haspopup="true"
@@ -38,8 +46,12 @@
                          width="150"
                          height="150">
                 </div>
-                <div class="hsl-barchart">
-                </div>
+                <div class="hsl-barchart"></div>
+            </div>
+            <div id="options-menu" class="sidebar-submenu">
+                <button id="clearAllSearchsButton" class="btn btn-secondary">Clear Filters</button>
+                <button id="clearAllSelectsButton" class="btn btn-secondary">Clear Selection</button>
+                <button id="clearAllColorsButton" class="btn btn-secondary">Clear Colors</button>
             </div>
         </div>
     </div>
@@ -52,9 +64,6 @@
                 <input id="searchInput" name="filter" type="text" placeholder="">
                 <button id="searchByTermButton" class="btn btn-secondary">Add Keyword Entity</button>
                 <button id="searchEntityButton" class="btn btn-secondary">Search entities</button>
-                <button id="clearAllSearchsButton" class="btn btn-secondary">Clear Filters</button>
-                <button id="clearAllSelectsButton" class="btn btn-secondary">Clear Selection</button>
-                <button id="clearAllColorsButton" class="btn btn-secondary">Clear Colors</button>
                 <!--<br> -->
             </div>
             <div id="searchByTermContainer" class="searchByTerm-container"></div>

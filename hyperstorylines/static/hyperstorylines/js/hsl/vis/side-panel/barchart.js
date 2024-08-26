@@ -1,5 +1,5 @@
-import * as style from './style/stories.js'
-import {loadingSummary, readySummary, validCssSelector} from "../hsl-utils.js";
+import * as style from '../style/stories.js'
+import {loadingSummary, readySummary, validCssSelector} from "../../hsl-utils.js";
 
 export default function barchart() {
     var barchart = {}
@@ -104,10 +104,10 @@ export default function barchart() {
     }
 
     barchart.draw = function (backgroundInteractions, entityInteractions) {
-        const margin = ({top: 15, right: 0, bottom: 10, left: 60})
+        const margin = ({top: 20, right: 0, bottom: 10, left: 60})
         const width = 200
         const barHeight = 20
-        const height = Math.ceil((_data.length + 0.1) * barHeight) + margin.top + margin.bottom
+        const height = Math.ceil((_data.length) * barHeight) + margin.top + margin.bottom
         const color = '#bdbdbd'
         const selectedColor = style.selectedColor()
 
@@ -116,8 +116,8 @@ export default function barchart() {
             .range([margin.left, width - margin.right - margin.left])
 
         _y = d3.scaleBand()
-            .domain(d3.range(_data.length))
-            .rangeRound([margin.top, height - margin.bottom])
+            .domain(d3.range(0, _data.length))
+            .range([margin.top, height - margin.bottom])
             .padding(0.1)
 
 

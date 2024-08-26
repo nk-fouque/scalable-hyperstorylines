@@ -134,11 +134,16 @@ div.tooltip {
     cursor: pointer;
 }
 
-.sidebar .entityselector {
+.sidebar .menuselector {
     position: absolute;
     top: 15px;
     font-size: 36px;
     margin-left: 35px;
+}
+
+.sidebar .entityselector {
+    font-size: 36px;
+    margin-left: 20px;
 }
 
 .openbtn {
@@ -158,7 +163,7 @@ div.tooltip {
     transition: margin-left .5s;
 }
 
-.summary-barchart {
+.sidebar-submenu {
     overflow-y: scroll;
     height: 100%;
 }

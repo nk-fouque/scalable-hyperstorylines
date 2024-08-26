@@ -1,16 +1,27 @@
-import barchart from "../vis/barchart.js";
+import barchart from "../vis/side-panel/barchart.js";
 
 export default function sidebar() {
     var sidebar = {}
     var _hsl
-    var _barchart
     var _opened = false
+
+    var _active
+    var _menus
+    var _barchart
 
     sidebar.hsl = function (hsl) {
         _hsl = hsl
         _barchart = barchart().hsl(hsl)
+        _menus = {
+            "summary-barchart": "Summary Bar Chart",
+            "options-menu": "Options"
+        }
+        _active = "summary-barchart"
+        createDropdown()
         return sidebar
     }
+
+    // Sidebar open/close
 
     sidebar.toggle = function () {
         _opened = !_opened
@@ -19,39 +30,6 @@ export default function sidebar() {
         } else {
             close()
         }
-    }
-
-    sidebar.reset = function () {
-        _barchart.reset()
-    }
-
-    sidebar.dimensions = function (uiSelectors) {
-        return _barchart.dimensions(
-            uiSelectors.getAllDimensions(),
-            uiSelectors.getAllSelections(),
-        )
-    }
-
-    sidebar.data = function (entitiesDict, data) {
-        // Check if entity type is still the right type, can be wrong if barchart dimension has been changed while another barchart was loading
-        const entitiesType = Object.values(entitiesDict)[0].type
-        if (entitiesType === _barchart.getDim()) {
-            _barchart.data(entitiesDict, data)
-        } else {
-            console.warn("Skipped updating barchart data for " + entitiesType)
-        }
-    }
-
-    sidebar.draw = function (backgroundInteractions, entityInteractions) {
-        if (_barchart.dataChanged()) {
-            _barchart.draw(backgroundInteractions, entityInteractions)
-        } else {
-            console.warn("Barchart hasn't changed")
-        }
-    }
-
-    sidebar.clean = function () {
-        return _barchart.clean()
     }
 
     function open() {
@@ -75,6 +53,75 @@ export default function sidebar() {
         document.getElementById("svgHorizontalScrollbar").setAttribute("width", w)
     }
 
+    sidebar.isOpen = function () {
+        return _opened
+    }
+
+    // Menu controls
+    function createDropdown() {
+        const btSelectMenuDrop = d3.select('#sidebarSelect')
+        for (let menu in _menus) {
+            btSelectMenuDrop
+                .append('a')
+                .attr('class', () => {
+                    if (_active === menu) {
+                        return 'dropdown-item active'
+                    } else {
+                        return 'dropdown-item'
+                    }
+                })
+                .attr('id', menu+'Select')
+                .html(_menus[menu])
+                .on('click', () => {
+                    _active = menu
+                    initActive()
+                })
+        }
+    }
+
+    function initActive() {
+        d3.selectAll('.sidebar-submenu').style('display', 'none')
+        d3.select('#' + _active).style('display', 'block')
+
+        d3.select('#sidebarSelect').selectAll('.dropdown-item').classed('active', false)
+        d3.select('#' + _active + 'Select').classed('active', true)
+    }
+
+    function hideMenus() {
+    }
+
+
+    // Barchart Controls
+    sidebar.dimensions = function (uiSelectors) {
+        return _barchart.dimensions(
+            uiSelectors.getAllDimensions(),
+            uiSelectors.getAllSelections(),
+        )
+    }
+
+    sidebar.data = function (entitiesDict, data) {
+        // Check if entity type is still the right type, can be wrong if barchart dimension has been changed while another barchart was loading
+        const entitiesType = Object.values(entitiesDict)[0].type
+        if (entitiesType === _barchart.getDim()) {
+            _barchart.data(entitiesDict, data)
+        } else {
+            console.warn("Skipped updating barchart data for " + entitiesType)
+        }
+    }
+
+    sidebar.draw = function (backgroundInteractions, entityInteractions) {
+        if (_barchart.dataChanged()) {
+            _barchart.clean()
+            _barchart.draw(backgroundInteractions, entityInteractions)
+        } else {
+            console.warn("Barchart hasn't changed")
+        }
+    }
+
+    sidebar.clean = function () {
+        return _barchart.clean()
+    }
+
     sidebar.updateAfterFilterAndSearch = function (selectedEntities) {
         _barchart.updateAfterFilterAndSearch(selectedEntities)
     }
@@ -87,8 +134,8 @@ export default function sidebar() {
         return _barchart.getDim()
     }
 
-    sidebar.isOpen = function () {
-        return _opened
+    sidebar.reset = function () {
+        _barchart.reset()
     }
 
     return sidebar
