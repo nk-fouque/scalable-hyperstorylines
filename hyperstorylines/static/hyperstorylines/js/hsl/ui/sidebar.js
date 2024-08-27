@@ -73,7 +73,7 @@ export default function sidebar() {
                         return 'dropdown-item'
                     }
                 })
-                .attr('id', menu+'Select')
+                .attr('id', menu + 'Select')
                 .html(_menus[menu])
                 .on('click', () => {
                     _active = menu
@@ -153,6 +153,14 @@ export default function sidebar() {
 
     sidebar.removeArticles = function (scene) {
         return _details.removeArticles(scene)
+    }
+
+    sidebar.addEntity = function (_data, scene) {
+        return _details.addEntity(_data, scene)
+    }
+
+    sidebar.removeEntity = function (entity) {
+        return _details.removeEntity(entity)
     }
 
     return sidebar

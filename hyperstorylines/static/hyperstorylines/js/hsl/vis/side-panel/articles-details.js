@@ -13,7 +13,7 @@ export default function details() {
     details.addArticles = function (_data, scene, yDim) {
         const sceneDiv = d3.select('#details-accordion')
             .append('div')
-            .attr('class', 'accordion-item')
+            .attr('class', 'accordion-item edge-details')
             .attr('id', 'article_' + validCssSelector(scene.id))
         const showedEdges = {}
         const datasetName = _data.datasetName()
@@ -27,10 +27,10 @@ export default function details() {
 
             sceneDiv
                 .append('h2')
-                .attr('class','accordion-header')
+                .attr('class', 'accordion-header')
                 .append('button')
                 .attr('class', 'accordion-button collapsed')
-                .attr('type','button')
+                .attr('type', 'button')
                 .attr('data-bs-toggle', 'collapse')
                 .attr('data-bs-target', "#collapse" + validCssSelector(e))
                 .attr('aria-expanded', 'false')
@@ -40,9 +40,9 @@ export default function details() {
             const edgeDiv = sceneDiv
                 .append('div')
                 .attr('id', "collapse" + validCssSelector(e))
-                .attr('class','accordion-collapse collapse')
+                .attr('class', 'accordion-collapse collapse')
                 .append('div')
-                .attr('class','accordion-body')
+                .attr('class', 'accordion-body')
 
             const namesPerDim = _data.getAllEntitiesNamesPerDimension(edge)
             var allNames = []
@@ -51,36 +51,92 @@ export default function details() {
             }
             const url = getSourceURL(e, datasetName)
             d3.json(url).then(function (jsonData) {
-                const pubDiv = edgeDiv.append('div')
-                pubDiv.append('h4').html(jsonData['http://www.w3.org/2000/01/rdf-schema#label'])
-                const allActive = Object.values(_hsl.getActiveDimensions())
-
-                const priorList = pubDiv.append('dl')
-                const listDiv = pubDiv.append('dl')
-                for (let dim in jsonData) {
-                    var div = listDiv
-                    if (allActive.indexOf(dim) >= 0) div = priorList
-
-                    div.append('dt').html(dim)
-                    for (let content of jsonData[dim]) {
-                        div.append('dd')
-                            .attr('class', () => {
-                                if (allNames.indexOf(content) >= 0) return 'highlightEntity'
-                                else return ''
-                            })
-                            .html(content)
-                    }
-                }
+                addDetails(edgeDiv, jsonData, allNames)
             })
         })
     }
 
     details.removeArticles = function (scene) {
         if (scene === undefined) {
-            d3.selectAll('#details-accordion').selectAll('*').remove()
+            d3.selectAll('#details-accordion').selectAll('.edge-details').remove()
             return
         }
         d3.selectAll('#article_' + validCssSelector(scene.id)).remove()
+    }
+
+    details.addEntity = function (_data, entity) {
+        const entityDiv = d3.select('#details-accordion')
+            .append('div')
+            .attr('class', 'accordion-item entity-details')
+            .attr('id', 'entity_' + validCssSelector(entity.id))
+        const datasetName = _data.datasetName()
+
+        entityDiv
+            .append('h2')
+            .attr('class', 'accordion-header')
+            .append('button')
+            .attr('class', 'accordion-button collapsed')
+            .attr('type', 'button')
+            .attr('data-bs-toggle', 'collapse')
+            .attr('data-bs-target', "#collapse" + validCssSelector(entity.id))
+            .attr('aria-expanded', 'false')
+            .attr('aria-controls', "collapse" + validCssSelector(entity.id))
+            .html('ENTITY : ' + entity.id)
+
+        const edgeDiv = entityDiv
+            .append('div')
+            .attr('id', "collapse" + validCssSelector(entity.id))
+            .attr('class', 'accordion-collapse collapse')
+            .append('div')
+            .attr('class', 'accordion-body')
+
+        const url = getSourceURL(entity.id, datasetName)
+        d3.json(url).then(function (jsonData) {
+            addDetails(edgeDiv, jsonData, [])
+        })
+    }
+
+    details.removeEntity = function (entity) {
+        if (entity === undefined) {
+            d3.selectAll('#details-accordion').selectAll('.entity-details').remove()
+            return
+        }
+        d3.selectAll('#entity_' + validCssSelector(entity.id)).remove()
+
+    }
+
+    function addDetails(div, jsonData, allNames) {
+        const pubDiv = div.append('div')
+        pubDiv.append('h4').html(jsonData['http://www.w3.org/2000/01/rdf-schema#label'])
+        const allActive = Object.values(_hsl.getActiveDimensions())
+
+        const priorListDiv = pubDiv.append('dl')
+        const priorityDim = {
+            'http://www.w3.org/2000/01/rdf-schema#label': "Label",
+            "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": "Type"
+        }
+        const dimListDiv = pubDiv.append('dl')
+        const baseListDiv = pubDiv.append('dl')
+        for (let dim in jsonData) {
+            var listDiv = baseListDiv
+            if (priorityDim[dim] !== undefined) {
+                listDiv = priorListDiv
+                listDiv.append('dt').html(priorityDim[dim])
+            } else {
+                if (allActive.indexOf(dim) >= 0) listDiv = dimListDiv
+                listDiv.append('dt').html(dim)
+            }
+
+            for (let content of jsonData[dim]) {
+                listDiv.append('dd')
+                    .attr('class', () => {
+                        if (allNames.indexOf(content) >= 0) return 'highlightEntity'
+                        else return ''
+                    })
+                    .html(content)
+            }
+        }
+
     }
 
     return details

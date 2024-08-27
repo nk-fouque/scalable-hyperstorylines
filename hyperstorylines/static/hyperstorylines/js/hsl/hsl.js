@@ -282,6 +282,9 @@ export default function hsl() {
         hsl.updateSelected()
         if (_data.isEntitySelected(entity)) {
             _view.scrollIntoView(entity)
+            hsl.addEntity(entity)
+        } else {
+            hsl.removeEntity(entity)
         }
     }
 
@@ -292,6 +295,7 @@ export default function hsl() {
 
     hsl.resetSelected = function () {
         _data.resetSelected()
+        _sidebar.removeEntity()
         hsl.updateSelected()
     }
 
@@ -678,6 +682,14 @@ export default function hsl() {
 
     hsl.removeArticles = function (scene) {
         _sidebar.removeArticles(scene)
+    }
+
+    hsl.addEntity = function (entity) {
+        _sidebar.addEntity(_data, entity)
+    }
+
+    hsl.removeEntity = function (entity) {
+        _sidebar.removeEntity(entity)
     }
 
     //////////////////////////////////////////////////////////////////////////////
