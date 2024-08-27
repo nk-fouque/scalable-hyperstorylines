@@ -1,4 +1,5 @@
 import barchart from "../vis/side-panel/barchart.js";
+import details from "../vis/side-panel/articles-details.js";
 
 export default function sidebar() {
     var sidebar = {}
@@ -8,13 +9,16 @@ export default function sidebar() {
     var _active
     var _menus
     var _barchart
+    var _details
 
     sidebar.hsl = function (hsl) {
         _hsl = hsl
         _barchart = barchart().hsl(hsl)
+        _details = details().hsl(hsl)
         _menus = {
             "summary-barchart": "Summary Bar Chart",
-            "options-menu": "Options"
+            "options-menu": "Options",
+            "articles-details": "Details"
         }
         _active = "summary-barchart"
         createDropdown()
@@ -22,7 +26,6 @@ export default function sidebar() {
     }
 
     // Sidebar open/close
-
     sidebar.toggle = function () {
         _opened = !_opened
         if (_opened) {
@@ -136,6 +139,20 @@ export default function sidebar() {
 
     sidebar.reset = function () {
         _barchart.reset()
+    }
+
+    // Details controls
+    sidebar.addArticles = function (_data, scene, yDim) {
+        if (!_opened) {
+            sidebar.toggle()
+            _active = "articles-details"
+            initActive()
+        }
+        return _details.addArticles(_data, scene, yDim)
+    }
+
+    sidebar.removeArticles = function (scene) {
+        return _details.removeArticles(scene)
     }
 
     return sidebar

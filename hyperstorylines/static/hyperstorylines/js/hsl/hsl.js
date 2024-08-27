@@ -1,11 +1,8 @@
 import data from './data/manager.js'
-import chart from './vis/storylines/chart.js'
 import uiSelectors from './ui/selectors.js'
-import {addArticles, removeArticles} from './hsl-articles.js'
 import {
     getScenesURL,
     getNestedScenesURL,
-    removeSpecialCharacters,
     getDimensionsURL, getDimensionsForAggrURL,
     getDatasetsAvailableURL,
     loading,
@@ -676,11 +673,11 @@ export default function hsl() {
 
     hsl.addArticles = function (scene) {
         const dims = _uiSelectors.getActiveDimensions()
-        addArticles(_data, scene, dims.y)
+        _sidebar.addArticles(_data, scene, dims.y)
     }
 
     hsl.removeArticles = function (scene) {
-        removeArticles(scene)
+        _sidebar.removeArticles(scene)
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -742,6 +739,10 @@ export default function hsl() {
 
     hsl.isEntityFiltered = function (entity) {
         return entity.isFiltered || _data.allFilteredEntitiesIds().includes(entity.id)
+    }
+
+    hsl.getActiveDimensions = function () {
+        return _uiSelectors.getActiveDimensions()
     }
 
     return hsl
