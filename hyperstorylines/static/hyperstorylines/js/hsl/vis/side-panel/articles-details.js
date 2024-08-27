@@ -65,10 +65,12 @@ export default function details() {
     }
 
     details.addEntity = function (_data, entity) {
+        if (entity.id.startsWith('literal_')) return
+        const e = entity.id.split('>')[entity.id.split('>').length - 1]
         const entityDiv = d3.select('#details-accordion')
             .append('div')
             .attr('class', 'accordion-item entity-details')
-            .attr('id', 'entity_' + validCssSelector(entity.id))
+            .attr('id', 'entity_' + validCssSelector(e))
         const datasetName = _data.datasetName()
 
         entityDiv
@@ -78,30 +80,31 @@ export default function details() {
             .attr('class', 'accordion-button collapsed')
             .attr('type', 'button')
             .attr('data-bs-toggle', 'collapse')
-            .attr('data-bs-target', "#collapse" + validCssSelector(entity.id))
+            .attr('data-bs-target', "#collapse" + validCssSelector(e))
             .attr('aria-expanded', 'false')
-            .attr('aria-controls', "collapse" + validCssSelector(entity.id))
-            .html('ENTITY : ' + entity.id)
+            .attr('aria-controls', "collapse" + validCssSelector(e))
+            .html('ENTITY : ' + e)
 
         const edgeDiv = entityDiv
             .append('div')
-            .attr('id', "collapse" + validCssSelector(entity.id))
+            .attr('id', "collapse" + validCssSelector(e))
             .attr('class', 'accordion-collapse collapse')
             .append('div')
             .attr('class', 'accordion-body')
 
-        const url = getSourceURL(entity.id, datasetName)
+        const url = getSourceURL(e, datasetName)
         d3.json(url).then(function (jsonData) {
             addDetails(edgeDiv, jsonData, [])
         })
     }
 
     details.removeEntity = function (entity) {
+        const e = entity.id.split('>')[entity.id.split('>').length - 1]
         if (entity === undefined) {
             d3.selectAll('#details-accordion').selectAll('.entity-details').remove()
             return
         }
-        d3.selectAll('#entity_' + validCssSelector(entity.id)).remove()
+        d3.selectAll('#entity_' + validCssSelector(e)).remove()
 
     }
 
