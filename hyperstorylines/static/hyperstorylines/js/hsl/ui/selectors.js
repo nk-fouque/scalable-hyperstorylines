@@ -21,6 +21,7 @@ export default function uiSelectors() {
         _datasets = datasets().hsl(hsl)
         _base = baseType().hsl(hsl)
         _displays = displays().init(uiSelectors)
+        uiSelectors.addHelp()
         return uiSelectors
     }
 
