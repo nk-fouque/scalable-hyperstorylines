@@ -99,11 +99,11 @@ export default function details() {
     }
 
     details.removeEntity = function (entity) {
-        const e = entity.id.split('>')[entity.id.split('>').length - 1]
         if (entity === undefined) {
             d3.selectAll('#details-accordion').selectAll('.entity-details').remove()
             return
         }
+        const e = entity.id.split('>')[entity.id.split('>').length - 1]
         d3.selectAll('#entity_' + validCssSelector(e)).remove()
 
     }
