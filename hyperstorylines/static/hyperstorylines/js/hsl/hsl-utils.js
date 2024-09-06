@@ -72,6 +72,7 @@ export function validCssSelector(str) {
 }
 
 export function getScenesURL(selections, datasetName, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
+    console.log(selections)
     var url = '/hyperstorylines/get_scenes/?name=' + datasetName
     url += '&type=' + encodeURIComponent(selections.baseType)
     var dims = []
@@ -101,6 +102,13 @@ export function getScenesURL(selections, datasetName, filteredEntities, filtered
             }
         }
     }
+
+    // Dim types
+    for (let d in selections.dimTypes) {
+        url += '&' + d + 'DimType=' + encodeURIComponent(selections.dimTypes[d])
+    }
+
+    // Aggregations
     for (let a in selections.aggr) {
         const aggr = selections.aggr[a]
         if (aggr === undefined) continue

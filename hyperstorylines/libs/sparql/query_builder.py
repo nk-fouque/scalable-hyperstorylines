@@ -8,6 +8,7 @@ SPARQL_ENDPOINT = 'http://localhost:8890/sparql/'
 
 EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class"]
 
+
 def iri_or_literal(s):
     if s.startswith('literal_'):
         return unquote_plus(s[8:])
@@ -129,12 +130,19 @@ def list_aggr_to_literal(dataset_name, prior_line):
     return dims
 
 
-def select_variable(var, dim):
+def select_variable(var, dim, dim_type=None):
     query = dim_iri(dim)
-    query_part = f"""
-    {{ ?n [] ?{var}. ?{var} a {query}. }}
-    UNION
-    {{ ?n {query} ?{var}. }}
+    if dim_type in ['uri']:
+        query_part = f"""?n [] ?{var}. ?{var} a {query}."""
+    elif dim_type in ['literal', 'time']:
+        query_part = f"""?n {query} ?{var}."""
+    else:
+        query_part = f"""
+        {{ ?n [] ?{var}. ?{var} a {query}. }}
+        UNION
+        {{ ?n {query} ?{var}. }}"""
+
+    query_part += f"""
     OPTIONAL {{ ?{var} rdfs:label ?{var}LabelOp.}}
     BIND ( COALESCE(?{var}LabelOp, ?{var}) AS ?{var}Label)
     """
@@ -191,13 +199,14 @@ def filter_term_sources(term):
 
 
 def get_edges_query(typ, dim_x, dim_y, dim_z, optional_dims,
+                    dim_type_x, dim_type_y, dim_type_z,
                     aggregator_x, aggregator_y, aggregator_z,
                     aggregator_color,
                     filtered_entities, filtered_aggr_entities,
                     terms_for_entities, terms_for_relationships):
-    select_x = select_variable('x', dim_x)
-    select_y = select_variable('y', dim_y)
-    select_z = select_variable('z', dim_z)
+    select_x = select_variable('x', dim_x, dim_type_x)
+    select_y = select_variable('y', dim_y, dim_type_y)
+    select_z = select_variable('z', dim_z, dim_type_z)
 
     aggr_variables_q = ' '.join(f"?{aggregator.aggr_var} ?{aggregator.aggr_var}Label" for aggregator in
                                 [aggregator_x, aggregator_y, aggregator_z, aggregator_color] if aggregator is not None)
@@ -277,11 +286,12 @@ def forced_edge_query(query):
 
 
 def get_nested_query(typ, dim_x, dim_y, dim_z,
+                     dim_type_x, dim_type_y, dim_type_z,
                      aggregator_x, aggregator_y, aggregator_z,
                      aggregator_color, optional_dims, scene_x):
-    select_x = select_variable('x', dim_x)
-    select_y = select_variable('y', dim_y)
-    select_z = select_variable('z', dim_z)
+    select_x = select_variable('x', dim_x, dim_type_x)
+    select_y = select_variable('y', dim_y, dim_type_y)
+    select_z = select_variable('z', dim_z, dim_type_z)
 
     aggr_variables_q = ' '.join(f"?{aggregator.aggr_var} ?{aggregator.aggr_var}Label" for aggregator in
                                 [aggregator_x, aggregator_y, aggregator_z, aggregator_color] if aggregator is not None)
@@ -319,7 +329,7 @@ def get_nested_query(typ, dim_x, dim_y, dim_z,
         SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables_q}
         WHERE {{
             {aggr_x_scene_select}
-            ?n a {dim_iri(typ)}
+            ?n a {dim_iri(typ)}.
             {select_y}
             {y_aggr_query}
             OPTIONAL {{ {select_z} {z_aggr_query} }}
@@ -334,7 +344,7 @@ def get_source_query(edge):
     SELECT DISTINCT ?p ?o
     WHERE {{
     BIND (IRI("{edge}") AS ?n)
-    ?n ?pTemp ?oTemp
+    ?n ?pTemp ?oTemp.
     OPTIONAL {{ ?pTemp rdfs:label ?pLabelOp.}}
     BIND (COALESCE(?pLabelOp, ?pTemp) AS ?p)
     OPTIONAL {{ ?oTemp rdfs:label ?oLabelOp.}}
@@ -366,10 +376,12 @@ def get_barchart_entity_query(entity):
 
 
 def get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
+              dim_type_x, dim_type_y, dim_type_z,
               aggregator_x, aggregator_y, aggregator_z,
               aggregator_color,
               filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships):
     query = get_edges_query(typ, dim_x, dim_y, dim_z, optional_dims,
+                            dim_type_x, dim_type_y, dim_type_z,
                             aggregator_x, aggregator_y, aggregator_z,
                             aggregator_color,
                             filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
@@ -379,9 +391,11 @@ def get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
 
 
 def get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
+               dim_type_x, dim_type_y, dim_type_z,
                aggregator_x, aggregator_y, aggregator_z,
                aggregator_color, optional_dims, scene_x):
     query = get_nested_query(typ, dim_x, dim_y, dim_z,
+                             dim_type_x, dim_type_y, dim_type_z,
                              aggregator_x, aggregator_y, aggregator_z,
                              aggregator_color, optional_dims, scene_x)
     print(query)

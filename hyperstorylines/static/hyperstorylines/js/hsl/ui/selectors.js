@@ -91,6 +91,7 @@ export default function uiSelectors() {
         r['baseType'] = _base.getActive()
         r['dim'] = uiSelectors.getActiveDimensions()
         r['dimNames'] = uiSelectors.getActiveDimensionNames()
+        r['dimTypes'] = uiSelectors.getActiveDimensionTypes()
         r['aggr'] = uiSelectors.getActiveAggregations()
         r['colors'] = uiSelectors.getActiveColor()
         r['colorType'] = uiSelectors.getActiveColorType()
@@ -116,6 +117,14 @@ export default function uiSelectors() {
         result['x'] = _xDimension.getActiveName()
         result['y'] = _yDimension.getActiveName()
         result['z'] = _zDimension.getActiveName()
+        return result
+    }
+
+    uiSelectors.getActiveDimensionTypes = function () {
+        const result = {}
+        result['x'] = _xDimension.getActiveType()
+        result['y'] = _yDimension.getActiveType()
+        result['z'] = _zDimension.getActiveType()
         return result
     }
 

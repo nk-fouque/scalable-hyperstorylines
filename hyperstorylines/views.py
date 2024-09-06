@@ -182,6 +182,9 @@ def get_scenes(request):
         dim_x = request.GET.get('xDim', None)
         dim_y = request.GET.get('yDim', None)
         dim_z = request.GET.get('zDim', None)
+        dim_type_x = request.GET.get('xDimType', None)
+        dim_type_y = request.GET.get('yDimType', None)
+        dim_type_z = request.GET.get('zDimType', None)
         order_x = request.GET.get('xDimOrder', None)
         order_y = request.GET.get('yDimOrder', None)
         order_z = request.GET.get('zDimOrder', None)
@@ -250,6 +253,7 @@ def get_scenes(request):
             try:
                 scenes, nodes_dict, color_aggr = ScenesGeneratorSPARQL().get_scenes(
                     name, typ, dim_x, dim_y, dim_z,
+                    dim_type_x, dim_type_y, dim_type_z,
                     filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                     aggr_x, aggr_y, aggr_z,
                     aggregator_x, aggregator_y, aggregator_z,
@@ -277,6 +281,9 @@ def get_nested_scenes(request):
         dim_x = request.GET.get('xDim', None)
         dim_y = request.GET.get('yDim', None)
         dim_z = request.GET.get('zDim', None)
+        dim_type_x = request.GET.get('xDimType', None)
+        dim_type_y = request.GET.get('yDimType', None)
+        dim_type_z = request.GET.get('zDimType', None)
         order_x = request.GET.get('xDimOrder', None)
         order_y = request.GET.get('yDimOrder', None)
         order_z = request.GET.get('zDimOrder', None)
@@ -346,7 +353,7 @@ def get_nested_scenes(request):
         if name is not None:
             try:
                 scenes, nodes_dict, _ = NestedScenesGeneratorSPARQL().get_scenes(
-                    name, typ, dim_x, dim_y, dim_z,
+                    name, typ, dim_x, dim_y, dim_z, dim_type_x, dim_type_y, dim_type_z,
                     filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                     aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                     order_x, order_y, order_z,

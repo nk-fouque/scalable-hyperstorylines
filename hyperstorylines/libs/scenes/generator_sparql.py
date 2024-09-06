@@ -2,22 +2,25 @@ import copy
 import functools
 import locale
 from hyperstorylines.libs.scenes.generator_abstract import ScenesGeneratorAbstract
-from hyperstorylines.libs.sparql.query_builder import get_edges, get_nested, list_dimensions_literal, list_dimensions_classes, \
+from hyperstorylines.libs.sparql.query_builder import get_edges, get_nested, list_dimensions_literal, \
+    list_dimensions_classes, \
     list_time_dimensions
 from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions_default, build_nested_empty
 
 
 class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
     def get_scenes(self, dataset_name, typ, dim_x, dim_y, dim_z,
+                   dim_type_x, dim_type_y, dim_type_z,
                    filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
-                   color_y,  aggregator_color, optional_dims, display_limit):
+                   color_y, aggregator_color, optional_dims, display_limit):
 
         self.time = dim_x
 
         # 1) LOAD THE DATA FROM DATABASE
         query_result = get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
+                                 dim_type_x, dim_type_y, dim_type_z,
                                  aggregator_x, aggregator_y, aggregator_z,
                                  aggregator_color,
                                  filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
@@ -66,7 +69,6 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
             for dim2 in ori_matrix:
                 self.aggr_hyp['relations_matrix'][dim1][dim2] = list(
                     set(self.aggr_hyp['relations_matrix'][dim1][dim2]))
-
 
     def _compute_scenes(self, dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
                         scene_keynode_name=None):
@@ -210,7 +212,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
 
 
 class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
-    def get_scenes(self, dataset_name, typ, dim_x, dim_y, dim_z,
+    def get_scenes(self, dataset_name, typ, dim_x, dim_y, dim_z, dim_type_x, dim_type_y, dim_type_z,
                    filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
@@ -220,6 +222,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         # 1) LOAD THE DATA FROM DATABASE
         self.time = dim_x
         query_result = get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
+                                  dim_type_x, dim_type_y, dim_type_z,
                                   aggregator_x, aggregator_y, aggregator_z,
                                   aggregator_color,
                                   optional_dims, scene_x)

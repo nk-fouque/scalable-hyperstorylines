@@ -9,7 +9,6 @@ export default function dimensionSelect() {
 
     var _available
     var _active
-    var _activeName
 
     var _order
     var _activeOrder
@@ -51,15 +50,14 @@ export default function dimensionSelect() {
     }
 
     selector.setConfig = function (dims, datasetName) {
+        console.log(dims)
         _datasetName = datasetName
-        _activeName = undefined
         _active = undefined
         for (let d in dims) {
             const dim = dims[d]
             if (dim.available.indexOf(_dimName) > -1) {
                 _available[d] = dims[d]
                 if (dim.default === _dimName) {
-                    _activeName = d
                     _active = dims[d].IRI
                 }
                 d3.select('#' + _dimName + 'DimSelects')
@@ -100,12 +98,12 @@ export default function dimensionSelect() {
     function updateActive() {
         clear()
         d3.select('#' + _dimName + 'DimSelects').select('#' + validCssSelector(_active)).classed('active', true)
-        var innerHTML = _dimName + ' Axis : ' + _activeName
+        var innerHTML = _dimName + ' Axis : ' + selector.getActiveName()
         if (_activeOrder) {
             innerHTML += " ordered by " + _activeOrder
         }
         d3.select('#' + _dimName + 'DimSelects_label').node().innerHTML = innerHTML
-        d3.select('#' + _dimName + 'DimSelects_label').attr('uri', _active).attr('name', _activeName)
+        d3.select('#' + _dimName + 'DimSelects_label').attr('uri', _active).attr('name', selector.getActiveName())
 
         for (let agg of _activeAggs) {
             createContainerAggregation(agg)
@@ -318,13 +316,25 @@ export default function dimensionSelect() {
     }
 
     selector.getActiveName = function () {
-        return _activeName
+        return selector.getSingleName(selector.getActive())
+    }
+
+    selector.getActiveType = function () {
+        return selector.getSingleType(selector.getActive())
     }
 
     selector.getSingleName = function (dimURI) {
         for (let dim in _available) {
             if (_available[dim].IRI === dimURI) {
                 return dim
+            }
+        }
+    }
+
+    selector.getSingleType = function (dimURI) {
+        for (let dim in _available) {
+            if (_available[dim].IRI === dimURI) {
+                return _available[dim].type
             }
         }
     }
@@ -369,7 +379,6 @@ export default function dimensionSelect() {
 
     //SETTERS
     function changeDimension(dimUri) {
-        _activeName = selector.getSingleName(dimUri)
         _active = dimUri
         _availableAggs = []
         _activeAggs = []
@@ -428,7 +437,7 @@ export default function dimensionSelect() {
     }
 
     function get_active_dim_as_agg() {
-        return [{entity_type : _active, aggregator_type : _available[_activeName].type}]
+        return [{entity_type: _active, aggregator_type: selector.getActiveType()}]
     }
 
     return selector
