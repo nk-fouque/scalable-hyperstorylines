@@ -369,6 +369,11 @@ export default function dimensionSelect() {
     }
 
     //SETTERS
+    selector.setDimension = function (dimUri) {
+        changeDimension(dimUri)
+        _hsl.changeDimension()
+    }
+
     function changeDimension(dimUri) {
         _active = dimUri
         _availableAggs = []

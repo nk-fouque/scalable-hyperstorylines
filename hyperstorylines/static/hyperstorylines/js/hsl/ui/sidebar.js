@@ -142,17 +142,17 @@ export default function sidebar() {
     }
 
     // Details controls
-    sidebar.addArticles = function (_data, scene, yDim) {
+    sidebar.addEdgesDetails = function (_data, scene, yDim) {
         if (!_opened) {
             sidebar.toggle()
             _active = "articles-details"
             initActive()
         }
-        return _details.addArticles(_data, scene, yDim)
+        return _details.addEdgesDetails(_data, scene, yDim)
     }
 
-    sidebar.removeArticles = function (scene) {
-        return _details.removeArticles(scene)
+    sidebar.removeEdgesDetails = function (scene) {
+        return _details.removeEdgesDetails(scene)
     }
 
     sidebar.addEntity = function (_data, scene) {

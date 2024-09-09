@@ -125,7 +125,7 @@ export default function hsl() {
         hsl.updateSelected()
         _view.resetScrollbars()
         // TODO: when reopen scenes open those articles too
-        hsl.removeArticles()
+        hsl.removeEdgesDetails()
         hsl.expandAllScenes()
         return hsl
     }
@@ -272,6 +272,11 @@ export default function hsl() {
 
     hsl.changeChartMode = function () {
         hsl.updateNarrative()
+    }
+
+    // Details Selectors
+    hsl.propertyDimensionMenu = function (propertyUri, event) {
+        return _uiSelectors.propertyDimensionMenu(propertyUri, event)
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -558,7 +563,7 @@ export default function hsl() {
                         hsl.updateAfterFilterAndSearch()
                         _view.updateScroll(_data.narrative())
                     })
-                    hsl.addArticles(scene)
+                    hsl.addEdgesDetails(scene)
                     // I really don't like this:
                     if (callback !== undefined) {
                         callback()
@@ -578,7 +583,7 @@ export default function hsl() {
                 _data.narrative(),
                 selections,
             )
-            hsl.removeArticles(scene)
+            hsl.removeEdgesDetails(scene)
             Promise.all(promises).then(() => {
                 hsl.updateSelected()
                 hsl.updateAfterFilterAndSearch()
@@ -601,11 +606,11 @@ export default function hsl() {
             d3.json(url)
                 .then(function (data) {
                     scene.nestedScenes = data.scenes
-                    hsl.addArticles(scene)
+                    hsl.addEdgesDetails(scene)
                 })
         } else {
             scene.nestedScenes = undefined
-            hsl.removeArticles(scene)
+            hsl.removeEdgesDetails(scene)
         }
     }
 
@@ -669,19 +674,19 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.toggleArticle = function (scene) {
         if (scene.isOpen) {
-            hsl.addArticles(scene)
+            hsl.addEdgesDetails(scene)
         } else {
-            hsl.removeArticles(scene)
+            hsl.removeEdgesDetails(scene)
         }
     }
 
-    hsl.addArticles = function (scene) {
+    hsl.addEdgesDetails = function (scene) {
         const dims = _uiSelectors.getActiveDimensions()
-        _sidebar.addArticles(_data, scene, dims.y.uri)
+        _sidebar.addEdgesDetails(_data, scene, dims.y.uri)
     }
 
-    hsl.removeArticles = function (scene) {
-        _sidebar.removeArticles(scene)
+    hsl.removeEdgesDetails = function (scene) {
+        _sidebar.removeEdgesDetails(scene)
     }
 
     hsl.addEntity = function (entity) {

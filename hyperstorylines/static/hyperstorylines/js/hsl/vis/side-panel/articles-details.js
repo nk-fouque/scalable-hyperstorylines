@@ -10,7 +10,7 @@ export default function details() {
         return details
     }
 
-    details.addArticles = function (_data, scene, yDim) {
+    details.addEdgesDetails = function (_data, scene, yDim) {
         const sceneDiv = d3.select('#details-accordion')
             .append('div')
             .attr('class', 'accordion-item edge-details')
@@ -51,12 +51,12 @@ export default function details() {
             }
             const url = getSourceURL(e, datasetName)
             d3.json(url).then(function (jsonData) {
-                addDetails(edgeDiv, jsonData, allNames)
+                addDetails(edgeDiv, jsonData, allNames, edgePropertyContextMenu)
             })
         })
     }
 
-    details.removeArticles = function (scene) {
+    details.removeEdgesDetails = function (scene) {
         if (scene === undefined) {
             d3.selectAll('#details-accordion').selectAll('.edge-details').remove()
             return
@@ -83,7 +83,10 @@ export default function details() {
             .attr('data-bs-target', "#collapse" + validCssSelector(e))
             .attr('aria-expanded', 'false')
             .attr('aria-controls', "collapse" + validCssSelector(e))
-            .html('ENTITY : ' + e)
+            .html(() => {
+                if (entity.aggregated_nodes.length > 0) return 'AGGREGATION : ' + e
+                else return 'ENTITY : ' + e
+            })
 
         const edgeDiv = entityDiv
             .append('div')
@@ -94,8 +97,12 @@ export default function details() {
 
         const url = getSourceURL(e, datasetName)
         d3.json(url).then(function (jsonData) {
-            addDetails(edgeDiv, jsonData, [])
+            addDetails(edgeDiv, jsonData, [], entityPropertyContextMenu)
         })
+
+        if (entity.aggregated_nodes.length > 0) {
+            addAggregationDetails(edgeDiv, entity)
+        }
     }
 
     details.removeEntity = function (entity) {
@@ -108,7 +115,7 @@ export default function details() {
 
     }
 
-    function addDetails(div, jsonData, allNames) {
+    function addDetails(div, jsonData, allNames, contextMenu) {
         const pubDiv = div.append('div')
         pubDiv.append('h4').html(jsonData['http://www.w3.org/2000/01/rdf-schema#label'])
         const allActive = Object.values(_hsl.getActiveDimensions())
@@ -122,13 +129,16 @@ export default function details() {
         const baseListDiv = pubDiv.append('dl')
         for (let dim in jsonData) {
             var listDiv = baseListDiv
+            var itemDiv
             if (priorityDim[dim] !== undefined) {
                 listDiv = priorListDiv
-                listDiv.append('dt').html(priorityDim[dim])
+                itemDiv = listDiv.append('dt').append('a').html(priorityDim[dim])
             } else {
                 if (allActive.indexOf(dim) >= 0) listDiv = dimListDiv
-                listDiv.append('dt').html(dim)
+                itemDiv = listDiv.append('dt').append('a').attr('href', '#').html(dim)
             }
+            itemDiv.on('contextmenu', (event) => contextMenu(dim, event))
+                .on('click', (event) => contextMenu(dim, event))
 
             for (let content of jsonData[dim]) {
                 listDiv.append('dd')
@@ -139,7 +149,56 @@ export default function details() {
                     .html(content)
             }
         }
+    }
 
+    function addAggregationDetails(div, entity) {
+        var id_split = entity.id.split('>').splice(1)
+        var i = 0
+        var desc = "<strong>Aggregation : " + entity.aggregated_nodes.length + " </strong>"
+        for (let id_part of id_split) {
+            if (i === id_split.length - 1) break
+            if (i !== 0) desc += " merged by "
+            desc += id_part
+            i++
+        }
+
+        const accDiv = div
+            .append('div')
+            .attr('class', 'accordion')
+            .attr('id', 'aggDetails' + id_split[id_split.length - 1])
+            .append('div')
+            .attr('class', 'accordion-item')
+
+        accDiv.append('h2')
+            .attr('class', 'accordion-header')
+            .append('button')
+            .attr('class', 'accordion-button collapsed')
+            .attr('type', 'button')
+            .attr('data-bs-toggle', 'collapse')
+            .attr('data-bs-target', "#collapseAggr" + validCssSelector(entity.id))
+            .attr('aria-expanded', 'false')
+            .attr('aria-controls', "collapseAggr" + validCssSelector(entity.id))
+            .html(desc)
+        const listDiv = accDiv.append('div')
+            .attr('id', "collapseAggr" + validCssSelector(entity.id))
+            .attr('class', 'accordion-collapse collapse')
+            .append('div')
+            .attr('class', 'accordion-body')
+            .append('dl')
+
+        for (let e of entity.aggregated_nodes) {
+            listDiv.append('li').html(e.name)
+        }
+    }
+
+    function edgePropertyContextMenu(propertyUri, event) {
+        return _hsl.propertyDimensionMenu(propertyUri, event)
+    }
+
+    function entityPropertyContextMenu(propertyUri, event) {
+        const contextMenu = {}
+
+        return d3.contextMenu(contextMenu)(event)
     }
 
     return details

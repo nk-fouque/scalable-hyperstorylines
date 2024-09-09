@@ -85,6 +85,22 @@ export default function uiSelectors() {
         return uiSelectors
     }
 
+    uiSelectors.propertyDimensionMenu = function (propertyUri, event) {
+        const dims = {'x': _xDimension, 'y': _yDimension, 'z': _zDimension}
+        const contextMenu = [{title: 'Use as Dimension'}]
+        for (let d of _allDims[propertyUri].available) {
+            contextMenu.push(
+                {
+                    title: 'Use as ' + d + ' axis',
+                    action: () => {
+                        dims[d].setDimension(propertyUri)
+                    }
+                })
+        }
+
+        return d3.contextMenu(contextMenu)(event)
+    }
+
     // GETTERS
     uiSelectors.getAllSelections = function () {
         const r = {}
