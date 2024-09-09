@@ -4,7 +4,7 @@ import locale
 from hyperstorylines.libs.scenes.generator_abstract import ScenesGeneratorAbstract
 from hyperstorylines.libs.sparql.query_builder import get_edges, get_nested, list_dimensions_literal, \
     list_dimensions_classes, \
-    list_time_dimensions
+    list_time_dimensions, list_dimensions_uri_properties
 from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions_default, build_nested_empty
 
 
@@ -227,16 +227,17 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                                   aggregator_color,
                                   optional_dims, scene_x)
 
-        dims_x = list_time_dimensions(dataset_name, typ)
-        dims_y = list_dimensions_classes(dataset_name, typ)
-        dims_z = list_dimensions_literal(dataset_name, typ)
+        dim_time = list_time_dimensions(dataset_name, typ)
+        dim_nodes = list_dimensions_classes(dataset_name, typ)
+        dim_literals = list_dimensions_literal(dataset_name, typ)
+        dims_redundant = list_dimensions_uri_properties(dataset_name, typ)
 
         # 2) COMPUTE HYPERGRAPH
         data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims,
                                  aggr_x, aggr_y, aggr_z,
                                  display_limit)
         data = build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims)
-        data['dimensions'] = build_dimensions_default(dims_x, dims_y, dims_z)
+        data['dimensions'] = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant)
         self.original_hyp = copy.deepcopy(data)
 
         # 3) COMPUTE AGGREGATION

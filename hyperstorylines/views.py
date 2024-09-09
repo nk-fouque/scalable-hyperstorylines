@@ -6,7 +6,7 @@ import json
 from django.templatetags.static import static
 from hyperstorylines.libs.scenes.geometry import get_geometry
 from hyperstorylines.libs.sparql.data_builder import build_dimensions_default, build_source, build_barchart, \
-    build_dimension_hidden, build_base_types
+    build_base_types
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
     list_dimensions_literal, get_source_data, \
     get_barchart_data, list_dimensions_uri_properties, list_base_types
@@ -34,7 +34,8 @@ def get_available_datasets(request):
     except Exception as e:
         print(type(e), e)
         if 'Errno 111' in str(e):
-            return HttpResponse('Data server : Connection refused', content_type='application/json', status=http.HTTPStatus.BAD_GATEWAY)
+            return HttpResponse('Data server : Connection refused', content_type='application/json',
+                                status=http.HTTPStatus.BAD_GATEWAY)
         else:
             return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
@@ -63,22 +64,17 @@ def get_dimensions(request):
         typ = request.GET.get('type', None)
         if name is not None:
             try:
-                dims_x = list_time_dimensions(name, typ)
-                dims_y = list_dimensions_classes(name, typ)
-                dims_z = list_dimensions_literal(name, typ)
-                dimensions = build_dimensions_default(dims_x, dims_y, dims_z)
+                dim_time = list_time_dimensions(name, typ)
+                dim_nodes = list_dimensions_classes(name, typ)
+                dim_literals = list_dimensions_literal(name, typ)
+                dims_redundant = list_dimensions_uri_properties(name, typ)
+                dimensions = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant)
 
-                dims_hidden = list_dimensions_uri_properties(name, typ)
-                dimensions_hidden = build_dimension_hidden(dims_hidden)
                 aggregations = dict()
                 try:
                     for dim in dimensions:
-                        aggregations[dim] = aggregator_get_serialize(name, [dimensions[dim]['uri']],
+                        aggregations[dim] = aggregator_get_serialize(name, [dim],
                                                                      [dimensions[dim]['type']])
-                    for dim in dimensions_hidden:
-                        if dim not in aggregations:
-                            aggregations[dim] = aggregator_get_serialize(name, [dimensions[dim]['uri']],
-                                                                         [dimensions[dim]['type']])
                 except Exception as e:
                     print("NO AGGR")
                     print(type(e), e)
