@@ -23,16 +23,16 @@ export default function scrollbars() {
 
     scrollbars.drag = d3.drag()
         .on('start', (event) => {
-            var currentX = parseFloat(d3.select('#svgHorizontalScrollbar').select('.slider').attr('x'))
-            var currentY = parseFloat(d3.select('#svgVerticalScrollbar').select('.slider').attr('y'))
+            var currentX = _horizontal.scaleContainer(parseFloat(d3.select('#svgHorizontalScrollbar').select('.slider').attr('x')))
+            var currentY = _vertical.scaleContainer(parseFloat(d3.select('#svgVerticalScrollbar').select('.slider').attr('y')))
             _deltaX = currentX + event.x
             _deltaY = currentY + event.y
         })
         .on('drag', (event) => {
             var x = _deltaX - event.x
             var y = _deltaY - event.y
-            _vertical.move(y)
-            _horizontal.move(x)
+            _vertical.move(y, true)
+            _horizontal.move(x, true)
         })
         .on('end', () => {
             _chart.updateScroll()
@@ -44,6 +44,7 @@ export default function scrollbars() {
         _horizontal.chart(chart)
         return scrollbars
     }
+
     // Not sure if there are too many functions or not
     scrollbars.verticalDomain = function (value) {
         _vertical.domain(value)

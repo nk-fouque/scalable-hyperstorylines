@@ -61,14 +61,15 @@ export default function horizontalScrollbar() {
                     var x = event.x + _delta
                     scrollbar.move(x)
                 })
-                .on('end', () =>  {
+                .on('end', () => {
                     _chart.updateScroll()
                 })
             )
         return scrollbar
     }
 
-    scrollbar.move = function (x) {
+    scrollbar.move = function (x, drag = false) {
+        if (drag) x = _scaleChart(x)
         x = Math.max(-(_size / 4), x)
         x = Math.min(_range - (_size / 4), x)
         d3.select('#svgHorizontalScrollbar').selectAll('.slider').attr('x', x)
@@ -87,13 +88,6 @@ export default function horizontalScrollbar() {
             .selectAll('#hsl-main')
             .attr('transform', 'translate(' + (-_scaleContainer(x)-_left) + ',' + t.y + ')')
         _chart.updateScrollHorizontalDelayed()
-        return scrollbar
-    }
-
-    scrollbar.moveDelta = function (delta) {
-        const x = d3.selectAll('#svgHorizontalScrollbar')
-            .selectAll('.slider')
-        scrollbar.move(Number(x) + delta)
         return scrollbar
     }
 
@@ -216,6 +210,14 @@ export default function horizontalScrollbar() {
             scrollbar.addFilterRect(r.x, r.color)
         })
         return scrollbar
+    }
+
+    scrollbar.scaleChart = function (x) {
+        return _scaleChart(x)
+    }
+
+    scrollbar.scaleContainer = function (x) {
+        return _scaleContainer(x)
     }
 
     scrollbar.reset = function () {

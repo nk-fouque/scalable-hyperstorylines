@@ -64,7 +64,7 @@ export default function verticalScrollbar() {
             )
     }
 
-    scrollbar.getPos = function() {
+    scrollbar.getPos = function () {
         return _scaleContainer(d3.select('#svgVerticalScrollbar').select('.slider').attr('y'))
     }
 
@@ -88,7 +88,8 @@ export default function verticalScrollbar() {
     // }
 
 
-    scrollbar.move = function (y) {
+    scrollbar.move = function (y, drag = false) {
+        if (drag) y = _scaleChart(y)
         y = Math.max(0, y)
         y = Math.min(_range - _size, y)
         d3.select('#svgVerticalScrollbar').select('.slider').attr('y', y)
@@ -123,28 +124,20 @@ export default function verticalScrollbar() {
         var y = findPos(element)[0] - 350
         promises.push(
             d3.select('.' + _divId)
-            .select(".hsl-storylines").transition().duration(600)
-            .tween("uniquetweenname", scrollTopTween(y))
-            .end())
+                .select(".hsl-storylines").transition().duration(600)
+                .tween("uniquetweenname", scrollTopTween(y))
+                .end())
         y = _scaleChart(y)
         y = Math.max(0, y)
         y = Math.min(_range - _size, y)
         promises.push(
             d3.select('#svgVerticalScrollbar')
-            .select('.slider')
-            .transition()
-            .duration(600)
-            .attr('y', y)
-            .end())
+                .select('.slider')
+                .transition()
+                .duration(600)
+                .attr('y', y)
+                .end())
         Promise.all(promises).then(() => _chart.updateScrollVerticalDelayed())
-        return scrollbar
-    }
-
-    scrollbar.moveDelta = function (delta) {
-        const y = d3.selectAll('#svgVerticalScrollbar')
-            .selectAll('.slider')
-            .attr('y')
-        scrollbar.move(Number(y) + delta)
         return scrollbar
     }
 
@@ -265,6 +258,14 @@ export default function verticalScrollbar() {
             scrollbar.addFilterRect(r.y, r.color)
         })
         return scrollbar
+    }
+
+    scrollbar.scaleChart = function (y) {
+        return _scaleChart(y)
+    }
+
+    scrollbar.scaleContainer = function (y) {
+        return _scaleContainer(y)
     }
 
     scrollbar.reset = function () {
