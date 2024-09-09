@@ -539,7 +539,7 @@ export default function hsl() {
                     hsl.constructScenes(fdata)
                     const nestedScenes = fdata.scenes
                     scene.nestedScenes = nestedScenes
-                    const isXDimAggr = _data.isXDimAggregated(selections.dim.x, selections.aggr.x)
+                    const isXDimAggr = _data.isXDimAggregated(selections.dim.x.IRI, selections.aggr.x)
                     _view.expandScene(
                         scene,
                         animationDuration,
@@ -677,7 +677,7 @@ export default function hsl() {
 
     hsl.addArticles = function (scene) {
         const dims = _uiSelectors.getActiveDimensions()
-        _sidebar.addArticles(_data, scene, dims.y)
+        _sidebar.addArticles(_data, scene, dims.y.IRI)
     }
 
     hsl.removeArticles = function (scene) {

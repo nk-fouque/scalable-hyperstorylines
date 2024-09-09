@@ -13,7 +13,7 @@ def build_base_types(types):
     result = {}
     for typ in types:
         name = short_name(typ)
-        result[name] = {'IRI': typ, 'name': name}
+        result[typ] = {'IRI': typ, 'name': name}
     return result
 
 
@@ -21,7 +21,7 @@ def build_dimension_hidden(dims):
     result = {}
     for dim in dims:
         dimname = short_name(dim)
-        result[dimname] = {'available': [''], 'default': '',
+        result[dim] = {'available': [''], 'default': '',
                            'IRI': dim, 'name': dimname, 'type': 'property'}
     return result
 
@@ -31,12 +31,12 @@ def build_dimension(dim_nodes, dim_literals):
     default = True
     for dim in sorted(dim_nodes):
         dimname = short_name(dim)
-        result[dimname] = {'available': [''], 'default': '' if default else '',
+        result[dim] = {'available': [''], 'default': '' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'property'}
         default = False
     for dim in sorted(dim_literals):
         dimname = short_name(dim)
-        result[dimname] = {'available': [''], 'default': '',
+        result[dim] = {'available': [''], 'default': '',
                            'IRI': dim, 'name': dimname, 'type': 'literal'}
     return result
 
@@ -46,19 +46,19 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals):
     default = True
     for dim in sorted(dim_nodes):
         dimname = short_name(dim)
-        result[dimname] = {'available': ['y', 'z'], 'default': 'y' if default else '',
+        result[dim] = {'available': ['y', 'z'], 'default': 'y' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'uri'}
         default = False
     default = True
     for dim in sorted(dim_literals):
         dimname = short_name(dim)
-        result[dimname] = {'available': ['y', 'z'], 'default': 'z' if default else '',
+        result[dim] = {'available': ['y', 'z'], 'default': 'z' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'literal'}
         default = False
     default = True
     for dim in sorted(dim_time):
         dimname = short_name(dim)
-        result[dimname] = {'available': ['x', 'z'], 'default': 'x' if default else '',
+        result[dim] = {'available': ['x', 'z'], 'default': 'x' if default else '',
                            'IRI': dim, 'name': dimname, 'type': 'time'}
         default = False
     return result

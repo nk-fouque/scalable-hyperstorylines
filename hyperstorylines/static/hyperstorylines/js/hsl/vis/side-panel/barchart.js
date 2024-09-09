@@ -25,21 +25,21 @@ export default function barchart() {
 
     barchart.dimensions = function (dimensions, selections) {
         d3.select('#summarySelect').selectAll().remove('*')
-        const yDim = selections.dimNames.y
+        const yDim = selections.dim.y
         const div = d3.select('#summarySelect')
         for (let d in dimensions) {
             div
                 .append('a')
                 .attr('class', () => {
-                    if (d === yDim) {
+                    if (d === yDim.IRI) {
                         return 'dropdown-item active'
                     } else {
                         return 'dropdown-item'
                     }
                 })
-                .attr('id', d)
-                .attr('uri', dimensions[d])
-                .html(d.charAt(0).toUpperCase() + d.slice(1))
+                .attr('id', validCssSelector(d))
+                .attr('uri', d)
+                .html(dimensions[d].name)
                 .on('click', (event) => {
                     d3
                         .select('#summarySelect')
@@ -48,16 +48,16 @@ export default function barchart() {
                     d3
                         .select(event.target)
                         .classed('active', true)
-                    const type = d3.select(event.target).node()
+                    const type = d3.select(event.target).attr('uri')
                     d3
                         .select('#summarySelect_label')
-                        .html('Type of entity (' + type.id + ')')
+                        .html('Type of entity (' + dimensions[type].name + ')')
                     _hsl.drawSummary()
                 })
         }
         d3
             .select('#summarySelect_label')
-            .html('Type of entity (' + yDim + ')')
+            .html('Type of entity (' + yDim.name + ')')
     }
 
     barchart.data = function (entitiesDict, dataObj) {

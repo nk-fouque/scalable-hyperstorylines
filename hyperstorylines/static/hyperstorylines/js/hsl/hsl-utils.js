@@ -72,13 +72,12 @@ export function validCssSelector(str) {
 }
 
 export function getScenesURL(selections, datasetName, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
-    console.log(selections)
     var url = '/hyperstorylines/get_scenes/?name=' + datasetName
     url += '&type=' + encodeURIComponent(selections.baseType)
     var dims = []
     for (let d in selections.dim) {
-        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d])
-        dims.push(selections.dim[d])
+        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d].IRI)
+        dims.push(selections.dim[d].IRI)
     }
     var optDims = []
     for (let d of selections.displays['coordinated-view']) {
@@ -104,8 +103,8 @@ export function getScenesURL(selections, datasetName, filteredEntities, filtered
     }
 
     // Dim types
-    for (let d in selections.dimTypes) {
-        url += '&' + d + 'DimType=' + encodeURIComponent(selections.dimTypes[d])
+    for (let d in selections.dim) {
+        url += '&' + d + 'DimType=' + encodeURIComponent(selections.dim[d].type)
     }
 
     // Aggregations
@@ -178,8 +177,15 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
     var url = '/hyperstorylines/get_nested_scenes/?name=' + datasetName
     url += '&type=' + encodeURIComponent(selections.baseType)
     for (let d in selections.dim) {
-        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d])
+        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d].IRI)
     }
+
+    // Dim types
+    for (let d in selections.dim) {
+        url += '&' + d + 'DimType=' + encodeURIComponent(selections.dim[d].type)
+    }
+
+    // Aggregations
     for (let a in selections.aggr) {
         const aggr = selections.aggr[a]
         if (aggr === undefined) continue
@@ -224,7 +230,7 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
             const entityId = filteredAggrEntities[i]
             url += encodeURIComponent(entityId)
             if (i < filteredAggrEntities.length - 1) {
-                url += '+'
+                url += encodeURIComponent('&')
             }
         }
     }

@@ -50,7 +50,6 @@ export default function dimensionSelect() {
     }
 
     selector.setConfig = function (dims, datasetName) {
-        console.log(dims)
         _datasetName = datasetName
         _active = undefined
         for (let d in dims) {
@@ -312,31 +311,23 @@ export default function dimensionSelect() {
 
     // GETTERS
     selector.getActive = function () {
-        return _active
+        return _available[_active]
     }
 
     selector.getActiveName = function () {
-        return selector.getSingleName(selector.getActive())
+        return _available[_active].name
     }
 
     selector.getActiveType = function () {
-        return selector.getSingleType(selector.getActive())
+        return _available[_active].type
     }
 
     selector.getSingleName = function (dimURI) {
-        for (let dim in _available) {
-            if (_available[dim].IRI === dimURI) {
-                return dim
-            }
-        }
+        return _available[dimURI].name
     }
 
     selector.getSingleType = function (dimURI) {
-        for (let dim in _available) {
-            if (_available[dim].IRI === dimURI) {
-                return _available[dim].type
-            }
-        }
+        return _available[dimURI].type
     }
 
     selector.getAggregations = function () {

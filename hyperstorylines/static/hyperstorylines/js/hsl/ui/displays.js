@@ -110,16 +110,17 @@ export default function displays() {
             d3.select('#coordinatedDimSelects')
                 .append('a')
                 .attr('class', 'dropdown-item')
-                .attr('id', validCssSelector(allDims[d]))
-                .html(d)
+                .attr('id', validCssSelector(allDims[d].IRI))
+                .attr('uri', allDims[d].IRI)
+                .html(allDims[d].name)
         }
         for (let d in allDims) {
             d3.select('#timesplitDimSelects')
                 .append('a')
                 .attr('class', 'dropdown-item')
-                .attr('id', validCssSelector(allDims[d]))
-                .attr('uri', allDims[d])
-                .html(d)
+                .attr('id', validCssSelector(allDims[d].IRI))
+                .attr('uri', allDims[d].IRI)
+                .html(allDims[d].name)
         }
         updateAllDimensions()
         addListeners()

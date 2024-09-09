@@ -47,7 +47,7 @@ export default function uiSelectors() {
     uiSelectors.dimensions = function (values, datasetName) {
         _allDims = {}
         for (let d in values) {
-            _allDims[d] = values[d].IRI
+            _allDims[d] = values[d]
         }
         _xDimension.setConfig(values, datasetName)
         _yDimension.setConfig(values, datasetName)
@@ -90,8 +90,6 @@ export default function uiSelectors() {
         const r = {}
         r['baseType'] = _base.getActive()
         r['dim'] = uiSelectors.getActiveDimensions()
-        r['dimNames'] = uiSelectors.getActiveDimensionNames()
-        r['dimTypes'] = uiSelectors.getActiveDimensionTypes()
         r['aggr'] = uiSelectors.getActiveAggregations()
         r['colors'] = uiSelectors.getActiveColor()
         r['colorType'] = uiSelectors.getActiveColorType()
