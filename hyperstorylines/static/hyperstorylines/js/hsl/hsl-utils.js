@@ -76,8 +76,8 @@ export function getScenesURL(selections, datasetName, filteredEntities, filtered
     url += '&type=' + encodeURIComponent(selections.baseType)
     var dims = []
     for (let d in selections.dim) {
-        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d].IRI)
-        dims.push(selections.dim[d].IRI)
+        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d].uri)
+        dims.push(selections.dim[d].uri)
     }
     var optDims = []
     for (let d of selections.displays['coordinated-view']) {
@@ -177,7 +177,7 @@ export function getNestedScenesURL(scene, selections, datasetName, filteredEntit
     var url = '/hyperstorylines/get_nested_scenes/?name=' + datasetName
     url += '&type=' + encodeURIComponent(selections.baseType)
     for (let d in selections.dim) {
-        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d].IRI)
+        url += '&' + d + 'Dim=' + encodeURIComponent(selections.dim[d].uri)
     }
 
     // Dim types

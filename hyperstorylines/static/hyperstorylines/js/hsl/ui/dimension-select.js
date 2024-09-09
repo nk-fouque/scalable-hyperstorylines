@@ -57,13 +57,13 @@ export default function dimensionSelect() {
             if (dim.available.indexOf(_dimName) > -1) {
                 _available[d] = dims[d]
                 if (dim.default === _dimName) {
-                    _active = dims[d].IRI
+                    _active = dims[d].uri
                 }
                 d3.select('#' + _dimName + 'DimSelects')
                     .append('a')
                     .attr('class', 'dropdown-item')
-                    .attr('id', validCssSelector(dim.IRI))
-                    .attr('uri', dim.IRI)
+                    .attr('id', validCssSelector(dim.uri))
+                    .attr('uri', dim.uri)
                     .attr('name', dim.name)
                     .html(dim.name)
             }

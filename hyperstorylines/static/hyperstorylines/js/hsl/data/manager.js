@@ -239,7 +239,7 @@ export default function data() {
         const entitiesNamesperDim = {}
         const dimNames = {}
         for (let dim in _dimensions) {
-            dimNames[_dimensions[dim]['IRI']] = dim
+            dimNames[_dimensions[dim]['uri']] = dim
         }
         for (let dim in edge.node_types_ids) {
             const dimName = dimNames[dim]
@@ -280,7 +280,7 @@ export default function data() {
         const r = {}
         for (let d in _dimensions) {
             const dim = _dimensions[d]
-            r[dim.IRI] = _aggregators[dim.IRI]
+            r[dim.uri] = _aggregators[dim.uri]
         }
         return r
     }

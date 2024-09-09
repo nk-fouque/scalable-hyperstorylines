@@ -139,7 +139,7 @@ export default function selectionManager() {
     // BY SCENE
     selection.isSceneSelected = function (scene, selections) {
         var flag = false
-        const yDim = selections.dim.y.IRI
+        const yDim = selections.dim.y.uri
         flag = flag || scene.edge.nodes_ids.some(n => selection.isSelected(n))
         for (let n in _selectedEntities) {
             if (n.includes('No ')) {

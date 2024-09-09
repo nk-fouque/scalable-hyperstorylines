@@ -31,7 +31,7 @@ export default function barchart() {
             div
                 .append('a')
                 .attr('class', () => {
-                    if (d === yDim.IRI) {
+                    if (d === yDim.uri) {
                         return 'dropdown-item active'
                     } else {
                         return 'dropdown-item'

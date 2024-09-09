@@ -43,14 +43,14 @@ export default function baseType() {
             d3.select('#base-type-selector')
                 .append('a')
                 .attr('class', 'dropdown-item')
-                .attr('id', validCssSelector(type.IRI))
-                .attr('uri', type.IRI)
+                .attr('id', validCssSelector(type.uri))
+                .attr('uri', type.uri)
                 .html(type.name)
-                .on('click', (event, d) => _hsl.changeBaseType(dataset, type.name, type.IRI))
+                .on('click', (event, d) => _hsl.changeBaseType(dataset, type.name, type.uri))
             if (def === undefined) def = type
         }
-        _active = def.IRI
-        _hsl.changeBaseType(dataset, def.name, def.IRI)
+        _active = def.uri
+        _hsl.changeBaseType(dataset, def.name, def.uri)
     }
 
     selector.getActive =  function () {

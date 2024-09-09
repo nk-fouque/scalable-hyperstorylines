@@ -107,7 +107,7 @@ function updateSelectedYAxis(data, selections) {
 function updateSelectedScenes(data, selections) {
     // TODO: THE UPDATE OF THE OPEN SCENES SHOULD BE SOMEWHERE ELSE
     // TODO: KNOWING WHEN IF THERE ARE LEVELS TO IGNORE SHOULD NOT BE HERE
-    const xDim = selections.dim.x.IRI
+    const xDim = selections.dim.x.uri
     const xAggr = selections.aggr.x
     const isXDimAggr = data.isXDimAggregated(xDim, xAggr)
 
