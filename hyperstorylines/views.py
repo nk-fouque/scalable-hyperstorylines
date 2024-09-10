@@ -157,7 +157,6 @@ def get_barchart(request):
         dim = request.GET.get('dim', None)
         if dataset_name is not None and dim is not None:
             try:
-                print(dim)
                 data_rdf = get_barchart_data(dataset_name, dim)
                 data = build_barchart(data_rdf, dataset_name, dim)
                 return HttpResponse(json.dumps(data), content_type='application/json')

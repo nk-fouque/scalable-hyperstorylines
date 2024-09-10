@@ -151,7 +151,7 @@ export default function displays() {
             .attr('disabled', (Object.keys(_availableGeometry).length > 0) ? null : true)
         const bgYGeometry = d3.select('#coordinatedDimSelects')
         for (let dim of _selectedDims['coordinated-view']) {
-            bgYGeometry.select('#'+validCssSelector(dim)).classed('active', true)
+            bgYGeometry.select('#' + validCssSelector(dim)).classed('active', true)
         }
 
         d3.select('#timesplitDimSelects_label')
@@ -165,10 +165,10 @@ export default function displays() {
             .attr('disabled', (Object.keys(_uiSelectors.getAllDimensions()).length > 0) ? null : true)
         const bgTimeGeometry = d3.select('#timesplitDimSelects')
         for (let dim of _selectedDims['time-glyph']) {
-            bgTimeGeometry.select('#'+validCssSelector(dim)).classed('active', true)
+            bgTimeGeometry.select('#' + validCssSelector(dim)).classed('active', true)
         }
         const activeXDim = _uiSelectors.getSingleActiveDimensionName('x')
-        bgTimeGeometry.select('#'+activeXDim).classed('disabled', true)
+        bgTimeGeometry.select('#' + activeXDim).classed('disabled', true)
     }
 
     function clearAllDimensions() {

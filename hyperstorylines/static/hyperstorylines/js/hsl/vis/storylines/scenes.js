@@ -374,7 +374,7 @@ export default function scenes() {
     }
 
     scenes.transitionFilter = function (visibleEntities) {
-        const div = d3.select('.'+_divId)
+        const div = d3.select('.' + _divId)
         // SCENES
         var selection = div.selectAll('.scene').filter(function (d) {
             var flag = false
@@ -401,7 +401,7 @@ export default function scenes() {
 
     function drawLayer0(narrative) {
         const mode = narrative.getMode()
-        const sceneG = d3.select('.'+_divId)
+        const sceneG = d3.select('.' + _divId)
             .select('#hsl-scenes-0')
             .selectAll('.scene')
             .data(narrative.scenes().filter((d) => !d.isFake))
@@ -447,7 +447,7 @@ export default function scenes() {
 
     function drawLayer1(narrative, scenesInteractions, entityInteractions, geometry) {
         const mode = narrative.getMode()
-        const sceneG = d3.select('.'+_divId)
+        const sceneG = d3.select('.' + _divId)
             .select('#hsl-scenes-1')
             .selectAll('.scene')
             .data(narrative.scenes().filter((d) => !d.isFake))

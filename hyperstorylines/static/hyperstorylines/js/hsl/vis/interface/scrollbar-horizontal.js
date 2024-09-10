@@ -86,7 +86,7 @@ export default function horizontalScrollbar() {
         var t = getTranslateCoordinates(node)
         d3
             .selectAll('#hsl-main')
-            .attr('transform', 'translate(' + (-_scaleContainer(x)-_left) + ',' + t.y + ')')
+            .attr('transform', 'translate(' + (-_scaleContainer(x) - _left) + ',' + t.y + ')')
         _chart.updateScrollHorizontalDelayed()
         return scrollbar
     }

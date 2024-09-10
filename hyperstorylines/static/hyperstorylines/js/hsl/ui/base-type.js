@@ -53,7 +53,7 @@ export default function baseType() {
         _hsl.changeBaseType(dataset, def.name, def.uri)
     }
 
-    selector.getActive =  function () {
+    selector.getActive = function () {
         return _active
     }
 

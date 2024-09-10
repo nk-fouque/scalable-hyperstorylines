@@ -123,11 +123,11 @@ def generate_search_in_entities(data, index):
             return f'FILTER NOT EXISTS {{ {value}  }}'
 
         elif key in ['AND']:
-            values = [generate_search_in_entities(item, index*100 + j) for j, item in enumerate(values)]
+            values = [generate_search_in_entities(item, index * 100 + j) for j, item in enumerate(values)]
             text = '{' + ' '.join(values) + '}'
 
         elif key in ['OR']:
-            values = [generate_search_in_entities(item, index*100 + j) for j, item in enumerate(values)]
+            values = [generate_search_in_entities(item, index * 100 + j) for j, item in enumerate(values)]
             text = '{' + 'UNION'.join(values) + '}'
         else:
             text = generate_search_in_entities(' '.join(values), index)
@@ -137,8 +137,9 @@ def generate_search_in_entities(data, index):
     return text
 
 
-def generate_search_in_text (data, index=0):
+def generate_search_in_text(data, index=0):
     return ""
+
 
 def parse_keywords(text):
     print(f"Parsing : {text}")
@@ -164,5 +165,3 @@ if __name__ == '__main__':
     else:
         print(f'data: {result}')
     # print(generate(result))
-
-

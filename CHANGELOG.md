@@ -5,10 +5,37 @@
 
 ### Added
 
+- ✨ Change axes by interacting with details [8c2e84b]
+
+### Changed
+
+- 🚨 Linting and setting logs [936625d]
+- 🎨 Clean code [2fb455c]
+- 🎨 Renamed &#x27;IRI&#x27; parameter to &#x27;uri&#x27; [96f4803]
+- ♻️ Using uri instead of names as dict keys [a382fd5]
+- ⚡ Added dimension type to avoid relying on union [bb4ae41]
+
+### Fixed
+
+- 🐛 Fixed drag [757b7f7]
+- 🐛 Fixed entities clear [4c8f311]
+- 🐛 Reintroduced help popup [e427423]
+- 🐛 Fix entity details for aggregations [b5def4b]
+- 🐛 Fix sidebar interaction with legend [37d6be5]
+
+<a name="0.7.1"></a>
+
+## 0.7.1 (2024-08-27)
+
+### Added
+
 - ✨ Selected entity details [58c13fc]
 - ✨ Articles details in the side bar [ce3720f]
 - ✨ Options menu for clear buttons [7a43e94]
 
+### Miscellaneous
+
+- 📝 Changelog [4463bc2]
 
 <a name="0.7.0"></a>
 ## 0.7.0 (2024-08-27)

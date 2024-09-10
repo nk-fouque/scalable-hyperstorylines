@@ -187,7 +187,7 @@ export default function splitView() {
     view.updateScrollVerticalDelayed = function (narrative, animationDuration) {
         // if (Date.now() - _updateDelay > 100) {
         //     _updateDelay = Date.now()
-            view.updateScrollVertical(narrative, animationDuration)
+        view.updateScrollVertical(narrative, animationDuration)
         // }
     }
 
