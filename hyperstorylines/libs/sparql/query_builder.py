@@ -374,6 +374,19 @@ def get_barchart_entity_query(entity):
     return query
 
 
+def get_search_entity_query(base_type, search):
+    query = f"""SELECT DISTINCT ?entity ?entityLabel ?type (COUNT(DISTINCT ?n) as ?countn)
+    WHERE {{
+    ?n a <{base_type}>.
+    ?n [] ?entity.
+    ?entity rdfs:label ?entityLabel.
+    FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search}"))
+    ?entity a ?type.
+    }}
+    """
+    return query
+
+
 def get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
               dim_type_x, dim_type_y, dim_type_z,
               aggregator_x, aggregator_y, aggregator_z,
@@ -418,6 +431,13 @@ def get_barchart_data(dataset_name, dim):
 
 def get_barchart_entity_data(dataset_name, entity):
     query = get_barchart_entity_query(entity)
+    # print(query)
+    ret = query_endpoint_base(query, dataset_name)
+    return ret
+
+
+def get_search_entity_data(dataset_name, base_type, entity):
+    query = get_search_entity_query(base_type, entity)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret

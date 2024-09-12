@@ -114,6 +114,10 @@ export default function uiSelectors() {
         return r
     }
 
+    uiSelectors.getBaseType = function () {
+        return _base.getActive()
+    }
+
     uiSelectors.getAllDimensions = function () {
         return _allDims
     }
@@ -161,7 +165,7 @@ export default function uiSelectors() {
     }
 
     uiSelectors.getDimensionName = function (uri) {
-        return Object.keys(_allDims).find(key => _allDims[key] === uri);
+        return _allDims[uri].name
     }
 
     uiSelectors.getActiveOrders = function () {
@@ -245,10 +249,6 @@ export default function uiSelectors() {
         // _zDimension.reset()
         _displays.reset()
         return uiSelectors
-    }
-
-    uiSelectors.getSingleDimensionName = function (type) {
-        return _zDimension.getSingleName(type)
     }
 
     return uiSelectors

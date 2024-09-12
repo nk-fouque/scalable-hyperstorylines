@@ -308,6 +308,9 @@ export function getSourceURL(sourceName, datasetName) {
     return '/hyperstorylines/get_source/?q=' + encodeURIComponent(sourceName) + '&i=' + datasetName
 }
 
+export function getSearchEntitiesUrl(name, base, input) {
+    return '/hyperstorylines/get_search_entity/?name=' + encodeURIComponent(name) + '&base=' + encodeURIComponent(base) + '&search=' + input
+}
 
 export function loading() {
     d3.selectAll('.hsl-container').style('opacity', 0.7)

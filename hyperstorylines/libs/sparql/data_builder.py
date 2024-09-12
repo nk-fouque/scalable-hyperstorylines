@@ -628,3 +628,22 @@ def build_barchart(data, dataset_name, type):
             'type': type
         }
     return res
+
+
+def build_search_entity(data):
+    bindings = data['results']['bindings']
+    res = []
+
+    for binding in bindings:
+        id = binding['entity']['value']
+        res.append({
+            'id': id,
+            'name': binding['entityLabel']['value'],
+            'entity_type': binding['type']['value'],
+            'count': binding['countn']['value'],
+            'related_edges': [],
+            'original_edges_ids': []
+        })
+        res.sort(key=lambda x: int(x['count']), reverse=True)
+
+    return res

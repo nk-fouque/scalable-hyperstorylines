@@ -17,6 +17,7 @@ import {getChartDimensions} from "./vis/style/layout.js";
 import sidebar from "./ui/sidebar.js";
 import splitView from "./vis/interface/split-view.js";
 import aggregatorFactory from "./aggregators/factory.js";
+import search from "./ui/search.js";
 
 
 // TODO: this is horrible
@@ -30,6 +31,7 @@ export default function hsl() {
     var _backgroundInteractions
     var _scenesInteractions
     var _sidebar
+    var _search
 
     //////////////////////////////////////////////////////////////////////////////
     // INITIALIZE
@@ -42,10 +44,10 @@ export default function hsl() {
         _entityInteractions = entityInteractions().hsl(hsl)
         _scenesInteractions = scenesInteractions().hsl(hsl)
         hsl.addSidebarListener()
-        hsl.addSearchByTermListeners()
         hsl.addSelectClearListeners()
         hsl.addColorListener()
         _uiSelectors = uiSelectors().hsl(hsl).createContainers()
+        _search = search().hsl(hsl, _uiSelectors)
         _view = splitView()
         const url = getDatasetsAvailableURL()
         loading()
@@ -71,6 +73,7 @@ export default function hsl() {
 
     hsl.data = function (name, dimensions, aggregations) {
         _data = data().init(name, dimensions, aggregations)
+        _search.data(_data)
         return hsl
     }
 
@@ -361,13 +364,13 @@ export default function hsl() {
                 .style('display', 'inline-block')
         }
         var statsString = ''
-        for (let type in stats) {
-            if (type !== 'relationships') statsString += ', ' + stats[type] + ' ' + _uiSelectors.getSingleDimensionName(type)
-            else statsString += ', ' + stats[type] + ' relationships'
-        }
-        if (statsString === '') {
-            statsString = '  0 results'
-        }
+        // for (let type in stats) {
+        //     if (type !== 'relationships') statsString += ', ' + stats[type] + ' ' + _uiSelectors.getDimensionName(type)
+        //     else statsString += ', ' + stats[type] + ' relationships'
+        // }
+        // if (statsString === '') {
+        //     statsString = '  0 results'
+        // }
         box
             .select('.search-stats')
             .html(text + ' (' + statsString.substring(2) + ')')
@@ -382,6 +385,7 @@ export default function hsl() {
         _data.resetFilterAndSearch()
         d3.select('#searchByTermContainer').selectAll('*').remove()
     }
+
     //////////////////////////////////////////////////////////////////////////////
     // SEARCH BY TERMS
     //////////////////////////////////////////////////////////////////////////////
