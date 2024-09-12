@@ -308,7 +308,7 @@ def get_nested_scenes(request):
         aggr_x = request.GET.get('xAggr', None)
         aggr_type_x = request.GET.get('xAggrType', None)
         if aggr_x is not None and aggr_type_x is not None:
-            aggregator_x = HypergraphAggregatorSPARQL('x', 'x_aggr', aggr_x.split('>'), aggr_type_x.split('>'))
+            aggregator_x = HypergraphAggregatorSPARQL('x', 'x_nest', aggr_x.split('>'), aggr_type_x.split('>'))
         else:
             aggregator_x = None
 

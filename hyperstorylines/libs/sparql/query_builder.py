@@ -312,7 +312,7 @@ def get_nested_query(typ, dim_x, dim_y, dim_z,
         if x_aggr_value.startswith('aggr_'):
             x_aggr_value = x_aggr_value[5:]
         aggr_x_query_part = aggregator_x.get_aggregation_query()
-        aggr_x_scene_select = select_x + aggr_x_query_part + f""" FILTER(?x_aggr = {x_aggr_value}) """
+        aggr_x_scene_select = select_x + aggr_x_query_part + f""" FILTER(?x_nest = {x_aggr_value}) """
     else:
         aggr_x_scene_select = f""" BIND({iri_or_literal(scene_x)} AS ?n) """ + select_x
 
