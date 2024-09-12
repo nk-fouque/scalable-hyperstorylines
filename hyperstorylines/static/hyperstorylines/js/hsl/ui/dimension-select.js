@@ -224,11 +224,28 @@ export default function dimensionSelect() {
             .attr('aria-expanded', 'false')
             .attr('id', _dimName + 'AggrSelects_label' + agg.dimIndex)
             .attr('name', agg.name)
-            .html('Aggregated by ' + agg.name)
+            .html('Aggregated by : ' + agg.name + ' ')
             .on('contextmenu', (event) => {
                 const dimensionMenu = contextMenu(event.target, agg.dimIndex + 1)
                 d3.contextMenu(dimensionMenu)(event)
             })
+            .append('a')
+            .attr('id', 'agg-x-' + _dimName + agg.dimIndex)
+            .style('border', '1px solid')
+            .on('click', () => removeAggregation(agg.dimIndex))
+            .on('mouseover', () => {
+                d3.select('#agg-x-' + _dimName + agg.dimIndex).style(
+                    'border',
+                    '3px solid',
+                )
+            })
+            .on('mouseout', () => {
+                d3.select('#agg-x-' + _dimName + agg.dimIndex).style(
+                    'border',
+                    '1px solid',
+                )
+            })
+            .html('x')
 
         const btAggrDrop = bgAgg
             .append('div')
@@ -258,8 +275,6 @@ export default function dimensionSelect() {
                 .html(otherAgg.name)
                 .on('click', onclick)
         }
-        d3.select('#' + _dimName + 'AggrSelects_label' + agg.dimIndex).node().innerHTML =
-            'Aggregated by : ' + agg.name
     }
 
     function createContainerColor(color) {
@@ -275,7 +290,24 @@ export default function dimensionSelect() {
             .attr('aria-haspopup', 'true')
             .attr('aria-expanded', 'false')
             .attr('id', _dimName + 'ColorSelects_label')
-            .html('Colors')
+            .html('Colored by : ' + color.name + ' ')
+            .append('a')
+            .attr('id', 'color-x-' + _dimName)
+            .style('border', '1px solid')
+            .on('click', () => removeColor())
+            .on('mouseover', () => {
+                d3.select('#color-x-' + _dimName).style(
+                    'border',
+                    '3px solid',
+                )
+            })
+            .on('mouseout', () => {
+                d3.select('#color-x-' + _dimName).style(
+                    'border',
+                    '1px solid',
+                )
+            })
+            .html('x')
 
         const btAggrDrop = bgAgg
             .append('div')
@@ -305,8 +337,6 @@ export default function dimensionSelect() {
                 .html(otherColor.name)
                 .on('click', onclick)
         }
-        d3.select('#' + _dimName + 'ColorSelects_label').node().innerHTML =
-            'Colored by : ' + color.name
     }
 
     // GETTERS
