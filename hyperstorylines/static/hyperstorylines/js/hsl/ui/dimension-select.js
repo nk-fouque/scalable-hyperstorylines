@@ -231,6 +231,8 @@ export default function dimensionSelect() {
             })
             .append('a')
             .attr('class', 'close-x')
+            .style('color', '#fff')
+            .style('float', 'right')
             .on('click', () => removeAggregation(agg.dimIndex))
             .html('x')
 
