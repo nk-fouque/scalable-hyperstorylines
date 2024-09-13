@@ -204,3 +204,15 @@ div.tooltip {
 pre {
     white-space: pre-wrap;
 }
+
+.close-x {
+    border: 1px solid;
+    text-decoration: none;
+    padding-left: 2px;
+    padding-right: 2px;
+}
+
+.close-x:hover {
+    border: 3px solid;
+    cursor: pointer;
+}

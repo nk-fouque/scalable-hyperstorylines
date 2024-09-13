@@ -230,21 +230,8 @@ export default function dimensionSelect() {
                 d3.contextMenu(dimensionMenu)(event)
             })
             .append('a')
-            .attr('id', 'agg-x-' + _dimName + agg.dimIndex)
-            .style('border', '1px solid')
+            .attr('class', 'close-x')
             .on('click', () => removeAggregation(agg.dimIndex))
-            .on('mouseover', () => {
-                d3.select('#agg-x-' + _dimName + agg.dimIndex).style(
-                    'border',
-                    '3px solid',
-                )
-            })
-            .on('mouseout', () => {
-                d3.select('#agg-x-' + _dimName + agg.dimIndex).style(
-                    'border',
-                    '1px solid',
-                )
-            })
             .html('x')
 
         const btAggrDrop = bgAgg
