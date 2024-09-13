@@ -16,19 +16,6 @@ def build_base_types(types):
     return result
 
 
-def build_dimension(dim_nodes, dim_literals):
-    result = {}
-    default = True
-    for dim in sorted(dim_nodes):
-        result[dim] = {'available': [''], 'default': '' if default else '',
-                       'uri': dim, 'name': short_name(dim), 'type': 'property'}
-        default = False
-    for dim in sorted(dim_literals):
-        result[dim] = {'available': [''], 'default': '',
-                       'uri': dim, 'name': short_name(dim), 'type': 'literal'}
-    return result
-
-
 def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant):
     result = {}
     default = True
@@ -49,11 +36,6 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant):
     for dim in dims_redundant:
         result[dim] = {'available': ['y', 'z'], 'default': '',
                        'uri': dim, 'name': short_name(dim), 'type': 'property'}
-    return result
-
-
-def build_aggregations(properties):
-    result = {}
     return result
 
 

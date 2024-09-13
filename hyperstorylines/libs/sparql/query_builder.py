@@ -397,17 +397,6 @@ def get_all_relationships_entity_query(base_type, entity):
     return query
 
 
-def get_single_entity_query(entity):
-    query = f"""SELECT DISTINCT ?entityLabel ?entityType
-        WHERE {{
-        <{entity}> a ?entityType.
-        OPTIONAL {{< {entity} > rdfs:label ?entityLabelOp.}}
-        BIND (COALESCE(?entityLabelOp, <{entity}>) AS ?entityLabel)
-        }}
-        """
-    return query
-
-
 def get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
               dim_type_x, dim_type_y, dim_type_z,
               aggregator_x, aggregator_y, aggregator_z,
