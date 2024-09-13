@@ -25,7 +25,7 @@ SECRET_KEY = 'jxct_$3f4)a9$m3)qtrmi4r#vo$6#_7k24myf5z^7**t0yk*-h'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '0.0.0.0']
+ALLOWED_HOSTS = ['localhost', '0.0.0.0', '127.0.0.1']
 
 
 # Application definition
