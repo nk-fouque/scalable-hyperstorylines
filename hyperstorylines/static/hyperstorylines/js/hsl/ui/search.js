@@ -7,13 +7,12 @@ export default function search() {
     var _uiSelectors
     var _data
 
-    var _delay
+    var _last_search
 
     // Setup
     search.hsl = function (hsl, uiSelectors) {
         _hsl = hsl
         _uiSelectors = uiSelectors
-        _delay = Date.now()
         createContainers()
         return search
     }
@@ -73,9 +72,6 @@ export default function search() {
         d3.select('#searchInput')
             .on('input', (event) => {
                 runSearch(event.target.value)
-                if (Date.now() - _delay > 1000) {
-                    _delay = Date.now()
-                }
             })
 
         d3.selectAll('#clearAllSearchsButton').on('click', () => {
@@ -160,15 +156,16 @@ export default function search() {
                 .select('#search-kw-' + validCssSelector(entity.id) + '_entity')
                 .select('.search-stats')
                 .html(entity.name + ' (' + statsString.substring(2) + ')')
-
         })
     }
 
     //Run Search
     function runSearch(input) {
+        _last_search = input
         if (input !== '') {
             const url = getSearchEntitiesUrl(_data.datasetName(), _uiSelectors.getBaseType(), input)
             d3.json(url).then((jsonData) => {
+                if (_last_search !== input) return // In case the request answer comes too late and another search has been sent since, ignore new results
                 d3.selectAll('.search-entity-result').remove()
                 d3.select('#results-header').remove()
                 const head_row = d3.select('#searchResults')
@@ -178,7 +175,7 @@ export default function search() {
                     .attr('id', 'results-header')
                 head_row.append('th').attr('scope', 'col').html('Name')
                 head_row.append('th').attr('scope', 'col').html('Type')
-                head_row.append('th').attr('scope', 'col').html('Number of Relationships')
+                head_row.append('th').attr('scope', 'col').html('Relationships')
 
                 d3.select('#searchResults')
                     .select('table')
