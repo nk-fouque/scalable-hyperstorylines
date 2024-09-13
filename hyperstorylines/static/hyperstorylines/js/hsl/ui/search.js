@@ -1,4 +1,4 @@
-import {getSearchEntitiesUrl, validCssSelector} from "../hsl-utils.js";
+import {getEntityRelationshipsUrl, getSearchEntitiesUrl, validCssSelector} from "../hsl-utils.js";
 
 export default function search() {
     var search = {}
@@ -9,6 +9,7 @@ export default function search() {
 
     var _delay
 
+    // Setup
     search.hsl = function (hsl, uiSelectors) {
         _hsl = hsl
         _uiSelectors = uiSelectors
@@ -29,6 +30,12 @@ export default function search() {
             .attr('data-bs-toggle', 'modal')
             .attr('data-bs-target', '#searchModal')
             .html('Search')
+
+        div.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('id', 'clearAllSearchsButton')
+            .html('Clear All Search')
 
         const content = div.append('div')
             .attr('id', 'searchModal')
@@ -70,10 +77,95 @@ export default function search() {
                     _delay = Date.now()
                 }
             })
+
+        d3.selectAll('#clearAllSearchsButton').on('click', () => {
+            const text = d3.select('#searchInput').node().value
+            _hsl.resetFilterAndSearch()
+            _hsl.updateAfterFilterAndSearch()
+            _hsl.drawSummary()
+            _hsl.animatedTransition()
+        })
     }
 
-    function runSearch(input) {
+    //Search boxes
+    search.addEntitySearchBox = function (entity) {
+        search.addSearchedTermBox(entity.name, entity.id, 'entity')
+        search.updateStatsEntity(entity)
+    }
 
+    search.addSearchedTermBox = function (text, uri, type) {
+        const clean_text = uri === undefined ? validCssSelector(text) : validCssSelector(uri)
+        // Don't add a new box if there is already one
+        var box = d3.select('#searchbyTermContainer')
+            .select('#search-kw-' + clean_text + '_' + validCssSelector(type))
+        if (box.empty()) {
+            box = d3
+                .select('#searchByTermContainer')
+                .append('div')
+                .attr('id', 'search-kw-' + clean_text + '_' + validCssSelector(type))
+                .style('padding', '3px')
+                .style('margin', '3px')
+                .style('background-color', () => {
+                    if (type === 'term_relationship') {
+                        return '#d94801'
+                    } else {
+                        return '#3182bd'
+                    }
+                })
+                .style('display', 'inline-block')
+                .style('color', '#fff')
+
+            box
+                .append('div')
+                .style('float', 'right')
+                .style('display', 'inline-block')
+                .style('margin-left', '3px')
+                .append('a')
+                .attr('class', 'close-x')
+                .on('click', () => {
+                    _hsl.removeSearchedTerm(text, uri, type)
+                    box.remove()
+                })
+                .style('color', '#fff')
+                .html('x')
+
+            box
+                .append('div')
+                .attr('class', 'search-stats')
+                .style('display', 'inline-block')
+                .html(text)
+        }
+    }
+
+    search.updateStatsEntity = function (entity) {
+        const stats = {}
+        if (entity.aggr) {
+            stats[entity.type] = entity.aggregated_nodes.length
+        } else {
+            stats[entity.type] = 1
+        }
+        const url = getEntityRelationshipsUrl(_data.datasetName(), _uiSelectors.getBaseType(), entity.id)
+        d3.json(url).then(jsonData => {
+            entity.original_edges_ids = jsonData.edges
+            entity.related_edges = jsonData.edges
+            stats['relationships'] = _data.getNumberOfRelationships(entity) + '/' + entity.related_edges.length
+
+            var statsString = ''
+            for (let type in stats) {
+                if (type !== 'relationships') statsString += ', ' + stats[type] + ' ' + _uiSelectors.getDimensionName(type)
+                else statsString += ', ' + stats[type] + ' relationships'
+            }
+
+            d3.select('#searchbyTermContainer')
+                .select('#search-kw-' + validCssSelector(entity.id) + '_entity')
+                .select('.search-stats')
+                .html(entity.name + ' (' + statsString.substring(2) + ')')
+
+        })
+    }
+
+    //Run Search
+    function runSearch(input) {
         if (input !== '') {
             const url = getSearchEntitiesUrl(_data.datasetName(), _uiSelectors.getBaseType(), input)
             d3.json(url).then((jsonData) => {
@@ -107,7 +199,7 @@ export default function search() {
                 res_rows.append('th')
                     .attr('scope', 'row')
                     .html(d => d.name)
-                res_rows.append('td').html(d => d.entity_type)
+                res_rows.append('td').html(d => d.type)
                 res_rows.append('td').html(d => d.count)
             })
         } else {

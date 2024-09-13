@@ -317,63 +317,7 @@ export default function hsl() {
     // SEARCH AND FILTER COMMON
     //////////////////////////////////////////////////////////////////////////////
     hsl.addSearchedTermBox = function (text, entityId, stats, type) {
-        const clean_text = validCssSelector(text)
-        // Don't add a new box if there is already one
-        var box = d3.select('#searchbyTermContainer').select('#search-kw-' + clean_text + '_' + type)
-        if (box.empty()) {
-            box = d3
-                .select('#searchByTermContainer')
-                .append('div')
-                .attr('id', 'search-kw-' + clean_text + '_' + type)
-                .style('padding', '3px')
-                .style('margin', '3px')
-                .style('background-color', () => {
-                    if (type === 'term_relationship') {
-                        return '#d94801'
-                    } else {
-                        return '#3182bd'
-                    }
-                })
-                .style('display', 'inline-block')
-                .style('color', '#fff')
-            box
-                .append('div')
-                .style('float', 'right')
-                .style('display', 'inline-block')
-                .style('margin-left', '3px')
-                .append('a')
-                .attr('id', 'search-kw-x-' + clean_text)
-                .on('click', () => hsl.removeSearchedTerm(text, entityId, type))
-                .on('mouseover', () => {
-                    d3.select('#search-kw-x-' + clean_text).style(
-                        'text-decoration',
-                        'underline',
-                    )
-                })
-                .on('mouseout', () => {
-                    d3.select('#search-kw-x-' + clean_text).style(
-                        'text-decoration',
-                        'none',
-                    )
-                })
-                .style('color', '#fff')
-                .html('x')
-            box
-                .append('div')
-                .attr('class', 'search-stats')
-                .style('display', 'inline-block')
-        }
-        var statsString = ''
-        // for (let type in stats) {
-        //     if (type !== 'relationships') statsString += ', ' + stats[type] + ' ' + _uiSelectors.getDimensionName(type)
-        //     else statsString += ', ' + stats[type] + ' relationships'
-        // }
-        // if (statsString === '') {
-        //     statsString = '  0 results'
-        // }
-        box
-            .select('.search-stats')
-            .html(text + ' (' + statsString.substring(2) + ')')
+        _search.addSearchedTermBox(text, entityId, stats, type)
     }
 
     hsl.updateAfterFilterAndSearch = function () {
@@ -389,28 +333,6 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // SEARCH BY TERMS
     //////////////////////////////////////////////////////////////////////////////
-    hsl.addSearchByTermListeners = function () {
-        document
-            .getElementById('searchEntityButton')
-            .addEventListener('click', function () {
-                const text = d3.select('#searchInput').node().value
-                hsl.searchEntitiesByTerm(text)
-            })
-        document
-            .getElementById('searchByTermButton')
-            .addEventListener('click', function () {
-                const text = d3.select('#searchInput').node().value
-                hsl.searchRelationshipsByTerm(text)
-            })
-        d3.selectAll('#clearAllSearchsButton').on('click', () => {
-            const text = d3.select('#searchInput').node().value
-            hsl.resetFilterAndSearch()
-            hsl.updateAfterFilterAndSearch()
-            hsl.drawSummary()
-            hsl.animatedTransition()
-        })
-    }
-
     hsl.addAllSearchedRelationshipsTermBoxes = function (terms_stats) {
         for (let term in terms_stats) {
             const aStat = terms_stats[term]
@@ -436,11 +358,7 @@ export default function hsl() {
         for (let eId in filteredEntities) {
             var entity = _data.getOriginalNode(eId)
             if (entity === undefined) entity = filteredEntities[eId]
-            else filteredEntities[eId] = entity
-            const stats = {}
-            stats[entity.type] = 1
-            stats['relationships'] = _data.getNumberOfRelationships(entity) + '/' + _data.getNumberOfAllRelationships(entity)
-            hsl.addSearchedTermBox(entity.name, entity.id, stats, 'entity')
+            _search.addEntitySearchBox(entity)
         }
     }
 
@@ -462,15 +380,8 @@ export default function hsl() {
 
     hsl.filterByEntity = function (entity) {
         _data.filterByEntity(entity)
-        const stats = {}
-        if (entity.aggr) {
-            stats[entity.type] = entity.aggregated_nodes.length
-        } else {
-            stats[entity.type] = 1
-        }
-        stats['relationships'] = _data.getNumberOfRelationships(entity)
         if (hsl.isEntityFiltered(entity)) {
-            hsl.addSearchedTermBox(entity.name, entity.id, stats, 'entity')
+            _search.addEntitySearchBox(entity)
         } else {
             hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
         }

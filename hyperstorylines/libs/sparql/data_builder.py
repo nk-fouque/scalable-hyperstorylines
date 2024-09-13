@@ -647,3 +647,11 @@ def build_search_entities(data):
         res.sort(key=lambda x: int(x['count']), reverse=True)
 
     return res
+
+
+def build_all_edges(data):
+    edges = set()
+    for edge_binding in data['results']['bindings']:
+        edges.add(create_id_uri(edge_binding['n']['value']))
+
+    return {'edges': list(edges)}
