@@ -38,9 +38,9 @@ export default function entityInteractions() {
     function doubleClick(source, entity, dim) {
         if (entity.isFake) return
         if (source === 'barchart') {
-            _hsl.filter(entity, false)
+            _hsl.filter(entity)
         } else {
-            _hsl.filter(entity, false)
+            _hsl.filter(entity)
         }
     }
 

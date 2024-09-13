@@ -447,7 +447,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // REACT TO FILTERING
     //////////////////////////////////////////////////////////////////////////////
-    hsl.filter = function (entity, reset) {
+    hsl.filter = function (entity) {
         if (entity === undefined) {
             if (_data.isFilterActive()) {
                 hsl.resetFilterAndSearch()
@@ -455,9 +455,6 @@ export default function hsl() {
                 return
             }
         } else {
-            if (reset) {
-                hsl.resetFilterAndSearch()
-            }
             hsl.filterByEntity(entity)
         }
         hsl.animatedTransition()

@@ -597,7 +597,7 @@ def build_source(data):
     return res
 
 
-def build_barchart(data, dataset_name, type):
+def build_barchart(data, dataset_name, typ):
     bindings = data['results']['bindings']
     res = {}
 
@@ -625,12 +625,12 @@ def build_barchart(data, dataset_name, type):
             'original_edges_ids': list(edges),
             'aggregated_nodes_ids': [],
             'related_nodes': dict(),
-            'type': type
+            'type': typ
         }
     return res
 
 
-def build_search_entity(data):
+def build_search_entities(data):
     bindings = data['results']['bindings']
     res = []
 
@@ -639,7 +639,7 @@ def build_search_entity(data):
         res.append({
             'id': id,
             'name': binding['entityLabel']['value'],
-            'entity_type': binding['type']['value'],
+            'type': binding['type']['value'],
             'count': binding['countn']['value'],
             'related_edges': [],
             'original_edges_ids': []
