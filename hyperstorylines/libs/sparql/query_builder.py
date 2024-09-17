@@ -7,6 +7,7 @@ from .query_keyword_parser import parse_keywords, generate_search_in_entities
 SPARQL_ENDPOINT = 'http://localhost:8890/sparql/'
 
 EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class"]
+FULL_TEXT_PROPERTY = "http://example.com/test#FullTextProperty"
 
 
 def iri_or_literal(s):
@@ -192,7 +193,10 @@ def filter_term_entities(term, dim_x, dim_y, dim_z):
 
 def filter_term_sources(term):
     query_part = f"""
-    {{?n [] ?s. BIND ("{str.lower(term)}" AS ?term). FILTER (DATATYPE(?s) = xsd:string && CONTAINS(LCASE(STR(?s)), ?term))}}
+    {{?n ?p ?s. 
+    ?p a <{FULL_TEXT_PROPERTY}>.
+    BIND ("{str.lower(term)}" AS ?term). 
+    FILTER (DATATYPE(?s) = xsd:string && CONTAINS(LCASE(STR(?s)), ?term))}}
     """
     return query_part
 
@@ -392,6 +396,7 @@ def get_search_literal_query(base_type, search):
     WHERE {{
     ?n a <{base_type}>.
     ?n ?type ?entity.
+    FILTER NOT EXISTS {{ ?type a <{FULL_TEXT_PROPERTY}>. }}
     FILTER (DATATYPE(?entity) = xsd:string && CONTAINS(LCASE(STR(?entity)), "{search}"))
     BIND (?entity AS ?entityLabel)
     }}
@@ -403,7 +408,7 @@ def get_all_relationships_entity_query(base_type, entity):
     query = f"""SELECT DISTINCT ?n
     WHERE {{
     ?n a <{base_type}>.
-    ?n [] <{entity}>.
+    ?n [] {iri_or_literal(entity)}.
     }}
     """
     return query

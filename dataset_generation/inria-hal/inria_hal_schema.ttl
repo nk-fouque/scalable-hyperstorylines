@@ -1,0 +1,10 @@
+@prefix : <http://example.com/test#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:FullTextProperty a rdfs:Class.
+:FullTextProperty rdfs:subClassOf rdf:Property.
+
+:title_s a :FullTextProperty.
+:abstract_s a :FullTextProperty.
+:label_s a :FullTextProperty.
