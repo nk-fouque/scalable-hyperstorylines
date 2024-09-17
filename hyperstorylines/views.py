@@ -9,7 +9,7 @@ from hyperstorylines.libs.sparql.data_builder import build_dimensions_default, b
     build_base_types, build_search_entities, build_all_edges
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data, list_dimensions_uri_properties, list_base_types, \
-    get_search_entity_data, get_all_relationships
+    get_search_entity_data, get_all_relationships, get_search_literal_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
 from .libs.hypergraph.aggregator_sparql_query import HypergraphAggregatorSPARQL
@@ -175,10 +175,18 @@ def get_search_entity(request):
         dataset_name = request.GET.get('name', None)
         base_type = request.GET.get('base', None)
         search_input = request.GET.get('search', None)
+        search_strings = request.GET.get('strings', None)
         if dataset_name is not None and base_type is not None and search_input is not None:
             try:
                 data_rdf = get_search_entity_data(dataset_name, base_type, search_input)
                 data = build_search_entities(data_rdf)
+
+                if search_strings == 'true':
+                    data_rdf = get_search_literal_data(dataset_name, base_type, search_input)
+                    data += build_search_entities(data_rdf)
+                    pass
+
+                data.sort(key=lambda x: int(x['count']), reverse=True)
                 return HttpResponse(json.dumps(data), content_type='application/json')
             except Exception as e:
                 print(type(e), e)

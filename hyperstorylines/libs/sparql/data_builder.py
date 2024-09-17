@@ -626,7 +626,6 @@ def build_search_entities(data):
             'related_edges': [],
             'original_edges_ids': []
         })
-        res.sort(key=lambda x: int(x['count']), reverse=True)
 
     return res
 

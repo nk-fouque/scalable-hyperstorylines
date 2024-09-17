@@ -308,8 +308,8 @@ export function getSourceURL(sourceName, datasetName) {
     return '/hyperstorylines/get_source/?q=' + encodeURIComponent(sourceName) + '&i=' + datasetName
 }
 
-export function getSearchEntitiesUrl(name, base, input) {
-    return '/hyperstorylines/get_search_entity/?name=' + encodeURIComponent(name) + '&base=' + encodeURIComponent(base) + '&search=' + input
+export function getSearchEntitiesUrl(name, base, input, strings) {
+    return '/hyperstorylines/get_search_entity/?name=' + encodeURIComponent(name) + '&base=' + encodeURIComponent(base) + '&search=' + encodeURIComponent(input) + '&strings=' + strings
 }
 
 export function getEntityRelationshipsUrl(name, base, input) {

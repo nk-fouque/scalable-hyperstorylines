@@ -38,7 +38,7 @@ export default function search() {
 
         const content = div.append('div')
             .attr('id', 'searchModal')
-            .attr('class', 'modal fade')
+            .attr('class', 'modal modal-lg fade')
             .append('div').attr('class', 'modal-dialog')
             .append('div').attr('class', 'modal-content')
 
@@ -56,6 +56,13 @@ export default function search() {
         body.append('input').attr('id', 'searchInput')
             .attr('type', 'search')
             .attr('placeholder', 'Search...')
+        body.append('input')
+            .attr('type', 'checkbox')
+            .attr('id', 'searchStringsCheck')
+            .attr('name', 'searchStringsCheck')
+        body.append('label')
+            .attr('for', 'searchStringsCheck')
+            .html('Also search in text labels')
         body.append('div').attr('id', 'searchResults')
             .append('table').attr('class', 'table table-hover')
 
@@ -71,7 +78,11 @@ export default function search() {
     function addListeners() {
         d3.select('#searchInput')
             .on('input', (event) => {
-                runSearch(event.target.value)
+                runSearch(event.target.value, d3.select('#searchStringsCheck').property('checked'))
+            })
+        d3.select('#searchStringsCheck')
+            .on('input', (event) => {
+                runSearch(d3.select('#searchInput').property('value'), event.target.checked)
             })
 
         d3.selectAll('#clearAllSearchsButton').on('click', () => {
@@ -160,10 +171,10 @@ export default function search() {
     }
 
     //Run Search
-    function runSearch(input) {
+    function runSearch(input, strings) {
         _last_search = input
         if (input !== '') {
-            const url = getSearchEntitiesUrl(_data.datasetName(), _uiSelectors.getBaseType(), input)
+            const url = getSearchEntitiesUrl(_data.datasetName(), _uiSelectors.getBaseType(), input, strings)
             d3.json(url).then((jsonData) => {
                 if (_last_search !== input) return // In case the request answer comes too late and another search has been sent since, ignore new results
                 d3.selectAll('.search-entity-result').remove()

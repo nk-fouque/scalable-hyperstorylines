@@ -387,6 +387,18 @@ def get_search_entity_query(base_type, search):
     return query
 
 
+def get_search_literal_query(base_type, search):
+    query = f"""SELECT DISTINCT ?entity ?entityLabel ?type (COUNT(DISTINCT ?n) as ?countn)
+    WHERE {{
+    ?n a <{base_type}>.
+    ?n ?type ?entity.
+    FILTER (DATATYPE(?entity) = xsd:string && CONTAINS(LCASE(STR(?entity)), "{search}"))
+    BIND (?entity AS ?entityLabel)
+    }}
+    """
+    return query
+
+
 def get_all_relationships_entity_query(base_type, entity):
     query = f"""SELECT DISTINCT ?n
     WHERE {{
@@ -448,6 +460,13 @@ def get_barchart_entity_data(dataset_name, entity):
 
 def get_search_entity_data(dataset_name, base_type, entity):
     query = get_search_entity_query(base_type, entity)
+    # print(query)
+    ret = query_endpoint_base(query, dataset_name)
+    return ret
+
+
+def get_search_literal_data(dataset_name, base_type, entity):
+    query = get_search_literal_query(base_type, entity)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
