@@ -1,7 +1,41 @@
 # Changelog
 
-<a name="next"></a>
-## next
+<a name="0.7.3"></a>
+
+## 0.7.3 (2024-09-17)
+
+### Added
+
+- ✨ Track a keyword like the old search in sources [2fac46b]
+- ✨ Special property type for &quot;full text attributes&quot; [53f66d4]
+- ✨ Checkbox to search literals [8fd2761]
+- ✨ New search menu to search entities [70e999a]
+
+### Changed
+
+- ♻️ Searched boxes for entity now managed by search module [fabd57f]
+- 🎨 Proper CSS for closing x instead of js [1a4e4d8]
+- 🎨 Cleaned variables [1ff1d33]
+- ⬆️ Bump python version to latest 3.12 [d8946e3]
+- 💄 Small cross to delete aggregation [d95cb77]
+
+### Removed
+
+- 🔥 Cleaned unused code [60d8e12]
+
+### Fixed
+
+- 🐛 Fix closing x hovering [fe32eb7]
+- 🐛 Stabilize search results appearing [5ca0185]
+- 🐛 Fixed wrong date in nested scenes when aggregated x [4a46a4b]
+
+### Security
+
+- 🔒 Allow host 127.0.0.1 [b86d461]
+
+<a name="0.7.2"></a>
+
+## 0.7.2 (2024-09-10)
 
 ### Added
 
@@ -9,7 +43,7 @@
 
 ### Changed
 
-- 🚨 Linting and setting logs [936625d]
+- 🚨 Linting and setting logs [2365d6b]
 - 🎨 Clean code [2fb455c]
 - 🎨 Renamed &#x27;IRI&#x27; parameter to &#x27;uri&#x27; [96f4803]
 - ♻️ Using uri instead of names as dict keys [a382fd5]

@@ -317,7 +317,7 @@ export default function hsl() {
     // SEARCH AND FILTER COMMON
     //////////////////////////////////////////////////////////////////////////////
     hsl.addSearchedTermBox = function (text, entityId, stats, type) {
-        _search.addSearchedTermBox(text, entityId, stats, type)
+        _search.addSearchedTermBox(text, entityId, type)
     }
 
     hsl.updateAfterFilterAndSearch = function () {
@@ -363,7 +363,7 @@ export default function hsl() {
     }
 
     //////////////////////////////////////////////////////////////////////////////
-    // REACT TO FILTERING
+    // REACT TO FILTERING  / SEARCH
     //////////////////////////////////////////////////////////////////////////////
     hsl.filter = function (entity) {
         if (entity === undefined) {
@@ -387,14 +387,11 @@ export default function hsl() {
         }
     }
 
-    //////////////////////////////////////////////////////////////////////////////
-    // REACT TO SEARCH
-    //////////////////////////////////////////////////////////////////////////////
     // SEARCH ENTITY BY TERM
+    /**@deprecated From 0.7.3 search entities is done from the search.js module*/
     hsl.searchEntitiesByTerm = function (text) {
         if (text !== '') {
             _data.searchEntitiesByTerm(text)
-            hsl.cleanSearchInput()
             hsl.animatedTransition()
         }
     }
@@ -403,13 +400,8 @@ export default function hsl() {
     hsl.searchRelationshipsByTerm = function (text) {
         if (text !== '') {
             _data.searchRelationshipsByTerm(text)
-            hsl.cleanSearchInput()
             hsl.animatedTransition()
         }
-    }
-
-    hsl.cleanSearchInput = function () {
-        document.getElementById('searchInput').value = ''
     }
 
     // SEARCH HISTORY

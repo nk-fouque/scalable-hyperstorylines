@@ -101,7 +101,7 @@ export default function search() {
     }
 
     search.addSearchedTermBox = function (text, uri, type) {
-        const clean_text = uri === undefined ? validCssSelector(text) : validCssSelector(uri)
+        const clean_text = (uri === undefined) ? validCssSelector(text) : validCssSelector(uri)
         // Don't add a new box if there is already one
         var box = d3.select('#searchbyTermContainer')
             .select('#search-kw-' + clean_text + '_' + validCssSelector(type))
@@ -177,7 +177,7 @@ export default function search() {
             const url = getSearchEntitiesUrl(_data.datasetName(), _uiSelectors.getBaseType(), input, strings)
             d3.json(url).then((jsonData) => {
                 if (_last_search !== input) return // In case the request answer comes too late and another search has been sent since, ignore new results
-                d3.selectAll('.search-entity-result').remove()
+                d3.select('#searchResults').select('table').selectAll('*').remove()
                 d3.select('#results-header').remove()
                 const head_row = d3.select('#searchResults')
                     .select('table')
@@ -209,6 +209,24 @@ export default function search() {
                     .html(d => d.name)
                 res_rows.append('td').html(d => d.type)
                 res_rows.append('td').html(d => d.count)
+
+                const track_kw = d3.select('#searchResults')
+                    .select('table')
+                    .select('tbody')
+                    .append('tr')
+                    .attr('id', 'trackKeyword')
+                    .style('cursor', 'pointer')
+                    .attr('data-bs-dismiss', 'modal')
+                    .on('click', () => {
+                        _hsl.searchRelationshipsByTerm(input)
+                    })
+
+                track_kw.append('th')
+                    .attr('scope', 'row')
+                    .html('Track keyword : "' + input + '"')
+                track_kw.append('td')
+                track_kw.append('td')
+
             })
         } else {
             d3.selectAll('.search-entity-result').remove()
