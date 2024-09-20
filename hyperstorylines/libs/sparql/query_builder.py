@@ -57,8 +57,7 @@ def list_graphs():
 
 
 def list_base_types(dataset_name):
-    # TODO ? Order by Count(?s) ?
-    query = "SELECT DISTINCT ?c WHERE {?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a ?c.}"
+    query = "SELECT DISTINCT ?c WHERE {?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a ?c.} ORDER BY DESC(COUNT(DISTINCT ?s))"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('c')]
     return dims
@@ -169,24 +168,6 @@ def filter_entity_aggr(entity_query, index):
     {{?n [] ?f{index}. ?f{index} a {dim}.}}  UNION {{ ?n {dim} ?f{index}. }}
     ?f{index} {aggr_dim} {entity}.
     }}
-    """
-    return query_part
-
-
-def filter_term_entities(term, dim_x, dim_y, dim_z):
-    # TODO might be overspec'ed if it's not necessary for the entity to be on one of the selected axes
-    select_x = select_variable('x2', dim_x)
-    select_y = select_variable('y2', dim_y)
-    select_z = select_variable('z2', dim_z)
-
-    query_part = f"""
-    {{
-    {select_x} {select_y} {select_z}
-    FILTER (
-    CONTAINS(LCASE(STR(?x2Label)), "{str.lower(term)}") ||
-    CONTAINS(LCASE(STR(?y2Label)), "{str.lower(term)}") ||
-    CONTAINS(LCASE(STR(?z2Label)), "{str.lower(term)}")
-    )}}
     """
     return query_part
 

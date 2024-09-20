@@ -10,7 +10,6 @@ export default function splitView() {
     var _panels
     var _data
     var _uiSelectors
-    // TODO: This is a bit ugly
     var _updateDelay = Date.now()
 
     view.init = function () {
