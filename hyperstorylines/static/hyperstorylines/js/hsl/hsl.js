@@ -246,6 +246,7 @@ export default function hsl() {
     // REACT TO UI SELECTORS
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeDimension = function () {
+        hsl.resetColors()
         hsl.updateNarrative()
     }
 

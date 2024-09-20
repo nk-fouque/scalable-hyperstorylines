@@ -1,49 +1,43 @@
 export default function colorManager() {
     var coloring = {}
-    var _coloredEntities
+    var _coloredEntitiesManual
+    var _coloredEntitiesAgg
     var _coloredAggregations
+    var _agg_nodes
 
     coloring.init = function () {
-        _coloredEntities = {}
+        _coloredEntitiesManual = {}
         _coloredAggregations = {}
         return coloring
     }
 
     coloring.addColor = function (entity, color) {
-        if (_coloredEntities[entity.id]) {
+        if (_coloredEntitiesManual[entity.id]) {
             coloring.removeColor(entity)
         }
-        entity.isColored = true
-        entity.addedColor = color
         // CREATE NEW ITEM IF IT DOESN'T EXIST
-        _coloredEntities[entity.id] = {}
-        _coloredEntities[entity.id].entity = entity
+        _coloredEntitiesManual[entity.id] = color
     }
 
     coloring.removeColor = function (entity) {
-        entity.isColored = false
-        entity.addedColor = false
-        if (!(entity.id in _coloredEntities)) {
-            return
-        }
-        delete _coloredEntities[entity.id]
+        if (!(_coloredEntitiesManual[entity.id] === undefined)) return
+        delete _coloredEntitiesManual[entity.id]
     }
 
     coloring.isEntityColored = function (entity) {
-        if (_coloredEntities[entity.id]) {
-            return _coloredEntities[entity.id].entity.addedColor
+        if (_coloredEntitiesManual[entity.id]) {
+            return _coloredEntitiesManual[entity.id]
         } else {
-            return false
+            if (_coloredEntitiesAgg[entity.id]) {
+                return _coloredEntitiesAgg[entity.id]
+            } else {
+                return false
+            }
         }
     }
 
     coloring.resetColors = function () {
-        for (let id in _coloredEntities) {
-            _coloredEntities[id].entity.isColored = false
-            _coloredEntities[id].entity.addedColor = false
-        }
-        _coloredEntities = {}
-        d3.select('.hsl-legend-color').selectAll('svg').remove()
+        _coloredEntitiesManual = {}
     }
 
     coloring.randomColor = function () {
@@ -67,18 +61,22 @@ export default function colorManager() {
     }
 
     coloring.colorAggregation = function (aggregations) {
-        coloring.resetColors()
+        d3.select('.hsl-legend-color').selectAll('svg').remove()
+
         _coloredAggregations = {}
+        _coloredEntitiesAgg = {}
+        _agg_nodes = aggregations
         const size = Object.keys(aggregations).length
         if (size > 0) {
             let palette = coloring.createPalette(size)
             let i = 0
             for (let agg_node_id in aggregations) {
-                let color = palette[i]
                 const agg_node = aggregations[agg_node_id]
-                _coloredAggregations[agg_node.name] = color
+
+                let color = palette[i]
+                _coloredAggregations[agg_node_id] = color
                 for (let node of agg_node.aggregated_nodes) {
-                    coloring.addColor(node, color)
+                    _coloredEntitiesAgg[node.id] = color
                 }
                 i++
             }
@@ -115,7 +113,7 @@ export default function colorManager() {
                 return _coloredAggregations[d]
             })
             .text(function (d) {
-                return d
+                return _agg_nodes[d].name
             })
             .attr("text-anchor", "left")
             .attr("alignment-baseline", "middle")
