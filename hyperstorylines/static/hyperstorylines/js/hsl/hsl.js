@@ -17,10 +17,6 @@ import sidebar from "./ui/sidebar.js";
 import splitView from "./vis/interface/split-view.js";
 import search from "./ui/search.js";
 
-
-// TODO: this is horrible
-//import scenes from './vis/scenes.js'
-
 export default function hsl() {
     var _data
     var _uiSelectors
@@ -125,7 +121,6 @@ export default function hsl() {
         hsl.drawSummary()
         hsl.updateSelected()
         _view.resetScrollbars()
-        // TODO: when reopen scenes open those articles too
         hsl.removeEdgesDetails()
         hsl.expandAllScenes()
         return hsl

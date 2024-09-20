@@ -46,7 +46,6 @@ export default function data() {
         return data
     }
 
-    // TODO: SEPARATE THIS FUNCTION INTO 2 TO AVOID REPETITION WHEN NESTED
     data.constructScenes = function (raw_data, geometryDim) {
         const nodes = raw_data.nodes_dict
         const rawScenes = raw_data.scenes

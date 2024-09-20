@@ -29,7 +29,6 @@ export default function displays() {
     }
 
     function createContainers() {
-        // TODO move somewhere other than Z selectors
         const bgGeometry = d3
             .select('.hsl-timelineselector')
             .append('btn-group')

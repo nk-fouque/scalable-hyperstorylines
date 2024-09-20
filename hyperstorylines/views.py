@@ -404,7 +404,7 @@ def get_nested_scenes(request):
                     optional_dims, display_limit,
                     scene_x, scene_keynode_name)
                 # geometry = get_geometry(name)
-                # TODO: TEST THIS:
+                # TODO: Reimplement this:
                 # scenes, nodes_dict = IdsCleaner.clean(scenes, nodes_dict)
                 return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': []}),
                                     content_type='application/json')
