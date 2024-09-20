@@ -33,7 +33,7 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant):
         result[dim] = {'available': ['x', 'z'], 'default': 'x' if default else '',
                        'uri': dim, 'name': short_name(dim), 'type': 'time'}
         default = False
-    for dim in dims_redundant:
+    for dim in sorted(dims_redundant):
         result[dim] = {'available': ['y', 'z'], 'default': '',
                        'uri': dim, 'name': short_name(dim), 'type': 'property'}
     return result

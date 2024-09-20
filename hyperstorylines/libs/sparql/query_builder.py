@@ -6,7 +6,7 @@ from .query_keyword_parser import parse_keywords, generate_search_in_entities
 
 SPARQL_ENDPOINT = 'http://localhost:8890/sparql/'
 
-EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class"]
+EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class", "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"]
 FULL_TEXT_PROPERTY = "http://example.com/test#FullTextProperty"
 
 
@@ -59,7 +59,7 @@ def list_graphs():
 def list_base_types(dataset_name):
     query = "SELECT DISTINCT ?c WHERE {?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a ?c.} ORDER BY DESC(COUNT(DISTINCT ?s))"
     ret = query_endpoint_smart(query, dataset_name)
-    dims = [r.value for r in ret.getValues('c')]
+    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
 
 
@@ -67,7 +67,7 @@ def list_time_dimensions(dataset_name, type):
     t = dim_iri(type)
     query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?d. FILTER (datatype(?d) = xsd:date)}}"
     ret = query_endpoint_smart(query, dataset_name)
-    dims = [r.value for r in ret.getValues('p')]
+    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
 
@@ -75,7 +75,7 @@ def list_dimensions_classes(dataset_name, type):
     t = dim_iri(type)
     query = f"SELECT DISTINCT ?c WHERE {{?s a {t}. ?s [] ?o. ?o a ?c}}"
     ret = query_endpoint_smart(query, dataset_name)
-    dims = [r.value for r in ret.getValues('c')]
+    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
 
 
