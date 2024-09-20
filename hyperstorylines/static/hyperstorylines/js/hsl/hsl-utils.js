@@ -47,16 +47,6 @@ export function replaceAll(str, find, _replace) {
     return str.replace(new RegExp(escapeRegExp(find), 'g'), _replace)
 }
 
-export function removeSpecialCharacters(string) {
-    // TODO: I bet this is ugly
-    const specialChars = ["'", ".", ",", " ",]
-    specialChars.forEach(c => {
-        string = replaceAll(string, c, '')
-    })
-    return string
-}
-
-
 export function nameCutter(name) {
     return name.substring(0, 20)
 }

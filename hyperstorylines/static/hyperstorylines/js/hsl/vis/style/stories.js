@@ -232,16 +232,3 @@ export function getFilterRectColor(isTerm) {
         return selectedColor()
     }
 }
-
-// Scrolls
-export function sceneScrollLineColor() {
-    return _sceneScrollLineColor
-}
-
-export function getSceneScrollColor(isSelected) {
-    if (isSelected) {
-        return selectedColor()
-    } else {
-        return sceneScrollLineColor()
-    }
-}

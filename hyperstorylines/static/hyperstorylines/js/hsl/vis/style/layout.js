@@ -1,5 +1,4 @@
 import * as sceneStyle from "./scenes.js";
-import {labelSize} from "./scenes.js";
 
 export function getChartDimensions(nScenes, mode) {
     var w = 500 + nScenes * 30

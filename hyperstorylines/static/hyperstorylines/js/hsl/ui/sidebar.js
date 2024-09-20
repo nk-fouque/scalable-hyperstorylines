@@ -155,11 +155,11 @@ export default function sidebar() {
         return _details.removeEdgesDetails(scene)
     }
 
-    sidebar.addEntity = function (_data, scene) {
+    sidebar.addEntityDetails = function (_data, scene) {
         return _details.addEntity(_data, scene)
     }
 
-    sidebar.removeEntity = function (entity) {
+    sidebar.removeEntityDetails = function (entity) {
         return _details.removeEntity(entity)
     }
 

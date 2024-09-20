@@ -7,7 +7,7 @@ export default function stories() {
     var _lines
     var _scenes
     var _nestedScenes
-    var _divId
+
     stories.init = function () {
         _lines = lines()
         _scenes = scenes()

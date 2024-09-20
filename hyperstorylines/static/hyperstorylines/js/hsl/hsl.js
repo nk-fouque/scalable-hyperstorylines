@@ -3,7 +3,7 @@ import uiSelectors from './ui/selectors.js'
 import {
     getScenesURL,
     getNestedScenesURL,
-    getDimensionsURL, getDimensionsForAggrURL,
+    getDimensionsURL,
     getDatasetsAvailableURL,
     loading,
     ready, getBarchartDataURL, loadingSummary, readySummary, validCssSelector, getBaseTypesURL
@@ -12,11 +12,9 @@ import {
 import entityInteractions from './interactions/entity.js'
 import backgroundInteractions from './interactions/background.js'
 import scenesInteractions from './interactions/scenes.js'
-import {updateExtraLinks} from './vis/storylines/nestedlines.js'
 import {getChartDimensions} from "./vis/style/layout.js";
 import sidebar from "./ui/sidebar.js";
 import splitView from "./vis/interface/split-view.js";
-import aggregatorFactory from "./aggregators/factory.js";
 import search from "./ui/search.js";
 
 
@@ -248,8 +246,6 @@ export default function hsl() {
     // REACT TO UI SELECTORS
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeDimension = function () {
-        // _uiSelectors.updateAggregators()
-        // _uiSelectors.colors(_data.aggregations()).updateColors()
         hsl.updateNarrative()
     }
 
@@ -290,9 +286,9 @@ export default function hsl() {
         hsl.updateSelected()
         if (_data.isEntitySelected(entity)) {
             _view.scrollIntoView(entity)
-            hsl.addEntity(entity)
+            hsl.addEntityDetails(entity)
         } else {
-            hsl.removeEntity(entity)
+            hsl.removeEntityDetails(entity)
         }
     }
 
@@ -316,13 +312,8 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // SEARCH AND FILTER COMMON
     //////////////////////////////////////////////////////////////////////////////
-    hsl.addSearchedTermBox = function (text, entityId, stats, type) {
-        _search.addSearchedTermBox(text, entityId, type)
-    }
-
     hsl.updateAfterFilterAndSearch = function () {
         _view.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities(), _data.termEntities())
-        // _sidebar.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities())
     }
 
     hsl.resetFilterAndSearch = function () {
@@ -335,21 +326,13 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.addAllSearchedRelationshipsTermBoxes = function (terms_stats) {
         for (let term in terms_stats) {
-            const aStat = terms_stats[term]
-            aStat['relationships'] = aStat['visible_relationships'] + '/' + aStat['all_relationships']
-            delete aStat['visible_relationships']
-            delete aStat['all_relationships']
-            hsl.addSearchedTermBox(term, undefined, aStat, 'term_relationship')
+            _search.addSearchedTermBox(term, undefined, 'term_relationship')
         }
     }
 
     hsl.addAllSearchedEntitiesTermBoxes = function (terms_stats) {
         for (let term in terms_stats) {
-            const aStat = terms_stats[term]
-            aStat['relationships'] = aStat['visible_relationships'] + '/' + aStat['all_relationships']
-            delete aStat['visible_relationships']
-            delete aStat['all_relationships']
-            hsl.addSearchedTermBox(term, undefined, aStat, 'term_entity')
+            _search.addSearchedTermBox(term, undefined, 'term_entity')
         }
     }
 
@@ -576,14 +559,6 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // ADD ARTICLES TEXT
     //////////////////////////////////////////////////////////////////////////////
-    hsl.toggleArticle = function (scene) {
-        if (scene.isOpen) {
-            hsl.addEdgesDetails(scene)
-        } else {
-            hsl.removeEdgesDetails(scene)
-        }
-    }
-
     hsl.addEdgesDetails = function (scene) {
         const dims = _uiSelectors.getActiveDimensions()
         _sidebar.addEdgesDetails(_data, scene, dims.y.uri)
@@ -593,12 +568,12 @@ export default function hsl() {
         _sidebar.removeEdgesDetails(scene)
     }
 
-    hsl.addEntity = function (entity) {
-        _sidebar.addEntity(_data, entity)
+    hsl.addEntityDetails = function (entity) {
+        _sidebar.addEntityDetails(_data, entity)
     }
 
-    hsl.removeEntity = function (entity) {
-        _sidebar.removeEntity(entity)
+    hsl.removeEntityDetails = function (entity) {
+        _sidebar.removeEntityDetails(entity)
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -612,7 +587,6 @@ export default function hsl() {
         })
     }
 
-
     hsl.changeBaseType = function (dataset, typename, uri) {
         const url = getDimensionsURL(dataset, uri)
         d3.json(url).then((jsonData) => {
@@ -620,7 +594,6 @@ export default function hsl() {
             hsl.data(dataset, jsonData.dimensions, jsonData.aggregations).reset().show()
         })
     }
-
 
     //////////////////////////////////////////////////////////////////////////////
     // COLORS
@@ -649,7 +622,6 @@ export default function hsl() {
     hsl.resetColors = function () {
         _data.resetColors()
     }
-
 
     //////////////////////////////////////////////////////////////////////////////
     // Getters

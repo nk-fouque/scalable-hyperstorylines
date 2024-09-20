@@ -71,7 +71,7 @@ export default function filterManager() {
         filter.updateFilterActive()
     }
 
-    // SEARCH ENTITTIES BY TEXT
+    // SEARCH ENTITIES BY TEXT
     filter.searchEntitiesByTerm = function (text) {
         _filterActive = true
         text = text.toLowerCase()

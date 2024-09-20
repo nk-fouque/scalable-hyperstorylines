@@ -134,7 +134,7 @@ export default function dimensionSelect() {
                         action: function () {
                             _activeOrder = undefined
                             updateActive()
-                            _hsl.changeDimension()
+                            _hsl.changeOrder()
                         },
                         disabled: _activeOrder === undefined
                     },
@@ -143,7 +143,7 @@ export default function dimensionSelect() {
                         action: function () {
                             _activeOrder = 'time'
                             updateActive()
-                            _hsl.changeDimension()
+                            _hsl.changeOrder()
                         },
                         disabled: _activeOrder === 'time'
                     },
@@ -152,7 +152,7 @@ export default function dimensionSelect() {
                         action: function () {
                             _activeOrder = 'abc'
                             updateActive()
-                            _hsl.changeDimension()
+                            _hsl.changeOrder()
                         },
                         disabled: _activeOrder === 'abc'
                     }
