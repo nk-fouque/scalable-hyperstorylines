@@ -41,6 +41,8 @@ export default function search() {
             .attr('class', 'modal modal-lg fade')
             .append('div').attr('class', 'modal-dialog')
             .append('div').attr('class', 'modal-content')
+            .style('max-height', 'calc(100vh - 2 * var(--bs-modal-margin))')
+            .style('overflow', 'hidden')
 
         const header = content.append('div').attr('class', 'modal-header')
         header.append('h5')
@@ -52,7 +54,9 @@ export default function search() {
             .attr('data-bs-dismiss', 'modal')
             .attr('aria-label', 'Close')
 
-        const body = content.append('div').attr('class', 'modal-body')
+        const body = content.append('div')
+            .attr('class', 'modal-body')
+
         body.append('input').attr('id', 'searchInput')
             .attr('type', 'search')
             .attr('placeholder', 'Search...')
@@ -63,8 +67,11 @@ export default function search() {
         body.append('label')
             .attr('for', 'searchStringsCheck')
             .html('Also search in text labels')
-        body.append('div').attr('id', 'searchResults')
-            .append('table').attr('class', 'table table-hover')
+        body.append('div')
+            .attr('id', 'searchResults')
+            .style('overflow', 'scroll')
+            .append('table')
+            .attr('class', 'table table-hover')
 
         const footer = content.append('div').attr('class', 'modal-footer')
         footer.append('button')
@@ -179,6 +186,7 @@ export default function search() {
                 if (_last_search !== input) return // In case the request answer comes too late and another search has been sent since, ignore new results
                 d3.select('#searchResults').select('table').selectAll('*').remove()
                 d3.select('#results-header').remove()
+                d3.select('#trackKeyword').remove()
                 const head_row = d3.select('#searchResults')
                     .select('table')
                     .append('thead')
@@ -210,11 +218,12 @@ export default function search() {
                 res_rows.append('td').html(d => d.type)
                 res_rows.append('td').html(d => d.count)
 
-                const track_kw = d3.select('#searchResults')
-                    .select('table')
-                    .select('tbody')
-                    .append('tr')
+                const track_kw = d3.select('.modal-body')
+                    .append('table')
+                    .attr('class', 'table table-hover')
                     .attr('id', 'trackKeyword')
+                    .append('tbody')
+                    .append('tr')
                     .style('cursor', 'pointer')
                     .attr('data-bs-dismiss', 'modal')
                     .on('click', () => {
@@ -227,10 +236,13 @@ export default function search() {
                 track_kw.append('td')
                 track_kw.append('td')
 
+                d3.select('#searchResults')
+                    .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#searchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
             })
         } else {
             d3.selectAll('.search-entity-result').remove()
             d3.select('#results-header').remove()
+            d3.select('#trackKeyword').remove()
         }
     }
 
