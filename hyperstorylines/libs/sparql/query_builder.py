@@ -272,7 +272,7 @@ def forced_edge_query(query):
 def get_nested_query(typ, dim_x, dim_y, dim_z,
                      dim_type_x, dim_type_y, dim_type_z,
                      aggregator_x, aggregator_y, aggregator_z,
-                     aggregator_color, optional_dims, scene_x):
+                     aggregator_color, terms_for_relationships, optional_dims, scene_x):
     select_x = select_variable('x', dim_x, dim_type_x)
     select_y = select_variable('y', dim_y, dim_type_y)
     select_z = select_variable('z', dim_z, dim_type_z)
@@ -309,11 +309,19 @@ def get_nested_query(typ, dim_x, dim_y, dim_z,
             variable_optional += f"?{var} ?{var}Label"
             select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
 
+    varTerm = ""
+    if terms_for_relationships is not None:
+        if len(terms_for_relationships) > 0:
+            varTerm = "?term"
+    terms_queries_relationships = [filter_term_sources(term) for term in terms_for_relationships]
+    filtered_terms_sources_query = "UNION".join(terms_queries_relationships)
+
     query = f"""
-        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables_q}
+        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables_q} {varTerm}
         WHERE {{
             {aggr_x_scene_select}
             ?n a {dim_iri(typ)}.
+            {filtered_terms_sources_query}
             {select_y}
             {y_aggr_query}
             OPTIONAL {{ {select_z} {z_aggr_query} }}
@@ -413,11 +421,11 @@ def get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
 def get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
                dim_type_x, dim_type_y, dim_type_z,
                aggregator_x, aggregator_y, aggregator_z,
-               aggregator_color, optional_dims, scene_x):
+               aggregator_color, terms_for_relationships, optional_dims, scene_x):
     query = get_nested_query(typ, dim_x, dim_y, dim_z,
                              dim_type_x, dim_type_y, dim_type_z,
                              aggregator_x, aggregator_y, aggregator_z,
-                             aggregator_color, optional_dims, scene_x)
+                             aggregator_color, terms_for_relationships, optional_dims, scene_x)
     print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret

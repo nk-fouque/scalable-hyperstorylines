@@ -224,7 +224,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         query_result = get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
                                   dim_type_x, dim_type_y, dim_type_z,
                                   aggregator_x, aggregator_y, aggregator_z,
-                                  aggregator_color,
+                                  aggregator_color, terms_for_relationships,
                                   optional_dims, scene_x)
 
         dim_time = list_time_dimensions(dataset_name, typ)
