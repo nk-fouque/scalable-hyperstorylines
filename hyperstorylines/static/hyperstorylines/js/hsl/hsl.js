@@ -270,8 +270,8 @@ export default function hsl() {
     }
 
     // Details Selectors
-    hsl.propertyDimensionMenu = function (propertyUri, event) {
-        return _uiSelectors.propertyDimensionMenu(propertyUri, event)
+    hsl.propertyDimensionMenu = function (propertyUri, label, event) {
+        return _uiSelectors.propertyDimensionMenu(propertyUri, label, event)
     }
 
     //////////////////////////////////////////////////////////////////////////////

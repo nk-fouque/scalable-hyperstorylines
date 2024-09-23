@@ -117,7 +117,7 @@ export default function details() {
 
     function addDetails(div, jsonData, allNames, contextMenu) {
         const pubDiv = div.append('div')
-        pubDiv.append('h4').html(jsonData['http://www.w3.org/2000/01/rdf-schema#label'])
+        pubDiv.append('h4').html(jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label)
         const allActive = Object.values(_hsl.getActiveDimensions())
 
         const priorListDiv = pubDiv.append('dl')
@@ -127,7 +127,9 @@ export default function details() {
         }
         const dimListDiv = pubDiv.append('dl')
         const baseListDiv = pubDiv.append('dl')
-        for (let dim in jsonData) {
+        for (let dim in jsonData.properties) {
+            const label = jsonData.properties[dim]
+
             var listDiv = baseListDiv
             var itemDiv
             if (priorityDim[dim] !== undefined) {
@@ -135,18 +137,21 @@ export default function details() {
                 itemDiv = listDiv.append('dt').append('a').html(priorityDim[dim])
             } else {
                 if (allActive.indexOf(dim) >= 0) listDiv = dimListDiv
-                itemDiv = listDiv.append('dt').append('a').attr('href', '#').html(dim)
+                itemDiv = listDiv.append('dt').append('a').html(label)
+                itemDiv
+                    .append('button')
+                    .attr('class', 'btn btn-outline-secondary property-interaction-button')
+                    .html('▸')
+                    .on('click', (event) => contextMenu(dim, label, event))
             }
-            itemDiv.on('contextmenu', (event) => contextMenu(dim, event))
-                .on('click', (event) => contextMenu(dim, event))
 
-            for (let content of jsonData[dim]) {
+            for (let obj of jsonData.objects[dim]) {
                 listDiv.append('dd')
                     .attr('class', () => {
-                        if (allNames.indexOf(content) >= 0) return 'highlightEntity'
+                        if (allNames.indexOf(obj.label) >= 0) return 'highlightEntity'
                         else return ''
                     })
-                    .html(content)
+                    .html(obj.label)
             }
         }
     }
@@ -191,11 +196,11 @@ export default function details() {
         }
     }
 
-    function edgePropertyContextMenu(propertyUri, event) {
-        return _hsl.propertyDimensionMenu(propertyUri, event)
+    function edgePropertyContextMenu(propertyUri, label, event) {
+        return _hsl.propertyDimensionMenu(propertyUri, label, event)
     }
 
-    function entityPropertyContextMenu(propertyUri, event) {
+    function entityPropertyContextMenu(propertyUri, label, event) {
         const contextMenu = {}
 
         return d3.contextMenu(contextMenu)(event)

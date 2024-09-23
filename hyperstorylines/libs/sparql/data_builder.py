@@ -570,13 +570,16 @@ def build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims):
 
 
 def build_source(data):
-    res = {}
+    properties = {}
+    objects = {}
+
     bindings = data['results']['bindings']
     for binding in bindings:
-        if binding['p']['value'] not in res:
-            res[binding['p']['value']] = []
-        res[binding['p']['value']].append(binding['o']['value'])
-    return res
+        if binding['p']['value'] not in properties:
+            properties[binding['p']['value']] = short_name(binding['pLabel']['value'])
+            objects[binding['p']['value']] = []
+        objects[binding['p']['value']].append({'uri': binding['o']['value'], 'label': binding['oLabel']['value']})
+    return {'properties': properties, 'objects': objects}
 
 
 def build_barchart(data, dataset_name, typ):

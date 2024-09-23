@@ -216,3 +216,8 @@ pre {
     border: 3px solid;
     cursor: pointer;
 }
+
+.property-interaction-button {
+    padding: 0 0.3rem;
+    margin-inline: 0.3rem;
+}

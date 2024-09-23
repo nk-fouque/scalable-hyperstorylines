@@ -333,14 +333,14 @@ def get_nested_query(typ, dim_x, dim_y, dim_z,
 
 def get_source_query(edge):
     query = f"""
-    SELECT DISTINCT ?p ?o
+    SELECT DISTINCT ?p ?pLabel ?o ?oLabel
     WHERE {{
     BIND (IRI("{edge}") AS ?n)
-    ?n ?pTemp ?oTemp.
-    OPTIONAL {{ ?pTemp rdfs:label ?pLabelOp.}}
-    BIND (COALESCE(?pLabelOp, ?pTemp) AS ?p)
-    OPTIONAL {{ ?oTemp rdfs:label ?oLabelOp.}}
-    BIND (COALESCE(?oLabelOp, ?oTemp) AS ?o)
+    ?n ?p ?o.
+    OPTIONAL {{ ?p rdfs:label ?pLabelOp.}}
+    BIND (COALESCE(?pLabelOp, ?p) AS ?pLabel)
+    OPTIONAL {{ ?o rdfs:label ?oLabelOp.}}
+    BIND (COALESCE(?oLabelOp, ?o) AS ?oLabel)
     }}
     """
     return query
@@ -433,7 +433,7 @@ def get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
 
 def get_source_data(dataset_name, edge):
     query = get_source_query(edge)
-    # print(query)
+    print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
