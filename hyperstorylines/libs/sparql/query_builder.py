@@ -4,7 +4,7 @@ from urllib.parse import unquote, unquote_plus
 
 from .query_keyword_parser import parse_keywords, generate_search_in_entities
 
-SPARQL_ENDPOINT = 'http://localhost:8890/sparql/'
+SPARQL_ENDPOINT = 'http://scalable-storylines.irisa.fr:8890/sparql/'
 
 EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class", "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"]
 FULL_TEXT_PROPERTY = "http://example.com/test#FullTextProperty"
