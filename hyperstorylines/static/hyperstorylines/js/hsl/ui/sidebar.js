@@ -22,7 +22,15 @@ export default function sidebar() {
         }
         _active = "summary-barchart"
         createDropdown()
+        addListeners()
         return sidebar
+    }
+
+    function addListeners() {
+        d3.selectAll('.sidebar-btn')
+            .on('click', function () {
+                sidebar.toggle()
+            })
     }
 
     // Sidebar open/close
@@ -62,6 +70,7 @@ export default function sidebar() {
 
     // Menu controls
     function createDropdown() {
+        d3.select('#sidebarSelect_label').html("Active Menu : " + _menus[_active])
         const btSelectMenuDrop = d3.select('#sidebarSelect')
         for (let menu in _menus) {
             btSelectMenuDrop
@@ -83,16 +92,14 @@ export default function sidebar() {
     }
 
     function initActive() {
+        d3.select('#sidebarSelect_label').html("Active Menu : " + _menus[_active])
+
         d3.selectAll('.sidebar-submenu').style('display', 'none')
         d3.select('#' + _active).style('display', 'block')
 
         d3.select('#sidebarSelect').selectAll('.dropdown-item').classed('active', false)
         d3.select('#' + _active + 'Select').classed('active', true)
     }
-
-    function hideMenus() {
-    }
-
 
     // Barchart Controls
     sidebar.dimensions = function (uiSelectors) {

@@ -47,7 +47,7 @@ export default function search() {
         const header = content.append('div').attr('class', 'modal-header')
         header.append('h5')
             .attr('class', 'modal-title')
-            .html("Search")
+            .html("Search entities in relationships")
         header.append('button')
             .attr('type', 'button')
             .attr('class', 'btn-close')
@@ -62,9 +62,11 @@ export default function search() {
             .attr('placeholder', 'Search...')
         body.append('input')
             .attr('type', 'checkbox')
+            .attr('class', 'form-check-input')
             .attr('id', 'searchStringsCheck')
             .attr('name', 'searchStringsCheck')
         body.append('label')
+            .attr('class', 'form-check-label')
             .attr('for', 'searchStringsCheck')
             .html('Also search in text labels')
         body.append('div')
@@ -91,14 +93,6 @@ export default function search() {
             .on('input', (event) => {
                 runSearch(d3.select('#searchInput').property('value'), event.target.checked)
             })
-
-        d3.selectAll('#clearAllSearchsButton').on('click', () => {
-            const text = d3.select('#searchInput').node().value
-            _hsl.resetFilterAndSearch()
-            _hsl.updateAfterFilterAndSearch()
-            _hsl.drawSummary()
-            _hsl.animatedTransition()
-        })
     }
 
     //Search boxes
