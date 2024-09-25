@@ -2,6 +2,7 @@ import * as style from '../style/stories.js'
 import * as sceneStyle from '../style/scenes.js'
 import {getLinkGroupId, validCssSelector} from '../../hsl-utils.js'
 import {updateExtraLinks} from './nestedlines.js'
+import {isForcedOutliers} from '../side-panel/options.js'
 
 export default function lines() {
     var lines = {}
@@ -39,7 +40,7 @@ export default function lines() {
             .select('.' + _divId)
             .select('#hsl-lines-0')
             .selectAll('.link-g')
-            .data(narrative.links().filter((d) => !d.character.isFake))
+            .data(narrative.links(isForcedOutliers()).filter((d) => !d.character.isFake))
             .enter()
             .append('g')
             .attr('class', (d) => 'link-g link-g-' + validCssSelector(d.character.id))
@@ -68,7 +69,7 @@ export default function lines() {
             .select('.' + _divId)
             .select('#hsl-lines-1')
             .selectAll('.link-g')
-            .data(narrative.links().filter((d) => !d.character.isFake))
+            .data(narrative.links(isForcedOutliers()).filter((d) => !d.character.isFake))
             .enter()
             .append('g')
             .attr('class', (d) => 'link-g link-g-' + validCssSelector(d.character.id))
@@ -165,7 +166,7 @@ export default function lines() {
         // LAYER 0
         var linksGroups = div.selectAll('#hsl-lines-0')
             .selectAll('.link-g')
-            .data(narrative.links().filter((d) => !d.character.isFake))
+            .data(narrative.links(isForcedOutliers()).filter((d) => !d.character.isFake))
         transition = linksGroups
             .selectAll('.link')
             .transition()
@@ -178,7 +179,7 @@ export default function lines() {
         // LAYER 1
         linksGroups = div.selectAll('#hsl-lines-1')
             .selectAll('.link-g')
-            .data(narrative.links().filter((d) => !d.character.isFake))
+            .data(narrative.links(isForcedOutliers()).filter((d) => !d.character.isFake))
         const mask = linksGroups.selectAll('clipPath')
         transition = mask
             .select('#source')

@@ -9,7 +9,8 @@ import {
     updateInnerElements,
     addInnerXAxis,
 } from './nestedinnerelements.js'
-import {validCssSelector} from "../../hsl-utils.js";
+import {validCssSelector} from '../../hsl-utils.js';
+import {isForcedOutliers} from '../side-panel/options.js';
 
 export default function nestedScenes() {
     var nestedScenes = {}
@@ -118,6 +119,7 @@ export default function nestedScenes() {
     }
 
     function removeOutliers(scene) {
+        if (isForcedOutliers()) return
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
         outsideOutliers.forEach(d => {
             d3.select('.' + _divId)
@@ -127,6 +129,7 @@ export default function nestedScenes() {
     }
 
     function addOutliers(scene, nestedScenes, openStory, entityInteractions) {
+        if (isForcedOutliers()) return
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
 
         var introG = d3.select('.' + _divId)

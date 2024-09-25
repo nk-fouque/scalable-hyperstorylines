@@ -1,5 +1,6 @@
 import * as style from '../style/stories.js'
 import {getTranslateCoordinates, validCssSelector} from '../../hsl-utils.js'
+import {isForcedOutliers} from '../side-panel/options.js';
 
 export default function yAxis() {
     var axis = {}
@@ -58,7 +59,7 @@ export default function yAxis() {
             .selectAll('#hsl-main')
             .select('#hsl-legend-y-g')
             .selectAll('.intro')
-            .data(narrative.introductions().filter(d => !d.character.isFake))
+            .data(narrative.introductions(isForcedOutliers()).filter(d => !d.character.isFake))
             .enter()
             .append('g')
             .attr('class', 'intro')
@@ -100,7 +101,7 @@ export default function yAxis() {
             .select('#hsl-legend-y-svg')
             .select('#hsl-legend-y-g')
             .selectAll('.intro')
-            .data(narrative.introductions().filter(d => !d.character.isFake))
+            .data(narrative.introductions(isForcedOutliers()).filter(d => !d.character.isFake))
             .enter()
             .append('g')
             .attr('class', 'intro')
@@ -144,7 +145,7 @@ export default function yAxis() {
         const transition = d3.select('.' + _divId)
             .selectAll('#hsl-legend-y-g')
             .selectAll('.intro')
-            .data(narrative.introductions().filter(d => !d.character.isFake))
+            .data(narrative.introductions(isForcedOutliers()).filter(d => !d.character.isFake))
             .transition()
             .duration(animationDuration)
             .attr('transform', d => {
@@ -287,7 +288,7 @@ export default function yAxis() {
     }
 
     axis.legendWidth = function (narrative) {
-        const intros = narrative.introductions()
+        const intros = narrative.introductions(isForcedOutliers())
         var mixIntroX = 2000
         for (var index in intros) {
             var xpos = intros[index].x

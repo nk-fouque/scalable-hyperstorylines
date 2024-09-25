@@ -240,8 +240,9 @@ d3.narrative = function () {
     // Returns an array of links. Each link is consecutive appearances for a given
     // character. Links are an object with `source` and `target` properties which
     // are both appearance objects.
-    narrative.links = function () {
-        return links;
+    narrative.links = function (withOutliers) {
+        if (withOutliers) return links.concat(outlierLinks)
+        else return links;
     };
 
     // Link
@@ -341,8 +342,9 @@ d3.narrative = function () {
     // Get an array of character introductions for plotting on the graph. Introductions
     // are nodes (usually with labels) displayed before the first scene in which each
     // character appears.
-    narrative.introductions = function () {
-        return introductions;
+    narrative.introductions = function (withOutliers) {
+        if (withOutliers) return introductions.concat(outliers)
+        else return introductions;
     };
 
     narrative.masks = function (_) {
