@@ -164,8 +164,14 @@ div.tooltip {
 }
 
 .sidebar-submenu {
+    position: relative;
+    top: 2rem;
     overflow-y: scroll;
     height: 100%;
+}
+
+.option-input {
+    margin: 0.2rem;
 }
 
 .searchKeyword-panel {

@@ -16,6 +16,7 @@ import {getChartDimensions} from "./vis/style/layout.js";
 import sidebar from "./ui/sidebar.js";
 import splitView from "./vis/interface/split-view.js";
 import search from "./ui/search.js";
+import options from "./vis/side-panel/options.js";
 
 export default function hsl() {
     var _data
@@ -26,6 +27,7 @@ export default function hsl() {
     var _scenesInteractions
     var _sidebar
     var _search
+    var _options
 
     //////////////////////////////////////////////////////////////////////////////
     // INITIALIZE
@@ -37,9 +39,7 @@ export default function hsl() {
         _backgroundInteractions = backgroundInteractions().hsl(hsl)
         _entityInteractions = entityInteractions().hsl(hsl)
         _scenesInteractions = scenesInteractions().hsl(hsl)
-        hsl.addSidebarListener()
-        hsl.addSelectClearListeners()
-        hsl.addColorListener()
+        _options = options().hsl(hsl)
         _uiSelectors = uiSelectors().hsl(hsl).createContainers()
         _search = search().hsl(hsl, _uiSelectors)
         _view = splitView()
@@ -92,13 +92,6 @@ export default function hsl() {
         main.append('div').attr('class', 'hsl-split-main')
         _view.createContainers()
         // d3.select('#hsl-main').select('#hsl-legend-y-g').raise()
-    }
-
-    hsl.addSidebarListener = function () {
-        d3.selectAll('.sidebar-btn')
-            .on('click', function () {
-                _sidebar.toggle()
-            })
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -295,14 +288,8 @@ export default function hsl() {
 
     hsl.resetSelected = function () {
         _data.resetSelected()
-        _sidebar.removeEntity()
+        _sidebar.removeEntityDetails()
         hsl.updateSelected()
-    }
-
-    hsl.addSelectClearListeners = function () {
-        d3.selectAll('#clearAllSelectsButton').on('click', () => {
-            hsl.resetSelected()
-        })
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -594,13 +581,6 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // COLORS
     //////////////////////////////////////////////////////////////////////////////
-    hsl.addColorListener = function () {
-        d3.selectAll('#clearAllColorsButton').on('click', () => {
-            hsl.resetColors()
-            hsl.updateSelected()
-        })
-    }
-
     hsl.addColor = function (entity, color) {
         _data.addColor(entity, color)
         hsl.updateSelected()
@@ -632,6 +612,10 @@ export default function hsl() {
 
     hsl.getActiveDimensions = function () {
         return _uiSelectors.getActiveDimensions()
+    }
+
+    hsl.options = function () {
+        return _options
     }
 
     return hsl
