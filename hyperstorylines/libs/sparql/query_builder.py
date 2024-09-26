@@ -63,32 +63,32 @@ def list_base_types(dataset_name):
     return dims
 
 
-def list_time_dimensions(dataset_name, type):
-    t = dim_iri(type)
+def list_time_dimensions(dataset_name, typ):
+    t = dim_iri(typ)
     query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?d. FILTER (datatype(?d) = xsd:date)}}"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_classes(dataset_name, type):
-    t = dim_iri(type)
+def list_dimensions_classes(dataset_name, typ):
+    t = dim_iri(typ)
     query = f"SELECT DISTINCT ?c WHERE {{?s a {t}. ?s [] ?o. ?o a ?c}}"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_uri_properties(dataset_name, type):
-    t = dim_iri(type)
+def list_dimensions_uri_properties(dataset_name, typ):
+    t = dim_iri(typ)
     query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isURI(?l))}}"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_literal(dataset_name, type):
-    t = dim_iri(type)
+def list_dimensions_literal(dataset_name, typ):
+    t = dim_iri(typ)
     query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isLiteral(?l))}}"
     ret = query_endpoint_smart(query, dataset_name)
 
