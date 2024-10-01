@@ -1,3 +1,43 @@
+export default function addHelp(div) {
+    div.append('button')
+        .attr('id', 'help')
+        .attr('class', 'btn btn-secondary')
+        .attr('data-bs-toggle', 'modal')
+        .attr('data-bs-target', '#helpModal')
+        .html('Help')
+
+    const helpModal = div.append('div')
+        .attr('id', 'helpModal')
+        .attr('class', 'modal modal-xl fade')
+        .append('div').attr('class', 'modal-dialog')
+        .append('div').attr('class', 'modal-content')
+        .style('max-height', 'calc(100vh - 2 * var(--bs-modal-margin))')
+        .style('overflow', 'scroll')
+
+    const header = helpModal.append('div').attr('class', 'modal-header')
+    header.append('h5')
+        .attr('class', 'modal-title')
+        .html("Help")
+    header.append('button')
+        .attr('type', 'button')
+        .attr('class', 'btn-close')
+        .attr('data-bs-dismiss', 'modal')
+        .attr('aria-label', 'Close')
+
+    helpModal.append('div')
+        .attr('class', 'modal-body')
+        .append('section')
+        .attr('id', 'helpContent')
+        .html(helpText())
+    helpModal.append('div')
+        .attr('class', 'modal-footer')
+        .append('button')
+        .attr('type', 'button')
+        .attr('class', 'btn btn-secondary')
+        .attr('data-bs-dismiss', 'modal')
+        .html('Close')
+}
+
 export function helpText() {
     var result = `
   <h2>Associated publication:</h2>

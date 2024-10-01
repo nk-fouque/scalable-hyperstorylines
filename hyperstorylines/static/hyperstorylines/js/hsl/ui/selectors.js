@@ -2,7 +2,6 @@ import datasets from './dataset.js'
 import displays from "./displays.js";
 import baseType from "./base-type.js";
 import dimensionSelect from "./dimension-select.js";
-import {helpText} from "./help.js";
 
 export default function uiSelectors() {
     var _datasets
@@ -21,7 +20,6 @@ export default function uiSelectors() {
         _datasets = datasets().hsl(hsl)
         _base = baseType().hsl(hsl)
         _displays = displays().init(uiSelectors)
-        uiSelectors.addHelp()
         return uiSelectors
     }
 
@@ -67,21 +65,6 @@ export default function uiSelectors() {
 
     uiSelectors.displays = function (dims) {
         _displays.setConfig(dims)
-        return uiSelectors
-    }
-
-    uiSelectors.addHelp = function () {
-        d3.select('body')
-            .selectAll('#helpContent')
-            .data([1])
-            .enter()
-            .append('section')
-            .attr('id', 'helpContent')
-            .html(helpText())
-        $('#helpContent').popup({
-            pagecontainer: '#hsl-main',
-            escape: false,
-        })
         return uiSelectors
     }
 

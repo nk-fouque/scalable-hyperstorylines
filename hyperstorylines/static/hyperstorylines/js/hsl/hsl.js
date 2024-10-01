@@ -8,6 +8,7 @@ import {
     loading,
     ready, getBarchartDataURL, loadingSummary, readySummary, validCssSelector, getBaseTypesURL
 } from './hsl-utils.js'
+import addHelp from "./ui/help.js";
 // HERE
 import entityInteractions from './interactions/entity.js'
 import backgroundInteractions from './interactions/background.js'
@@ -84,11 +85,8 @@ export default function hsl() {
         const extraSelectors = selectors
             .append('div')
             .attr('class', 'hsl-extraselector')
-        extraSelectors
-            .append('button')
-            .attr('id', 'help')
-            .attr('class', 'btn btn-secondary helpContent_open')
-            .html('Help')
+        addHelp(extraSelectors)
+
         main.append('div').attr('class', 'hsl-split-main')
         _view.createContainers()
         // d3.select('#hsl-main').select('#hsl-legend-y-g').raise()
