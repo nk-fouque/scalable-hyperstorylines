@@ -20,7 +20,6 @@ export default function baseType() {
             .attr('class', 'base-type-panel')
             .append('div').attr('class', 'btn-group')
 
-
         container
             .append('button')
             .attr('type', 'button')

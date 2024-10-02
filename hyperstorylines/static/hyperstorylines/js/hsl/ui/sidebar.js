@@ -17,7 +17,6 @@ export default function sidebar() {
         _details = details().hsl(hsl)
         _menus = {
             "summary-barchart": "Summary Bar Chart",
-            "options-menu": "Options",
             "articles-details": "Details"
         }
         _active = "summary-barchart"

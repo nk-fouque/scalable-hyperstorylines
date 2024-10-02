@@ -10,32 +10,107 @@ export default function options() {
     }
 
     function createContainers() {
-        const div = d3.select('#options-menu')
+        const div = d3.select('.toolbar')
+            .append('div')
+            .attr('class', 'options-button-panel')
+        div
+            .append('button')
+            .attr('id', 'help')
+            .attr('class', 'btn btn-secondary')
+            .attr('data-bs-toggle', 'modal')
+            .attr('data-bs-target', '#optionsModal')
+            .html('Options')
+
+        const optionsModal = div.append('div')
+            .attr('id', 'optionsModal')
+            .attr('class', 'modal modal-xl fade')
+            .append('div').attr('class', 'modal-dialog')
+            .append('div').attr('class', 'modal-content')
+            .style('max-height', 'calc(100vh - 2 * var(--bs-modal-margin))')
+            .style('overflow', 'scroll')
+
+        const header = optionsModal.append('div').attr('class', 'modal-header')
+        header.append('h5')
+            .attr('class', 'modal-title')
+            .html("Options")
+        header.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn-close')
+            .attr('data-bs-dismiss', 'modal')
+            .attr('aria-label', 'Close')
+
+        const body = optionsModal.append('div')
+            .attr('class', 'modal-body')
+        body.append('ul')
+            .attr('class', 'nav nav-tabs')
+            .attr('id', 'optionsTab')
+            .attr('role', 'tablist')
+        body.append('div')
+            .attr('class', 'tab-content')
+            .attr('id', 'optionsTabContent')
+
+        optionsModal.append('div')
+            .attr('class', 'modal-footer')
+            .append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('data-bs-dismiss', 'modal')
+            .html('Close')
+            .on('click', () => {
+                _hsl.updateNarrative()
+            })
+
+        createButton('.modal-footer', 'refreshButton', 'Refresh Visualization', () => {
+            _hsl.updateNarrative()
+        })
+
         createClearButtons()
-        createCheckbox('forceOutlierCheck', 'Outliers always visible')
+
+        createSection('outliersOptions', 'Outliers')
+        createCheckbox('#outliersOptions', 'forceOutlierCheck', 'Outliers always visible')
+    }
+
+    function createSection(id, text, default_tab) {
+        d3.select('#optionsTab')
+            .append('li')
+            .attr('class', 'nav-item')
+            .attr('role', 'presentation')
+            .append('button')
+            .attr('class', 'nav-link' + (default_tab ? ' active' : ''))
+            .attr('id', id + '-tab')
+            .attr('data-bs-toggle', 'tab')
+            .attr('data-bs-target', '#' + id)
+            .attr('type', 'button')
+            .attr('role', 'tab')
+            .html(text)
+
+        d3.select('#optionsTabContent')
+            .append('div')
+            .attr('class', 'tab-pane fade' + (default_tab ? ' show active' : ''))
+            .attr('id', id)
+            .attr('role', 'tabpanel')
     }
 
     function createClearButtons() {
-        createButton('refreshButton', 'Refresh', () => {
-            _hsl.updateNarrative()
-        })
-        createButton('clearAllSearchsButton', 'Clear Filters', () => {
+        createSection('clearButtons', 'Clear', true)
+
+        createButton('#clearButtons', 'clearAllSearchsButton', 'Clear Filters', () => {
             _hsl.resetFilterAndSearch()
             _hsl.updateAfterFilterAndSearch()
             _hsl.drawSummary()
             _hsl.animatedTransition()
         })
-        createButton('clearAllSelectsButton', 'Clear Selection', () => {
+        createButton('#clearButtons', 'clearAllSelectsButton', 'Clear Selection', () => {
             _hsl.resetSelected()
         })
-        createButton('clearAllColorsButton', 'Clear Colors', () => {
+        createButton('#clearButtons', 'clearAllColorsButton', 'Clear Colors', () => {
             _hsl.resetColors()
             _hsl.updateSelected()
         })
     }
 
-    function createCheckbox(id, label, default_checked) {
-        const div = d3.select('#options-menu')
+    function createCheckbox(div_id, id, label, default_checked) {
+        const div = d3.select(div_id)
             .append('div')
             .attr('class', 'form-check option-input')
 
@@ -58,8 +133,8 @@ export default function options() {
             .append('br')
     }
 
-    function createButton(id, text, onclick) {
-        d3.select('#options-menu')
+    function createButton(div_id, id, text, onclick) {
+        d3.select(div_id)
             .append('button')
             .attr('id', id)
             .attr('class', 'btn btn-secondary option-input')
@@ -68,7 +143,6 @@ export default function options() {
         d3.select('#options-menu')
             .append('br')
     }
-
 
     return options
 }
