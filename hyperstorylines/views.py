@@ -154,11 +154,12 @@ def get_source(request):
 def get_barchart(request):
     if request.method == 'GET':
         dataset_name = request.GET.get('name', None)  # Dataset name
+        base_type = request.GET.get('type', None)
         dim = request.GET.get('dim', None)
         if dataset_name is not None and dim is not None:
             try:
                 data_rdf = get_barchart_data(dataset_name, dim)
-                data = build_barchart(data_rdf, dataset_name, dim)
+                data = build_barchart(data_rdf, dataset_name, base_type, dim)
                 return HttpResponse(json.dumps(data), content_type='application/json')
             except Exception as e:
                 print(type(e), e)

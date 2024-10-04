@@ -269,9 +269,8 @@ export function narrativeLink(d) {
         " " + x1 + "," + y1;
 }
 
-export function getBarchartDataURL(datasetName, dim) {
-    var url = '/hyperstorylines/get_barchart_data/?name=' + datasetName
-    url += '&dim=' + encodeURIComponent(dim)
+export function getBarchartDataURL(datasetName, dim, baseType) {
+    var url = '/hyperstorylines/get_barchart_data/?name=' + datasetName + '&type=' + encodeURIComponent(baseType) + '&dim=' + encodeURIComponent(dim)
     return url
 }
 

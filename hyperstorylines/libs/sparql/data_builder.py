@@ -582,7 +582,7 @@ def build_source(data):
     return {'properties': properties, 'objects': objects}
 
 
-def build_barchart(data, dataset_name, typ):
+def build_barchart(data, dataset_name, base_type, dim):
     bindings = data['results']['bindings']
     res = {}
 
@@ -590,15 +590,15 @@ def build_barchart(data, dataset_name, typ):
     for binding in bindings:
         if binding['var']['type'] == 'uri':
             i = create_id_uri(binding['var']['value'])
-            all_edges = get_barchart_entity_data(dataset_name, '<' + binding['var']['value'] + '>')
+            all_edges = get_barchart_entity_data(dataset_name, base_type, '<' + binding['var']['value'] + '>')
         elif binding['var']['type'] == 'typed-literal':
             i = 'literal_' + create_id_literal(binding['var']['value'], binding['var']['datatype'])
-            all_edges = get_barchart_entity_data(dataset_name,
+            all_edges = get_barchart_entity_data(dataset_name, base_type,
                                                  '"' + quote_plus(binding['var']['value']) + '"^^<' + binding['var'][
                                                      'datatype'] + '>')
         else:
             i = 'literal_' + create_id_literal(binding['var']['value'])
-            all_edges = get_barchart_entity_data(dataset_name, '"' + binding['var']['value'] + '"')
+            all_edges = get_barchart_entity_data(dataset_name, base_type, '"' + binding['var']['value'] + '"')
 
         edges = set()
         for edge_binding in all_edges['results']['bindings']:
@@ -610,7 +610,7 @@ def build_barchart(data, dataset_name, typ):
             'original_edges_ids': list(edges),
             'aggregated_nodes_ids': [],
             'related_nodes': dict(),
-            'type': typ
+            'type': dim
         }
     return res
 

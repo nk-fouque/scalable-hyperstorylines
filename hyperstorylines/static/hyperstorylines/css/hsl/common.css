@@ -154,8 +154,22 @@ div.tooltip {
 }
 
 .sidebar .entityselector {
-    font-size: 36px;
+    grid-column: 1/-1;
+    grid-row: 1;
     margin-left: 20px;
+}
+
+.sidebar .sort-selector {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin-left: 20px;
+}
+
+.loading-summary {
+    opacity: 0.6;
+    text-align: center;
+    grid-column: 1/-1;
+    grid-row: 3;
 }
 
 .openbtn {
@@ -201,11 +215,6 @@ div.tooltip {
 
 .loading img {
     margin-top: 200px;
-}
-
-.loading-summary {
-    opacity: 0.6;
-    text-align: center;
 }
 
 .alert-container {

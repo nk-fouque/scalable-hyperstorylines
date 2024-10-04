@@ -356,9 +356,10 @@ def get_barchart_query(dim):
     return query
 
 
-def get_barchart_entity_query(entity):
+def get_barchart_entity_query(base_type, entity):
     query = f"""SELECT DISTINCT ?n
     WHERE {{
+    ?n a <{base_type}>.
     {{?n [] {entity} }}
     UNION
     {{{entity} a []. BIND ({entity} AS ?n) }}
@@ -445,8 +446,8 @@ def get_barchart_data(dataset_name, dim):
     return ret
 
 
-def get_barchart_entity_data(dataset_name, entity):
-    query = get_barchart_entity_query(entity)
+def get_barchart_entity_data(dataset_name, base_type, entity):
+    query = get_barchart_entity_query(base_type, entity)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret

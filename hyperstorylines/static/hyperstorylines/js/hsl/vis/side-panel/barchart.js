@@ -8,19 +8,75 @@ export default function barchart() {
     var _hsl
     var _data
     var _dataChanged
+    var _compare
 
     barchart.init = function () {
         _data = []
+        _compare = compareValueByVisible
         return barchart
     }
 
     barchart.hsl = function (hsl) {
         _hsl = hsl
+        createContainers()
         return barchart
     }
 
     barchart.reset = function () {
         d3.select('#summarySelect').selectAll('.dropdown-item').remove('*')
+    }
+
+    function createContainers() {
+        const div = d3.select('#summary-sort')
+        d3
+            .select('#summary-sort_label')
+            .html('Sort by number of relationships on screen')
+        div.append('a')
+            .attr('class', () => {
+                if (_compare === compareValueByVisible) {
+                    return 'dropdown-item active'
+                } else {
+                    return 'dropdown-item'
+                }
+            })
+            .html('Number of relationships on screen')
+            .on('click', (event) => {
+                d3
+                    .select('#summary-sort')
+                    .selectAll('.dropdown-item')
+                    .classed('active', false)
+                d3
+                    .select(event.target)
+                    .classed('active', true)
+                _compare = compareValueByVisible
+                d3
+                    .select('#summary-sort_label')
+                    .html('Sort by number of relationships on screen')
+                _hsl.drawSummary()
+            })
+        div.append('a')
+            .attr('class', () => {
+                if (_compare === compareValueByData) {
+                    return 'dropdown-item active'
+                } else {
+                    return 'dropdown-item'
+                }
+            })
+            .html('Number of relationships in dataset')
+            .on('click', (event) => {
+                d3
+                    .select('#summary-sort')
+                    .selectAll('.dropdown-item')
+                    .classed('active', false)
+                d3
+                    .select(event.target)
+                    .classed('active', true)
+                _compare = compareValueByData
+                d3
+                    .select('#summary-sort_label')
+                    .html('Sort by number of relationships in dataset')
+                _hsl.drawSummary()
+            })
     }
 
     barchart.dimensions = function (dimensions, selections) {
@@ -91,16 +147,24 @@ export default function barchart() {
             _data.push(entity)
         }
 
-        function compareValue(a, b) {
-            var diff = a.entity_visible - b.entity_visible
-            if (diff !== 0) return diff
-            diff = a.related_edges.length - b.related_edges.length
-            if (diff !== 0) return diff
-            return a.original_edges_ids.length - b.original_edges_ids.length
-        }
-
-        _data.sort(compareValue)
+        _data.sort(_compare)
         _data.reverse()
+    }
+
+    function compareValueByVisible(a, b) {
+        var diff = a.entity_visible - b.entity_visible
+        if (diff !== 0) return diff
+        diff = a.related_edges.length - b.related_edges.length
+        if (diff !== 0) return diff
+        return a.original_edges_ids.length - b.original_edges_ids.length
+    }
+
+    function compareValueByData(a, b) {
+        var diff = a.original_edges_ids.length - b.original_edges_ids.length
+        if (diff !== 0) return diff
+        diff = a.entity_visible - b.entity_visible
+        if (diff !== 0) return diff
+        return a.related_edges.length - b.related_edges.length
     }
 
     barchart.draw = function (backgroundInteractions, entityInteractions) {
@@ -282,6 +346,13 @@ export default function barchart() {
     barchart.getDim = function () {
         return d3
             .select('#summarySelect')
+            .select('.dropdown-item.active')
+            .attr('uri')
+    }
+
+    barchart.getOrder = function () {
+        return d3
+            .select('#summary-sort')
             .select('.dropdown-item.active')
             .attr('uri')
     }

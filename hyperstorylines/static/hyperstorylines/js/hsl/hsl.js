@@ -127,7 +127,7 @@ export default function hsl() {
     }
 
     hsl.drawSummary = function () {
-        const url = getBarchartDataURL(_data.datasetName(), _sidebar.getBarchartDim())
+        const url = getBarchartDataURL(_data.datasetName(), _sidebar.getBarchartDim(), _uiSelectors.getBaseType())
         loadingSummary()
         _sidebar.clean()
         d3.json(url)
