@@ -10,6 +10,7 @@ export default function scenesInteractions() {
     }
 
     interaction.click = function (event, scene, sceneMode) {
+        d3.contextMenu('close');
         event.stopPropagation();
         scene.isOpen = !scene.isOpen
         console.debug(scene)

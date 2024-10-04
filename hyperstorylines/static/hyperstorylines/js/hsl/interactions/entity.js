@@ -10,6 +10,7 @@ export default function entityInteractions() {
     }
     interaction.click = function (event, source, entity, dim, toCopy = undefined) {
         console.debug(entity)
+        d3.contextMenu('close');
         event.stopPropagation();
         if (interaction.clickedOnce) {
             interaction.runDoubleClick(source, entity, dim)

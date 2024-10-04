@@ -10,6 +10,7 @@ export default function backgroundInteractions() {
     }
 
     interaction.click = function (event) {
+        d3.contextMenu('close');
         event.stopPropagation();
         if (interaction.clickedOnce) {
             interaction.runDoubleClick()
