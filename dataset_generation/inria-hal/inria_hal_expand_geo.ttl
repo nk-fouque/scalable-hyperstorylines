@@ -19142,7 +19142,7 @@
     foaf:primaryTopic <https://sws.geonames.org/999680/> .
 
 <https://sws.geonames.org/102358/> a gn:Feature ;
-    rdfs:label "sa" ;
+    rdfs:label "Saudi Arabia";
     gn:alternateName "Al Mamlakah al ‘Arabīyah as Su‘ūdīyah",
         "Al ‘Arabīyah as Su‘ūdīyah",
         "Al-Mamlaka al-‘Arabiya as-Sa‘udiya",
@@ -19914,7 +19914,7 @@
     wgs84_pos:long "72.58727" .
 
 <https://sws.geonames.org/1282988/> a gn:Feature ;
-    rdfs:label "np" ;
+    rdfs:label "Nepal" ;
     gn:alternateName "Kingdom of Nepal",
         "Nepal",
         "State of Nepal",
@@ -20210,7 +20210,7 @@
     wgs84_pos:long "60.6122" .
 
 <https://sws.geonames.org/1522867/> a gn:Feature ;
-    rdfs:label "kz" ;
+    rdfs:label "Kazakstan" ;
     gn:alternateName "Kazakh Soviet Socialist Republic",
         "Kazakhskaya Sovetskaya Sotsialisticheskaya Respublika",
         "Kazakstan",
@@ -20413,7 +20413,7 @@
     wgs84_pos:long "68" .
 
 <https://sws.geonames.org/1562822/> a gn:Feature ;
-    rdfs:label "vn" ;
+    rdfs:label "Vietnam" ;
     gn:alternateName "Bietnam"@an,
         "Vietnam"@ast,
         "Ветнам"@be,
@@ -20594,7 +20594,7 @@
     wgs84_pos:long "107.83333" .
 
 <https://sws.geonames.org/1605651/> a gn:Feature ;
-    rdfs:label "th" ;
+    rdfs:label "Thailand" ;
     gn:alternateName "Muang-Thai",
         "Prades Thai",
         "Prathet Thai",
@@ -20874,7 +20874,7 @@
     wgs84_pos:long "102.2405" .
 
 <https://sws.geonames.org/174982/> a gn:Feature ;
-    rdfs:label "am" ;
+    rdfs:label "Armenia" ;
     gn:alternateName "Armenia",
         "Armenian Soviet Socialist Republic",
         "Armyanskaya Sovetskaya Sotsialisticheskaya Respublika",
@@ -21876,18 +21876,7 @@
     wgs84_pos:long "110.58067" .
 
 <https://sws.geonames.org/203312/> a gn:Feature ;
-    rdfs:label "at",
-        "au",
-        "bg",
-        "bo",
-        "ca",
-        "de",
-        "gb",
-        "gr",
-        "it",
-        "kr",
-        "nl",
-        "zz" ;
+    rdfs:label "DR Congo" ;
     gn:alternateName "Congo Free State",
         "Federal Republic of the Congo",
         "Federation of the Congo",
@@ -22597,7 +22586,7 @@
     wgs84_pos:long "177.78059" .
 
 <https://sws.geonames.org/2233387/> a gn:Feature ;
-    rdfs:label "cm" ;
+    rdfs:label "Cameroon" ;
     gn:alternateName "Cameroon",
         "Cameroun",
         "Federal Republic of Cameroon",
@@ -22798,7 +22787,7 @@
     wgs84_pos:long "-16.96667" .
 
 <https://sws.geonames.org/2245662/> a gn:Feature ;
-    rdfs:label "sn" ;
+    rdfs:label "Senegal" ;
     gn:alternateName "Senegal",
         "Sénégal",
         "Senegal"@an,
@@ -23090,7 +23079,7 @@
     wgs84_pos:long "-9.19426" .
 
 <https://sws.geonames.org/2300660/> a gn:Feature ;
-    rdfs:label "pl" ;
+    rdfs:label "Ghana" ;
     gn:alternateName "Gold Coast",
         "Republic of Ghana",
         "Ghana"@an,
@@ -24269,7 +24258,7 @@
     wgs84_pos:long "10.21076" .
 
 <https://sws.geonames.org/2629691/> a gn:Feature ;
-    rdfs:label "is" ;
+    rdfs:label "Iceland" ;
     gn:alternateName "Iceland",
         "Islanda",
         "Islande",
@@ -25157,7 +25146,7 @@
     wgs84_pos:long "16.58306" .
 
 <https://sws.geonames.org/272103/> a gn:Feature ;
-    rdfs:label "lb" ;
+    rdfs:label "Lebanon" ;
     gn:alternateName "Al Jumhūrīyah al Lubnānīyah",
         "Lebanese Republic",
         "République Libanaise",
@@ -31085,7 +31074,7 @@
     wgs84_pos:long "32.85427" .
 
 <https://sws.geonames.org/3277605/> a gn:Feature ;
-    rdfs:label "ba" ;
+    rdfs:label "Bosnia and Herzegovina" ;
     gn:alternateName "Bosna i Hercegovina",
         "Bosnia",
         "Bosnia and Hercegovina",
@@ -31474,7 +31463,7 @@
     wgs84_pos:long "-59.62021" .
 
 <https://sws.geonames.org/3374084/> a gn:Feature ;
-    rdfs:label "bb" ;
+    rdfs:label "Barbados" ;
     gn:alternateName "Barbadoes",
         "Barbados",
         "Colony of Barbados",
@@ -31727,7 +31716,7 @@
     wgs84_pos:long "38.47635" .
 
 <https://sws.geonames.org/3439705/> a gn:Feature ;
-    rdfs:label "uy" ;
+    rdfs:label "Uruguay" ;
     gn:alternateName "Banda Oriental",
         "Republica del Uruguay",
         "Uruguai"@an,
@@ -32354,7 +32343,7 @@
     wgs84_pos:long "-82.38304" .
 
 <https://sws.geonames.org/3562981/> a gn:Feature ;
-    rdfs:label "cu" ;
+    rdfs:label "Cuba" ;
     gn:alternateName "Cuba"@an,
         "Cuba"@ast,
         "ཀུ་བ"@bo,
@@ -32551,7 +32540,7 @@
     wgs84_pos:long "-61.49306" .
 
 <https://sws.geonames.org/3579143/> a gn:Feature ;
-    rdfs:label "fr" ;
+    rdfs:label "Guadeloupe" ;
     gn:alternateName "Guadaloupe",
         "Guadalupe"@hr,
         "Gvadelup"@hr ;
@@ -32693,7 +32682,7 @@
     wgs84_pos:long "-61.58333" .
 
 <https://sws.geonames.org/357994/> a gn:Feature ;
-    rdfs:label "eg" ;
+    rdfs:label "Egypt" ;
     gn:alternateName "Aegyptus",
         "Aigyptos",
         "Al Iqlīm al Janūbī",
@@ -32972,7 +32961,7 @@
     wgs84_pos:long "-89.18718" .
 
 <https://sws.geonames.org/3585968/> a gn:Feature ;
-    rdfs:label "sv" ;
+    rdfs:label "El Salvador" ;
     gn:alternateName "Salvador",
         "Salvador"@af,
         "El Salvador"@an,
@@ -33252,7 +33241,7 @@
     wgs84_pos:long "31.24967" .
 
 <https://sws.geonames.org/3624060/> a gn:Feature ;
-    rdfs:label "cr" ;
+    rdfs:label "Costa Rica" ;
     gn:alternateName "Republic of Costa Rica"@en,
         "República de Costa Rica"@es,
         "Costa Rica"@nn ;
@@ -33394,7 +33383,7 @@
     wgs84_pos:long "-84" .
 
 <https://sws.geonames.org/3865483/> a gn:Feature ;
-    rdfs:label "ar" ;
+    rdfs:label "Argentina" ;
     gn:alternateName "La Argentina",
         "Archentina"@an,
         "الارجنتين"@ar,
@@ -33703,7 +33692,7 @@
     wgs84_pos:long "-73.04977" .
 
 <https://sws.geonames.org/3932488/> a gn:Feature ;
-    rdfs:label "pe" ;
+    rdfs:label "Peru" ;
     gn:alternateName "El Perú",
         "Pérou",
         "República del Perú",
@@ -34741,8 +34730,7 @@
     wgs84_pos:long "-77.27397" .
 
 <https://sws.geonames.org/458258/> a gn:Feature ;
-    rdfs:label "lt",
-        "lv" ;
+    rdfs:label "Latvia" ;
     gn:alternateName "Latvia",
         "Latvian Soviet Socialist Republic",
         "Latvija",
@@ -35847,7 +35835,7 @@
     wgs84_pos:long "-70.09946" .
 
 <https://sws.geonames.org/49518/> a gn:Feature ;
-    rdfs:label "rw" ;
+    rdfs:label "Rwanda" ;
     gn:alternateName "Ruanda",
         "Rwandese Republic",
         "République Rwandaise",
@@ -37885,7 +37873,7 @@
     wgs84_pos:long "46.36056" .
 
 <https://sws.geonames.org/587116/> a gn:Feature ;
-    rdfs:label "pl" ;
+    rdfs:label "Azerbaijan" ;
     gn:alternateName "Azerbaidzhanian Soviet Socialist Republic",
         "Azerbaijan Soviet Socialist Republic",
         "Azerbaijani Republic",
@@ -38207,7 +38195,7 @@
     wgs84_pos:long "-119.48568" .
 
 <https://sws.geonames.org/607072/> a gn:Feature ;
-    rdfs:label "no" ;
+    rdfs:label "Svalbard and Jan Mayen" ;
     gn:alternateName "Svalbard Archipelago",
         "Svalbard et Île Jan Mayen"@fr ;
     gn:childrenFeatures <https://sws.geonames.org/607072/contains.rdf> ;
@@ -38427,7 +38415,7 @@
     wgs84_pos:long "-106.66892" .
 
 <https://sws.geonames.org/614540/> a gn:Feature ;
-    rdfs:label "ge" ;
+    rdfs:label "Georgia" ;
     gn:alternateName "Georgian Soviet Socialist Republic",
         "Gruzinskaya Sovetskaya Sotsialisticheskaya Respublika",
         "Gruziya",
@@ -39320,7 +39308,7 @@
     wgs84_pos:long "20.14824" .
 
 <https://sws.geonames.org/718075/> a gn:Feature ;
-    rdfs:label "mk" ;
+    rdfs:label "North Macedonia" ;
     gn:alternateName "Makedonija",
         "Republika Makedonija",
         "ܡܩܕܘܢܝܐ"@arc,
@@ -39777,7 +39765,7 @@
     wgs84_pos:long "24.7" .
 
 <https://sws.geonames.org/7626836/> a gn:Feature ;
-    rdfs:label "an" ;
+    rdfs:label "Curaçao" ;
     gn:alternateName "Country of Curaçao"@en,
         "Curacao"@it,
         "Land Curaçao"@nl,
@@ -40933,7 +40921,7 @@
     wgs84_pos:long "71.44598" .
 
 <https://sws.geonames.org/1643084/> a gn:Feature ;
-    rdfs:label "id" ;
+    rdfs:label "Indonesia" ;
     gn:alternateName "Dutch East Indies",
         "Indonesië",
         "Netherland India",
@@ -41135,8 +41123,7 @@
     wgs84_pos:long "120" .
 
 <https://sws.geonames.org/1819730/> a gn:Feature ;
-    rdfs:label "fr",
-        "hk" ;
+    rdfs:label "Hong Kong" ;
     gn:alternateName "Hsiang-chiang",
         "香港",
         "香港特别行政区",
@@ -41272,7 +41259,7 @@
     wgs84_pos:long "114.16667" .
 
 <https://sws.geonames.org/1821275/> a gn:Feature ;
-    rdfs:label "mo" ;
+    rdfs:label "Macao" ;
     gn:alternateName "Aomen",
         "Aomen Tebie Xingzhengqu",
         "Macao",
@@ -41598,7 +41585,7 @@
     wgs84_pos:long "140.05" .
 
 <https://sws.geonames.org/2205218/> a gn:Feature ;
-    rdfs:label "fj" ;
+    rdfs:label "Fiji" ;
     gn:alternateName "Feeje",
         "Fiji",
         "Republic of Fiji",
@@ -43937,7 +43924,7 @@
     wgs84_pos:long "11.42372" .
 
 <https://sws.geonames.org/290557/> a gn:Feature ;
-    rdfs:label "ae" ;
+    rdfs:label "United Arab Emirates" ;
     gn:alternateName "Al Imārāt al ‘Arabīyah al Muttaḩidah",
         "Arab Federation of Gulf States",
         "Arab Gulf Federation",
@@ -45005,8 +44992,7 @@
     wgs84_pos:long "-3.98709" .
 
 <https://sws.geonames.org/298795/> a gn:Feature ;
-    rdfs:label "fr",
-        "tr" ;
+    rdfs:label "Türkiye" ;
     gn:alternateName "Tourkía",
         "Turchia",
         "Turquie",
@@ -46816,7 +46802,7 @@
     wgs84_pos:long "14.24263" .
 
 <https://sws.geonames.org/3190538/> a gn:Feature ;
-    rdfs:label "si" ;
+    rdfs:label "Slovenia" ;
     gn:alternateName "Narodna Republika Slovenija",
         "Peoples Republic of Slovenia",
         "Republika Slovenija",
@@ -47006,7 +46992,7 @@
     wgs84_pos:long "15" .
 
 <https://sws.geonames.org/337996/> a gn:Feature ;
-    rdfs:label "et" ;
+    rdfs:label "Ethiopia" ;
     gn:alternateName "Abessinien",
         "Abissinia",
         "Abyssinia",
@@ -47490,7 +47476,7 @@
     wgs84_pos:long "-74.08175" .
 
 <https://sws.geonames.org/3895114/> a gn:Feature ;
-    rdfs:label "cl" ;
+    rdfs:label "Chile" ;
     gn:alternateName "República de Chile",
         "Chili"@ace,
         "ቺሌ"@am,
@@ -48334,7 +48320,7 @@
     wgs84_pos:long "-80.84313" .
 
 <https://sws.geonames.org/453733/> a gn:Feature ;
-    rdfs:label "ee" ;
+    rdfs:label "Estonia" ;
     gn:alternateName "Eesti Nõukogude Sotsialistlik Vabariik",
         "Estland",
         "Estonia",
@@ -48573,7 +48559,7 @@
     wgs84_pos:long "-65.65238" .
 
 <https://sws.geonames.org/4566966/> a gn:Feature ;
-    rdfs:label "pr" ;
+    rdfs:label "Puerto Rico" ;
     gn:alternateName "Borikén",
         "Porto Rico",
         "Territory of Porto Rice",
@@ -50362,7 +50348,7 @@
     wgs84_pos:long "-83.01654" .
 
 <https://sws.geonames.org/6290252/> a gn:Feature ;
-    rdfs:label "rs" ;
+    rdfs:label "Serbia" ;
     gn:alternateName "Sèrbia"@ace,
         "Serbien"@als,
         "ሰርቢያ"@am,
@@ -51051,9 +51037,7 @@
     wgs84_pos:long "6.04287" .
 
 <https://sws.geonames.org/719819/> a gn:Feature ;
-    rdfs:label "fr",
-        "hu",
-        "ro" ;
+    rdfs:label "Hungary" ;
     gn:alternateName "A Magyar Köztársaság",
         "A Magyar Népköztársaság",
         "Hongrie",
@@ -51408,7 +51392,7 @@
     wgs84_pos:long "27.6956" .
 
 <https://sws.geonames.org/7609695/> a gn:Feature ;
-    rdfs:label "an" ;
+    rdfs:label "Sint Maarten" ;
     gn:alternateName "Sint Maarten",
         "Country of Sint Maarten"@en,
         "Sint Maarten (Dutch Part)"@en,
@@ -51638,7 +51622,7 @@
     wgs84_pos:long "13.32231" .
 
 <https://sws.geonames.org/933860/> a gn:Feature ;
-    rdfs:label "bw" ;
+    rdfs:label "Botswana" ;
     gn:alternateName "Bechuanaland Protectorate",
         "Betschuanaland Protektorat",
         "Betsjoeanaland",
@@ -52108,8 +52092,7 @@
     wgs84_pos:long "115" .
 
 <https://sws.geonames.org/1668284/> a gn:Feature ;
-    rdfs:label "fr",
-        "tw" ;
+    rdfs:label "Taiwan" ;
     gn:alternateName "Chung-hua Min-kuo",
         "Republic of China",
         "Taiwan, Province of China",
@@ -52430,7 +52413,7 @@
     wgs84_pos:long "120.31333" .
 
 <https://sws.geonames.org/1733045/> a gn:Feature ;
-    rdfs:label "my" ;
+    rdfs:label "Malaysia" ;
     gn:alternateName "Federation of Malaya",
         "Federation of Malaysia",
         "Malaysia",
@@ -53520,7 +53503,7 @@
     wgs84_pos:long "-5.00028" .
 
 <https://sws.geonames.org/2562770/> a gn:Feature ;
-    rdfs:label "mt" ;
+    rdfs:label "Malta" ;
     gn:alternateName "Malta",
         "Repubblika ta’ Malta",
         "State of Malta",
@@ -53678,7 +53661,7 @@
     wgs84_pos:long "14.43333" .
 
 <https://sws.geonames.org/2589581/> a gn:Feature ;
-    rdfs:label "dz" ;
+    rdfs:label "Algeria" ;
     gn:alternateName "Al Jazā’ir",
         "Al Jumhūrīyah al Jazā’irīyah ad Dīmuqrāţīyah ash Sha‘bīyah",
         "Algérie",
@@ -54855,7 +54838,7 @@
     wgs84_pos:long "11.57893" .
 
 <https://sws.geonames.org/2960313/> a gn:Feature ;
-    rdfs:label "lu" ;
+    rdfs:label "Luxembourg" ;
     gn:alternateName "Letzeburg",
         "Luxemburg",
         "Luxemburgo"@an,
@@ -56155,8 +56138,7 @@
     wgs84_pos:long "13.59206" .
 
 <https://sws.geonames.org/3202326/> a gn:Feature ;
-    rdfs:label "fr",
-        "hr" ;
+    rdfs:label "Croatia" ;
     gn:alternateName "Croatia",
         "Hrvatska",
         "Narodna Republika Hrvatska",
@@ -56710,8 +56692,7 @@
     wgs84_pos:long "-60.025" .
 
 <https://sws.geonames.org/3686110/> a gn:Feature ;
-    rdfs:label "co",
-        "it" ;
+    rdfs:label "Colombia" ;
     gn:alternateName "Colombié",
         "Columbien",
         "República de Colombia",
@@ -58032,9 +58013,7 @@
     wgs84_pos:long "130.41667" .
 
 <https://sws.geonames.org/1880251/> a gn:Feature ;
-    rdfs:label "fr",
-        "id",
-        "sg" ;
+    rdfs:label "Singapore" ;
     gn:alternateName "Republic of Singapore",
         "Singapore",
         "Singapur"@an,
@@ -59711,8 +59690,7 @@
     wgs84_pos:long "9.73322" .
 
 <https://sws.geonames.org/2963597/> a gn:Feature ;
-    rdfs:label "fr",
-        "ie" ;
+    rdfs:label "Ireland" ;
     gn:alternateName "Irish Free State",
         "Irish Republic",
         "Republic of Ireland",
@@ -60204,8 +60182,7 @@
     wgs84_pos:long "-0.33333" .
 
 <https://sws.geonames.org/3057568/> a gn:Feature ;
-    rdfs:label "fr",
-        "sk" ;
+    rdfs:label "Slovakia" ;
     gn:alternateName "Slovak Socialist Republic",
         "Slovenská Socialistická Republika",
         "Slovenské Kraje",
@@ -62520,7 +62497,7 @@
     wgs84_pos:long "23.6" .
 
 <https://sws.geonames.org/953987/> a gn:Feature ;
-    rdfs:label "za" ;
+    rdfs:label "South Africa" ;
     gn:alternateName "Afurika Tshipembe",
         "Riphabuliki ya Afurika Tshipembe",
         "iRiphabliki ye Sewula Afrika",
@@ -63342,7 +63319,7 @@
     wgs84_pos:long "118.77778" .
 
 <https://sws.geonames.org/2017370/> a gn:Feature ;
-    rdfs:label "ru" ;
+    rdfs:label "Russia" ;
     gn:alternateName "Rossiya",
         "Rossiyskaya Federatsiya",
         "Rossiyskaya Sovetskaya Federativnaya Sotsialisticheskaya Respublika",
@@ -63561,7 +63538,7 @@
     wgs84_pos:long "153.43088" .
 
 <https://sws.geonames.org/2186224/> a gn:Feature ;
-    rdfs:label "nz" ;
+    rdfs:label "New Zealand" ;
     gn:alternateName "Dominion of New Zealand",
         "Seulandia Barô"@ace,
         "Neuseeland"@als,
@@ -63999,7 +63976,7 @@
     wgs84_pos:long "15.07041" .
 
 <https://sws.geonames.org/2623032/> a gn:Feature ;
-    rdfs:label "dk" ;
+    rdfs:label "Denmark" ;
     gn:alternateName "Danemark",
         "Danimarca",
         "Dinamarca"@an,
@@ -64394,7 +64371,7 @@
     wgs84_pos:long "8.40444" .
 
 <https://sws.geonames.org/294640/> a gn:Feature ;
-    rdfs:label "il" ;
+    rdfs:label "Israel" ;
     gn:alternateName "Dawlat Isrā’īl",
         "Eretz Yisrael",
         "Ereẕ Yisra’el",
@@ -66617,7 +66594,7 @@
     wgs84_pos:long "111.05025" .
 
 <https://sws.geonames.org/660013/> a gn:Feature ;
-    rdfs:label "fi" ;
+    rdfs:label "Finland" ;
     gn:alternateName "Finlande",
         "Finlandia",
         "Finlyandiya",
@@ -66821,7 +66798,7 @@
     wgs84_pos:long "26" .
 
 <https://sws.geonames.org/732800/> a gn:Feature ;
-    rdfs:label "bg" ;
+    rdfs:label "Bulgaria" ;
     gn:alternateName "Blgariya",
         "Bulgaria",
         "Bulgarie",
@@ -67039,9 +67016,7 @@
     wgs84_pos:long "25.25" .
 
 <https://sws.geonames.org/146669/> a gn:Feature ;
-    rdfs:label "cy",
-        "fr",
-        "gr" ;
+    rdfs:label "Cyprus" ;
     gn:alternateName "Cyprus",
         "Chipre"@an,
         "ܩܘܦܪܘܣ"@arc,
@@ -67232,8 +67207,7 @@
     wgs84_pos:long "33" .
 
 <https://sws.geonames.org/2077456/> a gn:Feature ;
-    rdfs:label "au",
-        "fr" ;
+    rdfs:label "Australia" ;
     gn:alternateName "Australia",
         "Commonwealth of Australia",
         "አውስትሬሊያ"@am,
@@ -68916,7 +68890,7 @@
     wgs84_pos:long "10.74609" .
 
 <https://sws.geonames.org/3144096/> a gn:Feature ;
-    rdfs:label "no" ;
+    rdfs:label "Norway" ;
     gn:alternateName "Kongeriget Norge",
         "Noreg",
         "Norge",
@@ -69989,7 +69963,7 @@
     wgs84_pos:long "114.0683" .
 
 <https://sws.geonames.org/2464461/> a gn:Feature ;
-    rdfs:label "tn" ;
+    rdfs:label "Tunisia" ;
     gn:alternateName "Al Jumhūrīyah at Tūnisīyah",
         "Al Mamlakah at Tūnusīyah",
         "Jumhūrīyat Tūnus",
@@ -70677,8 +70651,7 @@
     wgs84_pos:long "4.63031" .
 
 <https://sws.geonames.org/3077311/> a gn:Feature ;
-    rdfs:label "cz",
-        "fr" ;
+    rdfs:label "Czechia" ;
     gn:alternateName "Czech Lands",
         "Czech Socialist Republic",
         "Česká Socialistická Republika",
@@ -71188,7 +71161,7 @@
     wgs84_pos:long "-21.89541" .
 
 <https://sws.geonames.org/3996063/> a gn:Feature ;
-    rdfs:label "mx" ;
+    rdfs:label "Mexico" ;
     gn:alternateName "Mexiko",
         "Mexique",
         "Mèssico",
@@ -72045,8 +72018,7 @@
     wgs84_pos:long "127.38493" .
 
 <https://sws.geonames.org/1835841/> a gn:Feature ;
-    rdfs:label "kp",
-        "kr" ;
+    rdfs:label "South Korea" ;
     gn:alternateName "Caoli",
         "Chosŏn",
         "Chyosyön",
@@ -72341,7 +72313,7 @@
     wgs84_pos:long "126.52194" .
 
 <https://sws.geonames.org/2542007/> a gn:Feature ;
-    rdfs:label "ma" ;
+    rdfs:label "Morocco" ;
     gn:alternateName "Al Maghrib",
         "Al Maghrib al Aqşá",
         "Al Mamlakah al Maghribīyah",
@@ -74483,7 +74455,7 @@
     wgs84_pos:long "7.04721" .
 
 <https://sws.geonames.org/798549/> a gn:Feature ;
-    rdfs:label "ro" ;
+    rdfs:label "Romania" ;
     gn:alternateName "Republica Populară Romînă",
         "Republica Socialistă România",
         "Romanica",
@@ -75855,7 +75827,7 @@
     wgs84_pos:long "-96.80667" .
 
 <https://sws.geonames.org/798544/> a gn:Feature ;
-    rdfs:label "pl" ;
+    rdfs:label "Poland" ;
     gn:alternateName "Lengyelország",
         "Lenkija",
         "Poland",
@@ -76329,7 +76301,7 @@
     wgs84_pos:long "-0.13947" .
 
 <https://sws.geonames.org/2661886/> a gn:Feature ;
-    rdfs:label "se" ;
+    rdfs:label "Sweden" ;
     gn:alternateName "Ruotsi",
         "Schweden",
         "Suède",
@@ -76612,9 +76584,7 @@
     wgs84_pos:long "11.96679" .
 
 <https://sws.geonames.org/2782113/> a gn:Feature ;
-    rdfs:label "at",
-        "au",
-        "de" ;
+    rdfs:label "Austria" ;
     gn:alternateName "Austria",
         "Österreich",
         "Austria"@an,
@@ -79403,8 +79373,7 @@
     wgs84_pos:long "15.45" .
 
 <https://sws.geonames.org/2802361/> a gn:Feature ;
-    rdfs:label "be",
-        "fr" ;
+    rdfs:label "Belgium" ;
     gn:alternateName "Belgien",
         "Belgium",
         "ቤልጅግ"@am,
@@ -80758,7 +80727,7 @@
     wgs84_pos:long "0.11667" .
 
 <https://sws.geonames.org/2658434/> a gn:Feature ;
-    rdfs:label "ch" ;
+    rdfs:label "Switzerland" ;
     gn:alternateName "Confederatio Helvetica",
         "Helvetia",
         "Schweiz",
@@ -82468,8 +82437,7 @@
     wgs84_pos:long "7.68682" .
 
 <https://sws.geonames.org/3469034/> a gn:Feature ;
-    rdfs:label "br",
-        "fr" ;
+    rdfs:label "Brazil" ;
     gn:alternateName "Brasil",
         "Brasilien",
         "Brasíle",
@@ -83548,8 +83516,7 @@
     wgs84_pos:long "114.15901" .
 
 <https://sws.geonames.org/1269750/> a gn:Feature ;
-    rdfs:label "fr",
-        "in" ;
+    rdfs:label "India" ;
     gn:alternateName "Bharat",
         "India",
         "Republic of India",
@@ -83854,8 +83821,7 @@
     wgs84_pos:long "25.18153" .
 
 <https://sws.geonames.org/2264397/> a gn:Feature ;
-    rdfs:label "fr",
-        "pt" ;
+    rdfs:label "Portugal" ;
     gn:alternateName "Lusitania",
         "Republic of Portugal",
         "Portugal"@an,
@@ -84052,9 +84018,7 @@
     wgs84_pos:long "-8.13057" .
 
 <https://sws.geonames.org/6251999/> a gn:Feature ;
-    rdfs:label "ca",
-        "fr",
-        "us" ;
+    rdfs:label "Canada" ;
     gn:alternateName "ການາດາ"@lo,
         "Kanada"@mt,
         "Kanada"@nds,
@@ -84769,8 +84733,7 @@
     wgs84_pos:long "28.94966" .
 
 <https://sws.geonames.org/2750405/> a gn:Feature ;
-    rdfs:label "fr",
-        "nl" ;
+    rdfs:label "The Netherlands" ;
     gn:alternateName "Holland",
         "Nederland",
         "Nederlanden",
@@ -85117,7 +85080,7 @@
     wgs84_pos:long "12.33265" .
 
 <https://sws.geonames.org/390903/> a gn:Feature ;
-    rdfs:label "gr" ;
+    rdfs:label "Greece" ;
     gn:alternateName "Grece",
         "Grecia",
         "Griechenland",
@@ -86506,9 +86469,7 @@
     wgs84_pos:long "25.55" .
 
 <https://sws.geonames.org/1861060/> a gn:Feature ;
-    rdfs:label "None",
-        "fr",
-        "jp" ;
+    rdfs:label "Japan" ;
     gn:alternateName "Giappone",
         "Japon",
         "Nihon",
@@ -87170,8 +87131,7 @@
     wgs84_pos:long "-0.37966" .
 
 <https://sws.geonames.org/2510769/> a gn:Feature ;
-    rdfs:label "es",
-        "fr" ;
+    rdfs:label "Spain" ;
     gn:alternateName "Espagne",
         "Espanha",
         "Estado Español",
@@ -87744,8 +87704,7 @@
     wgs84_pos:long "7.2561" .
 
 <https://sws.geonames.org/1814991/> a gn:Feature ;
-    rdfs:label "cn",
-        "fr" ;
+    rdfs:label "China" ;
     gn:alternateName "Chung-hua Jen-min-kung-ho-kuo",
         "Zhongguo",
         "Zhonghua Renmin Gongheguo",
@@ -90660,8 +90619,7 @@
     wgs84_pos:long "116.39723" .
 
 <https://sws.geonames.org/2635167/> a gn:Feature ;
-    rdfs:label "fr",
-        "gb" ;
+    rdfs:label "United Kingdom" ;
     gn:alternateName "Britain",
         "VK"@af,
         "ዩናይትድ ኪንግደም"@am,
@@ -95323,10 +95281,7 @@
     wgs84_pos:long "103.85007" .
 
 <https://sws.geonames.org/3175395/> a gn:Feature ;
-    rdfs:label "None",
-        "fr",
-        "ir",
-        "it" ;
+    rdfs:label "Italy" ;
     gn:alternateName "Italia",
         "Italie",
         "Italien",
@@ -95547,10 +95502,7 @@
     wgs84_pos:long "12.83333" .
 
 <https://sws.geonames.org/2921044/> a gn:Feature ;
-    rdfs:label "ad",
-        "de",
-        "fr",
-        "zz" ;
+    rdfs:label "Germany" ;
     gn:alternateName "Duitschland",
         "Alemaña"@an,
         "Þēodiscland"@ang,
@@ -98219,28 +98171,7 @@
     wgs84_pos:long "-1.67429" .
 
 <https://sws.geonames.org/6252001/> a gn:Feature ;
-    rdfs:label "ae",
-        "at",
-        "br",
-        "ca",
-        "cn",
-        "cz",
-        "de",
-        "es",
-        "fr",
-        "gb",
-        "gr",
-        "hm",
-        "in",
-        "jp",
-        "kr",
-        "pt",
-        "sg",
-        "sz",
-        "tr",
-        "us",
-        "vn",
-        "zz" ;
+    rdfs:label "United States" ;
     gn:alternateName "الاولايات المتحدة الامريكية"@ar,
         "Злучаныя Штаты"@be,
         "وڵاتە یەکگرتووەکان"@ckb,
@@ -98435,10 +98366,7 @@
     wgs84_pos:long "-98.5" .
 
 <https://sws.geonames.org/3017382/> a gn:Feature ;
-    rdfs:label "None",
-        "fr",
-        "jp",
-        "us" ;
+    rdfs:label "France" ;
     gn:alternateName "Republic of France",
         "ፈረንሣይ"@am,
         "Franzia"@an,

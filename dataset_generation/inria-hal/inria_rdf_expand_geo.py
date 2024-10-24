@@ -127,7 +127,6 @@ def geoProperty(g, doc, city, country):
             country_uri = res_dict["http://www.geonames.org/ontology#parentCountry"][0]["@id"]
 
             g.add((URIRef(city_uri), RDFS.label, Literal(city_name)))
-            g.add((URIRef(country_uri), RDFS.label, Literal(country)))
 
             MEMORY_NAME_KEY[key] = city_uri
             MEMORY_COUNTRY[key] = country_uri
