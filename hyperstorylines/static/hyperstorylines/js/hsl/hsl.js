@@ -241,11 +241,11 @@ export default function hsl() {
     }
 
     hsl.changeColor = function () {
-        hsl.updateNarrative()
+        hsl.animatedTransition()
     }
 
     hsl.changeOrder = function () {
-        hsl.updateNarrative()
+        hsl.animatedTransition()
     }
 
     hsl.changeSceneMode = function () {
