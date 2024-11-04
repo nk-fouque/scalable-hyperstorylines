@@ -15,6 +15,9 @@ export default function dimensionSelect() {
     var _order
     var _activeOrder
 
+    var _layoutOrder
+    var _activeLayoutOrder
+
     var _availableAggs = []
     var _activeAggs = []
 
@@ -24,17 +27,29 @@ export default function dimensionSelect() {
 
     var selector = {}
 
-    selector.hsl = function (hsl, dimName, order, color) {
+    selector.hsl = function (hsl, dimName) {
         _hsl = hsl
         _available = {}
         _active = undefined
         _dimName = dimName
-        _order = order
-        _color = color
         createContainers()
         return selector
     }
 
+    selector.setOrderable = function (order) {
+        _order = order
+        return selector
+    }
+
+    selector.setColorable = function (color) {
+        _color = color
+        return selector
+    }
+
+    selector.setOrderableLayout = function (layout) {
+        _layoutOrder = layout
+        return selector
+    }
 
     // INITIALIZATION
     function createContainers() {
@@ -103,6 +118,9 @@ export default function dimensionSelect() {
         if (_activeOrder) {
             innerHTML += " ordered by " + _activeOrder
         }
+        if (_activeLayoutOrder) {
+            innerHTML += _activeLayoutOrder.name
+        }
         d3.select('#' + _dimName + 'DimSelects_label').node().innerHTML = innerHTML
         d3.select('#' + _dimName + 'DimSelects_label').attr('uri', _active).attr('name', selector.getActiveName())
 
@@ -161,6 +179,55 @@ export default function dimensionSelect() {
                 ]
             }
             menu.push(orderMenu)
+        }
+        if (_layoutOrder) {
+            const orderLayoutMenu = {
+                title: "Order Layout by",
+                children: [
+                    {
+                        title: 'None',
+                        action: function () {
+                            _activeLayoutOrder = undefined
+                            updateActive()
+                            _hsl.changeLayout()
+                        },
+                        disabled: _activeLayoutOrder === undefined
+                    },
+                    {
+                        title: 'Arbitrary',
+                        action: function () {
+                            _activeLayoutOrder = {
+                                name: ' in an arbitrary order ',
+                                sortFunc: function (groupA, groupB) {
+                                    return Math.max(...groupA.characters.map(c => c.aggregated_nodes.length)) - Math.max(...groupB.characters.map(c => c.aggregated_nodes.length))
+                                },
+                                sortMode: 'maxTop'
+                            }
+                            updateActive()
+                            _hsl.changeLayout()
+                        }
+                    }
+                ]
+            }
+            if (_activeAggs.length > 0) {
+                orderLayoutMenu.children.push(
+                    {
+                        title: 'Size of group',
+                        action: function () {
+                            _activeLayoutOrder = {
+                                name: ' centered around biggest aggregation ',
+                                sortFunc: function (groupA, groupB) {
+                                    return Math.max(...groupA.map(g => Math.max(...g.characters.map(c => c.aggregated_nodes.length)))) - Math.max(...groupB.map(g => Math.max(...g.characters.map(c => c.aggregated_nodes.length))))
+                                },
+                                sortMode: 'maxExterior'
+                            }
+                            updateActive()
+                            _hsl.changeLayout()
+                        }
+                    }
+                )
+            }
+            menu.push(orderLayoutMenu)
         }
         const aggs = []
         const availableAggs = _availableAggs[targetIndex]
@@ -407,6 +474,10 @@ export default function dimensionSelect() {
 
     selector.getOrder = function () {
         return _activeOrder
+    }
+
+    selector.getLayoutMode = function () {
+        return _activeLayoutOrder
     }
 
     selector.getSerialized = function () {

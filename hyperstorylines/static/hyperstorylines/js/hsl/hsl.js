@@ -163,7 +163,7 @@ export default function hsl() {
                 const nScenes = newScenes.length
                 const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
                 _view.size(chartDimensions[0], chartDimensions[1])
-                _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode())
+                _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode(), _uiSelectors.getActiveLayoutMode())
                 _view.setView(_data, _uiSelectors)
                 _view.createContainers()
                 _view.updateSizeNarrative(_data.narrative())
@@ -211,7 +211,7 @@ export default function hsl() {
                 _view.size(chartDimensions[0], chartDimensions[1])
                 _data.colorAggregation(fdata)
                 const oldNarrative = _data.narrative()
-                const newNarrative = _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode())
+                const newNarrative = _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode(), _uiSelectors.getActiveLayoutMode())
                 _view.transitionFilter(_data.visibleEntities())
                 setTimeout(function () {
                     if (oldNarrative.scenes().length === 0) {
@@ -246,6 +246,10 @@ export default function hsl() {
 
     hsl.changeOrder = function () {
         hsl.animatedTransition()
+    }
+
+    hsl.changeLayout = function () {
+        hsl.updateNarrative()
     }
 
     hsl.changeSceneMode = function () {

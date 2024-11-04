@@ -25,9 +25,9 @@ export default function uiSelectors() {
     }
 
     uiSelectors.show = function () {
-        _xDimension = dimensionSelect().hsl(_hsl, 'x', true, false)
-        _yDimension = dimensionSelect().hsl(_hsl, 'y', false, true)
-        _zDimension = dimensionSelect().hsl(_hsl, 'z', true, false)
+        _xDimension = dimensionSelect().hsl(_hsl, 'x').setOrderable(true)
+        _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true)
+        _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true)
         _displays = displays().init(uiSelectors)
         return uiSelectors
     }
@@ -92,6 +92,7 @@ export default function uiSelectors() {
         r['dim'] = uiSelectors.getActiveDimensions()
         r['aggr'] = uiSelectors.getActiveAggregations()
         r['displays'] = _displays.getActiveDisplays()
+        r['layoutMode'] = uiSelectors.getActiveLayoutMode()
         r['serialized'] = uiSelectors.getAllSerialized()
         return r
     }
@@ -172,6 +173,10 @@ export default function uiSelectors() {
 
     uiSelectors.getAllAggregations = function () {
         return []
+    }
+
+    uiSelectors.getActiveLayoutMode = function () {
+        return _yDimension.getLayoutMode()
     }
 
     uiSelectors.getSceneMode = function () {

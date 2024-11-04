@@ -21,6 +21,8 @@ d3.narrative = function () {
         labelSize, labelPosition, groupMargin, scenePadding,
         groups;
 
+    var groupSortFunc, groupSortMode
+
     var masks;
 
     var essai = 0;
@@ -675,6 +677,16 @@ d3.narrative = function () {
 
     }
 
+    narrative.setGroupSortCriteria = function (f) {
+        setGroupSortCriteria(f)
+        return narrative
+    }
+
+    narrative.setGroupSortMode = function (mode) {
+        setGroupSortMode(mode)
+        return narrative
+    }
+
     // Return the public API.
     return narrative;
 
@@ -896,19 +908,18 @@ d3.narrative = function () {
                 group.characters.push(character);
                 character.group = group;
             });
+        }
 
-
-            // Creates a single link between each pair of characters in a scene.
-            function sceneEdges(list) {
-                var i, j, matrix;
-                matrix = [];
-                for (i = list.length; i--;) {
-                    for (j = i; j--;) {
-                        matrix.push([characters.indexOf(list[i].character), characters.indexOf(list[j].character)]);
-                    }
+        // Creates a single link between each pair of characters in a scene.
+        function sceneEdges(list) {
+            var i, j, matrix;
+            matrix = [];
+            for (i = list.length; i--;) {
+                for (j = i; j--;) {
+                    matrix.push([characters.indexOf(list[i].character), characters.indexOf(list[j].character)]);
                 }
-                return matrix;
             }
+            return matrix;
         }
     }
 
@@ -995,33 +1006,64 @@ d3.narrative = function () {
 
     // Sort groups
     // -----------
-    //
+    function setGroupSortCriteria(f) {
+        if (typeof f !== 'function') {
+
+            // By default, sort by the group's medianCount property (the number of times the
+            // group is the median group in a scene).
+            groupSortFunc = function (a, b) {
+                return a.medianCount - b.medianCount;
+            }
+        } else {
+            groupSortFunc = f
+        }
+    }
+
+    function setGroupSortMode(mode) {
+        if (['maxTop', 'maxBottom', 'maxExterior']) {
+            groupSortMode = mode
+        } else {
+            groupSortMode = 'maxCenter'
+        }
+    }
+
     // Sort the array of groups so groups which are most often the median are at
     // the extremes of the array. The centre most group should be the group which
     // is least often the median group of a scene.
     function sortGroups() {
+        setGroupSortCriteria(); // Initialize default sorting function if not set
 
         var alt, sortedGroups, group, i;
 
-        // First sort by the group's medianCount property (the number of times the
-        // group is the median group in a scene).
-        groups.sort(function (a, b) {
-            return a.medianCount - b.medianCount;
-        });
+        groups.sort(groupSortFunc);
 
-        // Specify order property and shuffle out groups into an ordered array.
-        sortedGroups = [];
-        i = 0;
-        while (groups.length) {
-            group = (alt) ? groups.pop() : groups.shift();
-            group.order = i;
-            i++;
-            sortedGroups.unshift(group);
-            alt = !alt;
+        if (groupSortMode === 'maxTop') {
+            groups.reverse()
+        } else if (groupSortMode === 'maxBottom') {
+            // No modification to make
+        } else if (groupSortMode === 'maxExterior') {
+            sortedGroups = [];
+            i = 0;
+            while (groups.length) {
+                group = groups.shift();
+                group.order = i;
+                i++;
+                (alt) ? sortedGroups.unshift(group) : sortedGroups.push(group);
+                alt = !alt;
+            }
+            groups = sortedGroups;
+        } else { // Default mode = 'maxCenter'
+            sortedGroups = [];
+            i = 0;
+            while (groups.length) {
+                group = groups.pop();
+                group.order = i;
+                i++;
+                (alt) ? sortedGroups.unshift(group) : sortedGroups.push(group);
+                alt = !alt;
+            }
+            groups = sortedGroups;
         }
-
-
-        groups = sortedGroups;
     }
 
     // Group positions

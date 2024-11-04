@@ -286,7 +286,7 @@ export default function data() {
             return data
         }
     }
-    data.createNarrative = function (newScenes, width, height, mode) {
+    data.createNarrative = function (newScenes, width, height, mode, layoutOrder) {
         const narrative = d3
             .narrative()
             .init(mode)
@@ -298,6 +298,8 @@ export default function data() {
             .labelSize(sceneStyle.labelSize(mode))
             .scenePadding(sceneStyle.scenePadding(mode))
             .labelPosition('left')
+            .setGroupSortCriteria(layoutOrder ? layoutOrder.sortFunc : undefined)
+            .setGroupSortMode(layoutOrder ? layoutOrder.sortMode : undefined)
             .layout()
 
         if (mode === 'cluster-glyph') {
@@ -315,8 +317,8 @@ export default function data() {
         return narrative
     }
 
-    data.updateNarrative = function (newScenes, width, height, mode) {
-        _narrative = data.createNarrative(newScenes, width, height, mode)
+    data.updateNarrative = function (newScenes, width, height, mode, layoutOrder) {
+        _narrative = data.createNarrative(newScenes, width, height, mode, layoutOrder)
         return _narrative
     }
 
