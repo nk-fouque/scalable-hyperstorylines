@@ -36,6 +36,7 @@ export default function baseType() {
     }
 
     selector.types = function (dataset, data) {
+        selector.reset()
         var def
         for (let typeName in data) {
             const type = data[typeName]
