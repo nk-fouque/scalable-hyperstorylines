@@ -1,0 +1,363 @@
+import argparse
+import re
+from re import sub
+
+import requests
+from bs4 import BeautifulSoup
+
+from rdflib import Graph, Literal, RDF, RDFS, URIRef, SKOS
+from rdflib.namespace import Namespace, NamespaceManager, XSD
+from rdflib.util import from_n3
+from urllib.parse import quote_plus
+
+PEOPLE = set()
+TEAMS_OLD = set()
+TEAMS_ACTIVE = set()
+PROJECTS = set()
+
+PREFIXES = {
+    '': "http://hyperstorylines.com/hal/rdf#",
+    'hal': 'https://hal.science/',
+}
+
+
+def iri(g, id):
+    if type(id) != URIRef:
+        return URIRef(from_n3(':' + quote_plus(id), nsm=g.namespace_manager))
+    else:
+        return id
+
+
+def prefixes(g):
+    namespace_manager = NamespaceManager(g, 'core')
+    for p in PREFIXES:
+        namespace_manager.bind(p, Namespace(PREFIXES[p]), override=False)
+    g.namespace_manager = namespace_manager
+
+
+def classes(g, classes):
+    for cls in classes:
+        g.add((iri(g, cls), RDF.type, RDFS.Class))
+
+
+def class_member(g, member, class_name, label=None):
+    if label is None:
+        label = member
+    g.add((iri(g, member), RDF.type, iri(g, class_name)))
+    g.add((iri(g, member), RDFS.label, Literal(label)))
+
+
+def property_string(g, s, p, o):
+    g.add((iri(g, s), iri(g, p), Literal(o, datatype=XSD.string)))
+
+
+def property_date(g, s, p, o):
+    if len(o) == 4:
+        o = o + '-01-01'
+    elif len(o) == 7:
+        o = o + '-01'
+    elif len(o) == 10:
+        o = o
+    elif len(o) > 10:
+        o = o[:10]
+    elif len(o) == 0:
+        return
+    else:
+        o = o
+        print(o)
+    g.add((iri(g, s), iri(g, p), Literal(o, datatype=XSD.date)))
+
+
+def property_node(g, s, p, o):
+    g.add((iri(g, s), iri(g, p), iri(g, o)))
+
+
+def snake_case(s):
+    # Replace hyphens with spaces, then apply regular expression substitutions for title case conversion
+    # and add an underscore between words, finally convert the result to lowercase
+    return '_'.join(
+        sub('([A-Z][a-z]+)', r' \1',
+            sub('([A-Z]+)', r' \1',
+                s.replace('-', ' '))).split()).lower()
+
+
+def pascal_case(s):
+    name = snake_case(s)
+    return ''.join(word.title() for word in name.split('_'))
+
+
+def main(output_file):
+    KEYWORD_TYPES = set()
+
+    g = Graph()
+    prefixes(g)
+    CLASSES = {"Paper", "Person", 'ConfEditor', 'Conference', 'Language', 'Keyword'}
+
+    url = "https://api.archives-ouvertes.fr/search/"
+    params = {
+        "q": "collCode_s:INRIA2",
+        "wt": "xml-tei",
+        "rows": "5000",
+        "sort": "docid asc",
+        "fq": "submittedDateY_i:[2013 TO 2024]",
+    }
+    last_cursor = ''
+    current_cursor = '*'
+
+    while current_cursor != last_cursor:
+        print('Querying HAL...')
+        last_cursor = current_cursor
+        params['cursorMark'] = last_cursor
+        request = requests.get(url, params=params)
+
+        soup = BeautifulSoup(request.text, features="xml")
+        current_cursor = soup.find('TEI')['next']
+
+        print('Structures')
+        structures = soup.find('back').find('listOrg', attrs={'type': 'structures'})
+        if structures is not None:
+            for structure in structures.findAll('org'):
+                struct_id = structure['xml:id']
+                if struct_id not in TEAMS_OLD and struct_id not in TEAMS_ACTIVE:
+                    typ = structure['type'].title()
+
+                    label = struct_id
+                    names = structure.findAll('orgName')
+                    for i, name in enumerate(names):
+                        if i == 0 or name['type'] == 'acronym':
+                            label = name.text
+                        property_string(g, struct_id, 'name', name.text)
+
+                    CLASSES.add(typ)
+                    g.add((iri(g, typ), RDFS.subClassOf, iri(g, 'Structure')))
+                    class_member(g, struct_id, typ, label)
+
+                    address = structure.find('address')
+                    if address is not None:
+                        addr_line = address.find('addrLine')
+                        if addr_line is not None:
+                            property_string(g, struct_id, 'address', addr_line.text)
+                        addr_country = address.find('country')
+                        if addr_country is not None:
+                            property_string(g, struct_id, 'addressCountry', addr_country['key'])
+
+                    relations = structure.find('listRelation')
+                    if relations is not None:
+                        for relation in relations.findAll('relation'):
+                            rel = relation['active'].strip('#')
+                            rel_type = relation['type']
+                            property_node(g, struct_id, rel_type + "Relation", rel)
+
+                    status = structure['status']
+                    property_string(g, struct_id, 'status', status)
+                    if status == 'OLD':
+                        TEAMS_OLD.add(struct_id)
+                    else:
+                        TEAMS_ACTIVE.add(struct_id)
+
+        print('Projects')
+        projects = soup.find('back').find('listOrg', attrs={'type': 'projects'})
+        if projects is not None:
+            for project in projects.findAll('org'):
+                proj_id = project['xml:id']
+                if proj_id not in projects:
+                    label = proj_id
+                    names = project.findAll('orgName')
+                    for i, name in enumerate(names):
+                        if i == 0 or name['type'] == 'acronym':
+                            label = name.text
+                        property_string(g, proj_id, 'name', name.text)
+
+                    typ = project['type'].title()
+                    CLASSES.add(typ)
+                    g.add((iri(g, typ), RDFS.subClassOf, iri(g, 'Project')))
+                    class_member(g, proj_id, typ, label)
+                    property_string(g, proj_id, 'status', project['status'])
+
+                    start_date = project.find('date', type='start')
+                    if start_date is not None:
+                        property_date(g, proj_id, 'startDate', start_date.text)
+
+                    end_date = project.find('date', type='end')
+                    if end_date is not None:
+                        property_date(g, proj_id, 'endDate', end_date.text)
+
+                    for name_id in project.findAll('idno'):
+                        prop = 'id' + name_id['type'].title()
+                        property_string(g, proj_id, prop, name_id.text)
+
+                    PROJECTS.add(proj_id)
+
+        print('Papers')
+        papers = soup.find('listBibl')
+        if papers is not None:
+            for paper in papers.findAll('biblFull'):
+                pub = paper.find('publicationStmt')
+                paper_id = pub.find('idno', type='halId').text
+                paper_uri = URIRef(pub.find('idno', type='halUri').text)
+                label = Literal(paper_id, datatype=XSD.string)
+                # g.add((paper_uri, RDF.type, iri(g, "Paper")))
+
+                edition = paper.find('editionStmt').find('edition', type='current')
+                date_submit = edition.find('date', type='whenSubmitted').text
+                g.add((paper_uri, iri(g, 'dateSubmitted'), Literal(date_submit, datatype=XSD.date)))
+                paper_publication = date_submit
+                date_prod = edition.find('date', type='whenProduced')
+                if date_prod is not None:
+                    g.add((paper_uri, iri(g, 'dateProduced'), Literal(date_prod.text, datatype=XSD.date)))
+                    paper_publication = date_prod.text
+
+                for abstract in paper.findAll('abstract'):
+                    abstract_s = abstract.get_text()
+                    try:
+                        g.add((paper_uri, iri(g, 'abstract_s'), Literal(abstract_s, lang=abstract['xml:lang'])))
+                    except ValueError:
+                        property_string(g, paper_uri, 'abstract_s', abstract_s)
+
+                for note in paper.find('notesStmt').findAll('note'):
+                    property_string(g, paper_uri, 'note' + note['type'].title(), note.text)
+
+                title = paper.find('titleStmt')
+                for i, t in enumerate(title.findAll('title')):
+                    if i == 0:
+                        label = Literal(t.text, lang=t['xml:lang'])
+                    g.add((paper_uri, iri(g, 'title'), Literal(t.text, lang=t['xml:lang'])))
+                g.add((paper_uri, RDFS.label, label))
+
+                for author in title.findAll('author'):
+                    auth_id = 'pers_' + author.find('idno', type='halauthorid').text
+                    if auth_id not in PEOPLE:
+                        forename = author.find('forename', type='first').text
+                        surname = author.find('surname').text
+                        fullname = forename + ' ' + surname
+                        class_member(g, auth_id, "Person", fullname)
+                        property_string(g, auth_id, 'forename', forename)
+                        property_string(g, auth_id, 'surname', surname)
+                        property_string(g, auth_id, 'fullname', fullname)
+
+                    for affiliation in author.findAll('affiliation'):
+                        aff = affiliation['ref'].strip('#')
+                        if aff in TEAMS_OLD:
+                            property_node(g, auth_id, "old_affiliation", aff)
+                        else:
+                            property_node(g, auth_id, "affiliation", aff)
+                    property_node(g, paper_uri, 'author', auth_id)
+
+                monogr = paper.find('monogr')
+                if monogr is not None:
+                    editor = monogr.find('editor')
+                    if editor is not None:
+                        editor_id = 'confEditor_' + snake_case(editor.text)
+                        class_member(g, editor_id, 'ConfEditor', editor.text)
+                        property_node(g, paper_uri, "confEditor", editor_id)
+                    for meeting in monogr.findAll('meeting'):
+
+                        meet_title = meeting.find('title')
+                        if meet_title is not None:
+                            meet_id = snake_case(meet_title.text)
+                            class_member(g, meet_id, "Conference", meet_title.text)
+                            property_node(g, paper_uri, 'conference', meet_id)
+
+                            meet_start = meeting.find('date', type='start')
+                            if meet_start is not None:
+                                paper_publication = meet_start.text
+                                property_date(g, meet_id, 'startDate', meet_start.text)
+                            meet_end = meeting.find('date', type='end')
+                            if meet_end is not None:
+                                property_date(g, meet_id, 'endDate', meet_end.text)
+                            city_s = meeting.find('settlement')
+                            if city_s is not None:
+                                property_string(g, meet_id, 'city_s', city_s.text)
+                            country_s = meeting.find('country')
+                            if country_s is not None:
+                                property_string(g, meet_id, 'country_s', country_s['key'])
+                            if editor is not None:
+                                property_node(g, meet_id, 'editor', editor_id)
+                        else:
+                            # print("No conf title : " + paper_uri)
+                            pass
+
+                profile = paper.find('profileDesc')
+                for language in profile.findAll('language'):
+                    lang_id = 'language_' + language['ident']
+                    class_member(g, lang_id, "Language", language.text)
+                    property_node(g, paper_uri, "language", lang_id)
+
+                keywords = profile.find('keywords')
+                if keywords is not None:
+                    for keyword in keywords.findAll('term'):
+                        property_string(g, paper_uri, "keyword_s", keyword.text)
+
+                paper_typo = profile.find('classCode', scheme='halTypology')
+                if paper_typo is not None:
+                    typo = pascal_case(paper_typo.text)
+                    CLASSES.add(typo)
+                    g.add((iri(g, typo), RDFS.subClassOf, iri(g, 'Paper')))
+                    g.add((paper_uri, RDF.type, iri(g, typo)))
+
+                for keyword in profile.findAll('classCode'):
+                    if keyword['scheme'] == 'halTypology':
+                        typo = pascal_case(paper_typo.text)
+                        CLASSES.add(typo)
+                        g.add((iri(g, typo), RDFS.subClassOf, iri(g, 'Paper')))
+                        g.add((paper_uri, RDF.type, iri(g, typo)))
+                    elif keyword['scheme'] in ['halOldTypology', 'halTreeTypology']:
+                        continue  # ignored types
+                    else:
+                        cls = keyword['scheme'].title() + "Keyword"
+                        CLASSES.add(cls)
+                        g.add((iri(g, cls), RDFS.subClassOf, iri(g, 'Keyword')))
+                        kw_split = keyword.text.split('/')
+                        if len(kw_split) > 1:
+                            for i, kw in enumerate(kw_split):
+                                if keyword['scheme'] == 'halDomain':
+                                    s = re.search(r'\[(.*?)]', kw)
+                                    if s is not None:
+                                        kw_uri = keyword['scheme'] + "Keyword_" + s.group(1)
+                                    else:
+                                        kw_uri = keyword['scheme'] + "Keyword_" + snake_case(kw)
+                                else:
+                                    this_kw_split = re.split(r'[:\-]+', kw, 1)
+                                    kw_uri = keyword['scheme'] + 'Keyword_' + snake_case(this_kw_split[0].strip('. '))
+                                kw_txt = kw.strip()
+                                class_member(g, kw_uri, cls, kw_txt)
+                                subcls = cls + 'Level' + str(i)
+                                CLASSES.add(subcls)
+                                g.add((iri(g, subcls), RDFS.subClassOf, iri(g, cls)))
+                                g.add((iri(g, kw_uri), RDF.type, iri(g, subcls)))
+                                if i > 0:
+                                    property_node(g, kw_uri, SKOS.broader, prev_kw)
+                                if i == len(kw_split) - 1:
+                                    property_node(g, paper_uri, 'keyword', kw_uri)
+                                prev_kw = kw_uri
+                        else:
+                            if keyword['scheme'] == 'halDomain':
+                                s = re.search(r'\[(.*?)]', keyword.text)
+                                if s is not None:
+                                    kw_uri = keyword['scheme'] + "Keyword_" + s.group(1)
+                                else:
+                                    kw_uri = keyword['scheme'] + "Keyword_" + snake_case(keyword.text)
+                            else:
+                                this_kw_split = re.split(r'[:\-]+', keyword.text, 1)
+                                kw_uri = keyword['scheme'] + 'Keyword_' + snake_case(this_kw_split[0].strip('. '))
+                            class_member(g, kw_uri, cls, keyword.text)
+                            property_node(g, paper_uri, 'keyword', kw_uri)
+                        KEYWORD_TYPES.add(cls)
+
+                property_date(g, paper_uri, 'publicationDate', paper_publication)
+
+
+    print(KEYWORD_TYPES)
+    classes(g, CLASSES)
+    with open(output_file, 'w') as f:
+        f.write(g.serialize(format='turtle'))
+
+
+if __name__ == '__main__':
+    arg_parser = argparse.ArgumentParser(description='Get publications from HAL for a list of UR.')
+    arg_parser.add_argument('-out', dest='output_file', default='inria_hal_xml.ttl', help='output rdf file')
+    args = arg_parser.parse_args()
+
+    output_file = args.output_file
+
+    main(output_file)
