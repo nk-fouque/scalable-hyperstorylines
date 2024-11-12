@@ -3,16 +3,13 @@
 # 2021 Vanessa Pena-Araya
 ################################################################
 
-from datetime import datetime
-from pathlib import Path
+import os
 from elasticsearch import Elasticsearch
-
-ELASTIC_PWD_FILE = Path.home().joinpath('Documents', 'secrets', '.elasticsearch_pwd')
 
 
 class Index:
     def __init__(self, index_name):
-        ELASTIC_PASSWORD = Path(ELASTIC_PWD_FILE).read_text().strip()
+        ELASTIC_PASSWORD = os.environ.get('ELASTIC_PWD')
         self.es = Elasticsearch("https://localhost:9200",
                                 ca_certs="/etc/elasticsearch/certs/http_ca.crt",
                                 verify_certs=False,
