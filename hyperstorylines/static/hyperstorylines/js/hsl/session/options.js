@@ -55,7 +55,7 @@ export default function options() {
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary')
             .attr('data-bs-dismiss', 'modal')
-            .html('Close')
+            .html('Save Changes')
             .on('click', () => {
                 _hsl.updateNarrative()
             })
@@ -134,7 +134,7 @@ export default function options() {
     }
 
     function createButton(div_id, id, text, onclick) {
-        d3.select(div_id)
+        const button = d3.select(div_id)
             .append('button')
             .attr('id', id)
             .attr('class', 'btn btn-secondary option-input')
@@ -142,6 +142,9 @@ export default function options() {
             .on('click', onclick)
         d3.select('#options-menu')
             .append('br')
+        return button
+    }
+
     }
 
     return options

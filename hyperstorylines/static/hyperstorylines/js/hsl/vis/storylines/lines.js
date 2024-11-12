@@ -2,7 +2,7 @@ import * as style from '../style/stories.js'
 import * as sceneStyle from '../style/scenes.js'
 import {getLinkGroupId, validCssSelector} from '../../hsl-utils.js'
 import {updateExtraLinks} from './nestedlines.js'
-import {isForcedOutliers} from '../side-panel/options.js'
+import {isForcedOutliers} from '../../session/options.js'
 
 export default function lines() {
     var lines = {}

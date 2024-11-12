@@ -17,7 +17,7 @@ import {getChartDimensions} from "./vis/style/layout.js";
 import sidebar from "./ui/sidebar.js";
 import splitView from "./vis/interface/split-view.js";
 import search from "./ui/search.js";
-import options from "./vis/side-panel/options.js";
+import options from "./session/options.js";
 
 export default function hsl() {
     var _data

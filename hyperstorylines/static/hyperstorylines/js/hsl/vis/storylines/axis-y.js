@@ -1,6 +1,6 @@
 import * as style from '../style/stories.js'
 import {getTranslateCoordinates, validCssSelector} from '../../hsl-utils.js'
-import {isForcedOutliers} from '../side-panel/options.js';
+import {isForcedOutliers} from '../../session/options.js';
 
 export default function yAxis() {
     var axis = {}

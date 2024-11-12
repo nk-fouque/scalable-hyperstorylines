@@ -10,7 +10,7 @@ import {
     addInnerXAxis,
 } from './nestedinnerelements.js'
 import {validCssSelector} from '../../hsl-utils.js';
-import {isForcedOutliers} from '../side-panel/options.js';
+import {isForcedOutliers} from '../../session/options.js';
 
 export default function nestedScenes() {
     var nestedScenes = {}
