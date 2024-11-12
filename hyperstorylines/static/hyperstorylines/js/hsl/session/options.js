@@ -145,7 +145,6 @@ export default function options() {
         return button
     }
 
-    }
 
     return options
 }
