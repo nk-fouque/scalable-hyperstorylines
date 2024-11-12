@@ -1,0 +1,230 @@
+@prefix : <http://hyperstorylines.com/hal/rdf#> .
+@prefix hal: <https://hal.science/> .
+@prefix ns1: <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:AcmKeyword a rdfs:Class ;
+    rdfs:subClassOf :Keyword .
+
+:AcmKeywordLevel0 a rdfs:Class ;
+    rdfs:subClassOf :AcmKeyword .
+
+:AcmKeywordLevel1 a rdfs:Class ;
+    rdfs:subClassOf :AcmKeyword .
+
+:AcmKeywordLevel2 a rdfs:Class ;
+    rdfs:subClassOf :AcmKeyword .
+
+:AcmKeywordLevel3 a rdfs:Class ;
+    rdfs:subClassOf :AcmKeyword .
+
+:AcmKeywordLevel4 a rdfs:Class ;
+    rdfs:subClassOf :AcmKeyword .
+
+:AcmKeywordLevel5 a rdfs:Class ;
+    rdfs:subClassOf :AcmKeyword .
+
+:Anrproject a rdfs:Class ;
+    rdfs:subClassOf :Project .
+
+:Audios a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:BookSections a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Books a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:ClassificationKeyword a rdfs:Class ;
+    rdfs:subClassOf :Keyword .
+
+:ClassificationKeywordLevel0 a rdfs:Class ;
+    rdfs:subClassOf :ClassificationKeyword .
+
+:ClassificationKeywordLevel1 a rdfs:Class ;
+    rdfs:subClassOf :ClassificationKeyword .
+
+:ClassificationKeywordLevel2 a rdfs:Class ;
+    rdfs:subClassOf :ClassificationKeyword .
+
+:ClassificationKeywordLevel3 a rdfs:Class ;
+    rdfs:subClassOf :ClassificationKeyword .
+
+:ClassificationKeywordLevel4 a rdfs:Class ;
+    rdfs:subClassOf :ClassificationKeyword .
+
+:ClassificationKeywordLevel5 a rdfs:Class ;
+    rdfs:subClassOf :ClassificationKeyword .
+
+:ClassificationKeywordLevel6 a rdfs:Class ;
+    rdfs:subClassOf :ClassificationKeyword .
+
+:ClassificationKeywordLevel7 a rdfs:Class ;
+    rdfs:subClassOf :ClassificationKeyword .
+
+:ConfEditor a rdfs:Class .
+
+:Conference a rdfs:Class .
+
+:ConferencePapers a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:ConferencePoster a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Department a rdfs:Class ;
+    rdfs:subClassOf :Structure .
+
+:DictionaryEntry a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:DocumentsAssociatedWithScientificEvents a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Europeanproject a rdfs:Class ;
+    rdfs:subClassOf :Project .
+
+:Habilitation%C3%80DirigerDesRecherches a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:HaldomainKeyword a rdfs:Class ;
+    rdfs:subClassOf :Keyword .
+
+:HaldomainKeywordLevel0 a rdfs:Class ;
+    rdfs:subClassOf :HaldomainKeyword .
+
+:HaldomainKeywordLevel1 a rdfs:Class ;
+    rdfs:subClassOf :HaldomainKeyword .
+
+:HaldomainKeywordLevel2 a rdfs:Class ;
+    rdfs:subClassOf :HaldomainKeyword .
+
+:Image a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Institution a rdfs:Class ;
+    rdfs:subClassOf :Structure .
+
+:JelKeyword a rdfs:Class ;
+    rdfs:subClassOf :Keyword .
+
+:JelKeywordLevel0 a rdfs:Class ;
+    rdfs:subClassOf :JelKeyword .
+
+:JelKeywordLevel1 a rdfs:Class ;
+    rdfs:subClassOf :JelKeyword .
+
+:JelKeywordLevel2 a rdfs:Class ;
+    rdfs:subClassOf :JelKeyword .
+
+:JournalArticles a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Keyword a rdfs:Class .
+
+:Laboratory a rdfs:Class ;
+    rdfs:subClassOf :Structure .
+
+:Language a rdfs:Class .
+
+:Lectures a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:MasterThesis a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:MeshKeyword a rdfs:Class ;
+    rdfs:subClassOf :Keyword .
+
+:MeshKeywordLevel0 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:MeshKeywordLevel1 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:MeshKeywordLevel2 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:MeshKeywordLevel3 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:MeshKeywordLevel4 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:MeshKeywordLevel5 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:MeshKeywordLevel6 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:MeshKeywordLevel7 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:MeshKeywordLevel8 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:MeshKeywordLevel9 a rdfs:Class ;
+    rdfs:subClassOf :MeshKeyword .
+
+:NotesDeSynth%C3%A8se a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:OtherPublications a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:OtherReports a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Paper a rdfs:Class .
+
+:Patents a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Person a rdfs:Class .
+
+<http://hyperstorylines.com/hal/rdf#Preprints%2CWorkingPapers%2C...> a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Proceedings a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Regroupinstitution a rdfs:Class ;
+    rdfs:subClassOf :Structure .
+
+:Regrouplaboratory a rdfs:Class ;
+    rdfs:subClassOf :Structure .
+
+:Reports a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Researchteam a rdfs:Class ;
+    rdfs:subClassOf :Structure .
+
+:ScientificBlogPost a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Software a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:SpecialIssue a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Theses a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Translation a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:Videos a rdfs:Class ;
+    rdfs:subClassOf :Paper .
+
+:VocinraeKeyword a rdfs:Class ;
+    rdfs:subClassOf :Keyword .
+
+:VocinraeKeywordLevel0 a rdfs:Class ;
+    rdfs:subClassOf :VocinraeKeyword .
+
+:VocinraeKeywordLevel1 a rdfs:Class ;
+    rdfs:subClassOf :VocinraeKeyword .
