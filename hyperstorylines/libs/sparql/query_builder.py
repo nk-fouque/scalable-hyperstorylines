@@ -25,7 +25,10 @@ def dim_iri(dim):
 
 def graph_iri(name):
     return 'http://localhost:8890/' + name
-
+def inference(dataset):
+    return f"""define input:inference 'hyperstorylines'
+            DEFINE input:same-as "yes"
+            """
 
 def valid_graphs(graphs):
     return [re.split('/', g)[-1] for g in graphs if 'localhost' in g]
@@ -57,7 +60,7 @@ def list_graphs():
 
 
 def list_base_types(dataset_name):
-    query = "SELECT DISTINCT ?c WHERE {?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a ?c.} ORDER BY DESC(COUNT(DISTINCT ?s))"
+    query = f"{inference(dataset_name)} SELECT DISTINCT ?c WHERE {{?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a/rdfs:subClassOf* ?c.}} ORDER BY DESC(COUNT(DISTINCT ?s))"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
@@ -65,7 +68,7 @@ def list_base_types(dataset_name):
 
 def list_time_dimensions(dataset_name, typ):
     t = dim_iri(typ)
-    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?d. FILTER (datatype(?d) = xsd:date)}}"
+    query = f"{inference(dataset_name)} SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?d. FILTER (datatype(?d) = xsd:date)}}"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
@@ -73,7 +76,7 @@ def list_time_dimensions(dataset_name, typ):
 
 def list_dimensions_classes(dataset_name, typ):
     t = dim_iri(typ)
-    query = f"SELECT DISTINCT ?c WHERE {{?s a {t}. ?s [] ?o. ?o a ?c}}"
+    query = f"""{inference(dataset_name)} SELECT DISTINCT ?c WHERE {{?s a {t}. ?s [] ?o. ?o a ?c}}"""
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
@@ -81,7 +84,7 @@ def list_dimensions_classes(dataset_name, typ):
 
 def list_dimensions_uri_properties(dataset_name, typ):
     t = dim_iri(typ)
-    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isURI(?l))}}"
+    query = f"{inference(dataset_name)} SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isURI(?l))}}"
     ret = query_endpoint_smart(query, dataset_name)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
@@ -89,7 +92,7 @@ def list_dimensions_uri_properties(dataset_name, typ):
 
 def list_dimensions_literal(dataset_name, typ):
     t = dim_iri(typ)
-    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isLiteral(?l))}}"
+    query = f"{inference(dataset_name)} SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isLiteral(?l))}}"
     ret = query_endpoint_smart(query, dataset_name)
 
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
@@ -97,7 +100,7 @@ def list_dimensions_literal(dataset_name, typ):
 
 
 def list_aggr_to_property(dataset_name, prior_line):
-    query = f"""SELECT DISTINCT ?d WHERE {{  
+    query = f"""{inference(dataset_name)} SELECT DISTINCT ?d WHERE {{  
     {prior_line}
     ?n ?d ?o.
     FILTER (!isLiteral(?o))
@@ -108,7 +111,7 @@ def list_aggr_to_property(dataset_name, prior_line):
 
 
 def list_aggr_to_class(dataset_name, prior_line):
-    query = f"""SELECT DISTINCT ?c WHERE {{  
+    query = f"""{inference(dataset_name)} SELECT DISTINCT ?c WHERE {{  
     {prior_line}
     ?n [] ?o.
     ?o a ?c.
@@ -119,7 +122,7 @@ def list_aggr_to_class(dataset_name, prior_line):
 
 
 def list_aggr_to_literal(dataset_name, prior_line):
-    query = f"""SELECT DISTINCT ?d WHERE {{  
+    query = f"""{inference(dataset_name)} SELECT DISTINCT ?d WHERE {{  
     {prior_line}
     ?n ?d ?l.
     FILTER (isLiteral(?l))
@@ -182,7 +185,7 @@ def filter_term_sources(term):
     return query_part
 
 
-def get_edges_query(typ, dim_x, dim_y, dim_z, optional_dims,
+def get_edges_query(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
                     dim_type_x, dim_type_y, dim_type_z,
                     aggregator_x, aggregator_y, aggregator_z,
                     aggregator_color,
@@ -247,6 +250,7 @@ def get_edges_query(typ, dim_x, dim_y, dim_z, optional_dims,
 
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
+    {inference(dataset_name)}
         SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}  {aggr_variables_q}
         WHERE {{
             ?n a {dim_iri(typ)}.
@@ -269,7 +273,7 @@ def forced_edge_query(query):
     return f"""{{ BIND(IRI("{query}") AS ?n) }}"""
 
 
-def get_nested_query(typ, dim_x, dim_y, dim_z,
+def get_nested_query(dataset_name, typ, dim_x, dim_y, dim_z,
                      dim_type_x, dim_type_y, dim_type_z,
                      aggregator_x, aggregator_y, aggregator_z,
                      aggregator_color, terms_for_relationships, optional_dims, scene_x):
@@ -316,7 +320,7 @@ def get_nested_query(typ, dim_x, dim_y, dim_z,
     terms_queries_relationships = [filter_term_sources(term) for term in terms_for_relationships]
     filtered_terms_sources_query = "UNION".join(terms_queries_relationships)
 
-    query = f"""
+    query = f"""{inference(dataset_name)}
         SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables_q} {varTerm}
         WHERE {{
             {aggr_x_scene_select}
@@ -331,8 +335,8 @@ def get_nested_query(typ, dim_x, dim_y, dim_z,
     return query
 
 
-def get_source_query(edge):
-    query = f"""
+def get_source_query(dataset_name, edge):
+    query = f"""{inference(dataset_name)}
     SELECT DISTINCT ?p ?pLabel ?o ?oLabel
     WHERE {{
     BIND (IRI("{edge}") AS ?n)
@@ -346,9 +350,9 @@ def get_source_query(edge):
     return query
 
 
-def get_barchart_query(dim):
+def get_barchart_query(dataset_name, dim):
     select = select_variable('var', dim)
-    query = f"""SELECT DISTINCT (COUNT(DISTINCT ?n) as ?countn) ?var ?varLabel
+    query = f"""{inference(dataset_name)} SELECT DISTINCT (COUNT(DISTINCT ?n) as ?countn) ?var ?varLabel
     WHERE {{
     {select}
     }}
@@ -356,8 +360,8 @@ def get_barchart_query(dim):
     return query
 
 
-def get_barchart_entity_query(base_type, entity):
-    query = f"""SELECT DISTINCT ?n
+def get_barchart_entity_query(dataset_name, base_type, entity):
+    query = f"""{inference(dataset_name)} SELECT DISTINCT ?n
     WHERE {{
     ?n a <{base_type}>.
     {{?n [] {entity} }}
@@ -368,8 +372,8 @@ def get_barchart_entity_query(base_type, entity):
     return query
 
 
-def get_search_entity_query(base_type, search):
-    query = f"""SELECT DISTINCT ?entity ?entityLabel ?type (COUNT(DISTINCT ?n) as ?countn)
+def get_search_entity_query(dataset_name, base_type, search):
+    query = f"""{inference(dataset_name)} SELECT DISTINCT ?entity ?entityLabel ?type (COUNT(DISTINCT ?n) as ?countn)
     WHERE {{
     ?n a <{base_type}>.
     ?n [] ?entity.
@@ -381,8 +385,8 @@ def get_search_entity_query(base_type, search):
     return query
 
 
-def get_search_literal_query(base_type, search):
-    query = f"""SELECT DISTINCT ?entity ?entityLabel ?type (COUNT(DISTINCT ?n) as ?countn)
+def get_search_literal_query(dataset_name, base_type, search):
+    query = f"""{inference(dataset_name)} SELECT DISTINCT ?entity ?entityLabel ?type (COUNT(DISTINCT ?n) as ?countn)
     WHERE {{
     ?n a <{base_type}>.
     ?n ?type ?entity.
@@ -394,8 +398,8 @@ def get_search_literal_query(base_type, search):
     return query
 
 
-def get_all_relationships_entity_query(base_type, entity):
-    query = f"""SELECT DISTINCT ?n
+def get_all_relationships_entity_query(dataset_name, base_type, entity):
+    query = f"""{inference(dataset_name)} SELECT DISTINCT ?n
     WHERE {{
     ?n a <{base_type}>.
     ?n [] {iri_or_literal(entity)}.
@@ -409,7 +413,7 @@ def get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
               aggregator_x, aggregator_y, aggregator_z,
               aggregator_color,
               filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships):
-    query = get_edges_query(typ, dim_x, dim_y, dim_z, optional_dims,
+    query = get_edges_query(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
                             dim_type_x, dim_type_y, dim_type_z,
                             aggregator_x, aggregator_y, aggregator_z,
                             aggregator_color,
@@ -423,7 +427,7 @@ def get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
                dim_type_x, dim_type_y, dim_type_z,
                aggregator_x, aggregator_y, aggregator_z,
                aggregator_color, terms_for_relationships, optional_dims, scene_x):
-    query = get_nested_query(typ, dim_x, dim_y, dim_z,
+    query = get_nested_query(dataset_name, typ, dim_x, dim_y, dim_z,
                              dim_type_x, dim_type_y, dim_type_z,
                              aggregator_x, aggregator_y, aggregator_z,
                              aggregator_color, terms_for_relationships, optional_dims, scene_x)
@@ -433,42 +437,42 @@ def get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
 
 
 def get_source_data(dataset_name, edge):
-    query = get_source_query(edge)
+    query = get_source_query(dataset_name, edge)
     print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
 
 def get_barchart_data(dataset_name, dim):
-    query = get_barchart_query(dim)
-    # print(query)
+    query = get_barchart_query(dataset_name, dim)
+    print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
 
 def get_barchart_entity_data(dataset_name, base_type, entity):
-    query = get_barchart_entity_query(base_type, entity)
+    query = get_barchart_entity_query(dataset_name, base_type, entity)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
 
 def get_search_entity_data(dataset_name, base_type, entity):
-    query = get_search_entity_query(base_type, entity)
+    query = get_search_entity_query(dataset_name, base_type, entity)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
 
 def get_search_literal_data(dataset_name, base_type, entity):
-    query = get_search_literal_query(base_type, entity)
+    query = get_search_literal_query(dataset_name, base_type, entity)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
 
 
 def get_all_relationships(dataset_name, base_type, entity):
-    query = get_all_relationships_entity_query(base_type, entity)
+    query = get_all_relationships_entity_query(dataset_name, base_type, entity)
     # print(query)
     ret = query_endpoint_base(query, dataset_name)
     return ret
