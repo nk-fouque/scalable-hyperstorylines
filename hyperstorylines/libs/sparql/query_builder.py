@@ -27,7 +27,6 @@ def graph_iri(name):
     return 'http://localhost:8890/' + name
 def inference(dataset):
     return f"""define input:inference 'hyperstorylines'
-            DEFINE input:same-as "yes"
             """
 
 def valid_graphs(graphs):
