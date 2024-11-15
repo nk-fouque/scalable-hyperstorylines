@@ -1,6 +1,7 @@
 import argparse
 import re
 from re import sub
+import unicodedata
 
 import requests
 from bs4 import BeautifulSoup
@@ -16,8 +17,9 @@ TEAMS_ACTIVE = set()
 PROJECTS = set()
 
 PREFIXES = {
-    '': "http://hyperstorylines.com/hal/rdf#",
+    '': 'http://hyperstorylines.com/hal/rdf#',
     'hal': 'https://hal.science/',
+    'skos': 'http://www.w3.org/2004/02/skos/core#'
 }
 
 
@@ -72,7 +74,13 @@ def property_node(g, s, p, o):
     g.add((iri(g, s), iri(g, p), iri(g, o)))
 
 
+def strip_accents(s):
+    return ''.join(c for c in unicodedata.normalize('NFD', s)
+                   if unicodedata.category(c) != 'Mn')
+
+
 def snake_case(s):
+    s = strip_accents(s)
     # Replace hyphens with spaces, then apply regular expression substitutions for title case conversion
     # and add an underscore between words, finally convert the result to lowercase
     return '_'.join(
@@ -91,7 +99,7 @@ def main(output_file):
 
     g = Graph()
     prefixes(g)
-    CLASSES = {"Paper", "Person", 'ConfEditor', 'Conference', 'Language', 'Keyword'}
+    CLASSES = {"Paper", "Person", 'ConfEditor', 'ConferenceEvent', 'Language', 'Keyword'}
 
     url = "https://api.archives-ouvertes.fr/search/"
     params = {
@@ -155,6 +163,14 @@ def main(output_file):
                     else:
                         TEAMS_ACTIVE.add(struct_id)
 
+                    date_start = structure.find('date', type='start')
+                    if date_start is not None:
+                        property_date(g, struct_id, 'dateStartStruct', date_start.text)
+
+                    date_end = structure.find('date', type='end')
+                    if date_end is not None:
+                        property_date(g, struct_id, 'dateEndStruct', date_end.text)
+
         print('Projects')
         projects = soup.find('back').find('listOrg', attrs={'type': 'projects'})
         if projects is not None:
@@ -200,11 +216,11 @@ def main(output_file):
 
                 edition = paper.find('editionStmt').find('edition', type='current')
                 date_submit = edition.find('date', type='whenSubmitted').text
-                g.add((paper_uri, iri(g, 'dateSubmitted'), Literal(date_submit, datatype=XSD.date)))
+                property_date(g, paper_uri, 'dateSubmitted', date_submit)
                 paper_publication = date_submit
                 date_prod = edition.find('date', type='whenProduced')
                 if date_prod is not None:
-                    g.add((paper_uri, iri(g, 'dateProduced'), Literal(date_prod.text, datatype=XSD.date)))
+                    property_date(g, paper_uri, 'dateProduced', date_prod.text)
                     paper_publication = date_prod.text
 
                 for abstract in paper.findAll('abstract'):
@@ -224,6 +240,12 @@ def main(output_file):
                     g.add((paper_uri, iri(g, 'title'), Literal(t.text, lang=t['xml:lang'])))
                 g.add((paper_uri, RDFS.label, label))
 
+                for funder in title.findAll('funder'):
+                    if funder.get('ref', None) is not None:
+                        property_node(g, paper_uri, 'funder', funder['ref'].strip('#'))
+                    else:
+                        property_string(g, paper_uri, 'funder', funder.text)
+
                 for author in title.findAll('author'):
                     auth_id = 'pers_' + author.find('idno', type='halauthorid').text
                     if auth_id not in PEOPLE:
@@ -240,8 +262,12 @@ def main(output_file):
                         if aff in TEAMS_OLD:
                             property_node(g, auth_id, "old_affiliation", aff)
                         else:
-                            property_node(g, auth_id, "affiliation", aff)
+                            property_node(g, auth_id, "current_affiliation", aff)
                     property_node(g, paper_uri, 'author', auth_id)
+
+                doi = paper.find('idno', type='doi')
+                if doi is not None:
+                    property_string(g, paper_uri, 'doi', doi.text)
 
                 monogr = paper.find('monogr')
                 if monogr is not None:
@@ -255,13 +281,18 @@ def main(output_file):
                         meet_title = meeting.find('title')
                         if meet_title is not None:
                             meet_id = snake_case(meet_title.text)
-                            class_member(g, meet_id, "Conference", meet_title.text)
-                            property_node(g, paper_uri, 'conference', meet_id)
 
                             meet_start = meeting.find('date', type='start')
                             if meet_start is not None:
                                 paper_publication = meet_start.text
                                 property_date(g, meet_id, 'startDate', meet_start.text)
+
+                                if not any(char.isdigit() for char in meet_id):
+                                    meet_id = meet_id + '_' + meet_start.text[:4]
+
+                            class_member(g, meet_id, "ConferenceEvent", meet_title.text)
+                            property_node(g, paper_uri, 'conference', meet_id)
+
                             meet_end = meeting.find('date', type='end')
                             if meet_end is not None:
                                 property_date(g, meet_id, 'endDate', meet_end.text)
@@ -309,6 +340,7 @@ def main(output_file):
                         g.add((iri(g, cls), RDFS.subClassOf, iri(g, 'Keyword')))
                         kw_split = keyword.text.split('/')
                         if len(kw_split) > 1:
+                            prev_kw = set()
                             for i, kw in enumerate(kw_split):
                                 if keyword['scheme'] == 'halDomain':
                                     s = re.search(r'\[(.*?)]', kw)
@@ -326,10 +358,12 @@ def main(output_file):
                                 g.add((iri(g, subcls), RDFS.subClassOf, iri(g, cls)))
                                 g.add((iri(g, kw_uri), RDF.type, iri(g, subcls)))
                                 if i > 0:
-                                    property_node(g, kw_uri, SKOS.broader, prev_kw)
+                                    for prev in prev_kw:
+                                        property_node(g, kw_uri, SKOS.broader, prev)
+                                    g.add((iri(g, cls + 'Level' + str(i - 1)), RDFS.subClassOf, iri(g, subcls)))
                                 if i == len(kw_split) - 1:
                                     property_node(g, paper_uri, 'keyword', kw_uri)
-                                prev_kw = kw_uri
+                                prev_kw.add(kw_uri)
                         else:
                             if keyword['scheme'] == 'halDomain':
                                 s = re.search(r'\[(.*?)]', keyword.text)
@@ -346,9 +380,12 @@ def main(output_file):
 
                 property_date(g, paper_uri, 'publicationDate', paper_publication)
 
-
     print(KEYWORD_TYPES)
     classes(g, CLASSES)
+
+    g.add((iri(g, "old_affiliation"), RDFS.subPropertyOf, iri(g, 'affiliation')))
+    g.add((iri(g, "current_affiliation"), RDFS.subPropertyOf, iri(g, 'affiliation')))
+
     with open(output_file, 'w') as f:
         f.write(g.serialize(format='turtle'))
 
