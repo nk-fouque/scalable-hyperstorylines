@@ -1,11 +1,15 @@
+import session from "./session.js";
+
 export default function options() {
     var options = {}
 
     var _hsl
+    var _session
 
     options.hsl = function (hsl) {
         _hsl = hsl
         createContainers()
+        _session = session().hsl(hsl)
         return options
     }
 
@@ -86,9 +90,14 @@ export default function options() {
         createSection('outliersOptions', 'Outliers')
         createCheckbox('#outliersOptions', 'forceOutlierCheck', 'Outliers always visible')
 
+        createSection('sessionOptions', 'Session')
+        const session = createButton('#sessionOptions', 'sessionModalOptionsButton', "Session Login")
+        session
+            .attr('data-bs-toggle', 'modal')
+            .attr('data-bs-target', '#sessionModal')
+
         createSection('dateOptions', 'Dates')
         createDatePicker('#dateOptions')
-
     }
 
     function createSection(id, text, default_tab) {
@@ -164,6 +173,10 @@ export default function options() {
         d3.select('#options-menu')
             .append('br')
         return button
+    }
+
+    options.activeSession = function () {
+        return _session.getActive()
     }
 
     function createDatePicker(div_id) {

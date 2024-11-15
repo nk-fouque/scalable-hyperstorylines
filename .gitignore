@@ -9,4 +9,4 @@ dataset_generation/lib/__pycache__/
 .idea/*
 git-filter-repo
 .gitmoji-changelogrc
-.env
+rest_app/.env

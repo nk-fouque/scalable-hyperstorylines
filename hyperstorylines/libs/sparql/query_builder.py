@@ -1,54 +1,18 @@
 import re
-from SPARQLWrapper import SPARQLWrapper, SPARQLWrapper2, JSON, TURTLE
-from urllib.parse import unquote, unquote_plus
 
 from .query_keyword_parser import parse_keywords, generate_search_in_entities
-
-SPARQL_ENDPOINT = 'http://scalable-storylines.irisa.fr:8890/sparql/'
+from .query_manager import query_endpoint_smart, dim_iri, iri_or_literal, query_endpoint_base
 
 EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class", "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"]
 FULL_TEXT_PROPERTY = "http://example.com/test#FullTextProperty"
 
 
-def iri_or_literal(s):
-    if s.startswith('literal_'):
-        return unquote_plus(s[8:])
-    else:
-        return '<' + s + '>'
-
-
-def dim_iri(dim):
-    if dim is None:
-        return None
-    return '<' + unquote(dim) + '>'
-
-
-def graph_iri(name):
-    return 'http://localhost:8890/' + name
 def inference(dataset):
     return f"""define input:inference 'hyperstorylines'
             """
 
 def valid_graphs(graphs):
     return [re.split('/', g)[-1] for g in graphs if 'localhost' in g]
-
-
-def query_endpoint_smart(query_string, dataset_name=None):
-    sparql = SPARQLWrapper2(SPARQL_ENDPOINT)
-    sparql.setReturnFormat(JSON)
-    if dataset_name is not None:
-        sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
-    sparql.setQuery(query_string)
-    return sparql.queryAndConvert()
-
-
-def query_endpoint_base(query_string, dataset_name=None):
-    sparql = SPARQLWrapper(SPARQL_ENDPOINT)
-    sparql.setReturnFormat(JSON)
-    if dataset_name is not None:
-        sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
-    sparql.setQuery(query_string)
-    return sparql.queryAndConvert()
 
 
 def list_graphs():

@@ -21,4 +21,5 @@ urlpatterns = (
             path('get_barchart_data/', views.get_barchart, name='get_barchart'),
             path('get_search_entity/', views.get_search_entity, name='get_search_entity'),
             path('get_entity_relationships/', views.get_entity_relationships, name='get_entity_relationships'),
+            path('login/', views.login, name='login'),
         ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT))

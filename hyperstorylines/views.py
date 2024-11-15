@@ -13,6 +13,7 @@ from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensio
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
 from .libs.hypergraph.aggregator_sparql_query import HypergraphAggregatorSPARQL
+from .libs.sparql.session_management import check_exist_graph, create_session_graph
 
 
 def search(request):
@@ -420,3 +421,21 @@ def get_nested_scenes(request):
                                 status=http.HTTPStatus.BAD_REQUEST)
     else:
         return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+
+def login(request):
+    if request.method == 'POST':
+        body_unicode = request.body.decode('utf-8')
+        body = json.loads(body_unicode)
+        username = body['username']
+        session_exists = check_exist_graph(username)
+        if session_exists:
+            create_session_graph(username)
+            return HttpResponse(json.dumps({'status': 'existing'}), content_type='application/json',
+                                status=http.HTTPStatus.OK)
+        else:
+            create_session_graph(username)
+            return HttpResponse(json.dumps({'status': 'existing'}), content_type='application/json',
+                                status=http.HTTPStatus.OK)
+    else:
+        return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
