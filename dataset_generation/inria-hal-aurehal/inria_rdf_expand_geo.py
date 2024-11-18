@@ -1,4 +1,5 @@
 import argparse
+import datetime
 import json
 import os
 import re
@@ -24,10 +25,37 @@ RATE_LIMIT = {
 }
 
 IGNORE_CITIES = {
+    '',
     'unknown',
     'virtual',
-    'online streaming'
+    'online streaming',
+    'remote due to covid-19',
+    '~',
+    'visioconférence',
+    'not held due to covid',
+    'due to covid',
+    'published',
+    'no address',
+    'covid-19',
 }
+
+KEYWORDS_REMOVE = [
+    'virtuel',
+    'virtually',
+    'virtual',
+    'virtua',
+    'vrtual',
+    'vitual',
+    'hybrid',
+    'visio',
+    'event',
+    'online',
+    'on-line',
+    'inria',
+    'conference',
+    'france',
+    'distanciel',
+]
 
 FIX_CITIES = {
     'gregynog': 'tregynon',
@@ -125,21 +153,270 @@ FIX_CITIES = {
     'villeurbane': 'villeurbanne',
     'são sabastião': 'são sebastião',
     'dubrovnic': 'dubrovnik',
-    'granada': 'granada spain'
+    'dubrovnick': 'dubrovnik',
+    'granada': 'granada spain',
+    'leberec': 'liberec',
+    'crakow': 'krakow',
+    'maldives': 'male',
+    'ixia-ialyssos': 'ialysos',
+    'montserrat': 'brades',
+    'plenz': 'plzen',
+    'der haague': 'den haag',
+    'bangaluru': 'bengaluru',
+    'gregynog, wales, uk': 'tregynon',
+    'brugesonline': 'bruges',
+    'domaine de chalès': 'villemur-sur-Tarn',
+    'champs sur marme': 'champs sur marne',
+    'skpoje': 'skopje',
+    'hyberabad': 'hyderabad',
+    'san franscisco, ca': 'san francisco',
+    'hersounisos': 'hersonissos',
+    'hersonissos, crete island': 'hersonissos',
+    'tetuan-chefchaouen': 'tetouan',
+    'high1 resort': 'jeongseon',
+    'gif-sur-ivette': 'gif-sur-yvette',
+    'jyvâskylä': 'jyvaskyla',
+    'allerton park, monticello, illinois': 'monticello, illinois',
+    'guimares': 'guimaraes',
+    'notthingham': 'nottingham',
+    'lacarna': 'larnaca',
+    'strabsourg': 'strasbourg',
+    'nice-sophia antipolis': 'nice',
+    'chania, crete. 3-5 june 2009': 'chania',
+    'washigton, d.c.': 'washington, d.c.',
+    'zaghreb': 'zagreb',
+    'orlando, florioda': 'orlando, florida',
+    'aahrus': 'aarhus',
+    'bengalore': 'bangalore',
+    'strabourg': 'strasbourg',
+    'sofia antipolis': 'valbonne',
+    'navaisha': 'naivasha',
+    'washignton dc': 'washington dc',
+    'ljulbjana': 'ljubljana',
+    'edinbourg': 'edinburg',
+    'autran': 'autrans',
+    'san franscisco': 'san francisco',
+    'bethesda, washigton dc': 'bethesda',
+    'ouagadoudou': 'ouagadougou',
+    'autrans-grenboble': 'grenoble',
+    'washinghton dc': 'washington dc',
+    'saint-martin': 'philipsburg',
+    'saskatchewan': 'regina',
+    'superbesse': 'besse-et-saint-anastaise',
+    'le bois-plage-en-ré, île de ré': 'le bois-plage-en-ré',
+    'gezbe': 'gebze',
+    'reyjavik': 'reykjavik',
+    'fairmont austin': 'austin',
+    'telemcen': 'tlemcen',
+    'londre': 'londres',
+    'agay roches rouges, var': 'agay',
+    'taipei, taiwan': 'taipei',
+    'naigara falls': 'niagara falls',
+    'zinguichor': 'ziguinchor',
+    'scottish highlands, pitlochry': 'pitlochry',
+    'tao,  saclay': 'saclay',
+    'salamenque': 'salamanca',
+    'monbonnot-saint-martin': 'montbonnot',
+    'thessalonik': 'thessaloniki',
+    'guidel-plages': 'guidel',
+    'colombus oh': 'columbus oh',
+    'kauna big island, hawaii': 'kaunaoa',
+    'domaine du port-aux-rocs, le croisic': 'le croisic',
+    'lingby': 'lyngby',
+    'pragues': 'prague',
+    'zurch': 'zurich',
+    'ljubana': 'ljubljana',
+    'cirm – centre international de rencontres mathématiques, marseille': 'marseilles',
+    'heracklion': 'heraklion',
+    'swanssea': 'swansea',
+    'herkonissos, crête': 'hersonissos',
+    'sarrebrueck': 'saarbrucken',
+    'eschalzette': 'esch-sur-Alzette',
+    'edinbourgh': 'edinburgh',
+    'brusells': 'brussels',
+    'padjelanta national park in laponia': 'padjelanta national park',
+    'praque': 'prague',
+    'david r. cheriton school of computer science, waterloo, ontario': 'waterloo, ontario',
+    'novosibrisk': 'novosibirsk',
+    'luxembourgh': 'luxembourg city',
+    'waikoka, hawai': 'honolulu',
+    'rio de jaineiro': 'rio de janeiro',
+    'hydarabat': 'hyderabad',
+    'barcelonna': 'barcelona',
+    'srebrno jezero': 'hyderabad',
+    'gyeongyu': 'gyeongju',
+    'paredes de coures': 'paredes de coura',
+    'beiing': 'beijing',
+    'cluje napoca': 'cluj-napoca',
+    'bhubaneswar, kantabada': 'kantbada',
+    'taiwan': 'taipei',
+    'stockhlom': 'stockholm',
+    'thessalonic': 'thessaloniki',
+    'mauritius': 'port louis',
+    'colombus, ohio': 'columbus ohio',
+    'niceantibes': 'nice',
+    'touluse': 'toulouse',
+    'notwill': 'nottwil',
+    'sabhal mor ostaig, isle of skye': 'sleat',
+    'idrbt, hyderabad': 'hyderabad',
+    'vitrocentre romont': 'romont',
+    'bacelone': 'barcelona',
+    'hochiminh city': 'ho chi minh city',
+    'saint perterbourg': 'saint petersbourg',
+    'deajeon': 'daejeon',
+    'tampare': 'tampa',
+    'budapast': 'budapest',
+    'schloss seggau, leibnitz': 'leibnitz',
+    'port jefferson, n.y.': 'port jefferson ny',
+    'hangzou': 'hangzhou',
+    'cy cergy-paris university': 'cergy',
+    'kota kinabal': 'kota kinabalu',
+    'sleat, isle of skye': 'sleat',
+    'chattanooga, th': 'chattanooga, tn',
+    'novisad': 'novi sad',
+    'eindhoeven': 'eindhoven',
+    'herkonissos': 'hersonissos',
+    'monbonnot': 'montbonnot',
+    'padjelanta national park': 'gallivare',
+    'edinbourg, ecosse': 'edinburg',
+    'kantabada': 'kantbada',
+    'quito - îles galápagos': 'quito',
+    'punta sampieri, 97010 scicli, sicile': 'punta sampieri',
+    'cambrige': 'cambridge',
+    'via del mar': 'vina del mar',
+    'chichillianne': 'chichilianne',
+    'université nice sophia antipolis, nice': 'nice',
+    "seignosse 'les tuquets'": 'seignosse',
+    'villa clythia de fréjus': 'fréjus',
+    'sydeny': 'sydney',
+    'trigor': 'trogir',
+    'german heart center, munich': 'munchen',
+    'squaw valley, lake tahoe': 'olympic valley, ca',
+    'roskilde university': 'roskilde',
+    'grenobe': 'grenoble',
+    'potoroz': 'portoroz',
+    'institute of mathematics of seville': 'sevilla',
+    'dagstuhl castle': 'wadern',
+    'syndney': 'sydney',
+    'marakkech': 'marrakesh city',
+    'marakech': 'marrakesh city',
+    'larrnaca': 'larnaca',
+    'bernoulli centre, epfl, lausanne': 'lausanne',
+    'lubenaü': 'lubbenau',
+    'cambridge, massachussets': 'cambridge MA',
+    'mit media lab': 'cambridge MA',
+    'certosa di pontignano, siena': 'siena',
+    'wùzburg': 'wurzburg',
+    'porto allegre': 'porto alegre',
+    'gothenbourg': 'gothenburg',
+    'calgliari': 'cagliari',
+    'singapoore': 'singapore',
+    'logrono la riora': 'logrono',
+    'barcelonette': 'barcelonnette',
+    'ljubliana': 'ljubljana',
+    'st peterbourg': 'st petersbourg',
+    'valladoid': 'valladolid',
+    'blommington': 'bloomington',
+    'bodenseeforum': 'konstanz',
+    'gunagzhou': 'guangzhou',
+    "xi'an, shaanx": 'xi an',
+    'euler institute, st petersburg': 'st petersburg',
+    'saint-petersbourg,  florida': 'st petersburg, florida',
+    'birmimgham': 'birmingham',
+    'bento-conçalves': 'bento gonçalves',
+    'nüremberg': 'nuremberg',
+    'perros-guirrec': 'perros-guirec',
+    'cappadocia, turquey': 'cappadocia',
+    'nad honef': 'bad honnef',
+    'bigsky': 'big sky',
+    'snow bird, utah, usa': 'snowbird utah usa',
+    'gaithersberg': 'gaithersburg',
+    'fort collins, denver': 'denver',
+    'brooklynn': 'new york city',
+    'stochkolm': 'stockholm',
+    'saint―louis': 'saint louis',
+    'macao sar': 'macao',
+    'gaithersburgh': 'gaithersburg',
+    'cold spring harbour': 'new york city',
+    'sint-michielgestel': 'sint-michielsgestel',
+    'agios konstantinos, samos island': 'agios konstantinos',
+    'sa~o-paulo, brazil': 'sao paulo',
+    'niteroi, universidade federal fluminense': 'niteroi',
+    'levi ski resort': 'levi',
+    'luoton': 'luton',
+    'lsbonne': 'lisbonne',
+    'anissiras, crete': 'anissaras',
+    'université lumière - lyon 2': 'lyon',
+    'umeä': 'umeå',
+    'ceské-budejovic, république tchèque': 'ceské budějovice',
+    'kerkennah island': 'kerkennah islands',
+    'kaust': 'thuwal',
+    'westin alexandria old town': 'alexandria',
+    'vintimiglia': 'ventimiglia',
+    'seeon abbey': 'traunstein',
+    'syracuse university, nys, usa': 'new york city',
+    'gwangiu': 'gwangju',
+    'hanyang university, seoul, korea': 'seoul',
+    'boumedrès': 'boumerdès',
+    'geirangen': 'geiranger',
+    'athenes, ga': 'athens ga',
+    'bruxelle': 'bruxelles',
+    'helsinski': 'helsinki',
+    'budapest, hongary': 'budapest',
+    'u. of chiapas, tuxtla gutiérrez': 'tuxtla gutiérrez',
+    'atherthon': 'ventimiglia',
+    'jiuzhaigou valley': 'ngawa',
+    "co-located with sc'15, austin, texas": 'austin',
+    'bourabay': 'astana',
+    'bol, brac': 'bol',
+    'taipei taiwan': 'taipei',
+    'rio de janerio': 'rio de janeiro',
+    'caltech, pasadena': 'pasadena',
+    'schloss dagstuhl': 'wadern',
+    'université libre de bruxelles, campus du solbosch': 'bruxelles',
+    'allerton park and retreat center, monticello, il': 'monticello, il',
+    'washinghton, dc': 'washington dc',
+    'ljlubljana': 'ljubljana',
+    'villars-sur-oulon': 'villars-sur-ollon',
+    'larcana': 'larnaca',
+    'auditorium marie curie cnrs': 'paris',
+    'freibourg': 'freiburg',
+    'aberythswyth': 'aberystwyth',
+    'honk kong': 'hong kong',
+    'taipee': 'taipei',
+    'pennstate': 'university park pennsylvania',
+    'salk lake city': 'salt lake city',
+    'burlingname': 'burlingame',
+    'bueons aires': 'buenos aires',
+    'cartegena de indias': 'cartagena',
+    'washinghton': 'washington',
+    'edf lab paris saclay': 'saclay',
+    'reyjkavik': 'reykjavík',
+    'merlbourne': 'melbourne',
+    'groninguen': 'groningen',
+    'n\\^ımes, france': 'nimes',
+    'hersonssisos, crete': 'hersonissos',
+    'cirm - marseille': 'marseille',
+    'terragona': 'tarragona',
+    'hernissios, crete': 'hersonissos',
+    'starsbourg': 'strasbourg',
+    'greater columbus convention center in columbus, ohio.': 'columbus, ohio',
+    'weaton': 'wheaton',
+    'florianapolis': 'florianopolis',
+    'les karelis': 'les karellis',
+    'superbesse, puy-de-dôme': 'besse-et-saint-anastaise',
+    'warso': 'warsow',
+    'kansa city, mo': 'kansas city, mo',
+    "villenueve d'asq": "villeneuve d'ascq",
+    'bosoton': 'boston',
+    'vancoucer': 'vancouver',
+    'mebourne': 'melbourne',
+    'totonto': 'toronto',
+    'grogningen': 'groningen',
+    'chambon_sur_lac': 'chambon sur lac',
+    'new-orleans, lousiane': 'new-orleans',
+    'format': 'bonn',
 }
-
-
-@contextmanager
-def tqdm_output(tqdm, write=sys.stderr.write):
-    def wrapper(message):
-        if message != '\n':
-            tqdm.clear()
-        write(message)
-        if '\n' in message:
-            tqdm.display()
-
-    with patch('sys.stdout', sys.stderr), patch('sys.stderr.write', wrapper):
-        yield tqdm
 
 
 def geo_api_search(query, country=None):
@@ -156,23 +433,21 @@ def geo_api_search(query, country=None):
 def clean_city(city_s):
     city = re.sub(r'\(.*\)', '', city_s)
     city = re.sub(r'\[.*]', '', city)
-    city = city.replace('virtuel', '')
-    city = city.replace('virtual', '')
-    city = city.replace('virtua', '')
-    city = city.replace('conference', '')
-    city = city.replace('/', '')
+    for word in KEYWORDS_REMOVE:
+        city = city.replace(word, '')
+    city = city.strip(' &/-«»,')
     return FIX_CITIES.get(city.strip(), city.strip())
 
 
 def geoProperty(g, doc, city_s, country):
     city = clean_city(city_s)
 
-    sub_g = Graph()
     key = city + '_' + str(country)
 
     if key not in MEMORY_NAME_KEY:
         if RATE_LIMIT['reached']:
             return
+        sub_g = Graph()
         res_rdf = geo_api_search(city, country)
         sub_g.parse(data=res_rdf, format="xml")
         res_dict = json.loads(sub_g.serialize(format="json-ld"))
@@ -180,7 +455,6 @@ def geoProperty(g, doc, city_s, country):
         try:
             res_dict = res_dict[0]
             city_uri = res_dict["@id"]
-            city_name = res_dict["http://www.geonames.org/ontology#name"][0]["@value"]
             country_uri = res_dict["http://www.geonames.org/ontology#parentCountry"][0]["@id"]
 
             MEMORY_NAME_KEY[key] = city_uri
@@ -189,13 +463,15 @@ def geoProperty(g, doc, city_s, country):
             if "the hourly limit" in res_rdf:
                 print('Rate Limit reached. ' + doc + ' ' + city + ' ' + str(country))
                 RATE_LIMIT['reached'] = True
-            elif len(res_dict) > 0:
+            elif 'http://www.geonames.org/ontology#parentCountry' in str(e):
+                print('Not a city ?' + doc + ' ' + city + ' ' + str(country))
+            elif len(res_dict) == 0:
+                print('Empty res ' + doc + ' ' + city + ' ' + str(country))
+            else:
                 print(doc + ' ' + city + ' ' + str(country))
                 print(str(type(e)) + str(e))
                 print(res_rdf)
                 print(res_dict)
-            else:
-                print('Empty res ' + doc + ' ' + city + ' ' + str(country))
             return
     else:
         city_uri = MEMORY_NAME_KEY[key]
@@ -323,6 +599,8 @@ if __name__ == '__main__':
     print("""WARNING : This script is for development purpose. 
     It makes assumptions that can introduce errors in the dataset. 
     Not to be used in a real knowledge base that is supposed to represent only true data.""")
+    now = datetime.datetime.now()
+    print(now)
 
     input_file = args.input_file
     output_file = args.output_file
