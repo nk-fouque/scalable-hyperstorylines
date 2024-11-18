@@ -233,6 +233,9 @@ def get_scenes(request):
         order_y = request.GET.get('yDimOrder', None)
         order_z = request.GET.get('zDimOrder', None)
 
+        x_from = request.GET.get('xFrom', None)
+        x_to = request.GET.get('xTo', None)
+
         aggr_x = request.GET.get('xAggr', None)
         aggr_type_x = request.GET.get('xAggrType', None)
         if aggr_x is not None and aggr_type_x is not None:
@@ -302,7 +305,7 @@ def get_scenes(request):
                     aggr_x, aggr_y, aggr_z,
                     aggregator_x, aggregator_y, aggregator_z,
                     order_x, order_y, order_z,
-                    color_y, aggregator_color,
+                    color_y, aggregator_color, x_from, x_to,
                     optional_dims, display_limit)
                 # geometry = get_geometry(name)
                 return HttpResponse(json.dumps({

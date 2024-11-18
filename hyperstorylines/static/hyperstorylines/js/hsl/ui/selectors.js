@@ -2,6 +2,7 @@ import datasets from './dataset.js'
 import displays from "./displays.js";
 import baseType from "./base-type.js";
 import dimensionSelect from "./dimension-select.js";
+import {getMaxDate, getMinDate} from "../session/options.js";
 
 export default function uiSelectors() {
     var _datasets
@@ -94,6 +95,7 @@ export default function uiSelectors() {
         r['colorType'] = uiSelectors.getActiveColorType()
         r['order'] = uiSelectors.getActiveOrders()
         r['displays'] = _displays.getActiveDisplays()
+        r['dates'] = uiSelectors.getDates()
         return r
     }
 
@@ -206,6 +208,19 @@ export default function uiSelectors() {
 
     uiSelectors.getGeometryDimension = function (dim) {
         return _displays.getGeometryDimension(dim)
+    }
+
+    uiSelectors.getDates = function () {
+        var result = {}
+        const xFrom = getMinDate()
+        if (xFrom !== undefined && xFrom !== '') {
+            result['xFrom'] = xFrom
+        }
+        const xTo = getMaxDate()
+        if (xTo !== undefined && xTo !== '') {
+            result['xTo'] = xTo
+        }
+        return result
     }
 
     // SETTERS

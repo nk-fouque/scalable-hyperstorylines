@@ -187,7 +187,7 @@ def filter_term_sources(term):
 def get_edges_query(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
                     dim_type_x, dim_type_y, dim_type_z,
                     aggregator_x, aggregator_y, aggregator_z,
-                    aggregator_color,
+                    aggregator_color, x_from, x_to,
                     filtered_entities, filtered_aggr_entities,
                     terms_for_entities, terms_for_relationships):
     select_x = select_variable('x', dim_x, dim_type_x)
@@ -212,6 +212,18 @@ def get_edges_query(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
         x_aggr_query = aggregator_x.get_aggregation_query()
     else:
         x_aggr_query = ""
+
+    date_filters = []
+    if x_from is not None:
+        date_filters.append(f'?x > "{x_from}"^^xsd:dateTime')
+    if x_to is not None:
+        date_filters.append(f'?x < "{x_to}"^^xsd:dateTime')
+    date_query_filter = ' && '.join(date_filters)
+    if date_query_filter != '':
+        date_query = f'FILTER ({date_query_filter}).'
+    else:
+        date_query = ''
+
 
     # Create a variable and selection query for each optional dimension
     variable_optional = ""
@@ -255,12 +267,13 @@ def get_edges_query(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
             ?n a {dim_iri(typ)}.
             {filtered_terms_query}
             {filtered_terms_sources_query}
+            {select_x}
+            {date_query}
+            {x_aggr_query}
             {select_y}
             {filtered_aggr_entities_query}
             {filtered_entities_query}
             {y_aggr_query}
-            {select_x}
-            {x_aggr_query}
             OPTIONAL {{ {select_z} {z_aggr_query} }}
             {select_optional}
             }} ORDER BY ?x
@@ -410,12 +423,12 @@ def get_all_relationships_entity_query(dataset_name, base_type, entity):
 def get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
               dim_type_x, dim_type_y, dim_type_z,
               aggregator_x, aggregator_y, aggregator_z,
-              aggregator_color,
+              aggregator_color, x_from, x_to,
               filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships):
     query = get_edges_query(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
                             dim_type_x, dim_type_y, dim_type_z,
                             aggregator_x, aggregator_y, aggregator_z,
-                            aggregator_color,
+                            aggregator_color, x_from, x_to,
                             filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
     print(query)
     ret = query_endpoint_base(query, dataset_name)

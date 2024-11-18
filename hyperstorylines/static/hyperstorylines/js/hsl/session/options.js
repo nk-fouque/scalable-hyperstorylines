@@ -87,7 +87,7 @@ export default function options() {
         createCheckbox('#outliersOptions', 'forceOutlierCheck', 'Outliers always visible')
 
         createSection('dateOptions', 'Dates')
-        createDatePicker('dateOptions')
+        createDatePicker('#dateOptions')
 
     }
 
@@ -168,12 +168,17 @@ export default function options() {
 
     function createDatePicker(div_id) {
         const div = d3.select(div_id)
+            .append('div')
+        div.append('label')
+            .html("Minimum Date : ")
         div.append('input')
             .attr('id', 'fromDatePicker')
-            .attr('class', 'datepicker')
+            .attr('type', 'date')
+        div.append('label')
+            .html("Maximum Date : ")
         div.append('input')
             .attr('id', 'toDatePicker')
-            .attr('class', 'datepicker')
+            .attr('type', 'date')
     }
 
 
@@ -183,4 +188,12 @@ export default function options() {
 // GETTERS
 export function isForcedOutliers() {
     return d3.select('#forceOutlierCheck').property('checked')
+}
+
+export function getMinDate() {
+    return d3.select('#fromDatePicker').property('value')
+}
+
+export function getMaxDate() {
+    return d3.select('#toDatePicker').property('value')
 }

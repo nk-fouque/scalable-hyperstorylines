@@ -108,6 +108,13 @@ export function getScenesURL(selections, datasetName, filteredEntities, filtered
     url += '&yDimOrder=' + selections.order.y
     url += '&zDimOrder=' + selections.order.z
 
+    if (selections.dates.xFrom !== undefined) {
+        url += '&xFrom=' + selections.dates.xFrom
+    }
+    if (selections.dates.xTo !== undefined) {
+        url += '&xTo=' + selections.dates.xTo
+    }
+
     if (selections.colors !== undefined) {
         url += '&yColors=' + encodeURIComponent(selections.colors)
         url += '&colorAggrType=' + encodeURIComponent(selections.colorType)

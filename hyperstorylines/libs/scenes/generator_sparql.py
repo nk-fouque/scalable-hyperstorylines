@@ -14,7 +14,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
                    filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
                    aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
                    order_x, order_y, order_z,
-                   color_y, aggregator_color, optional_dims, display_limit):
+                   color_y, aggregator_color, x_from, x_to, optional_dims, display_limit):
 
         self.time = dim_x
 
@@ -22,7 +22,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
         query_result = get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
                                  dim_type_x, dim_type_y, dim_type_z,
                                  aggregator_x, aggregator_y, aggregator_z,
-                                 aggregator_color,
+                                 aggregator_color, x_from, x_to,
                                  filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
 
         # 2) COMPUTE HYPERGRAPH

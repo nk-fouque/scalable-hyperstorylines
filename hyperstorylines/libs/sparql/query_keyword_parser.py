@@ -142,6 +142,8 @@ def generate_search_in_text(data, index=0):
 
 
 def parse_keywords(text):
+    if text == '':
+        return []
     print(f"Parsing : {text}")
     lexer = QueryLexer()
     parser = QueryParser()

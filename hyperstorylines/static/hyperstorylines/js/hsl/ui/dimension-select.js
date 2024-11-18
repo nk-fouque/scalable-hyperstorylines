@@ -206,6 +206,16 @@ export default function dimensionSelect() {
             }
             menu.push(colorsMenu)
         }
+        if (_available[_active].type === 'time') {
+            var filterMenu = {
+                title: "Filter dates",
+                action: function () {
+                    _hsl.options().open('dateOptions')
+                }
+            }
+            menu.push(filterMenu)
+        }
+
         return menu
     }
 
