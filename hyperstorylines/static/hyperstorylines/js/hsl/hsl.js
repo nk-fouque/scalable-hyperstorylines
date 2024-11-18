@@ -47,8 +47,8 @@ export default function hsl() {
         const url = getDatasetsAvailableURL()
         loading()
         d3.json(url).then(function (data) {
-            hsl.changeDataset(data.datasets[0])
-            ready()
+            const default_dataset = data.datasets[0]
+            hsl.changeDataset(default_dataset)
         })
         return hsl
     }
@@ -63,6 +63,7 @@ export default function hsl() {
         _view.dimensions(_uiSelectors.getAllDimensions())
         _sidebar.dimensions(_uiSelectors)
         hsl.updateNarrative()
+        ready()
         return hsl
     }
 
@@ -561,17 +562,17 @@ export default function hsl() {
     // DATASET SELECTOR
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeDataset = function (name) {
+        d3.select('#dataset-selector-label').node().innerHTML = name
         const url = getBaseTypesURL(name)
         d3.json(url).then((jsonData) => {
             _uiSelectors.baseType(name, jsonData.types)
-            d3.select('#dataset-selector-label').node().innerHTML = name
         })
     }
 
     hsl.changeBaseType = function (dataset, typename, uri) {
+        d3.select('#base-type-selector-label').node().innerHTML = typename
         const url = getDimensionsURL(dataset, uri)
         d3.json(url).then((jsonData) => {
-            d3.select('#base-type-selector-label').node().innerHTML = typename
             hsl.data(dataset, jsonData.dimensions, jsonData.aggregations).reset().show()
         })
     }

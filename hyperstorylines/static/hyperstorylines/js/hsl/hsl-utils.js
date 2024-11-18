@@ -313,6 +313,7 @@ export function getEntityRelationshipsUrl(name, base, input) {
 }
 
 export function loading() {
+    ready()
     d3.selectAll('.hsl-container').style('opacity', 0.7)
     d3.select('.loading').style('visibility', 'visible').style('pointer-events', 'all')
 }
