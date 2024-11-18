@@ -9,6 +9,23 @@ export default function options() {
         return options
     }
 
+    options.open = function (tab) {
+        let myModal = new bootstrap.Modal(document.getElementById('optionsModal'), {})
+        myModal.show()
+        if (tab !== undefined) {
+            options.selectTab(tab)
+        }
+    }
+
+    options.selectTab = function (tab) {
+        d3.select('#optionsTab').selectAll('.nav-link').classed('active', false)
+        d3.select('#optionsTab').select('#' + tab + '-tab').classed('active', true)
+        d3.select('#optionsTabContent').selectAll('.tab-pane').classed('active', false)
+        d3.select('#optionsTabContent').selectAll('.tab-pane').classed('show', false)
+        d3.select('#optionsTabContent').select('#' + tab).classed('active', true)
+        d3.select('#optionsTabContent').select('#' + tab).classed('show', true)
+    }
+
     function createContainers() {
         const div = d3.select('.toolbar')
             .append('div')
@@ -68,6 +85,10 @@ export default function options() {
 
         createSection('outliersOptions', 'Outliers')
         createCheckbox('#outliersOptions', 'forceOutlierCheck', 'Outliers always visible')
+
+        createSection('dateOptions', 'Dates')
+        createDatePicker('dateOptions')
+
     }
 
     function createSection(id, text, default_tab) {
@@ -143,6 +164,16 @@ export default function options() {
         d3.select('#options-menu')
             .append('br')
         return button
+    }
+
+    function createDatePicker(div_id) {
+        const div = d3.select(div_id)
+        div.append('input')
+            .attr('id', 'fromDatePicker')
+            .attr('class', 'datepicker')
+        div.append('input')
+            .attr('id', 'toDatePicker')
+            .attr('class', 'datepicker')
     }
 
 
