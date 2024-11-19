@@ -1,8 +1,9 @@
+import os
 from SPARQLWrapper import SPARQLWrapper, SPARQLWrapper2, JSON
 from urllib.parse import unquote_plus, unquote
 
-# SPARQL_ENDPOINT = 'http://localhost:8890/sparql/'
-SPARQL_ENDPOINT = 'http://scalable-storylines.irisa.fr:8890/sparql/'
+SPARQL_ENDPOINT = os.environ.get('SPARQL_ENDPOINT',
+                                 'http://scalable-storylines.irisa.fr:8890/sparql/')  # Default demo endpoint only accessible with inria VPN
 
 def iri_or_literal(s):
     if s.startswith('literal_'):
