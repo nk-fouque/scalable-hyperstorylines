@@ -1,4 +1,4 @@
-import {getLoginUrl} from "../hsl-utils.js";
+import {getLoginUrl} from "../url-utils.js";
 
 export default function session() {
     var _hsl

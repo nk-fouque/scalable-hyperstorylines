@@ -1,4 +1,5 @@
-import {getEntityRelationshipsUrl, getSearchEntitiesUrl, validCssSelector} from "../hsl-utils.js";
+import {validCssSelector} from "../hsl-utils.js";
+import {getEntityRelationshipsUrl, getSearchEntitiesUrl} from "../url-utils.js";
 
 export default function search() {
     var search = {}

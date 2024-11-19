@@ -1,5 +1,7 @@
-import {getDimensionsForAggrURL, validCssSelector} from "../hsl-utils.js";
+import {validCssSelector} from "../hsl-utils.js";
+import {getDimensionsForAggrURL} from "../url-utils.js"
 import {alertError} from "./errors.js";
+import {getMaxDate, getMinDate} from "../session/options.js";
 
 export default function dimensionSelect() {
 
@@ -395,6 +397,42 @@ export default function dimensionSelect() {
 
     selector.getOrder = function () {
         return _activeOrder
+    }
+
+    selector.getSerialized = function () {
+        const result = {}
+        result['uri'] = _active
+        result['type'] = _available[_active].type
+        if (_order) {
+            if (_activeOrder !== undefined) {
+                result['order'] = _activeOrder
+            }
+        }
+        if (_available[_active].type === 'time') {
+            const minDate = getMinDate()
+            if (minDate !== '') {
+                result['from'] = minDate
+            }
+            const maxDate = getMaxDate()
+            if (maxDate !== '') {
+                result['to'] = maxDate
+            }
+        }
+        if (_activeAggs.length > 0) {
+            result['aggr'] = {
+                uri: _activeAggs.map(x => x.entity_type).join('>'),
+                type: _activeAggs.map(x => x.aggregator_type).join('>'),
+            }
+        }
+        if (_color) {
+            if (_activeColors !== undefined) {
+                result['color'] = {
+                    uri: _activeColors.entity_type,
+                    type: _activeColors.aggregator_type,
+                }
+            }
+        }
+        return result
     }
 
     //SETTERS

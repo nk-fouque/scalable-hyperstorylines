@@ -1,4 +1,5 @@
-import {getSourceURL, validCssSelector} from "../../hsl-utils.js";
+import {validCssSelector} from "../../hsl-utils.js";
+import {getSourceURL} from "../../url-utils.js";
 
 export default function details() {
     var details = {}

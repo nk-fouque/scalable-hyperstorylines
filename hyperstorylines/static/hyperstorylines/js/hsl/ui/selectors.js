@@ -91,11 +91,8 @@ export default function uiSelectors() {
         r['baseType'] = _base.getActive()
         r['dim'] = uiSelectors.getActiveDimensions()
         r['aggr'] = uiSelectors.getActiveAggregations()
-        r['colors'] = uiSelectors.getActiveColor()
-        r['colorType'] = uiSelectors.getActiveColorType()
-        r['order'] = uiSelectors.getActiveOrders()
         r['displays'] = _displays.getActiveDisplays()
-        r['dates'] = uiSelectors.getDates()
+        r['serialized'] = uiSelectors.getAllSerialized()
         return r
     }
 
@@ -153,14 +150,6 @@ export default function uiSelectors() {
         return _allDims[uri].name
     }
 
-    uiSelectors.getActiveOrders = function () {
-        const result = {}
-        result['x'] = _xDimension.getOrder()
-        result['y'] = _yDimension.getOrder()
-        result['z'] = _zDimension.getOrder()
-        return result
-    }
-
     uiSelectors.getActiveAggregations = function () {
         const result = {}
         result['x'] = _xDimension.getAggregations()
@@ -170,16 +159,17 @@ export default function uiSelectors() {
 
     }
 
+    uiSelectors.getAllSerialized = function () {
+        const result = {}
+        result['x'] = _xDimension.getSerialized()
+        result['y'] = _yDimension.getSerialized()
+        result['z'] = _zDimension.getSerialized()
+        result['optional'] = [] // TODO Serialize cluster-glyph and coordinated-views but remove dims in x, y ,z
+        return result
+    }
+
     uiSelectors.getAllAggregations = function () {
         return []
-    }
-
-    uiSelectors.getActiveColor = function () {
-        return _yDimension.getColor()
-    }
-
-    uiSelectors.getActiveColorType = function () {
-        return _yDimension.getColorType()
     }
 
     uiSelectors.getSceneMode = function () {

@@ -1,13 +1,15 @@
 import data from './data/manager.js'
 import uiSelectors from './ui/selectors.js'
+import {loading, ready, loadingSummary, readySummary, validCssSelector} from './hsl-utils.js'
 import {
-    getScenesURL,
-    getNestedScenesURL,
+    postBackend,
+    getScenesQuery,
+    getNestedScenesQuery,
+    getBarchartDataURL,
+    getBaseTypesURL,
     getDimensionsURL,
-    getDatasetsAvailableURL,
-    loading,
-    ready, getBarchartDataURL, loadingSummary, readySummary, validCssSelector, getBaseTypesURL
-} from './hsl-utils.js'
+    getDatasetsAvailableURL
+} from "./url-utils.js";
 import addHelp from "./ui/help.js";
 // HERE
 import entityInteractions from './interactions/entity.js'
@@ -144,16 +146,17 @@ export default function hsl() {
     // UPDATE
     //////////////////////////////////////////////////////////////////////////////
     hsl.updateNarrative = function () {
-        const selections = _uiSelectors.getAllSelections()
-        const datasetName = _data.datasetName()
-        var url = getScenesURL(selections,
-            datasetName,
+        const query = getScenesQuery(
+            '',
+            _data.datasetName(),
+            _uiSelectors.getAllSelections(),
             _data.allFilteredEntitiesIds(),
             _data.allFilteredEntitiesAggrIds(),
             _data.searchedTermsForEntities(),
-            _data.searchedTermsForRelationships())
-        loading()
-        d3.json(url)
+            _data.searchedTermsForRelationships()
+        )
+
+        postBackend(query[0], query[1])
             .then(function (fdata) {
                 _uiSelectors.setGeometryData(fdata.geometry)
                 const entitiesDict = hsl.constructScenes(fdata)
@@ -190,15 +193,17 @@ export default function hsl() {
     }
 
     hsl.animatedTransition = function () {
-        const selections = _uiSelectors.getAllSelections()
-        const datasetName = _data.datasetName()
-        var url = getScenesURL(selections,
-            datasetName,
+        const query = getScenesQuery(
+            '',
+            _data.datasetName(),
+            _uiSelectors.getAllSelections(),
             _data.allFilteredEntitiesIds(),
             _data.allFilteredEntitiesAggrIds(),
             _data.searchedTermsForEntities(),
-            _data.searchedTermsForRelationships())
-        d3.json(url)
+            _data.searchedTermsForRelationships()
+        )
+
+        postBackend(query[0], query[1])
             .then(function (fdata) {
                 _uiSelectors.setGeometryData(fdata.geometry)
                 const entitiesDict = hsl.constructScenes(fdata)
@@ -399,15 +404,18 @@ export default function hsl() {
         var shiftDirection = 1
         var promises
         if (scene.isOpen) {
-            const datasetName = _data.datasetName()
-            const url = getNestedScenesURL(scene,
+            const query = getNestedScenesQuery(
+                scene,
+                '',
+                _data.datasetName(),
                 selections,
-                datasetName,
                 _data.allFilteredEntitiesIds(),
                 _data.allFilteredEntitiesAggrIds(),
                 _data.searchedTermsForEntities(),
-                _data.searchedTermsForRelationships())
-            d3.json(url)
+                _data.searchedTermsForRelationships()
+            )
+
+            postBackend(query[0], query[1])
                 .then(function (fdata) {
                     hsl.constructScenes(fdata)
                     const nestedScenes = fdata.scenes
@@ -461,18 +469,20 @@ export default function hsl() {
     }
 
     hsl.expandGlyph = function (scene) {
-        const selections = _uiSelectors.getAllSelections()
         if (scene.isOpen) {
-            const datasetName = _data.datasetName()
-            const url = getNestedScenesURL(scene,
-                selections,
-                datasetName,
+            const query = getNestedScenesQuery(
+                scene,
+                '',
+                _data.datasetName(),
+                _uiSelectors.getAllSelections(),
                 _data.allFilteredEntitiesIds(),
                 _data.allFilteredEntitiesAggrIds(),
                 _data.searchedTermsForEntities(),
-                _data.searchedTermsForRelationships())
-            d3.json(url)
-                .then(function (data) {
+                _data.searchedTermsForRelationships()
+            )
+
+            postBackend(query[0], query[1])
+                .then(function (fdata) {
                     scene.nestedScenes = data.scenes
                     hsl.addEdgesDetails(scene)
                 })
