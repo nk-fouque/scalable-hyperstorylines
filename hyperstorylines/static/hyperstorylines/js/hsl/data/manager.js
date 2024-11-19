@@ -75,6 +75,7 @@ export default function data() {
                 }
             })
             e.keyEntity = nodes[e.keyEntity['id']]
+            if (e.keyEntityZ) e.keyEntityZ = nodes[e.keyEntityZ['id']]
             for (let dim in geometryDim) {
                 e[dim] = []
                 e.edge.nodes_ids.forEach(nId => {
