@@ -63,7 +63,6 @@ export default function hsl() {
         _view.dimensions(_uiSelectors.getAllDimensions())
         _sidebar.dimensions(_uiSelectors)
         hsl.updateNarrative()
-        ready()
         return hsl
     }
 
@@ -564,6 +563,7 @@ export default function hsl() {
     hsl.changeDataset = function (name) {
         d3.select('#dataset-selector-label').node().innerHTML = name
         const url = getBaseTypesURL(name)
+        loading()
         d3.json(url).then((jsonData) => {
             _uiSelectors.baseType(name, jsonData.types)
         })
@@ -572,6 +572,7 @@ export default function hsl() {
     hsl.changeBaseType = function (dataset, typename, uri) {
         d3.select('#base-type-selector-label').node().innerHTML = typename
         const url = getDimensionsURL(dataset, uri)
+        loading()
         d3.json(url).then((jsonData) => {
             hsl.data(dataset, jsonData.dimensions, jsonData.aggregations).reset().show()
         })
