@@ -1,5 +1,89 @@
 # Changelog
 
+<a name="0.7.6"></a>
+
+## 0.7.6 (2024-11-19)
+
+### Added
+
+- ✨ Date selector on X axis (WIP) [ee1d094]
+- ✨ Util methods to trigger options menu programmatically [232e2c5]
+- ✨ support inference (see notes) [359f1b1]
+
+### Changed
+
+- 💄 Fixed loading [17a7e32]
+- 🍱 upgrade city_s processing [4a4fb57]
+- 💄 Modified triggers of loading [1cfc96b]
+- 🍱 Dataset geo expansion script adapted to inria-aurehal (WIP) [41d280b]
+- 🍱 Dataset expansion script adapted to inria-aurehal [3d3bb88]
+- 🍱 separated schema graph for new dataset [14e528e]
+- ♻️ moved options to a new folder [c40492d]
+- 🍱 new inria dataset generation based on xml-tei and aurehal [13d0375]
+
+### Fixed
+
+- 🐛 Fix search case-insensitive [624b80b]
+- 🐛 Fix entity details for Z axis [252e378]
+- 🐛 removed sameAs from inference causing performance issues [f820b9d]
+- 🐛 fix brackets [fdac7e1]
+- 🐛 reset base types on changing dataset [22ec9ab]
+
+### Miscellaneous
+
+- 🔐 moved secrets to .env [cc235fe]
+
+<a name="0.7.5"></a>
+
+## 0.7.5 (2024-10-25)
+
+### Added
+
+- ✨ Sorting options in summary [0ccc1e6]
+- ✨ Option to force the display of outliers [a7402b5]
+
+### Changed
+
+- 💄 Smooth transition where appropriate [96565db]
+- 🍱 Fix label in geo dataset [e3045c8]
+- ♻️ Moved options to a modal with tabs [e886148]
+- ♻️ Refactored help as proper modal [1d989be]
+- 🎨 Clean variables [d47d3e6]
+- 💄 Menu texts and styles [059f698]
+- ♻️ Class for options menu [e1bf59e]
+
+### Fixed
+
+- 🐛 Close context menu on clicking background [58ab943]
+
+<a name="0.7.4"></a>
+
+## 0.7.4 (2024-09-24)
+
+### Added
+
+- ✨ Tracked keyword option sticks to bottom of search modal [89247bc]
+
+### Changed
+
+- 💄 Interactive property in details have a button instead of hyperlink [905d5af]
+- 🎨 Cleaned a few todo tags [7d7362a]
+- ♻️ Changed how colors are handled to avoid interfering with aggregation [de34c8b]
+- 🎨 Clean code [bfa8bac]
+
+### Removed
+
+- 🔥 Delete legacy code [a0d982a]
+
+### Fixed
+
+- 🐛 Tracked keyword also visible in open scene [b65b4aa]
+- 🐛 Cleaned dimensions [08aca96]
+
+### Miscellaneous
+
+- 🚀 Changed default sparql endpoint for tests [238f575]
+
 <a name="0.7.3"></a>
 
 ## 0.7.3 (2024-09-17)
