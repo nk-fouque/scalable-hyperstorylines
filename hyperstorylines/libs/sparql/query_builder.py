@@ -390,7 +390,7 @@ def get_search_entity_query(dataset_name, base_type, search):
     ?n a <{base_type}>.
     ?n [] ?entity.
     ?entity rdfs:label ?entityLabel.
-    FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search}"))
+    FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search.lower()}"))
     ?entity a ?type.
     }}
     """
@@ -403,7 +403,7 @@ def get_search_literal_query(dataset_name, base_type, search):
     ?n a <{base_type}>.
     ?n ?type ?entity.
     FILTER NOT EXISTS {{ ?type a <{FULL_TEXT_PROPERTY}>. }}
-    FILTER (DATATYPE(?entity) = xsd:string && CONTAINS(LCASE(STR(?entity)), "{search}"))
+    FILTER (DATATYPE(?entity) = xsd:string && CONTAINS(LCASE(STR(?entity)), "{search.lower()}"))
     BIND (?entity AS ?entityLabel)
     }}
     """
