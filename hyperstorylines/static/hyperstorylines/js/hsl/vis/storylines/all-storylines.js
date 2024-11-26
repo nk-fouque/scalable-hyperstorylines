@@ -277,6 +277,8 @@ function updateSelectedScenes(data, selections) {
             const isSelected = data.isEntitySelected(d.character, selections)
             return style.getSceneRectStrokeWidth(isSelected)
         })
+        .style('pointer-events', 'none')
+
     // OPEN RECTANGLE OF THE ORIGINAL SCENES
     div.selectAll('.open-scene')
         .selectAll('.openRectScene')
@@ -344,6 +346,7 @@ function updateSelectedScenes(data, selections) {
                 isRelatedSelected,
             )
         })
+        .style('pointer-events', 'none')
     // OPEN SCENES INNER TEXT
     div.selectAll('.openStoryContainer')
         .selectAll('.scene-nested')
