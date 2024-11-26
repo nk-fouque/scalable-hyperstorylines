@@ -29,8 +29,9 @@ def search(request):
 
 
 def get_available_datasets(request):
+    username = request.GET.get('username', None)
     try:
-        graphs = list_graphs()
+        graphs = list_graphs(username)
         return HttpResponse(json.dumps({"datasets": graphs}), content_type='application/json')
     except Exception as e:
         print(type(e), e)
@@ -43,10 +44,11 @@ def get_available_datasets(request):
 
 def get_base_types(request):
     if request.method == 'GET':
-        name = request.GET.get('q', None)
-        if name is not None:
+        dataset_name = request.GET.get('q', None)
+        username = request.GET.get('username', None)
+        if dataset_name is not None:
             try:
-                types = list_base_types(name)
+                types = list_base_types(dataset_name, username)
                 data = {"types": build_base_types(types)}
                 return HttpResponse(json.dumps(data), content_type='application/json')
             except Exception as e:
@@ -61,20 +63,21 @@ def get_base_types(request):
 
 def get_dimensions(request):
     if request.method == 'GET':
-        name = request.GET.get('q', None)
+        dataset_name = request.GET.get('q', None)
+        username = request.GET.get('username', None)
         typ = request.GET.get('type', None)
-        if name is not None:
+        if dataset_name is not None:
             try:
-                dim_time = list_time_dimensions(name, typ)
-                dim_nodes = list_dimensions_classes(name, typ)
-                dim_literals = list_dimensions_literal(name, typ)
-                dims_redundant = list_dimensions_uri_properties(name, typ)
+                dim_time = list_time_dimensions(typ, dataset_name, username)
+                dim_nodes = list_dimensions_classes(typ, dataset_name, username)
+                dim_literals = list_dimensions_literal(typ, dataset_name, username)
+                dims_redundant = list_dimensions_uri_properties(typ, dataset_name, username)
                 dimensions = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant)
 
                 aggregations = dict()
                 try:
                     for dim in dimensions:
-                        aggregations[dim] = aggregator_get_serialize(name,
+                        aggregations[dim] = aggregator_get_serialize(dataset_name,
                                                                      {'uri': dim, 'type': dimensions[dim]['type']})
                 except Exception as e:
                     print("NO AGGR")
@@ -135,11 +138,12 @@ def get_source(request):
     if request.method == 'GET':
         name = request.GET.get('q', None)
         dataset_name = request.GET.get('i', None)  # Dataset name
+        username = request.GET.get('username', None)
         if dataset_name is not None and name is not None:
             if name.startswith('aggr_'):
                 name = name[5:]
             try:
-                data_rdf = get_source_data(dataset_name, name)
+                data_rdf = get_source_data(name, dataset_name, username)
                 data = build_source(data_rdf)
                 return HttpResponse(json.dumps(data), content_type='application/json')
             except Exception as e:
@@ -156,10 +160,11 @@ def get_barchart(request):
     if request.method == 'GET':
         dataset_name = request.GET.get('name', None)  # Dataset name
         base_type = request.GET.get('type', None)
+        username = request.GET.get('username', None)
         dim = request.GET.get('dim', None)
         if dataset_name is not None and dim is not None:
             try:
-                data_rdf = get_barchart_data(dataset_name, dim)
+                data_rdf = get_barchart_data(dim, dataset_name, username)
                 data = build_barchart(data_rdf, dataset_name, base_type, dim)
                 return HttpResponse(json.dumps(data), content_type='application/json')
             except Exception as e:
@@ -180,11 +185,11 @@ def get_search_entity(request):
         search_strings = request.GET.get('strings', None)
         if dataset_name is not None and base_type is not None and search_input is not None:
             try:
-                data_rdf = get_search_entity_data(dataset_name, base_type, search_input)
+                data_rdf = get_search_entity_data(base_type, search_input, dataset_name)
                 data = build_search_entities(data_rdf)
 
                 if search_strings == 'true':
-                    data_rdf = get_search_literal_data(dataset_name, base_type, search_input)
+                    data_rdf = get_search_literal_data(base_type, search_input, dataset_name)
                     data += build_search_entities(data_rdf)
                     pass
 
@@ -207,7 +212,7 @@ def get_entity_relationships(request):
         entity_input = request.GET.get('entity', None)
         if dataset_name is not None and base_type is not None and entity_input is not None:
             try:
-                data_rdf = get_all_relationships(dataset_name, base_type, entity_input)
+                data_rdf = get_all_relationships(base_type, entity_input, dataset_name)
                 data = build_all_edges(data_rdf)
                 return HttpResponse(json.dumps(data), content_type='application/json')
             except Exception as e:

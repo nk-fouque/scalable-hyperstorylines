@@ -590,15 +590,15 @@ def build_barchart(data, dataset_name, base_type, dim):
     for binding in bindings:
         if binding['var']['type'] == 'uri':
             i = create_id_uri(binding['var']['value'])
-            all_edges = get_barchart_entity_data(dataset_name, base_type, '<' + binding['var']['value'] + '>')
+            all_edges = get_barchart_entity_data(base_type, '<' + binding['var']['value'] + '>', dataset_name)
         elif binding['var']['type'] == 'typed-literal':
             i = 'literal_' + create_id_literal(binding['var']['value'], binding['var']['datatype'])
-            all_edges = get_barchart_entity_data(dataset_name, base_type,
+            all_edges = get_barchart_entity_data(base_type,
                                                  '"' + quote_plus(binding['var']['value']) + '"^^<' + binding['var'][
-                                                     'datatype'] + '>')
+                                                     'datatype'] + '>', dataset_name)
         else:
             i = 'literal_' + create_id_literal(binding['var']['value'])
-            all_edges = get_barchart_entity_data(dataset_name, base_type, '"' + binding['var']['value'] + '"')
+            all_edges = get_barchart_entity_data(base_type, '"' + binding['var']['value'] + '"', dataset_name)
 
         edges = set()
         for edge_binding in all_edges['results']['bindings']:

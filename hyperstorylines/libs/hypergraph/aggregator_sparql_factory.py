@@ -3,7 +3,7 @@ from ..sparql.data_builder import short_name
 from ..sparql.query_builder import iri_or_literal, list_aggr_to_property, list_aggr_to_class, list_aggr_to_literal
 
 
-def aggregator_get_serialize(dataset_name, dim):
+def aggregator_get_serialize(dim, dataset_name, username=None):
     aggregator = HypergraphAggregatorSPARQL('level', 'n', dim)
     prior_line = aggregator.get_aggregation_query()
 
@@ -25,9 +25,9 @@ def aggregator_get_serialize(dataset_name, dim):
     if aggr_type == 'date':
         levels, aggregations = get_levels_time()
     elif aggr_type == 'uri':
-        levels, aggregations = get_levels_uri(dataset_name, aggr_uri, prior_line)
+        levels, aggregations = get_levels_uri(dataset_name, aggr_uri, prior_line, username)
     elif aggr_type == 'property':
-        levels, aggregations = get_levels_property(dataset_name, aggr_uri, prior_line)
+        levels, aggregations = get_levels_property(dataset_name, aggr_uri, prior_line, username)
     else:
         levels, aggregations = get_levels_default()
 
@@ -55,22 +55,22 @@ def get_levels_time():
     return levels, aggregations
 
 
-def get_levels_uri(dataset_name, entity_type, prior_line=None):
+def get_levels_uri(dataset_name, entity_type, prior_line=None, username=None):
     levels = dict()
     aggregations = dict()
 
     if prior_line is None:
         prior_line = get_prior_line_class(entity_type)
 
-    properties = list_aggr_to_property(dataset_name, prior_line)
+    properties = list_aggr_to_property(prior_line, dataset_name, username)
     for prop in properties:
         levels[prop] = short_name(prop)
         aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
-    properties = list_aggr_to_literal(dataset_name, prior_line)
+    properties = list_aggr_to_literal(prior_line, dataset_name, username)
     for prop in properties:
         levels[prop] = short_name(prop)
         aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
-    classes = list_aggr_to_class(dataset_name, prior_line)
+    classes = list_aggr_to_class(prior_line, dataset_name, username)
     for cls in classes:
         levels[cls] = short_name(cls)
         aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'uri'}
@@ -78,22 +78,22 @@ def get_levels_uri(dataset_name, entity_type, prior_line=None):
     return levels, aggregations
 
 
-def get_levels_property(dataset_name, entity_type, prior_line=None):
+def get_levels_property(dataset_name, entity_type, prior_line=None, username=None):
     levels = dict()
     aggregations = dict()
 
     if prior_line is None:
         prior_line = get_prior_line_property(entity_type)
 
-    properties = list_aggr_to_property(dataset_name, prior_line)
+    properties = list_aggr_to_property(prior_line, dataset_name, username)
     for prop in properties:
         levels[prop] = short_name(prop)
         aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
-    properties = list_aggr_to_literal(dataset_name, prior_line)
+    properties = list_aggr_to_literal(prior_line, dataset_name, username)
     for prop in properties:
         levels[prop] = short_name(prop)
         aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
-    classes = list_aggr_to_class(dataset_name, prior_line)
+    classes = list_aggr_to_class(prior_line, dataset_name, username)
     for cls in classes:
         levels[cls] = short_name(cls)
         aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'uri'}

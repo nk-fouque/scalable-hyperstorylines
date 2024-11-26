@@ -6,7 +6,7 @@ import environ
 
 env = environ.Env()
 
-from .query_manager import query_endpoint_smart
+from .query_manager import query_endpoint_smart, session_graph_iri
 
 # DBA_PWD = os.environ['VIRTUOSO_DBA_PWD']
 DBA_PWD = env('VIRTUOSO_DBA_PWD')
@@ -15,10 +15,6 @@ DBA_PWD = env('VIRTUOSO_DBA_PWD')
 def odbcConnection():
     c = pyodbc.connect(f'DSN=Local Virtuoso;UID=dba;PWD={DBA_PWD}')
     return c
-
-
-def session_graph_iri(username):
-    return 'http://hyperstorylines.com/session/' + username
 
 
 def check_exist_graph(username):

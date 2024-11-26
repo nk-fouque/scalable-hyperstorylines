@@ -22,19 +22,37 @@ def graph_iri(name):
     return 'http://localhost:8890/' + name
 
 
-def query_endpoint_smart(query_string, dataset_name=None):
+def session_graph_iri(username):
+    return 'http://hyperstorylines.com/session/' + username
+
+
+def inference(username=None):
+    res = f"""define input:inference 'hyperstorylines'
+            """
+    return res
+
+
+def query_endpoint_smart(query_string, dataset_name=None, username=None):
     sparql = SPARQLWrapper2(SPARQL_ENDPOINT)
     sparql.setReturnFormat(JSON)
     if dataset_name is not None:
         sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
-    sparql.setQuery(query_string)
+    if username is not None:
+        print('username ' + username)
+        sparql.addParameter("default-graph-uri", session_graph_iri(username))
+    query = inference(username) + query_string
+    sparql.setQuery(query)
     return sparql.queryAndConvert()
 
 
-def query_endpoint_base(query_string, dataset_name=None):
+def query_endpoint_base(query_string, dataset_name=None, username=None):
     sparql = SPARQLWrapper(SPARQL_ENDPOINT)
     sparql.setReturnFormat(JSON)
     if dataset_name is not None:
         sparql.addParameter("default-graph-uri", graph_iri(dataset_name))
-    sparql.setQuery(query_string)
+    if username is not None:
+        print('username ' + username)
+        sparql.addParameter("default-graph-uri", session_graph_iri(username))
+    query = inference(username) + query_string
+    sparql.setQuery(query)
     return sparql.queryAndConvert()

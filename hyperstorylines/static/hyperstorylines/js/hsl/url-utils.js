@@ -23,7 +23,7 @@ export function getScenesQuery(username, datasetName, selections, filteredEntiti
     var url = '/hyperstorylines/get_scenes/'
 
     var body = {
-        username: username,
+        // username: username,
         dataset: datasetName,
         baseType: selections.baseType,
         dims: selections.serialized,
@@ -56,7 +56,7 @@ export function getNestedScenesQuery(scene, username, datasetName, selections, f
     var url = '/hyperstorylines/get_nested_scenes/'
 
     var body = {
-        username: username,
+        // username: username,
         dataset: datasetName,
         baseType: selections.baseType,
         dims: selections.serialized,
@@ -101,7 +101,7 @@ export function getDimensionsForAggrQuery(username, datasetName, aggr) {
     var url = '/hyperstorylines/get_dimensions_aggr/'
 
     var body = {
-        username: username,
+        // username: username,
         dataset: datasetName,
         dim: aggr
     }
