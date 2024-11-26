@@ -245,7 +245,7 @@ def get_source_query(dataset_name, edge):
     query = f"""{inference(dataset_name)}
     SELECT DISTINCT ?p ?pLabel ?o ?oLabel
     WHERE {{
-    BIND (IRI("{edge}") AS ?n)
+    VALUES ?n {{ {iri_or_literal(edge)} }}
     ?n ?p ?o.
     OPTIONAL {{ ?p rdfs:label ?pLabelOp.}}
     BIND (COALESCE(?pLabelOp, ?p) AS ?pLabel)
