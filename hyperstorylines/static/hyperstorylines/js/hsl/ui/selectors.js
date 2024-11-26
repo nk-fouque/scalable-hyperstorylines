@@ -164,7 +164,9 @@ export default function uiSelectors() {
         result['x'] = _xDimension.getSerialized()
         result['y'] = _yDimension.getSerialized()
         result['z'] = _zDimension.getSerialized()
-        result['optional'] = [] // TODO Serialize cluster-glyph and coordinated-views but remove dims in x, y ,z
+        const activeDims = uiSelectors.getActiveDimensions()
+        const activeDimsArray = Object.keys(activeDims).map(d => activeDims[d].uri)
+        result['optional'] = _displays.getActiveDisplayDims().filter(d => activeDimsArray.indexOf(d) < 0).map(d => _allDims[d])
         return result
     }
 

@@ -11,6 +11,7 @@ def inference(dataset):
     return f"""define input:inference 'hyperstorylines'
             """
 
+
 def valid_graphs(graphs):
     return [re.split('/', g)[-1] for g in graphs if 'localhost' in g]
 
@@ -99,7 +100,7 @@ def select_variable(var, dim, dim_type=None):
     query = dim_iri(dim)
     if dim_type in ['uri']:
         query_part = f"""?n [] ?{var}. ?{var} a {query}."""
-    elif dim_type in ['literal', 'time']:
+    elif dim_type in ['literal', 'date']:
         query_part = f"""?n {query} ?{var}."""
     else:
         query_part = f"""
@@ -148,67 +149,22 @@ def filter_term_sources(term):
     return query_part
 
 
-def get_edges_query(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
-                    dim_type_x, dim_type_y, dim_type_z,
-                    aggregator_x, aggregator_y, aggregator_z,
-                    aggregator_color, x_from, x_to,
-                    filtered_entities, filtered_aggr_entities,
-                    terms_for_entities, terms_for_relationships):
-    select_x = select_variable('x', dim_x, dim_type_x)
-    select_y = select_variable('y', dim_y, dim_type_y)
-    select_z = select_variable('z', dim_z, dim_type_z)
-
-    aggr_variables_q = ' '.join(f"?{aggregator.aggr_var} ?{aggregator.aggr_var}Label" for aggregator in
-                                [aggregator_x, aggregator_y, aggregator_z, aggregator_color] if aggregator is not None)
-    if aggregator_color is not None:
-        y_add_query = aggregator_color.get_aggregation_query()
-    else:
-        y_add_query = ""
-    if aggregator_y is not None:
-        y_aggr_query = aggregator_y.get_aggregation_query(y_add_query)
-    else:
-        y_aggr_query = y_add_query
-    if aggregator_z is not None:
-        z_aggr_query = aggregator_z.get_aggregation_query()
-    else:
-        z_aggr_query = ""
-    if aggregator_x is not None:
-        x_aggr_query = aggregator_x.get_aggregation_query()
-    else:
-        x_aggr_query = ""
-
-    date_filters = []
-    if x_from is not None:
-        date_filters.append(f'?x > "{x_from}"^^xsd:dateTime')
-    if x_to is not None:
-        date_filters.append(f'?x < "{x_to}"^^xsd:dateTime')
-    date_query_filter = ' && '.join(date_filters)
-    if date_query_filter != '':
-        date_query = f'FILTER ({date_query_filter}).'
-    else:
-        date_query = ''
-
-
+def get_edges_query_generator(scenes_generator):
     # Create a variable and selection query for each optional dimension
-    variable_optional = ""
     select_optional = ""
-    if optional_dims is not None:
-        for idx, dim in enumerate(optional_dims):
-            var = 'dim' + str(idx)
-            variable_optional += f"?{var} ?{var}Label"
-            select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
+    for dim in scenes_generator.optional_dims:
+        select_optional += dim.get_select_query()
 
     # Create a line querying for specific entity in any dimension
-    entity_queries = [filter_entity(entity) for entity in filtered_entities]
+    entity_queries = [filter_entity(entity) for entity in scenes_generator.filtered_entities]
     filtered_entities_query = "UNION".join(entity_queries)
 
-    aggr_entity_queries = [filter_entity_aggr(entity, i) for i, entity in enumerate(filtered_aggr_entities)]
+    aggr_entity_queries = [filter_entity_aggr(entity, i) for i, entity in
+                           enumerate(scenes_generator.filtered_aggr_entities)]
     filtered_aggr_entities_query = "UNION".join(aggr_entity_queries)
 
     # Create a line querying for term in the label of entities in any dimension
-    # terms_queries = [filter_term_entities(term, dim_x, dim_y, dim_z) for term in terms_for_entities]
-    # filtered_terms_query = "UNION".join(terms_queries)
-    terms_entities_query = parse_keywords(terms_for_entities)
+    terms_entities_query = parse_keywords(scenes_generator.terms_for_entities)
     # print(terms_entities_query)
     if len(terms_entities_query) > 0:
         filtered_terms_query = generate_search_in_entities(terms_entities_query, 0)
@@ -216,98 +172,72 @@ def get_edges_query(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
         filtered_terms_query = ""
 
     # Create a line querying for term in the properties that lead to strings
-    varTerm = ""
-    if terms_for_relationships is not None:
-        if len(terms_for_relationships) > 0:
-            varTerm = "?term"
-    terms_queries_relationships = [filter_term_sources(term) for term in terms_for_relationships]
+    terms_queries_relationships = [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]
     filtered_terms_sources_query = "UNION".join(terms_queries_relationships)
-
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
-    {inference(dataset_name)}
-        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {varTerm}  {aggr_variables_q}
+    {inference(scenes_generator.dataset_name)}
+        SELECT DISTINCT *
         WHERE {{
-            ?n a {dim_iri(typ)}.
+            ?n a {dim_iri(scenes_generator.base_type)}.
             {filtered_terms_query}
             {filtered_terms_sources_query}
-            {select_x}
-            {date_query}
-            {x_aggr_query}
-            {select_y}
+            {scenes_generator.dim_x.get_select_query()}
+            {scenes_generator.dim_y.get_select_query()}
             {filtered_aggr_entities_query}
             {filtered_entities_query}
-            {y_aggr_query}
-            OPTIONAL {{ {select_z} {z_aggr_query} }}
+            {scenes_generator.dim_z.get_select_query()}
             {select_optional}
             }} ORDER BY ?x
         """
     return query
 
 
-def forced_edge_query(query):
-    return f"""{{ BIND(IRI("{query}") AS ?n) }}"""
-
-
-def get_nested_query(dataset_name, typ, dim_x, dim_y, dim_z,
-                     dim_type_x, dim_type_y, dim_type_z,
-                     aggregator_x, aggregator_y, aggregator_z,
-                     aggregator_color, terms_for_relationships, optional_dims, scene_x):
-    select_x = select_variable('x', dim_x, dim_type_x)
-    select_y = select_variable('y', dim_y, dim_type_y)
-    select_z = select_variable('z', dim_z, dim_type_z)
-
-    aggr_variables_q = ' '.join(f"?{aggregator.aggr_var} ?{aggregator.aggr_var}Label" for aggregator in
-                                [aggregator_x, aggregator_y, aggregator_z, aggregator_color] if aggregator is not None)
-    if aggregator_color is not None:
-        y_add_query = aggregator_color.get_aggregation_query()
-    else:
-        y_add_query = ""
-    if aggregator_y is not None:
-        y_aggr_query = aggregator_y.get_aggregation_query(y_add_query)
-    else:
-        y_aggr_query = y_add_query
-
-    if aggregator_z is not None:
-        z_aggr_query = aggregator_z.get_aggregation_query()
-    else:
-        z_aggr_query = ""
-    if aggregator_x is not None:
-        x_aggr_value = iri_or_literal(scene_x)
-        if x_aggr_value.startswith('aggr_'):
-            x_aggr_value = x_aggr_value[5:]
-        aggr_x_query_part = aggregator_x.get_aggregation_query()
-        aggr_x_scene_select = select_x + aggr_x_query_part + f""" FILTER(?x_nest = {x_aggr_value}) """
-    else:
-        aggr_x_scene_select = f""" BIND({iri_or_literal(scene_x)} AS ?n) """ + select_x
-
-    variable_optional = ""
+def get_nested_query_generator(scenes_generator):
+    # Create a variable and selection query for each optional dimension
     select_optional = ""
-    if optional_dims is not None:
-        for idx, dim in enumerate(optional_dims):
-            var = 'dim' + str(idx)
-            variable_optional += f"?{var} ?{var}Label"
-            select_optional += "OPTIONAL {" + select_variable(var, dim) + "}"
+    for dim in scenes_generator.optional_dims:
+        select_optional += dim.get_select_query()
 
-    varTerm = ""
-    if terms_for_relationships is not None:
-        if len(terms_for_relationships) > 0:
-            varTerm = "?term"
-    terms_queries_relationships = [filter_term_sources(term) for term in terms_for_relationships]
+    # Create a line querying for specific entity in any dimension
+    entity_queries = [filter_entity(entity) for entity in scenes_generator.filtered_entities]
+    filtered_entities_query = "UNION".join(entity_queries)
+
+    aggr_entity_queries = [filter_entity_aggr(entity, i) for i, entity in
+                           enumerate(scenes_generator.filtered_aggr_entities)]
+    filtered_aggr_entities_query = "UNION".join(aggr_entity_queries)
+
+    # Create a line querying for term in the label of entities in any dimension
+    terms_entities_query = parse_keywords(scenes_generator.terms_for_entities)
+    # print(terms_entities_query)
+    if len(terms_entities_query) > 0:
+        filtered_terms_query = generate_search_in_entities(terms_entities_query, 0)
+    else:
+        filtered_terms_query = ""
+
+    # Create a line querying for term in the properties that lead to strings
+    terms_queries_relationships = [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]
     filtered_terms_sources_query = "UNION".join(terms_queries_relationships)
 
-    query = f"""{inference(dataset_name)}
-        SELECT DISTINCT ?n ?x ?y ?z ?xLabel ?yLabel ?zLabel {variable_optional} {aggr_variables_q} {varTerm}
+    values_n = ' '.join([iri_or_literal(uri) for uri in scenes_generator.nested_scenes])
+
+    # ASSEMBLING ALL QUERY PARTS IN ORDER
+    query = f"""
+    {inference(scenes_generator.dataset_name)}
+        SELECT DISTINCT *
         WHERE {{
-            {aggr_x_scene_select}
-            ?n a {dim_iri(typ)}.
+            VALUES ?n {{ {values_n} }}
+            ?n a {dim_iri(scenes_generator.base_type)}.
+            {filtered_terms_query}
             {filtered_terms_sources_query}
-            {select_y}
-            {y_aggr_query}
-            OPTIONAL {{ {select_z} {z_aggr_query} }}
+            {scenes_generator.dim_x.get_select_query()}
+            {scenes_generator.dim_y.get_select_query()}
+            {filtered_aggr_entities_query}
+            {filtered_entities_query}
+            {scenes_generator.dim_z.get_select_query()}
             {select_optional}
-        }}
-    """
+            }} ORDER BY ?x
+        """
     return query
 
 
@@ -384,31 +314,17 @@ def get_all_relationships_entity_query(dataset_name, base_type, entity):
     return query
 
 
-def get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
-              dim_type_x, dim_type_y, dim_type_z,
-              aggregator_x, aggregator_y, aggregator_z,
-              aggregator_color, x_from, x_to,
-              filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships):
-    query = get_edges_query(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
-                            dim_type_x, dim_type_y, dim_type_z,
-                            aggregator_x, aggregator_y, aggregator_z,
-                            aggregator_color, x_from, x_to,
-                            filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
+def get_edges_generator(scenes_generator):
+    query = get_edges_query_generator(scenes_generator)
     print(query)
-    ret = query_endpoint_base(query, dataset_name)
+    ret = query_endpoint_base(query, scenes_generator.dataset_name)
     return ret
 
 
-def get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
-               dim_type_x, dim_type_y, dim_type_z,
-               aggregator_x, aggregator_y, aggregator_z,
-               aggregator_color, terms_for_relationships, optional_dims, scene_x):
-    query = get_nested_query(dataset_name, typ, dim_x, dim_y, dim_z,
-                             dim_type_x, dim_type_y, dim_type_z,
-                             aggregator_x, aggregator_y, aggregator_z,
-                             aggregator_color, terms_for_relationships, optional_dims, scene_x)
+def get_nested_generator(scenes_generator):
+    query = get_nested_query_generator(scenes_generator)
     print(query)
-    ret = query_endpoint_base(query, dataset_name)
+    ret = query_endpoint_base(query, scenes_generator.dataset_name)
     return ret
 
 

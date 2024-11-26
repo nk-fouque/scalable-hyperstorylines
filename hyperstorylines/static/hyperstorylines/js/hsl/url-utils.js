@@ -22,7 +22,6 @@ export async function postBackend(url, body) {
 export function getScenesQuery(username, datasetName, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_scenes/'
 
-    console.log(selections)
     var body = {
         username: username,
         dataset: datasetName,
@@ -49,13 +48,13 @@ export function getScenesQuery(username, datasetName, selections, filteredEntiti
         body.filtered.termsForEntities = terms
     }
 
+    console.debug(body)
     return [url, body]
 }
 
 export function getNestedScenesQuery(scene, username, datasetName, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_nested_scenes/'
 
-    console.log(selections)
     var body = {
         username: username,
         dataset: datasetName,
@@ -79,6 +78,7 @@ export function getNestedScenesQuery(scene, username, datasetName, selections, f
         sceneToExpand.uri = scene.edge.id
     }
     sceneToExpand.keyEntityName = scene.keyEntity.name
+    sceneToExpand.nestedEdges = scene.edge.original_edges_ids
     body.scene = sceneToExpand
 
     var terms = ''
@@ -92,6 +92,20 @@ export function getNestedScenesQuery(scene, username, datasetName, selections, f
         }
         body.filtered.termsForEntities = terms
     }
+
+    console.debug(body)
+    return [url, body]
+}
+
+export function getDimensionsForAggrQuery(username, datasetName, aggr) {
+    var url = '/hyperstorylines/get_dimensions_aggr/'
+
+    var body = {
+        username: username,
+        dataset: datasetName,
+        dim: aggr
+    }
+
     return [url, body]
 }
 
@@ -106,13 +120,6 @@ export function getBaseTypesURL(name) {
 
 export function getDimensionsURL(name, uri) {
     return '/hyperstorylines/get_dimensions/?q=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(uri)
-}
-
-export function getDimensionsForAggrURL(name, aggr) {
-    var url = '/hyperstorylines/get_dimensions_aggr/?q=' + name
-    url += '&aggDim=' + encodeURIComponent(aggr.map(x => x.entity_type).join('>'))
-    url += '&dimType=' + encodeURIComponent(aggr.map(x => x.aggregator_type).join('>'))
-    return url
 }
 
 export function getDatasetsAvailableURL() {

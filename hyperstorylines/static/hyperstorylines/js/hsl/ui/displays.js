@@ -206,6 +206,10 @@ export default function displays() {
         return _selectedDims
     }
 
+    modes.getActiveDisplayDims = function () {
+        return _selectedDims['coordinated-view'].concat(_selectedDims['time-glyph'])
+    }
+
     modes.getGeometryDimension = function (dim) {
         return _availableGeometry[dim]
     }

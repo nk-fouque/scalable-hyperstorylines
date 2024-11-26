@@ -13,7 +13,6 @@ from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensio
     get_search_entity_data, get_all_relationships, get_search_literal_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
-from .libs.hypergraph.aggregator_sparql_query import HypergraphAggregatorSPARQL
 from .libs.sparql.session_management import check_exist_graph, create_session_graph
 
 
@@ -75,8 +74,8 @@ def get_dimensions(request):
                 aggregations = dict()
                 try:
                     for dim in dimensions:
-                        aggregations[dim] = aggregator_get_serialize(name, [dim],
-                                                                     [dimensions[dim]['type']])
+                        aggregations[dim] = aggregator_get_serialize(name,
+                                                                     {'uri': dim, 'type': dimensions[dim]['type']})
                 except Exception as e:
                     print("NO AGGR")
                     print(type(e), e)
@@ -98,38 +97,38 @@ def get_dimensions(request):
 
 
 def get_dimensions_after_agg(request):
-    if request.method == 'GET':
-        name = request.GET.get('q', None)
-        agg_dim = request.GET.get('aggDim', None)
-        if agg_dim is not None:
-            agg_dim = agg_dim.split('>')
-        agg_dim_type = request.GET.get('dimType', None)
-        if agg_dim_type is not None:
-            agg_dim_type = agg_dim_type.split('>')
+    if request.method == 'POST':
 
-        if name is not None:
-            try:
-                aggregations = dict()
-                try:
-                    aggregator = aggregator_get_serialize(name, agg_dim, agg_dim_type)
-                    aggregations = aggregator['aggregations']
-                except Exception as e:
-                    print("NO AGGR")
-                    print(type(e), e)
+        body_unicode = request.body.decode('utf-8')
+        body = json.loads(body_unicode)
 
-                data = {
-                    'aggregations': aggregations
-                }
-
-                return HttpResponse(json.dumps(data), content_type='application/json')
-            except Exception as e:
-                print(type(e), e)
-                return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
-        else:
-            return HttpResponse('No dataset specified', content_type='application/json',
+        try:
+            username = body.get('username', None)
+            dataset_name = body['dataset']
+            dim = body['dim']
+        except KeyError as e:
+            return HttpResponse(f'Missing non-optional parameter : {str(e)}', content_type='application/json',
                                 status=http.HTTPStatus.BAD_REQUEST)
+
+        try:
+            aggregations = dict()
+            try:
+                aggregator = aggregator_get_serialize(dataset_name, dim)
+                aggregations = aggregator['aggregations']
+            except Exception as e:
+                print("NO AGGR")
+                print(type(e), e)
+
+            data = {
+                'aggregations': aggregations
+            }
+
+            return HttpResponse(json.dumps(data), content_type='application/json')
+        except Exception as e:
+            print(type(e), e)
+            return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     else:
-        return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+        return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
 
 
 def get_source(request):
@@ -223,84 +222,16 @@ def get_entity_relationships(request):
 
 def get_scenes(request):
     if request.method == 'POST':
-
         body_unicode = request.body.decode('utf-8')
         body = json.loads(body_unicode)
-
         try:
-            username = body.get('username', None)
-            dataset_name = body['dataset']
+            try:
+                scenes_generator = ScenesGeneratorSPARQL(body)
+            except (ValueError, KeyError) as e:
+                return HttpResponse('Missing non-optional parameter : {}'.format(e), content_type='application/json',
+                                    status=http.HTTPStatus.BAD_REQUEST)
 
-            base_type = body['baseType']
-            dims = body['dims']
-
-            dim_x = dims['x']['uri']
-            dim_type_x = dims['x']['type']
-            order_x = dims['x'].get('order', None)
-            x_from = dims['x'].get('from', None)
-            x_to = dims['x'].get('to', None)
-            aggr_x = dims['x'].get('aggr', None)
-            if aggr_x is not None:
-                aggregator_x = HypergraphAggregatorSPARQL('x', 'x_aggr', aggr_x['uri'].split('>'),
-                                                          aggr_x['type'].split('>'))
-            else:
-                aggregator_x = None
-
-            dim_y = dims['y']['uri']
-            dim_type_y = dims['y']['type']
-            order_y = dims['y'].get('order', None)
-
-            aggr_y = dims['y'].get('aggr', None)
-            if aggr_y is not None:
-                aggregator_y = HypergraphAggregatorSPARQL('y', 'y_aggr', aggr_y['uri'].split('>'),
-                                                          aggr_y['type'].split('>'))
-            else:
-                aggregator_y = None
-
-            color_y = dims['y'].get('color', None)
-            if color_y is not None:
-                if aggregator_y is None:
-                    aggregator_color = HypergraphAggregatorSPARQL('y', 'yColor', [color_y['uri']], [color_y['type']])
-                else:
-                    aggregator_color = HypergraphAggregatorSPARQL('y_aggr', 'yColor', [color_y['uri']],
-                                                                  [color_y['type']])
-            else:
-                aggregator_color = None
-
-            dim_z = dims['z']['uri']
-            dim_type_z = dims['z']['type']
-            order_z = dims['z'].get('order', None)
-
-            aggr_z = dims['z'].get('aggr', None)
-            if aggr_z is not None:
-                aggregator_z = HypergraphAggregatorSPARQL('z', 'z_aggr', aggr_z['uri'].split('>'),
-                                                          aggr_z['type'].split('>'))
-            else:
-                aggregator_z = None
-
-            filtered_entities = body['filtered']['entities']
-            filtered_aggr_entities = body['filtered']['aggrEntities']
-            terms_for_relationships = body['filtered']['termsForRelationships']
-
-            terms_for_entities = body['filtered']['termsForRelationships']
-
-            optional_dims = dims.get('optional', [])
-
-            display_limit = body['options'].get('edgesLimit', 200)
-        except KeyError as e:
-            return HttpResponse(f'Missing non-optional parameter : {str(e)}', content_type='application/json',
-                                status=http.HTTPStatus.BAD_REQUEST)
-
-        try:
-            scenes, nodes_dict, color_aggr = ScenesGeneratorSPARQL().get_scenes(
-                dataset_name, base_type, dim_x, dim_y, dim_z,
-                dim_type_x, dim_type_y, dim_type_z,
-                filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
-                aggr_x, aggr_y, aggr_z,
-                aggregator_x, aggregator_y, aggregator_z,
-                order_x, order_y, order_z,
-                color_y, aggregator_color, x_from, x_to,
-                optional_dims, display_limit)
+            scenes, nodes_dict, color_aggr = scenes_generator.get_scenes()
             # geometry = get_geometry(name)
             return HttpResponse(json.dumps({
                 'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr
@@ -316,87 +247,16 @@ def get_scenes(request):
 
 def get_nested_scenes(request):
     if request.method == 'POST':
-
         body_unicode = request.body.decode('utf-8')
         body = json.loads(body_unicode)
-
         try:
-            username = body.get('username', None)
-            dataset_name = body['dataset']
+            try:
+                scenes_generator = NestedScenesGeneratorSPARQL(body)
+            except (ValueError, KeyError) as e:
+                return HttpResponse('Missing non-optional parameter : {}'.format(e), content_type='application/json',
+                                    status=http.HTTPStatus.BAD_REQUEST)
 
-            base_type = body['baseType']
-            dims = body['dims']
-
-            dim_x = dims['x']['uri']
-            dim_type_x = dims['x']['type']
-            order_x = dims['x'].get('order', None)
-            x_from = dims['x'].get('from', None)
-            x_to = dims['x'].get('to', None)
-            aggr_x = dims['x'].get('aggr', None)
-            if aggr_x is not None:
-                aggregator_x = HypergraphAggregatorSPARQL('x', 'x_aggr', aggr_x['uri'].split('>'),
-                                                          aggr_x['type'].split('>'))
-            else:
-                aggregator_x = None
-
-            dim_y = dims['y']['uri']
-            dim_type_y = dims['y']['type']
-            order_y = dims['y'].get('order', None)
-
-            aggr_y = dims['y'].get('aggr', None)
-            if aggr_y is not None:
-                aggregator_y = HypergraphAggregatorSPARQL('y', 'y_aggr', aggr_y['uri'].split('>'),
-                                                          aggr_y['type'].split('>'))
-            else:
-                aggregator_y = None
-
-            color_y = dims['y'].get('color', None)
-            if color_y is not None:
-                if aggregator_y is None:
-                    aggregator_color = HypergraphAggregatorSPARQL('y', 'yColor', [color_y['uri']], [color_y['type']])
-                else:
-                    aggregator_color = HypergraphAggregatorSPARQL('y_aggr', 'yColor', [color_y['uri']],
-                                                                  [color_y['type']])
-            else:
-                aggregator_color = None
-
-            dim_z = dims['z']['uri']
-            dim_type_z = dims['z']['type']
-            order_z = dims['z'].get('order', None)
-
-            aggr_z = dims['z'].get('aggr', None)
-            if aggr_z is not None:
-                aggregator_z = HypergraphAggregatorSPARQL('z', 'z_aggr', aggr_z['uri'].split('>'),
-                                                          aggr_z['type'].split('>'))
-            else:
-                aggregator_z = None
-
-            filtered_entities = body['filtered']['entities']
-            filtered_aggr_entities = body['filtered']['aggrEntities']
-            terms_for_relationships = body['filtered']['termsForRelationships']
-
-            terms_for_entities = body['filtered']['termsForRelationships']
-
-            optional_dims = dims.get('optional', [])
-
-            display_limit = body['options'].get('edgesLimit', 200)
-
-            scene_x = body['scene']['uri']
-            scene_keynode_name = body['scene']['keyEntityName']
-
-        except KeyError as e:
-            return HttpResponse(f'Missing non-optional parameter : {str(e)}', content_type='application/json',
-                                status=http.HTTPStatus.BAD_REQUEST)
-
-        try:
-            scenes, nodes_dict, _ = NestedScenesGeneratorSPARQL().get_scenes(
-                dataset_name, base_type, dim_x, dim_y, dim_z, dim_type_x, dim_type_y, dim_type_z,
-                filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
-                aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
-                order_x, order_y, order_z,
-                color_y, aggregator_color,
-                optional_dims, display_limit,
-                scene_x, scene_keynode_name)
+            scenes, nodes_dict, _ = scenes_generator.get_scenes()
             # geometry = get_geometry(name)
             # TODO: Reimplement this:
             # scenes, nodes_dict = IdsCleaner.clean(scenes, nodes_dict)
@@ -406,7 +266,6 @@ def get_nested_scenes(request):
             print(type(e), e)
             traceback.print_exc()
             return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
-
     else:
         return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
 

@@ -3,31 +3,40 @@ from ..sparql.data_builder import short_name
 from ..sparql.query_builder import iri_or_literal, list_aggr_to_property, list_aggr_to_class, list_aggr_to_literal
 
 
-def aggregator_get_serialize(dataset_name, entity_types, aggregator_types):
-    if len(entity_types) > 1:
-        aggregator = HypergraphAggregatorSPARQL('level', 'n', entity_types, aggregator_types)
-        prior_line = aggregator.get_aggregation_query(no_optional=True)
-    else:
-        prior_line = None
+def aggregator_get_serialize(dataset_name, dim):
+    aggregator = HypergraphAggregatorSPARQL('level', 'n', dim)
+    prior_line = aggregator.get_aggregation_query()
 
-    if aggregator_types[-1] == 'time':
+    aggr_type = ''
+
+    recur = True
+    while recur:
+        if aggregator.aggregator is not None:
+            aggregator = aggregator.aggregator
+            aggr_type = aggregator.type
+            aggr_uri = aggregator.uri
+        else:
+            recur = False
+
+    if aggr_type == '':
+        aggr_type = dim['type']
+        aggr_uri = dim['uri']
+
+    if aggr_type == 'date':
         levels, aggregations = get_levels_time()
-    elif aggregator_types[-1] == 'uri':
-        levels, aggregations = get_levels_uri(dataset_name, entity_types[-1], prior_line)
-    elif aggregator_types[-1] == 'property':
-        levels, aggregations = get_levels_property(dataset_name, entity_types[-1], prior_line)
+    elif aggr_type == 'uri':
+        levels, aggregations = get_levels_uri(dataset_name, aggr_uri, prior_line)
+    elif aggr_type == 'property':
+        levels, aggregations = get_levels_property(dataset_name, aggr_uri, prior_line)
     else:
         levels, aggregations = get_levels_default()
 
-    levels = {key: levels[key] for key in levels if key not in entity_types}
-    aggregations = {key: aggregations[key] for key in aggregations if key not in entity_types}
-
     return {
-        'entity_type': entity_types[-1],
-        'aggregator_type': aggregator_types[-1],
+        'entity_type': aggr_uri,
+        'aggregator_type': aggr_type,
         'levels': levels,
         'ignored_levels': ['aggr_default'],
-        'name': short_name(entity_types[-1]),
+        'name': short_name(aggr_type),
         'aggregations': aggregations
     }
 

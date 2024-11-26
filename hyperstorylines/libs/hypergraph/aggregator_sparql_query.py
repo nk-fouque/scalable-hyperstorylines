@@ -1,72 +1,95 @@
 class HypergraphAggregatorSPARQL:
-    def __init__(self, var, aggr_var, levels, aggregator_types):
+    def __init__(self, var, final_var, levels=None, level=0, optional=False, initial_var=None):
+        if initial_var is None:
+            initial_var = var
         self.var = var
-        self.aggr_var = aggr_var
-        self.levels = levels
-        self.aggregator_types = aggregator_types
+        self.final_var = final_var
 
-    def get_aggregation_query(self, add_query="", no_optional=False):
-        optional = 'time' not in self.aggregator_types and not no_optional
-
-        if len(self.levels) > 0:
-            result = ""
-            # if optional:
-            #     result += "OPTIONAL {" # TODO Performance chokepoint
-            for idx, (level, typ) in enumerate(zip(self.levels, self.aggregator_types)):
-                if idx == 0:
-                    var = self.var
-                else:
-                    var = self.var + str(idx)
-                if idx == len(self.levels) - 1:
-                    aggr_var = self.aggr_var
-                else:
-                    aggr_var = self.var + str(idx + 1)
-                result += self.get_aggregation_line(typ, level, var, aggr_var) + '\n'
-            result += self.get_label_line(typ)  # Gets the last "typ" from the loop
-            result += add_query
-            # if optional:
-            #     result += "}" # TODO Performance chokepoint
-            return result
+        if levels is None:
+            self.uri = ''
+            self.type = ''
+            self.aggregator = None
         else:
+            self.uri = levels['uri']
+            self.type = levels['type']
+            self.optional = optional
+
+            aggr = levels.get('aggr', None)
+            color = levels.get('color', None)
+            if aggr is not None:
+                self.target_var = var + '_' + str(level)
+                self.aggregator = HypergraphAggregatorSPARQL(self.target_var, final_var, aggr, level=level + 1,
+                                                             initial_var=initial_var)
+            else:
+                self.target_var = final_var
+                self.aggregator = HypergraphAggregatorSPARQL(final_var, initial_var + 'Color', color,
+                                                             initial_var=initial_var)
+
+    def get_aggregation_dim_string(self):
+        if self.aggregator is None:
+            return self.uri
+        else:
+            return self.uri + '>' + self.aggregator.get_aggregation_dim_string()
+
+    def get_aggregation_query(self):
+        if self.type == '':
             return ''
+        else:
+            select = self.get_aggregation_line()
+            label = self.get_label_line()
+            if self.aggregator is not None:
+                aggr = self.aggregator.get_aggregation_query()
+            else:
+                aggr = ''
+            query = f"""
+            {select}
+            {label}
+            {aggr}
+            """
+            if self.optional:
+                return f"OPTIONAL {{ {query} }}"
+            else:
+                return query
 
-    def get_aggregation_line(self, aggr_type, level, var, aggr_var):
-        if aggr_type == 'time':
-            return self.get_aggregation_line_time(level, var, aggr_var)
-        elif aggr_type in ['literal', 'property']:
-            return self.get_aggregation_line_property(level, var, aggr_var)
-        elif aggr_type in ['uri']:
-            return self.get_aggregation_line_uri(level, var, aggr_var)
+    def get_aggregation_line(self):
+        if self.type == 'time':
+            return self.get_aggregation_line_time()
+        elif self.type in ['literal', 'property']:
+            return self.get_aggregation_line_property()
+        elif self.type in ['uri']:
+            return self.get_aggregation_line_uri()
+        else:
+            return ""
 
-    def get_label_line(self, aggr_type):
-        if aggr_type in ['time', 'literal']:
+    def get_label_line(self):
+        if self.type in ['time', 'literal']:
             return self.get_label_line_literal()
-        elif aggr_type in ['property', 'uri']:
+        elif self.type in ['property', 'uri']:
             return self.get_label_line_uri()
         else:
             return ""
 
-    def get_aggregation_line_time(self, level, var, aggr_var):
-        if level == 'aggr_day':
-            return f"""BIND( CONCAT( STR(YEAR(?{var})), "-", IF( STRLEN(STR(MONTH(?{var}))) < 2, "0",""), STR(MONTH(?{var})) , "-",  IF( STRLEN(STR(DAY(?{var}))) < 2, "0",""), STR(DAY(?{var})) ) AS ?{aggr_var})."""
-        if level == 'aggr_month':
-            return f"""BIND( CONCAT( STR(YEAR(?{var})), "-",  IF( STRLEN(STR(MONTH(?{var}))) < 2, "0",""), STR(MONTH(?{var})) ) AS ?{aggr_var})."""
-        if level == 'aggr_year':
-            return f"""BIND( CONCAT( STR(YEAR(?{var})) ) AS ?{aggr_var})."""
-        if level == 'aggr_year_relative':
-            return f"""BIND( CONCAT( IF( STRLEN(STR(MONTH(?{var}))) < 2, "0",""), STR(MONTH(?{var})), "-",  IF( STRLEN(STR(DAY(?{var}))) < 2, "0",""), STR(DAY(?{var})) ) AS ?{aggr_var})."""
+    def get_aggregation_line_time(self):
+        if self.uri == 'aggr_day':
+            return f"""BIND( CONCAT( STR(YEAR(?{self.var})), "-", IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})) , "-",  IF( STRLEN(STR(DAY(?{self.var}))) < 2, "0",""), STR(DAY(?{self.var})) ) AS ?{self.target_var})."""
+        if self.uri == 'aggr_month':
+            return f"""BIND( CONCAT( STR(YEAR(?{self.var})), "-",  IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})) ) AS ?{self.target_var})."""
+        if self.uri == 'aggr_year':
+            return f"""BIND( CONCAT( STR(YEAR(?{self.var})) ) AS ?{self.target_var})."""
+        if self.uri == 'aggr_year_relative':
+            return f"""BIND( CONCAT( IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})), "-",  IF( STRLEN(STR(DAY(?{self.var}))) < 2, "0",""), STR(DAY(?{self.var})) ) AS ?{self.target_var})."""
         else:
-            return f"""BIND ("" AS {aggr_var})."""
+            return f"""BIND ("" AS {self.target_var})."""
 
-    def get_aggregation_line_property(self, level, var, aggr_var):
-        return f"""?{var} <{level}> ?{aggr_var}."""
+    def get_aggregation_line_property(self):
+        return f"""?{self.var} <{self.uri}> ?{self.target_var}."""
 
-    def get_aggregation_line_uri(self, level, var, aggr_var):
-        return f"""?{var} [] ?{aggr_var}. ?{aggr_var} a <{level}>."""
+    def get_aggregation_line_uri(self):
+        return f"""?{self.var} [] ?{self.target_var}. ?{self.target_var} a <{self.uri}>."""
 
     def get_label_line_literal(self):
-        return f"BIND (?{self.aggr_var} AS ?{self.aggr_var}Label)."
+        return f"BIND (?{self.target_var} AS ?{self.target_var}Label)."
         # return ""
 
     def get_label_line_uri(self):
-        return f"OPTIONAL {{?{self.aggr_var} rdfs:label ?{self.aggr_var}Label.}}"
+        return f"OPTIONAL {{?{self.target_var} rdfs:label ?{self.target_var}Label.}}"

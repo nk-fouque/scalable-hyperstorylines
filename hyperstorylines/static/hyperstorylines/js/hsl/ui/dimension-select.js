@@ -1,5 +1,5 @@
 import {validCssSelector} from "../hsl-utils.js";
-import {getDimensionsForAggrURL} from "../url-utils.js"
+import {getDimensionsForAggrQuery, postBackend} from "../url-utils.js"
 import {alertError} from "./errors.js";
 import {getMaxDate, getMinDate} from "../session/options.js";
 
@@ -208,7 +208,7 @@ export default function dimensionSelect() {
             }
             menu.push(colorsMenu)
         }
-        if (_available[_active].type === 'time') {
+        if (_available[_active].type === 'date') {
             var filterMenu = {
                 title: "Filter dates",
                 action: function () {
@@ -419,16 +419,35 @@ export default function dimensionSelect() {
             }
         }
         if (_activeAggs.length > 0) {
-            result['aggr'] = {
-                uri: _activeAggs.map(x => x.entity_type).join('>'),
-                type: _activeAggs.map(x => x.aggregator_type).join('>'),
+            result['aggr'] = serializeAgg(_activeAggs)
+        } else {
+            if (_color) {
+                if (_activeColors !== undefined) {
+                    result['color'] = {
+                        uri: _activeColors.entity_type,
+                        type: _activeColors.aggregator_type,
+                    }
+                }
             }
         }
-        if (_color) {
-            if (_activeColors !== undefined) {
-                result['color'] = {
-                    uri: _activeColors.entity_type,
-                    type: _activeColors.aggregator_type,
+        return result
+    }
+
+    function serializeAgg(aggs) {
+        var result
+        if (aggs.length > 0) {
+            result = {
+                uri: aggs[0].entity_type,
+                type: aggs[0].aggregator_type,
+            }
+            if (aggs.length > 1) {
+                result['aggr'] = serializeAgg(aggs.slice(1))
+            } else {
+                if (_activeColors !== undefined) {
+                    result['color'] = {
+                        uri: _activeColors.entity_type,
+                        type: _activeColors.aggregator_type,
+                    }
                 }
             }
         }
@@ -447,11 +466,13 @@ export default function dimensionSelect() {
         _activeAggs = []
         _availableColors = []
         _activeColors = undefined
-        const aggUrl = getDimensionsForAggrURL(_datasetName, get_active_dim_as_agg())
-        d3.json(aggUrl).then((jsonData) => {
-            _availableAggs.push(jsonData.aggregations)
-            _availableColors = jsonData.aggregations
-        })
+
+        const query = getDimensionsForAggrQuery('', _datasetName, selector.getSerialized())
+        postBackend(query[0], query[1])
+            .then((jsonData) => {
+                _availableAggs.push(jsonData.aggregations)
+                _availableColors = jsonData.aggregations
+            })
         updateActive()
     }
 
@@ -462,11 +483,13 @@ export default function dimensionSelect() {
         _availableAggs.splice(dimIndex + 1)
         _availableColors = []
         _activeColors = undefined
-        const aggUrl = getDimensionsForAggrURL(_datasetName, get_active_dim_as_agg().concat(_activeAggs))
-        d3.json(aggUrl).then((jsonData) => {
-            _availableAggs.push(jsonData.aggregations)
-            _availableColors = jsonData.aggregations
-        })
+
+        const query = getDimensionsForAggrQuery('', _datasetName, selector.getSerialized())
+        postBackend(query[0], query[1])
+            .then((jsonData) => {
+                _availableAggs.push(jsonData.aggregations)
+                _availableColors = jsonData.aggregations
+            })
         updateActive()
         _hsl.changeAggregation()
     }
@@ -474,15 +497,12 @@ export default function dimensionSelect() {
     function removeAggregation(dimIndex) {
         _activeAggs.splice(dimIndex)
         _availableAggs.splice(dimIndex + 1)
-        var aggUrl
-        if (_activeAggs.length > 0) {
-            aggUrl = getDimensionsForAggrURL(_datasetName, get_active_dim_as_agg().concat(_activeAggs))
-        } else {
-            aggUrl = getDimensionsForAggrURL(_datasetName, get_active_dim_as_agg())
-        }
-        d3.json(aggUrl).then((jsonData) => {
-            _availableColors = jsonData.aggregations
-        })
+
+        const query = getDimensionsForAggrQuery('', _datasetName, selector.getSerialized())
+        postBackend(query[0], query[1])
+            .then((jsonData) => {
+                _availableColors = jsonData.aggregations
+            })
         updateActive()
         _hsl.changeAggregation()
     }

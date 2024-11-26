@@ -1,55 +1,66 @@
 import copy
 import functools
 import locale
+
+from hyperstorylines.libs.hypergraph.dimension_sparql_query import HypergraphDimensionSPARQL
 from hyperstorylines.libs.scenes.generator_abstract import ScenesGeneratorAbstract
-from hyperstorylines.libs.sparql.query_builder import get_edges, get_nested, list_dimensions_literal, \
-    list_dimensions_classes, \
-    list_time_dimensions, list_dimensions_uri_properties
+from hyperstorylines.libs.sparql.query_builder import list_dimensions_literal, list_dimensions_classes, \
+    list_time_dimensions, list_dimensions_uri_properties, get_edges_generator, get_nested_generator
 from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions_default, build_nested_empty
 
 
 class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
-    def get_scenes(self, dataset_name, typ, dim_x, dim_y, dim_z,
-                   dim_type_x, dim_type_y, dim_type_z,
-                   filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
-                   aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
-                   order_x, order_y, order_z,
-                   color_y, aggregator_color, x_from, x_to, optional_dims, display_limit):
+    def __init__(self, config):
+        super().__init__()
 
-        self.time = dim_x
+        try:
+            self.username = config.get('username', None)
+            self.dataset_name = config['dataset']
+
+            self.base_type = config['baseType']
+            dims = config['dims']
+            self.dim_x = HypergraphDimensionSPARQL('x', dims['x'])
+            self.dim_y = HypergraphDimensionSPARQL('y', dims['y'])
+            self.dim_z = HypergraphDimensionSPARQL('z', dims['z'])
+            self.optional_dims = []
+            for i, dim in enumerate(dims.get('optional', [])):
+                self.optional_dims.append(HypergraphDimensionSPARQL('dim' + str(i), dim, optional=True))
+
+            self.time = self.dim_x.uri
+
+            self.filtered_entities = config['filtered'].get('entities', [])
+            self.filtered_aggr_entities = config['filtered'].get('aggrEntities', [])
+            self.terms_for_relationships = config['filtered'].get('termsForRelationships', [])
+            self.terms_for_entities = config['filtered'].get('termsForRelationships', '')
+
+            self.display_limit = config['options'].get('edgesLimit', 200)
+
+        except KeyError as e:
+            raise ValueError('Missing required parameter {}'.format(e))
+
+    def get_scenes(self):
 
         # 1) LOAD THE DATA FROM DATABASE
-        query_result = get_edges(dataset_name, typ, dim_x, dim_y, dim_z, optional_dims,
-                                 dim_type_x, dim_type_y, dim_type_z,
-                                 aggregator_x, aggregator_y, aggregator_z,
-                                 aggregator_color, x_from, x_to,
-                                 filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships)
+        query_result = get_edges_generator(self)
 
         # 2) COMPUTE HYPERGRAPH
-        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims,
-                                 aggr_x, aggr_y, aggr_z,
-                                 display_limit)
+        data = build_nodes_edges(query_result, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
+                                 [opt.uri for opt in self.optional_dims],
+                                 self.dim_x.aggregator.get_aggregation_dim_string(),
+                                 self.dim_y.aggregator.get_aggregation_dim_string(),
+                                 self.dim_z.aggregator.get_aggregation_dim_string(),
+                                 self.display_limit)
         self.original_hyp = copy.deepcopy(data)
 
         # 3) COMPUTE AGGREGATION
-        # self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_x, aggr_x, aggr_type_x, dataset_name)
-        # self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
         self.aggr_hyp = copy.deepcopy(data)
         self.compute_relationship_matrix()
         self.color_aggr = data['colors']
 
         # 4) RETURN COMPUTED NESTED SCENES
-        return self._compute_scenes(dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z)
-
-    # def _compute_color_aggregation(self, data, dim_y, aggr_y, aggr_type_y, dataset_name):
-    #     color_aggr = hypergraph_transformer.apply_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
-    #     aggregations = []
-    #     for node_id in color_aggr['nodes']:
-    #         node = color_aggr['nodes'][node_id]
-    #         if len(node['aggregated_nodes_ids']) > 0:
-    #             aggregations.append({'name': node['name'],
-    #                                  'nodes_ids': node['aggregated_nodes_ids']})
-    #     self.color_aggr = aggregations
+        return self._compute_scenes(self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
+                                    self.dim_x.aggregator.uri, self.dim_y.aggregator.uri, self.dim_z.aggregator.uri,
+                                    self.dim_x.order, self.dim_y.order, self.dim_z.order)
 
     def compute_relationship_matrix(self):
         ori_matrix = self.aggr_hyp['relations_matrix']
@@ -212,41 +223,50 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
 
 
 class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
-    def get_scenes(self, dataset_name, typ, dim_x, dim_y, dim_z, dim_type_x, dim_type_y, dim_type_z,
-                   filtered_entities, filtered_aggr_entities, terms_for_entities, terms_for_relationships,
-                   aggr_x, aggr_y, aggr_z, aggregator_x, aggregator_y, aggregator_z,
-                   order_x, order_y, order_z,
-                   color_y, aggregator_color,
-                   optional_dims, display_limit,
-                   scene_x, scene_keynode_name):
-        # 1) LOAD THE DATA FROM DATABASE
-        self.time = dim_x
-        query_result = get_nested(dataset_name, typ, dim_x, dim_y, dim_z,
-                                  dim_type_x, dim_type_y, dim_type_z,
-                                  aggregator_x, aggregator_y, aggregator_z,
-                                  aggregator_color, terms_for_relationships,
-                                  optional_dims, scene_x)
+    def __init__(self, config):
+        super().__init__(config)
 
-        dim_time = list_time_dimensions(dataset_name, typ)
-        dim_nodes = list_dimensions_classes(dataset_name, typ)
-        dim_literals = list_dimensions_literal(dataset_name, typ)
-        dims_redundant = list_dimensions_uri_properties(dataset_name, typ)
+        try:
+            scene = config['scene']
+            self.scene_x = scene['uri']
+            self.scene_keynode_name = scene['keyEntityName']
+            self.nested_scenes = scene['nestedEdges']
+
+            config['dims']['x']['aggr'] = None
+            self.dim_x = HypergraphDimensionSPARQL('x', config['dims']['x'])  # x_aggr is removed to disaggregate edges
+
+        except KeyError as e:
+            raise ValueError('Missing required parameter {}'.format(e))
+
+    def get_scenes(self):
+        # 1) LOAD THE DATA FROM DATABASE
+        query_result = get_nested_generator(self)
+
+        dim_time = list_time_dimensions(self.dataset_name, self.base_type)
+        dim_nodes = list_dimensions_classes(self.dataset_name, self.base_type)
+        dim_literals = list_dimensions_literal(self.dataset_name, self.base_type)
+        dims_redundant = list_dimensions_uri_properties(self.dataset_name, self.base_type)
 
         # 2) COMPUTE HYPERGRAPH
-        data = build_nodes_edges(query_result, dim_x, dim_y, dim_z, optional_dims,
-                                 aggr_x, aggr_y, aggr_z,
-                                 display_limit)
-        data = build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims)
+        data = build_nodes_edges(query_result, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
+                                 [opt.uri for opt in self.optional_dims],
+                                 self.dim_x.aggregator.get_aggregation_dim_string(),
+                                 self.dim_y.aggregator.get_aggregation_dim_string(),
+                                 self.dim_z.aggregator.get_aggregation_dim_string(),
+                                 self.display_limit)
+        data = build_nested_empty(data, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
+                                  [opt.uri for opt in self.optional_dims])
         data['dimensions'] = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant)
+
         self.original_hyp = copy.deepcopy(data)
 
         # 3) COMPUTE AGGREGATION
-        # self.aggr_hyp = hypergraph_transformer.apply_aggregation(data, dim_z, aggr_z, aggr_type_z, dataset_name)
-        # self._compute_color_aggregation(data, dim_y, aggr_y, aggr_type_y, dataset_name)
         self.aggr_hyp = copy.deepcopy(data)
         self.compute_relationship_matrix()
         self.color_aggr = data['colors']
 
         # 4) RETURN COMPUTED NESTED SCENES
-        return self._compute_scenes(dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
-                                    scene_keynode_name)
+        return self._compute_scenes(self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
+                                    self.dim_x.aggregator.uri, self.dim_y.aggregator.uri, self.dim_z.aggregator.uri,
+                                    self.dim_x.order, self.dim_y.order, self.dim_z.order,
+                                    self.scene_keynode_name)
