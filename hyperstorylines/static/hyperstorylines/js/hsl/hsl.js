@@ -155,7 +155,7 @@ export default function hsl() {
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships()
         )
-
+        loading()
         postBackend(query[0], query[1])
             .then(function (fdata) {
                 _uiSelectors.setGeometryData(fdata.geometry)
@@ -202,7 +202,6 @@ export default function hsl() {
             _data.searchedTermsForEntities(),
             _data.searchedTermsForRelationships()
         )
-
         postBackend(query[0], query[1])
             .then(function (fdata) {
                 _uiSelectors.setGeometryData(fdata.geometry)
@@ -414,7 +413,7 @@ export default function hsl() {
                 _data.searchedTermsForEntities(),
                 _data.searchedTermsForRelationships()
             )
-
+            loading()
             postBackend(query[0], query[1])
                 .then(function (fdata) {
                     hsl.constructScenes(fdata)
@@ -444,6 +443,7 @@ export default function hsl() {
                     if (callback !== undefined) {
                         callback()
                     }
+                    ready()
                 })
         } else {
             scene.nestedScenes = undefined
@@ -480,11 +480,12 @@ export default function hsl() {
                 _data.searchedTermsForEntities(),
                 _data.searchedTermsForRelationships()
             )
-
+            loading()
             postBackend(query[0], query[1])
                 .then(function (fdata) {
                     scene.nestedScenes = data.scenes
                     hsl.addEdgesDetails(scene)
+                    ready()
                 })
         } else {
             scene.nestedScenes = undefined
