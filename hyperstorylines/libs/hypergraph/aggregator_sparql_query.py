@@ -89,7 +89,9 @@ class HypergraphAggregatorSPARQL:
 
     def get_label_line_literal(self):
         return f"BIND (?{self.target_var} AS ?{self.target_var}Label)."
-        # return ""
 
     def get_label_line_uri(self):
-        return f"OPTIONAL {{?{self.target_var} rdfs:label ?{self.target_var}Label.}}"
+        return f"""
+        OPTIONAL {{ ?{self.target_var} rdfs:label ?{self.target_var}LabelOp.}}
+        BIND ( COALESCE(?{self.target_var}LabelOp, ?{self.target_var}) AS ?{self.target_var}Label)
+        """
