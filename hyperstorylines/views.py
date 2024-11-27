@@ -77,8 +77,8 @@ def get_dimensions(request):
                 aggregations = dict()
                 try:
                     for dim in dimensions:
-                        aggregations[dim] = aggregator_get_serialize(dataset_name,
-                                                                     {'uri': dim, 'type': dimensions[dim]['type']})
+                        aggregations[dim] = aggregator_get_serialize({'uri': dim, 'type': dimensions[dim]['type']},
+                                                                     dataset_name)
                 except Exception as e:
                     print("NO AGGR")
                     print(type(e), e)
@@ -116,7 +116,7 @@ def get_dimensions_after_agg(request):
         try:
             aggregations = dict()
             try:
-                aggregator = aggregator_get_serialize(dataset_name, dim)
+                aggregator = aggregator_get_serialize(dim, dataset_name)
                 aggregations = aggregator['aggregations']
             except Exception as e:
                 print("NO AGGR")
