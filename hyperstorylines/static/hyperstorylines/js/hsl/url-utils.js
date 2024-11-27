@@ -2,6 +2,9 @@ export async function postBackend(url, body) {
     const headers = new Headers();
     headers.append('X-CSRFToken', csrftoken);
 
+    console.debug(url)
+    console.debug(body)
+
     const response = await fetch(url, {
         method: 'POST',
         headers: headers,
@@ -48,7 +51,6 @@ export function getScenesQuery(username, datasetName, selections, filteredEntiti
         body.filtered.termsForEntities = terms
     }
 
-    console.debug(body)
     return [url, body]
 }
 
@@ -93,7 +95,6 @@ export function getNestedScenesQuery(scene, username, datasetName, selections, f
         body.filtered.termsForEntities = terms
     }
 
-    console.debug(body)
     return [url, body]
 }
 
