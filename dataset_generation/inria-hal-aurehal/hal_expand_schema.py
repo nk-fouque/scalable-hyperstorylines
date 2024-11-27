@@ -194,14 +194,14 @@ def export_inference(g_in, g_out):
         prop = binding['prop']['value']
         g_out.add((URIRef(sub), RDFS.subPropertyOf, URIRef(prop)))
 
-    q = f"""SELECT DISTINCT ?sub ?same WHERE {{ 
-            ?sub owl:sameAs ?same.
-            }}"""
-    res = json.loads(g_in.query(q).serialize(format='json'))
-    for binding in tqdm(res['results']['bindings']):
-        sub = binding['sub']['value']
-        same = binding['same']['value']
-        g_out.add((URIRef(sub), OWL.sameAs, URIRef(same)))
+    # q = f"""SELECT DISTINCT ?sub ?same WHERE {{
+    #         ?sub owl:sameAs ?same.
+    #         }}"""
+    # res = json.loads(g_in.query(q).serialize(format='json'))
+    # for binding in tqdm(res['results']['bindings']):
+    #     sub = binding['sub']['value']
+    #     same = binding['same']['value']
+    #     g_out.add((URIRef(sub), OWL.sameAs, URIRef(same)))
 
 
 def main(input_file, output_file, output_inference):
@@ -214,7 +214,7 @@ def main(input_file, output_file, output_inference):
     prefixes(g_out)
 
     handle_conference_title(g, g_out)
-    handle_doc_keywords(g, g_out)
+    # handle_doc_keywords(g, g_out)
     handle_team_info(g, g_out)
 
     g_inf = Graph()
