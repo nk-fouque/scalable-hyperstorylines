@@ -33,13 +33,17 @@ export default function session() {
         header.append('button')
             .attr('type', 'button')
             .attr('class', 'btn-close')
-            .attr('data-bs-dismiss', 'modal')
             .attr('aria-label', 'Close')
+            .on('click', () => {
+                if (_activeSession !== undefined) {
+                    session.hideModal()
+                }
+            })
 
         const body = sessionModal.append('div')
             .attr('class', 'modal-body')
         body.append('p')
-            .html('Username :')
+            .html('Give a name for your session :')
         body.append('input')
             .attr('id', 'usernameInput')
 
@@ -48,14 +52,43 @@ export default function session() {
             .append('button')
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary')
-            .html('Login')
+            .html('Save')
             .on('click', () => {
                 const username = d3.select('#usernameInput').property('value')
                 session.setSession(username)
                 login(username).then(json => {
+                    console.debug(json)
+                    session.hideModal()
+                    _hsl.changeUser(json)
+                }).catch(error => {
+                    console.debug('Login Error')
+                    console.error(error)
                 })
             })
+    }
 
+    session.forceModal = function () {
+        d3.select('#sessionModal')
+            .attr('data-bs-backdrop', 'static')
+            .attr('data-bs-keyboard', false)
+    }
+
+    session.showModal = function () {
+        const sessionModal = bootstrap.Modal.getOrCreateInstance('#sessionModal')
+        sessionModal.show()
+    }
+
+    session.hideModal = function () {
+        d3.select('#sessionModal')
+            .attr('data-bs-backdrop', true)
+            .attr('data-bs-keyboard', true)
+        const sessionModal = bootstrap.Modal.getOrCreateInstance('#sessionModal')
+        sessionModal.hide()
+    }
+
+    session.askLogin = function () {
+        session.forceModal()
+        session.showModal()
     }
 
     //SETTERS
@@ -84,10 +117,10 @@ async function login(username) {
         credentials: 'include'
     })
     if (!response.ok) {
-        const message = `An error has occured: ${response.status}`;
+        const error = await response.text()
+        const message = `An error has occured: ${response.status} - ${error}`;
         throw new Error(message);
     }
     const result = await response.json()
-    console.log(result)
     return result
 }

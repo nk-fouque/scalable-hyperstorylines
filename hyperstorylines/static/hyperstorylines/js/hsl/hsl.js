@@ -46,12 +46,8 @@ export default function hsl() {
         _options = options().hsl(hsl)
         _search = search().hsl(hsl, _uiSelectors)
         _view = splitView()
-        const url = getDatasetsAvailableURL()
+        _options.askLogin()
         loading()
-        d3.json(url).then(function (data) {
-            const default_dataset = data.datasets[0]
-            hsl.changeDataset(default_dataset)
-        })
         return hsl
     }
 
@@ -571,6 +567,14 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // DATASET SELECTOR
     //////////////////////////////////////////////////////////////////////////////
+    hsl.changeUser = function (userParams) {
+        const url = getDatasetsAvailableURL()
+        d3.json(url).then(function (data) {
+            const default_dataset = data.datasets[0] // TODO find default dataset set by user
+            hsl.changeDataset(default_dataset)
+        })
+    }
+
     hsl.changeDataset = function (name) {
         d3.select('#dataset-selector-label').node().innerHTML = name
         const url = getBaseTypesURL(name)

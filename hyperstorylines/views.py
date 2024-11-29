@@ -279,15 +279,52 @@ def login(request):
     if request.method == 'POST':
         body_unicode = request.body.decode('utf-8')
         body = json.loads(body_unicode)
-        username = body['username']
-        session_exists = check_exist_graph(username)
-        if session_exists:
-            create_session_graph(username)
-            return HttpResponse(json.dumps({'status': 'existing'}), content_type='application/json',
-                                status=http.HTTPStatus.OK)
+        username = body.get('username', None)
+        if valid_username(username):
+            try:
+                session_exists = check_exist_graph(username)
+                if session_exists:
+                    return HttpResponse(json.dumps({'status': 'existing'}), content_type='application/json',
+                                        status=http.HTTPStatus.OK)
+                else:
+                    create_session_graph(username)
+                    return HttpResponse(json.dumps({'status': 'created'}), content_type='application/json',
+                                        status=http.HTTPStatus.OK)
+            except Exception as e:
+                print(type(e), e)
+                traceback.print_exc()
+                return HttpResponse('Invalid username', content_type='application/json',
+                                    status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
         else:
-            create_session_graph(username)
-            return HttpResponse(json.dumps({'status': 'existing'}), content_type='application/json',
-                                status=http.HTTPStatus.OK)
+            return HttpResponse('Empty username', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+    else:
+        return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+
+def set_current_dataset(request):
+    if request.method == 'POST':
+        body_unicode = request.body.decode('utf-8')
+        body = json.loads(body_unicode)
+
+        username = body.get('username', None)
+        dataset_name = body['dataset']
+        if valid_username(username):
+            session_exists = check_exist_graph(username)
+            if session_exists:
+                try:
+                    change_dataset(username, dataset_name)
+                    return HttpResponse(json.dumps({'status': 'ok'}), content_type='application/json',
+                                        status=http.HTTPStatus.OK)
+                except Exception as e:
+                    print(type(e), e)
+                    traceback.print_exc()
+                    return HttpResponse('', content_type='application/json',
+                                        status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+            else:
+                return HttpResponse('Invalid username', content_type='application/json',
+                                    status=http.HTTPStatus.UNAUTHORIZED)
+        else:
+            return HttpResponse('Not logged in', content_type='application/json',
+                                status=http.HTTPStatus.UNAUTHORIZED)
     else:
         return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)

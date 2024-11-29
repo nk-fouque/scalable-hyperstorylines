@@ -91,7 +91,7 @@ export default function options() {
         createCheckbox('#outliersOptions', 'forceOutlierCheck', 'Outliers always visible')
 
         createSection('sessionOptions', 'Session')
-        const session = createButton('#sessionOptions', 'sessionModalOptionsButton', "Session Login")
+        const session = createButton('#sessionOptions', 'sessionModalOptionsButton', "Change Session")
         session
             .attr('data-bs-toggle', 'modal')
             .attr('data-bs-target', '#sessionModal')
@@ -177,6 +177,10 @@ export default function options() {
 
     options.activeSession = function () {
         return _session.getActive()
+    }
+
+    options.askLogin = function () {
+        return _session.askLogin()
     }
 
     function createDatePicker(div_id) {
