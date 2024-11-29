@@ -22,4 +22,5 @@ urlpatterns = (
             path('get_search_entity/', views.get_search_entity, name='get_search_entity'),
             path('get_entity_relationships/', views.get_entity_relationships, name='get_entity_relationships'),
             path('login/', views.login, name='login'),
+            path('set_current_dataset/', views.set_current_dataset, name='login'),
         ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT))

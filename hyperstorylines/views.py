@@ -2,6 +2,7 @@ import http
 import traceback
 
 from django.http import HttpResponse
+
 from .index import Index
 import json
 from django.templatetags.static import static
@@ -13,7 +14,7 @@ from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensio
     get_search_entity_data, get_all_relationships, get_search_literal_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
-from .libs.sparql.session_management import check_exist_graph, create_session_graph
+from .libs.sparql.session_management import check_exist_graph, create_session_graph, change_dataset, valid_username
 
 
 def search(request):

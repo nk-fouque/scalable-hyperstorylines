@@ -467,7 +467,7 @@ export default function dimensionSelect() {
         _availableColors = []
         _activeColors = undefined
 
-        const query = getDimensionsForAggrQuery('', _datasetName, selector.getSerialized())
+        const query = getDimensionsForAggrQuery(_hsl.options().activeSession(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 _availableAggs.push(jsonData.aggregations)
@@ -484,7 +484,7 @@ export default function dimensionSelect() {
         _availableColors = []
         _activeColors = undefined
 
-        const query = getDimensionsForAggrQuery('', _datasetName, selector.getSerialized())
+        const query = getDimensionsForAggrQuery(_hsl.options().activeSession(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 _availableAggs.push(jsonData.aggregations)
@@ -498,7 +498,7 @@ export default function dimensionSelect() {
         _activeAggs.splice(dimIndex)
         _availableAggs.splice(dimIndex + 1)
 
-        const query = getDimensionsForAggrQuery('', _datasetName, selector.getSerialized())
+        const query = getDimensionsForAggrQuery(_hsl.options().activeSession(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 _availableColors = jsonData.aggregations

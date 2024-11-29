@@ -26,7 +26,7 @@ export function getScenesQuery(username, datasetName, selections, filteredEntiti
     var url = '/hyperstorylines/get_scenes/'
 
     var body = {
-        // username: username,
+        username: username,
         dataset: datasetName,
         baseType: selections.baseType,
         dims: selections.serialized,
@@ -58,7 +58,7 @@ export function getNestedScenesQuery(scene, username, datasetName, selections, f
     var url = '/hyperstorylines/get_nested_scenes/'
 
     var body = {
-        // username: username,
+        username: username,
         dataset: datasetName,
         baseType: selections.baseType,
         dims: selections.serialized,
@@ -102,7 +102,7 @@ export function getDimensionsForAggrQuery(username, datasetName, aggr) {
     var url = '/hyperstorylines/get_dimensions_aggr/'
 
     var body = {
-        // username: username,
+        username: username,
         dataset: datasetName,
         dim: aggr
     }
@@ -110,35 +110,62 @@ export function getDimensionsForAggrQuery(username, datasetName, aggr) {
     return [url, body]
 }
 
-export function getBarchartDataURL(datasetName, dim, baseType) {
-    var url = '/hyperstorylines/get_barchart_data/?name=' + datasetName + '&type=' + encodeURIComponent(baseType) + '&dim=' + encodeURIComponent(dim)
+export function postCurrentDataset(username, datasetName) {
+    var url = '/hyperstorylines/set_current_dataset/'
+
+    var body = {
+        username: username,
+        dataset: datasetName,
+    }
+
+    return [url, body]
+}
+
+export function getBarchartDataURL(username, datasetName, dim, baseType) {
+    var url = '/hyperstorylines/get_barchart_data/?name=' + datasetName + '&type=' + encodeURIComponent(baseType) + '&dim=' + encodeURIComponent(dim) + '&username=' + encodeURIComponent(username)
+    console.debug(url)
     return url
 }
 
-export function getBaseTypesURL(name) {
-    return '/hyperstorylines/get_base_types/?q=' + name
+export function getBaseTypesURL(username, dataset_name) {
+    const url = '/hyperstorylines/get_base_types/?q=' + dataset_name + '&username=' + encodeURIComponent(username)
+    console.debug(url)
+    return url
 }
 
-export function getDimensionsURL(name, uri) {
-    return '/hyperstorylines/get_dimensions/?q=' + encodeURIComponent(name) + '&type=' + encodeURIComponent(uri)
+
+export function getDimensionsURL(username, dataset_name, uri) {
+    const url = '/hyperstorylines/get_dimensions/?q=' + encodeURIComponent(dataset_name) + '&type=' + encodeURIComponent(uri) + '&username=' + encodeURIComponent(username)
+    console.debug(url)
+    return url
 }
 
 export function getDatasetsAvailableURL() {
-    return '/hyperstorylines/datasets-available'
+    const url = '/hyperstorylines/datasets-available'
+    console.debug(url)
+    return url
 }
 
 export function getSourceURL(sourceName, datasetName) {
-    return '/hyperstorylines/get_source/?q=' + encodeURIComponent(sourceName) + '&i=' + datasetName
+    const url = '/hyperstorylines/get_source/?q=' + encodeURIComponent(sourceName) + '&i=' + datasetName
+    console.debug(url)
+    return url
 }
 
 export function getSearchEntitiesUrl(name, base, input, strings) {
-    return '/hyperstorylines/get_search_entity/?name=' + encodeURIComponent(name) + '&base=' + encodeURIComponent(base) + '&search=' + encodeURIComponent(input) + '&strings=' + strings
+    const url = '/hyperstorylines/get_search_entity/?name=' + encodeURIComponent(name) + '&base=' + encodeURIComponent(base) + '&search=' + encodeURIComponent(input) + '&strings=' + strings
+    console.debug(url)
+    return url
 }
 
 export function getEntityRelationshipsUrl(name, base, input) {
-    return '/hyperstorylines/get_entity_relationships/?name=' + encodeURIComponent(name) + '&base=' + encodeURIComponent(base) + '&entity=' + encodeURIComponent(input)
+    const url = '/hyperstorylines/get_entity_relationships/?name=' + encodeURIComponent(name) + '&base=' + encodeURIComponent(base) + '&entity=' + encodeURIComponent(input)
+    console.debug(url)
+    return url
 }
 
 export function getLoginUrl(username) {
-    return '/hyperstorylines/login/';
+    const url = '/hyperstorylines/login/';
+    console.debug(url)
+    return url
 }
