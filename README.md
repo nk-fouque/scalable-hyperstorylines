@@ -50,6 +50,7 @@ Upload the dataset you want to explore.
 
 In Virtuoso this is made through the conductor (http://localhost:8890/conductor/) > Linked Data > Quad Store Upload.
 
+To use the sample graphs, you can run the command `python manage.py populate_virtuoso`
 
 ### 4.- Run the server
 
