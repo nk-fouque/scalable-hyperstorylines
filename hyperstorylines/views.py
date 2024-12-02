@@ -182,15 +182,16 @@ def get_search_entity(request):
     if request.method == 'GET':
         dataset_name = request.GET.get('name', None)
         base_type = request.GET.get('base', None)
+        username = request.GET.get('username', None)
         search_input = request.GET.get('search', None)
         search_strings = request.GET.get('strings', None)
         if dataset_name is not None and base_type is not None and search_input is not None:
             try:
-                data_rdf = get_search_entity_data(base_type, search_input, dataset_name)
+                data_rdf = get_search_entity_data(base_type, search_input, dataset_name, username)
                 data = build_search_entities(data_rdf)
 
                 if search_strings == 'true':
-                    data_rdf = get_search_literal_data(base_type, search_input, dataset_name)
+                    data_rdf = get_search_literal_data(base_type, search_input, dataset_name, username)
                     data += build_search_entities(data_rdf)
                     pass
 
@@ -209,11 +210,12 @@ def get_search_entity(request):
 def get_entity_relationships(request):
     if request.method == 'GET':
         dataset_name = request.GET.get('name', None)
+        username = request.GET.get('username', None)
         base_type = request.GET.get('base', None)
         entity_input = request.GET.get('entity', None)
         if dataset_name is not None and base_type is not None and entity_input is not None:
             try:
-                data_rdf = get_all_relationships(base_type, entity_input, dataset_name)
+                data_rdf = get_all_relationships(base_type, entity_input, dataset_name, username)
                 data = build_all_edges(data_rdf)
                 return HttpResponse(json.dumps(data), content_type='application/json')
             except Exception as e:

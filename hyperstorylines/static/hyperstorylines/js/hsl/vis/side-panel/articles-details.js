@@ -50,7 +50,7 @@ export default function details() {
             for (let dim in namesPerDim) {
                 allNames = allNames.concat(namesPerDim[dim])
             }
-            const url = getSourceURL(e, datasetName)
+            const url = getSourceURL(username, datasetName, e)
             d3.json(url).then(function (jsonData) {
                 addDetails(edgeDiv, jsonData, allNames, edgePropertyContextMenu)
             })
@@ -96,7 +96,7 @@ export default function details() {
             .append('div')
             .attr('class', 'accordion-body')
 
-        const url = getSourceURL(e, datasetName)
+        const url = getSourceURL(username, datasetName, e)
         d3.json(url).then(function (jsonData) {
             addDetails(edgeDiv, jsonData, [], entityPropertyContextMenu)
         })

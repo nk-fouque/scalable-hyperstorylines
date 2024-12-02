@@ -127,39 +127,39 @@ export function getBarchartDataURL(username, datasetName, dim, baseType) {
     return url
 }
 
-export function getBaseTypesURL(username, dataset_name) {
-    const url = '/hyperstorylines/get_base_types/?q=' + dataset_name + '&username=' + encodeURIComponent(username)
+export function getBaseTypesURL(username, datasetName) {
+    const url = '/hyperstorylines/get_base_types/?q=' + datasetName + '&username=' + encodeURIComponent(username)
     console.debug(url)
     return url
 }
 
 
-export function getDimensionsURL(username, dataset_name, uri) {
-    const url = '/hyperstorylines/get_dimensions/?q=' + encodeURIComponent(dataset_name) + '&type=' + encodeURIComponent(uri) + '&username=' + encodeURIComponent(username)
+export function getDimensionsURL(username, datasetName, uri) {
+    const url = '/hyperstorylines/get_dimensions/?q=' + encodeURIComponent(datasetName) + '&type=' + encodeURIComponent(uri) + '&username=' + encodeURIComponent(username)
     console.debug(url)
     return url
 }
 
-export function getDatasetsAvailableURL() {
+export function getDatasetsAvailableURL(username) {
     const url = '/hyperstorylines/datasets-available'
     console.debug(url)
     return url
 }
 
-export function getSourceURL(sourceName, datasetName) {
+export function getSourceURL(username, datasetName, sourceName) {
     const url = '/hyperstorylines/get_source/?q=' + encodeURIComponent(sourceName) + '&i=' + datasetName
     console.debug(url)
     return url
 }
 
-export function getSearchEntitiesUrl(name, base, input, strings) {
-    const url = '/hyperstorylines/get_search_entity/?name=' + encodeURIComponent(name) + '&base=' + encodeURIComponent(base) + '&search=' + encodeURIComponent(input) + '&strings=' + strings
+export function getSearchEntitiesUrl(username, datasetName, base, input, strings) {
+    const url = '/hyperstorylines/get_search_entity/?name=' + encodeURIComponent(datasetName) + '&username=' + encodeURIComponent(username) + '&base=' + encodeURIComponent(base) + '&search=' + encodeURIComponent(input) + '&strings=' + strings
     console.debug(url)
     return url
 }
 
-export function getEntityRelationshipsUrl(name, base, input) {
-    const url = '/hyperstorylines/get_entity_relationships/?name=' + encodeURIComponent(name) + '&base=' + encodeURIComponent(base) + '&entity=' + encodeURIComponent(input)
+export function getEntityRelationshipsUrl(username, datasetName, base, input) {
+    const url = '/hyperstorylines/get_entity_relationships/?name=' + encodeURIComponent(datasetName) + '&username=' + encodeURIComponent(username) + '&base=' + encodeURIComponent(base) + '&entity=' + encodeURIComponent(input)
     console.debug(url)
     return url
 }
