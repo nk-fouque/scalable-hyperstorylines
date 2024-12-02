@@ -1,8 +1,6 @@
-import os
-import pyodbc
-from dotenv import load_dotenv
-
 import environ
+import pyodbc
+from .query_manager import query_endpoint_smart, session_graph_iri, graph_iri
 
 env = environ.Env()
 
