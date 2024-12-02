@@ -38,8 +38,8 @@ export default function uiSelectors() {
         return uiSelectors
     }
 
-    uiSelectors.baseType = function (dataset, types) {
-        _base.types(dataset, types)
+    uiSelectors.baseType = function (dataset, types, defaultType) {
+        _base.types(dataset, types, defaultType)
         return uiSelectors
     }
 

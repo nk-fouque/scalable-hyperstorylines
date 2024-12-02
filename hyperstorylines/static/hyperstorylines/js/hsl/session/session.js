@@ -4,6 +4,7 @@ export default function session() {
     var _hsl
 
     var _activeSession
+    var _activeParams
 
     var session = {}
 
@@ -96,9 +97,18 @@ export default function session() {
         _activeSession = username
     }
 
+    session.setParams = function (params) {
+        // console.debug(params)
+        _activeParams = params
+    }
+
     //GETTERS
     session.getActive = function () {
         return _activeSession
+    }
+
+    session.getParams = function () {
+        return _activeParams
     }
 
     return session

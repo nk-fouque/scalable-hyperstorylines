@@ -14,7 +14,8 @@ from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensio
     get_search_entity_data, get_all_relationships, get_search_literal_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
-from .libs.sparql.session_management import check_exist_graph, create_session_graph, change_dataset, valid_username
+from .libs.sparql.session_management import check_exist_graph, change_dataset, valid_username, get_session, \
+    change_base_type
 
 
 def search(request):
@@ -285,14 +286,8 @@ def login(request):
         username = body.get('username', None)
         if valid_username(username):
             try:
-                session_exists = check_exist_graph(username)
-                if session_exists:
-                    return HttpResponse(json.dumps({'status': 'existing'}), content_type='application/json',
-                                        status=http.HTTPStatus.OK)
-                else:
-                    create_session_graph(username)
-                    return HttpResponse(json.dumps({'status': 'created'}), content_type='application/json',
-                                        status=http.HTTPStatus.OK)
+                session = get_session(username)
+                return HttpResponse(json.dumps(session), content_type='application/json', status=http.HTTPStatus.OK)
             except Exception as e:
                 print(type(e), e)
                 traceback.print_exc()
@@ -315,8 +310,37 @@ def set_current_dataset(request):
             session_exists = check_exist_graph(username)
             if session_exists:
                 try:
-                    change_dataset(username, dataset)
-                    return HttpResponse(json.dumps({'status': 'ok'}), content_type='application/json',
+                    res = change_dataset(username, dataset)
+                    return HttpResponse(json.dumps(res), content_type='application/json',
+                                        status=http.HTTPStatus.OK)
+                except Exception as e:
+                    print(type(e), e)
+                    traceback.print_exc()
+                    return HttpResponse('', content_type='application/json',
+                                        status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+            else:
+                return HttpResponse('Invalid username', content_type='application/json',
+                                    status=http.HTTPStatus.UNAUTHORIZED)
+        else:
+            return HttpResponse('Not logged in', content_type='application/json',
+                                status=http.HTTPStatus.UNAUTHORIZED)
+    else:
+        return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+
+def set_current_base_type(request):
+    if request.method == 'POST':
+        body_unicode = request.body.decode('utf-8')
+        body = json.loads(body_unicode)
+
+        username = body.get('username', None)
+        base_type = body['baseType']
+        if valid_username(username):
+            session_exists = check_exist_graph(username)
+            if session_exists:
+                try:
+                    res = change_base_type(username, base_type)
+                    return HttpResponse(json.dumps(res), content_type='application/json',
                                         status=http.HTTPStatus.OK)
                 except Exception as e:
                     print(type(e), e)

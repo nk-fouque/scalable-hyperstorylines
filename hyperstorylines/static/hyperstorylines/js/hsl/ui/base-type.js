@@ -35,7 +35,7 @@ export default function baseType() {
             .attr('id', 'base-type-selector')
     }
 
-    selector.types = function (dataset, data) {
+    selector.types = function (dataset, data, defaultType) {
         selector.reset()
         var def
         for (let typeName in data) {
@@ -47,10 +47,10 @@ export default function baseType() {
                 .attr('uri', type.uri)
                 .html(type.name)
                 .on('click', (event, d) => {
-                    _active = type
+                    _active = type.uri
                     _hsl.changeBaseType(dataset, type.name, type.uri)
                 })
-            if (def === undefined) def = type
+            if (def === undefined || type.uri === defaultType) def = type
         }
         _active = def.uri
         _hsl.changeBaseType(dataset, def.name, def.uri)

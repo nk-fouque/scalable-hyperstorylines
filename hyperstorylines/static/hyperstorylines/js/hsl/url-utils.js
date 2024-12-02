@@ -121,6 +121,17 @@ export function postCurrentDataset(username, dataset) {
     return [url, body]
 }
 
+export function postCurrentBaseType(username, typeUri) {
+    var url = '/hyperstorylines/set_current_base_type/'
+
+    var body = {
+        username: username,
+        baseType: typeUri,
+    }
+
+    return [url, body]
+}
+
 export function getBarchartDataURL(username, dataset, dim, baseType) {
     var url = '/hyperstorylines/get_barchart_data/?dataset=' + dataset.uri + '&type=' + encodeURIComponent(baseType) + '&dim=' + encodeURIComponent(dim) + '&username=' + encodeURIComponent(username)
     console.debug(url)

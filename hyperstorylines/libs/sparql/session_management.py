@@ -9,6 +9,7 @@ VIRTUOSO_PWD = env('VIRTUOSO_PWD')
 
 CLASS_GRAPH = 'http://hyperstorylines.com/session/Graph'
 PROPERTY_DATASET = 'http://hyperstorylines.com/session/dataset'
+PROPERTY_BASETYPE = 'http://hyperstorylines.com/session/baseType'
 
 
 def odbcConnection():
@@ -41,7 +42,12 @@ def get_session(username):
         return {'status': 'created'}
     else:
         res = {'status': 'existing'}
-        res['dataset'] = get_dataset(username)
+        dataset = get_dataset(username)
+        if dataset is not None:
+            res['dataset'] = dataset
+        base_type = get_base_type(username)
+        if base_type is not None:
+            res['base_type'] = base_type
         return res
 
 
@@ -60,14 +66,18 @@ def change_dataset(username, new_dataset_uri):
     ret = query_endpoint_smart(query)
     if len(ret.getValues('d')) > 0:
         old_dataset_uri = ret.getValues('d')[0].value
+        if new_dataset_uri == old_dataset_uri:
+            return get_session(username)
         query = f"""DELETE DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> <{old_dataset_uri}> }} }} """
+        query_endpoint_smart(query, method='POST')
+        query = f"""DELETE WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> ?d }} }} """
         query_endpoint_smart(query, method='POST')
     else:
         old_dataset_uri = None
     query = f"""INSERT DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> <{new_dataset_uri}> }} }} """
     query_endpoint_smart(query, method='POST')
     change_dataset_inference(username, new_dataset_uri, old_dataset_uri)
-    return ret
+    return get_session(username)
 
 
 def change_dataset_inference(username, new_dataset, old_dataset=None):
@@ -80,4 +90,35 @@ def change_dataset_inference(username, new_dataset, old_dataset=None):
 
 
 def get_dataset(username):
-    return ''
+    session_graph = session_graph_iri(username)
+    query = f"""SELECT ?d WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> ?d}} }}"""
+    ret = query_endpoint_smart(query)
+    if len(ret.getValues('d')) > 0:
+        return ret.getValues('d')[0].value
+    else:
+        return None
+
+
+def change_base_type(username, new_base_type_uri):
+    session_graph = session_graph_iri(username)
+    query = f"""SELECT ?d WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> ?d}} }}"""
+    ret = query_endpoint_smart(query)
+    if len(ret.getValues('d')) > 0:
+        old_base_type_uri = ret.getValues('d')[0].value
+        if new_base_type_uri == old_base_type_uri:
+            return get_session(username)
+        query = f"""DELETE DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> <{old_base_type_uri}> }} }} """
+        query_endpoint_smart(query, method='POST')
+    query = f"""INSERT DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> <{new_base_type_uri}> }} }} """
+    query_endpoint_smart(query, method='POST')
+    return get_session(username)
+
+
+def get_base_type(username):
+    session_graph = session_graph_iri(username)
+    query = f"""SELECT ?d WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> ?d}} }}"""
+    ret = query_endpoint_smart(query)
+    if len(ret.getValues('d')) > 0:
+        return ret.getValues('d')[0].value
+    else:
+        return None
