@@ -1,6 +1,5 @@
 import argparse
 import re
-from re import sub
 import unicodedata
 
 import requests
@@ -12,20 +11,22 @@ from rdflib.util import from_n3
 from urllib.parse import quote_plus
 
 PEOPLE = set()
-TEAMS_OLD = set()
-TEAMS_ACTIVE = set()
+STRUCT_OLD = set()
+STRUCT_ACTIVE = set()
+STRUCT_DATES = dict()
 PROJECTS = set()
 
 PREFIXES = {
     '': 'http://hyperstorylines.com/hal/rdf#',
     'hal': 'https://hal.science/',
-    'skos': 'http://www.w3.org/2004/02/skos/core#'
+    'skos': 'http://www.w3.org/2004/02/skos/core#',
+    'hsl': 'http://hyperstorylines.com/func/rdf#',
 }
 
 
-def iri(g, id):
+def iri(g, id, prefix=':'):
     if type(id) != URIRef:
-        return URIRef(from_n3(':' + quote_plus(id), nsm=g.namespace_manager))
+        return URIRef(from_n3(prefix + quote_plus(id), nsm=g.namespace_manager))
     else:
         return id
 
@@ -54,24 +55,39 @@ def property_string(g, s, p, o):
 
 
 def property_date(g, s, p, o):
-    if len(o) == 4:
-        o = o + '-01-01'
-    elif len(o) == 7:
-        o = o + '-01'
-    elif len(o) == 10:
-        o = o
-    elif len(o) > 10:
-        o = o[:10]
-    elif len(o) == 0:
+    o = fix_date(o)
+    if len(o) == 0:
         return
     else:
-        o = o
-        print(o)
-    g.add((iri(g, s), iri(g, p), Literal(o, datatype=XSD.date)))
+        g.add((iri(g, s), iri(g, p), Literal(o, datatype=XSD.date)))
 
 
 def property_node(g, s, p, o):
     g.add((iri(g, s), iri(g, p), iri(g, o)))
+
+
+def property_timed(g, subject, predicate, obj, statement_id, start=None, end=None):
+    g.add((iri(g, statement_id), RDF.type, RDF.Statement))
+    g.add((iri(g, statement_id), RDF.subject, iri(g, subject)))
+    g.add((iri(g, statement_id), RDF.predicate, iri(g, predicate)))
+    g.add((iri(g, statement_id), RDF.object, iri(g, obj)))
+    if start is not None:
+        g.add((iri(g, statement_id), iri(g, 'propertyStart', 'hsl:'), Literal(fix_date(start), datatype=XSD.date)))
+    if end is not None:
+        g.add((iri(g, statement_id), iri(g, 'propertyEnd', 'hsl:'), Literal(fix_date(end), datatype=XSD.date)))
+
+
+def fix_date(d):
+    if len(d) == 4:
+        return d + '-01-01'
+    elif len(d) == 7:
+        return d + '-01'
+    elif len(d) == 10:
+        return d
+    elif len(d) > 10:
+        return d[:10]
+    else:
+        return ''
 
 
 def strip_accents(s):
@@ -84,8 +100,8 @@ def snake_case(s):
     # Replace hyphens with spaces, then apply regular expression substitutions for title case conversion
     # and add an underscore between words, finally convert the result to lowercase
     return '_'.join(
-        sub('([A-Z][a-z]+)', r' \1',
-            sub('([A-Z]+)', r' \1',
+        re.sub('([A-Z][a-z]+)', r' \1',
+               re.sub('([A-Z]+)', r' \1',
                 s.replace('-', ' '))).split()).lower()
 
 
@@ -126,7 +142,7 @@ def main(output_file):
         if structures is not None:
             for structure in structures.findAll('org'):
                 struct_id = structure['xml:id']
-                if struct_id not in TEAMS_OLD and struct_id not in TEAMS_ACTIVE:
+                if struct_id not in STRUCT_OLD and struct_id not in STRUCT_ACTIVE:
                     typ = structure['type'].title()
 
                     label = struct_id
@@ -159,17 +175,21 @@ def main(output_file):
                     status = structure['status']
                     property_string(g, struct_id, 'status', status)
                     if status == 'OLD':
-                        TEAMS_OLD.add(struct_id)
+                        STRUCT_OLD.add(struct_id)
                     else:
-                        TEAMS_ACTIVE.add(struct_id)
+                        STRUCT_ACTIVE.add(struct_id)
 
                     date_start = structure.find('date', type='start')
                     if date_start is not None:
-                        property_date(g, struct_id, 'dateStartStruct', date_start.text)
+                        date_start = date_start.text
+                        property_date(g, struct_id, 'dateStartStruct', date_start)
 
                     date_end = structure.find('date', type='end')
                     if date_end is not None:
-                        property_date(g, struct_id, 'dateEndStruct', date_end.text)
+                        date_end = date_end.text
+                        property_date(g, struct_id, 'dateEndStruct', date_end)
+
+                    STRUCT_DATES[struct_id] = (date_start, date_end)
 
         print('Projects')
         projects = soup.find('back').find('listOrg', attrs={'type': 'projects'})
@@ -259,10 +279,13 @@ def main(output_file):
 
                     for affiliation in author.findAll('affiliation'):
                         aff = affiliation['ref'].strip('#')
-                        if aff in TEAMS_OLD:
-                            property_node(g, auth_id, "old_affiliation", aff)
-                        else:
-                            property_node(g, auth_id, "current_affiliation", aff)
+                        aff_start, aff_end = STRUCT_DATES[aff]
+                        aff_id = 'aff_' + auth_id + '_' + aff
+                        property_timed(g, auth_id, 'affiliation', aff, aff_id, aff_start, aff_end)
+                        # if aff in STRUCT_OLD:
+                        #     property_node(g, auth_id, "old_affiliation", aff)
+                        # else:
+                        #     property_node(g, auth_id, "current_affiliation", aff)
                     property_node(g, paper_uri, 'author', auth_id)
 
                 doi = paper.find('idno', type='doi')
