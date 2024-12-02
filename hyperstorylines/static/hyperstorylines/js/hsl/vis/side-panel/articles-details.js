@@ -17,7 +17,8 @@ export default function details() {
             .attr('class', 'accordion-item edge-details')
             .attr('id', 'article_' + validCssSelector(scene.id))
         const showedEdges = {}
-        const datasetName = _data.dataset()
+        const username = _hsl.options().activeSession()
+        const dataset = _data.dataset()
         const edge = scene.edge
         edge.original_edges_ids.forEach(e => {
             if (showedEdges[e]) return
@@ -50,7 +51,7 @@ export default function details() {
             for (let dim in namesPerDim) {
                 allNames = allNames.concat(namesPerDim[dim])
             }
-            const url = getSourceURL(username, datasetName, e)
+            const url = getSourceURL(username, dataset, e)
             d3.json(url).then(function (jsonData) {
                 addDetails(edgeDiv, jsonData, allNames, edgePropertyContextMenu)
             })
