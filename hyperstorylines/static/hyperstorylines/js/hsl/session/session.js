@@ -116,7 +116,6 @@ export default function session() {
 
 async function login(username) {
     const url = getLoginUrl(username)
-    console.log(url)
     var headers = new Headers();
     headers.append('X-CSRFToken', csrftoken);
 

@@ -60,6 +60,16 @@ def create_session_graph(username):
     c.execute(odbc_query)
 
 
+def get_dataset(username):
+    session_graph = session_graph_iri(username)
+    query = f"""SELECT ?d WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> ?d}} }}"""
+    ret = query_endpoint_smart(query)
+    if len(ret.getValues('d')) > 0:
+        return ret.getValues('d')[0].value
+    else:
+        return None
+
+
 def change_dataset(username, new_dataset_uri):
     session_graph = session_graph_iri(username)
     query = f"""SELECT ?d WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> ?d}} }}"""
@@ -68,16 +78,23 @@ def change_dataset(username, new_dataset_uri):
         old_dataset_uri = ret.getValues('d')[0].value
         if new_dataset_uri == old_dataset_uri:
             return get_session(username)
-        query = f"""DELETE DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> <{old_dataset_uri}> }} }} """
-        query_endpoint_smart(query, method='POST')
-        query = f"""DELETE WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> ?d }} }} """
-        query_endpoint_smart(query, method='POST')
+        reset_dataset(session_graph)
+        reset_base_type(session_graph)
     else:
         old_dataset_uri = None
-    query = f"""INSERT DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> <{new_dataset_uri}> }} }} """
-    query_endpoint_smart(query, method='POST')
+    set_dataset(session_graph, new_dataset_uri)
     change_dataset_inference(username, new_dataset_uri, old_dataset_uri)
     return get_session(username)
+
+
+def set_dataset(session_graph, new_dataset_uri):
+    query = f"""INSERT DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> <{new_dataset_uri}> }} }} """
+    query_endpoint_smart(query, method='POST')
+
+
+def reset_dataset(session_graph):
+    query = f"""DELETE WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> ?d }} }} """
+    query_endpoint_smart(query, method='POST')
 
 
 def change_dataset_inference(username, new_dataset, old_dataset=None):
@@ -89,9 +106,9 @@ def change_dataset_inference(username, new_dataset, old_dataset=None):
     c.execute(odbc_query)
 
 
-def get_dataset(username):
+def get_base_type(username):
     session_graph = session_graph_iri(username)
-    query = f"""SELECT ?d WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> ?d}} }}"""
+    query = f"""SELECT ?d WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> ?d}} }}"""
     ret = query_endpoint_smart(query)
     if len(ret.getValues('d')) > 0:
         return ret.getValues('d')[0].value
@@ -107,18 +124,16 @@ def change_base_type(username, new_base_type_uri):
         old_base_type_uri = ret.getValues('d')[0].value
         if new_base_type_uri == old_base_type_uri:
             return get_session(username)
-        query = f"""DELETE DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> <{old_base_type_uri}> }} }} """
-        query_endpoint_smart(query, method='POST')
-    query = f"""INSERT DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> <{new_base_type_uri}> }} }} """
-    query_endpoint_smart(query, method='POST')
+        reset_base_type(session_graph)
+    set_base_type(session_graph, new_base_type_uri)
     return get_session(username)
 
 
-def get_base_type(username):
-    session_graph = session_graph_iri(username)
-    query = f"""SELECT ?d WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> ?d}} }}"""
-    ret = query_endpoint_smart(query)
-    if len(ret.getValues('d')) > 0:
-        return ret.getValues('d')[0].value
-    else:
-        return None
+def set_base_type(session_graph, new_base_type_uri):
+    query = f"""INSERT DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> <{new_base_type_uri}> }} }} """
+    query_endpoint_smart(query, method='POST')
+
+
+def reset_base_type(session_graph):
+    query = f"""DELETE WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_BASETYPE}> ?d }} }} """
+    query_endpoint_smart(query, method='POST')
