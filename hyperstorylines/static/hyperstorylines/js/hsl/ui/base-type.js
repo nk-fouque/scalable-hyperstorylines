@@ -46,7 +46,10 @@ export default function baseType() {
                 .attr('id', validCssSelector(type.uri))
                 .attr('uri', type.uri)
                 .html(type.name)
-                .on('click', (event, d) => _hsl.changeBaseType(dataset, type.name, type.uri))
+                .on('click', (event, d) => {
+                    _active = type
+                    _hsl.changeBaseType(dataset, type.name, type.uri)
+                })
             if (def === undefined) def = type
         }
         _active = def.uri
