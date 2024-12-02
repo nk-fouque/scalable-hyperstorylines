@@ -1,5 +1,46 @@
 # Changelog
 
+<a name="0.8.0"></a>
+
+## 0.8.0 (2024-12-02)
+
+### Added
+
+- ✨ Added support for rdf Statements using additional properties [d4b7003]
+- ✨ Use session in all queries [70906ed]
+- ✨ Enforce session creation on startup [a3fc077]
+- 🔊 move debug logs for post request [5e90347]
+
+### Changed
+
+- 🍱 Changed inria-hal-aurehal dataset generation to create RDF Statements [91e56fa]
+- 🎨 Clean code [8918362]
+- 🍱 temporarily removed sameAs from expand graph [83c7570]
+- ⚡ VALUES instead of binding ?n [dbad398]
+- 🏗️ Refactored scene generation and aggregators with python objects [5600c73]
+- 🏗️ Refactored main queries as POST [771d1d6]
+- 💄 Prevent appearance circles from obstructing clicks on scene [de3792d]
+
+### Fixed
+
+- 🐛 Fix base type not changed in the right place [3c7c2ce]
+- 🐛 Fix username used in all queries [3020635]
+- 🐛 Fix aggregation label [41c6c04]
+- 🐛 Fix dimensions [88d99f0]
+- 🐛 restore loading [b199075]
+
+### Security
+
+- 🔒 Added env variable for Virtuoso login info and default values [32b34e2]
+- 🔒 Moved SPARQL endpoint to ENV variable [3e7fa22]
+
+### Miscellaneous
+
+- 🧑‍💻 Added command to import default datasets [f7bac34]
+- 🚧 Passing username argument through methods [b80da56]
+- 🚧 Base for the session graph [259683b]
+- 📝 update changelog [c5fec09]
+
 <a name="0.7.6"></a>
 
 ## 0.7.6 (2024-11-19)
