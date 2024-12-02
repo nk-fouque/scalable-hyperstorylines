@@ -56,16 +56,18 @@ class HypergraphAggregatorSPARQL:
             return self.get_aggregation_line_time()
         elif self.type in ['literal', 'property']:
             return self.get_aggregation_line_property()
-        elif self.type in ['uri']:
-            return self.get_aggregation_line_uri()
+        elif self.type in ['class']:
+            return self.get_aggregation_line_class()
+        elif self.type in ['class_statement']:
+            return self.get_aggregation_line_timed_class()
         else:
             return ""
 
     def get_label_line(self):
         if self.type in ['time', 'literal']:
             return self.get_label_line_literal()
-        elif self.type in ['property', 'uri']:
-            return self.get_label_line_uri()
+        elif self.type in ['property', 'class', 'class_statement']:
+            return self.get_label_line_class()
         else:
             return ""
 
@@ -81,16 +83,47 @@ class HypergraphAggregatorSPARQL:
         else:
             return f"""BIND ("" AS {self.target_var})."""
 
+    def get_aggregation_line_timed_property(self):
+        return f"""
+        ?{self.var}_statement a rdf:Statement.
+        ?{self.var}_statement rdf:subject ?{self.var}.
+        ?{self.var}_statement rdf:predicate ?{self.uri}.
+        FILTER NOT EXISTS {{ 
+            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start. 
+            FILTER (?{self.var}_start > ?x)
+        }}
+        FILTER NOT EXISTS {{ 
+            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
+            FILTER (?{self.var}_end < ?x)
+        }}
+        ?{self.var}_statement rdf:object ?{self.target_var}.
+        """
+
     def get_aggregation_line_property(self):
         return f"""?{self.var} <{self.uri}> ?{self.target_var}."""
 
-    def get_aggregation_line_uri(self):
+    def get_aggregation_line_timed_class(self):
+        return f"""
+        ?{self.var}_statement a rdf:Statement.
+        ?{self.var}_statement rdf:subject ?{self.var}.
+        FILTER NOT EXISTS {{ 
+            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start. 
+            FILTER (?{self.var}_start > ?x)
+        }}
+        FILTER NOT EXISTS {{ 
+            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
+            FILTER (?{self.var}_end < ?x)
+        }}
+        ?{self.var}_statement rdf:object ?{self.target_var}. ?{self.target_var} a <{self.uri}>.
+        """
+
+    def get_aggregation_line_class(self):
         return f"""?{self.var} [] ?{self.target_var}. ?{self.target_var} a <{self.uri}>."""
 
     def get_label_line_literal(self):
         return f"BIND (?{self.target_var} AS ?{self.target_var}Label)."
 
-    def get_label_line_uri(self):
+    def get_label_line_class(self):
         return f"""
         OPTIONAL {{ ?{self.target_var} rdfs:label ?{self.target_var}LabelOp.}}
         BIND ( COALESCE(?{self.target_var}LabelOp, ?{self.target_var}) AS ?{self.target_var}Label)

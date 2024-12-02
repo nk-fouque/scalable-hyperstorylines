@@ -19,7 +19,7 @@ def list_graphs(username=None):
 
 
 def list_base_types(dataset_name, username=None):
-    query = f"SELECT DISTINCT ?c WHERE {{?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a/rdfs:subClassOf* ?c.}} ORDER BY DESC(COUNT(DISTINCT ?s))"
+    query = f"SELECT DISTINCT ?c WHERE {{?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a/rdfs:subClassOf* ?c. FILTER (?c != rdf:Statement) }} ORDER BY DESC(COUNT(DISTINCT ?s))"
     ret = query_endpoint_smart(query, dataset_name, username)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
@@ -41,9 +41,25 @@ def list_dimensions_classes(typ, dataset_name, username=None):
     return dims
 
 
+def list_dimensions_statements_classes(typ, dataset_name, username=None):
+    t = dim_iri(typ)
+    query = f"""SELECT DISTINCT ?c WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?o. ?o a ?c}}"""
+    ret = query_endpoint_smart(query, dataset_name, username)
+    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    return dims
+
+
 def list_dimensions_uri_properties(typ, dataset_name, username=None):
     t = dim_iri(typ)
     query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isURI(?l))}}"
+    ret = query_endpoint_smart(query, dataset_name, username)
+    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    return dims
+
+
+def list_dimensions_statements_properties(typ, dataset_name, username=None):
+    t = dim_iri(typ)
+    query = f"""SELECT DISTINCT ?p WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?l. FILTER (isURI(?l)). ?stmt rdf:predicate ?p.}}"""
     ret = query_endpoint_smart(query, dataset_name, username)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
@@ -54,6 +70,14 @@ def list_dimensions_literal(typ, dataset_name, username=None):
     query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isLiteral(?l))}}"
     ret = query_endpoint_smart(query, dataset_name, username)
 
+    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    return dims
+
+
+def list_dimensions_statements_literal(typ, dataset_name, username=None):
+    t = dim_iri(typ)
+    query = f"""SELECT DISTINCT ?p WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?l. FILTER (isLiteral(?l)). ?stmt rdf:predicate ?p.}}"""
+    ret = query_endpoint_smart(query, dataset_name, username)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
@@ -69,10 +93,37 @@ def list_aggr_to_property(prior_line, dataset_name, username=None):
     return dims
 
 
+def list_aggr_to_property_statement(prior_line, dataset_name, username=None):
+    query = f"""SELECT DISTINCT ?d WHERE {{  
+    {prior_line}
+    ?stmt a rdf:Statement. 
+    ?stmt rdf:subject ?n. 
+    ?stmt rdf:object ?o. 
+    FILTER (!isLiteral(?o)). 
+    ?stmt rdf:predicate ?d.
+    }}"""
+    ret = query_endpoint_smart(query, dataset_name, username)
+    dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
+    return dims
+
+
 def list_aggr_to_class(prior_line, dataset_name, username=None):
     query = f"""SELECT DISTINCT ?c WHERE {{  
     {prior_line}
     ?n [] ?o.
+    ?o a ?c.
+    }}"""
+    ret = query_endpoint_smart(query, dataset_name, username)
+    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    return dims
+
+
+def list_aggr_to_class_statement(prior_line, dataset_name, username=None):
+    query = f"""SELECT DISTINCT ?c WHERE {{  
+    {prior_line}
+    ?stmt a rdf:Statement. 
+    ?stmt rdf:subject ?n. 
+    ?stmt rdf:object ?o. 
     ?o a ?c.
     }}"""
     ret = query_endpoint_smart(query, dataset_name, username)
@@ -91,9 +142,23 @@ def list_aggr_to_literal(prior_line, dataset_name, username=None):
     return dims
 
 
+def list_aggr_to_literal_statement(prior_line, dataset_name, username=None):
+    query = f"""SELECT DISTINCT ?d WHERE {{  
+    {prior_line}
+    ?stmt a rdf:Statement. 
+    ?stmt rdf:subject ?n. 
+    ?stmt rdf:object ?o. 
+    FILTER (isLiteral(?o)). 
+    ?stmt rdf:predicate ?d.
+    }}"""
+    ret = query_endpoint_smart(query, dataset_name, username)
+    dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
+    return dims
+
+
 def select_variable(var, dim, dim_type=None):
     query = dim_iri(dim)
-    if dim_type in ['uri']:
+    if dim_type in ['class']:
         query_part = f"""?n [] ?{var}. ?{var} a {query}."""
     elif dim_type in ['literal', 'date']:
         query_part = f"""?n {query} ?{var}."""

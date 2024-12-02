@@ -1,6 +1,7 @@
 from .aggregator_sparql_query import HypergraphAggregatorSPARQL
 from ..sparql.data_builder import short_name
-from ..sparql.query_builder import iri_or_literal, list_aggr_to_property, list_aggr_to_class, list_aggr_to_literal
+from ..sparql.query_builder import iri_or_literal, list_aggr_to_property, list_aggr_to_class, list_aggr_to_literal, \
+    list_aggr_to_class_statement
 
 
 def aggregator_get_serialize(dim, dataset_name, username=None):
@@ -24,8 +25,8 @@ def aggregator_get_serialize(dim, dataset_name, username=None):
 
     if aggr_type == 'date':
         levels, aggregations = get_levels_time()
-    elif aggr_type == 'uri':
-        levels, aggregations = get_levels_uri(dataset_name, aggr_uri, prior_line, username)
+    elif aggr_type == 'class':
+        levels, aggregations = get_levels_class(dataset_name, aggr_uri, prior_line, username)
     elif aggr_type == 'property':
         levels, aggregations = get_levels_property(dataset_name, aggr_uri, prior_line, username)
     else:
@@ -55,7 +56,7 @@ def get_levels_time():
     return levels, aggregations
 
 
-def get_levels_uri(dataset_name, entity_type, prior_line=None, username=None):
+def get_levels_class(dataset_name, entity_type, prior_line=None, username=None):
     levels = dict()
     aggregations = dict()
 
@@ -73,7 +74,12 @@ def get_levels_uri(dataset_name, entity_type, prior_line=None, username=None):
     classes = list_aggr_to_class(prior_line, dataset_name, username)
     for cls in classes:
         levels[cls] = short_name(cls)
-        aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'uri'}
+        aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class'}
+    class_statements = list_aggr_to_class_statement(prior_line, dataset_name, username)
+    for cls in class_statements:
+        levels[cls] = short_name(cls)
+        aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class_statement'}
+
 
     return levels, aggregations
 
@@ -96,7 +102,7 @@ def get_levels_property(dataset_name, entity_type, prior_line=None, username=Non
     classes = list_aggr_to_class(prior_line, dataset_name, username)
     for cls in classes:
         levels[cls] = short_name(cls)
-        aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'uri'}
+        aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class'}
 
     return levels, aggregations
 
