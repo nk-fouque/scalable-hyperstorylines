@@ -9,7 +9,7 @@ export default function data() {
 
     // DATA NEW
     var _nodesDict
-    var _datasetName
+    var _activeDataset
     var _dimensions
     var _visibleEntities
     // TODO: IS THIS TOO UGLY? WHOULD IT BE IN FILTER?
@@ -36,8 +36,8 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // INIT
     /////////////////////////////////////////////////////////////////////////////
-    data.init = function (name, dimensions, aggregations) {
-        _datasetName = name
+    data.init = function (dataset, dimensions, aggregations) {
+        _activeDataset = dataset
         _dimensions = dimensions
         data.createAggregators(aggregations)
         _filter = filterManager().init()
@@ -209,8 +209,8 @@ export default function data() {
         return undefined
     }
 
-    data.datasetName = function () {
-        return _datasetName
+    data.dataset = function () {
+        return _activeDataset
     }
 
     data.nodesDict = function (aDict) {
@@ -295,7 +295,7 @@ export default function data() {
     data.createAggregators = function (aggregations) {
         for (let d in aggregations) {
             const dim = aggregations[d]
-            _aggregators[dim.entity_type] = aggregatorFactory(_datasetName, dim)
+            _aggregators[dim.entity_type] = aggregatorFactory(_activeDataset.name, dim)
         }
     }
 

@@ -40,8 +40,8 @@ export default function datasets() {
                 .enter()
                 .append('a')
                 .attr('class', 'dropdown-item')
-                .attr('id', d => d)
-                .html(d => d)
+                .attr('id', d => d.uri)
+                .html(d => d.name)
                 .on('click', (event, d) => _hsl.changeDataset(d))
         })
     }

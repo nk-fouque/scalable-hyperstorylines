@@ -1,16 +1,30 @@
 import environ
 import pyodbc
-from .query_manager import query_endpoint_smart, session_graph_iri, graph_iri
+from .query_manager import query_endpoint_smart
 
 env = environ.Env()
 
 VIRTUOSO_USER = env('VIRTUOSO_USER')
 VIRTUOSO_PWD = env('VIRTUOSO_PWD')
 
+CLASS_GRAPH = 'http://hyperstorylines.com/session/Graph'
+PROPERTY_DATASET = 'http://hyperstorylines.com/session/dataset'
+
 
 def odbcConnection():
     c = pyodbc.connect(f'DSN=Local Virtuoso;UID={VIRTUOSO_USER};PWD={VIRTUOSO_PWD}')
     return c
+
+
+def session_graph_iri(username):
+    return 'http://hyperstorylines.com/session/' + username
+
+
+def valid_username(name):
+    if name is None:
+        return False
+    else:
+        return name.isalnum() and len(name) > 0
 
 
 def check_exist_graph(username):
@@ -21,43 +35,49 @@ def check_exist_graph(username):
     return len(res) > 0
 
 
+def get_session(username):
+    if not check_exist_graph(username):
+        create_session_graph(username)
+        return {'status': 'created'}
+    else:
+        res = {'status': 'existing'}
+        res['dataset'] = get_dataset(username)
+        return res
+
+
 def create_session_graph(username):
     graph_name = session_graph_iri(username)
-    query = f"""INSERT DATA {{ GRAPH <{graph_name}> {{<{graph_name}> a <http://hyperstorylines.com/session/Graph>}} }}"""
+    query = f"""INSERT DATA {{ GRAPH <{graph_name}> {{<{graph_name}> a <{CLASS_GRAPH}>}} }}"""
     ret = query_endpoint_smart(query, method='POST')
     c = odbcConnection()
     odbc_query = f"rdfs_rule_set ('{graph_name}','{graph_name}')"
     c.execute(odbc_query)
 
 
-def change_dataset(username, dataset):
-    graph_name = session_graph_iri(username)
-    query = f"""SELECT ?d WHERE {{ GRAPH <{graph_name}> {{<{graph_name}> <http://hyperstorylines.com/session/dataset> ?d}} }}"""
+def change_dataset(username, new_dataset_uri):
+    session_graph = session_graph_iri(username)
+    query = f"""SELECT ?d WHERE {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> ?d}} }}"""
     ret = query_endpoint_smart(query)
     if len(ret.getValues('d')) > 0:
         old_dataset_uri = ret.getValues('d')[0].value
-        query = f"""DELETE DATA {{ GRAPH <{graph_name}> {{<{graph_name}> <http://hyperstorylines.com/session/dataset> <{old_dataset_uri}> }} }} """
+        query = f"""DELETE DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> <{old_dataset_uri}> }} }} """
         query_endpoint_smart(query, method='POST')
     else:
         old_dataset_uri = None
-    new_dataset_uri = graph_iri(dataset)
-    query = f"""INSERT DATA {{ GRAPH <{graph_name}> {{<{graph_name}> <http://hyperstorylines.com/session/dataset> <{new_dataset_uri}> }} }} """
+    query = f"""INSERT DATA {{ GRAPH <{session_graph}> {{<{session_graph}> <{PROPERTY_DATASET}> <{new_dataset_uri}> }} }} """
     query_endpoint_smart(query, method='POST')
     change_dataset_inference(username, new_dataset_uri, old_dataset_uri)
     return ret
 
 
-def change_dataset_inference(username, new_dataset_name, old_dataset_name=None):
+def change_dataset_inference(username, new_dataset, old_dataset=None):
     c = odbcConnection()
-    if old_dataset_name is not None:
-        odbc_query = f"rdfs_rule_set ('user_{username}','{old_dataset_name}', 1)"
+    if old_dataset is not None:
+        odbc_query = f"rdfs_rule_set ('user_{username}','{old_dataset}', 1)"
         c.execute(odbc_query)
-    odbc_query = f"rdfs_rule_set ('user_{username}','{new_dataset_name}')"
+    odbc_query = f"rdfs_rule_set ('user_{username}','{new_dataset}')"
     c.execute(odbc_query)
 
 
-def valid_username(name):
-    if name is None:
-        return False
-    else:
-        return name.isalnum() and len(name) > 0
+def get_dataset(username):
+    return ''

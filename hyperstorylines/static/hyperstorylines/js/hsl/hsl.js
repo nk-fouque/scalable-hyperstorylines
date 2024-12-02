@@ -56,7 +56,7 @@ export default function hsl() {
         hsl.createContainers()
         _uiSelectors
             .show()
-            .dimensions(_data.dimensions(), _data.datasetName())
+            .dimensions(_data.dimensions(), _data.dataset())
         _view.dataAndSelectors(_data, _uiSelectors)
         _view.dimensions(_uiSelectors.getAllDimensions())
         _sidebar.dimensions(_uiSelectors)
@@ -64,8 +64,8 @@ export default function hsl() {
         return hsl
     }
 
-    hsl.data = function (name, dimensions, aggregations) {
-        _data = data().init(name, dimensions, aggregations)
+    hsl.data = function (dataset, dimensions, aggregations) {
+        _data = data().init(dataset, dimensions, aggregations)
         _search.data(_data)
         return hsl
     }
@@ -125,7 +125,7 @@ export default function hsl() {
     }
 
     hsl.drawSummary = function () {
-        const url = getBarchartDataURL(_options.activeSession(), _data.datasetName(), _sidebar.getBarchartDim(), _uiSelectors.getBaseType())
+        const url = getBarchartDataURL(_options.activeSession(), _data.dataset(), _sidebar.getBarchartDim(), _uiSelectors.getBaseType())
         loadingSummary()
         _sidebar.clean()
         d3.json(url)
@@ -144,7 +144,7 @@ export default function hsl() {
     hsl.updateNarrative = function () {
         const query = getScenesQuery(
             _options.activeSession(),
-            _data.datasetName(),
+            _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.allFilteredEntitiesIds(),
             _data.allFilteredEntitiesAggrIds(),
@@ -191,7 +191,7 @@ export default function hsl() {
     hsl.animatedTransition = function () {
         const query = getScenesQuery(
             _options.activeSession(),
-            _data.datasetName(),
+            _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.allFilteredEntitiesIds(),
             _data.allFilteredEntitiesAggrIds(),
@@ -402,7 +402,7 @@ export default function hsl() {
             const query = getNestedScenesQuery(
                 scene,
                 _options.activeSession(),
-                _data.datasetName(),
+                _data.dataset(),
                 selections,
                 _data.allFilteredEntitiesIds(),
                 _data.allFilteredEntitiesAggrIds(),
@@ -469,7 +469,7 @@ export default function hsl() {
             const query = getNestedScenesQuery(
                 scene,
                 _options.activeSession(),
-                _data.datasetName(),
+                _data.dataset(),
                 _uiSelectors.getAllSelections(),
                 _data.allFilteredEntitiesIds(),
                 _data.allFilteredEntitiesAggrIds(),
@@ -575,15 +575,15 @@ export default function hsl() {
         })
     }
 
-    hsl.changeDataset = function (name) {
-        d3.select('#dataset-selector-label').node().innerHTML = name
-        const query = postCurrentDataset(_options.activeSession(), name)
+    hsl.changeDataset = function (dataset) {
+        d3.select('#dataset-selector-label').node().innerHTML = dataset.name
+        const query = postCurrentDataset(_options.activeSession(), dataset)
         loading()
         postBackend(query[0], query[1])
             .then(() => {
-                const url = getBaseTypesURL(_options.activeSession(), name)
+                const url = getBaseTypesURL(_options.activeSession(), dataset)
                 d3.json(url).then((jsonData) => {
-                    _uiSelectors.baseType(name, jsonData.types)
+                    _uiSelectors.baseType(dataset, jsonData.types)
                 })
             })
     }

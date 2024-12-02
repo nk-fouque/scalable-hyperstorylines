@@ -17,7 +17,7 @@ export default function details() {
             .attr('class', 'accordion-item edge-details')
             .attr('id', 'article_' + validCssSelector(scene.id))
         const showedEdges = {}
-        const datasetName = _data.datasetName()
+        const datasetName = _data.dataset()
         const edge = scene.edge
         edge.original_edges_ids.forEach(e => {
             if (showedEdges[e]) return
@@ -72,7 +72,7 @@ export default function details() {
             .append('div')
             .attr('class', 'accordion-item entity-details')
             .attr('id', 'entity_' + validCssSelector(e))
-        const datasetName = _data.datasetName()
+        const datasetName = _data.dataset()
 
         entityDiv
             .append('h2')

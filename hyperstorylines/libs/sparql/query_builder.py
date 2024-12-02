@@ -8,7 +8,9 @@ FULL_TEXT_PROPERTY = "http://example.com/test#FullTextProperty"
 
 
 def valid_graphs(graphs):
-    return [re.split('/', g)[-1] for g in graphs if 'localhost' in g]
+    # Only keeps graphs that have "localhost" in the uri to exclude utility graphs
+    # TODO Need a better way to filter correct graphs
+    return [{'name': re.split('/', g)[-1], 'uri': g} for g in graphs if 'localhost' in g]
 
 
 def list_graphs(username=None):
@@ -18,82 +20,82 @@ def list_graphs(username=None):
     return valid_graphs(graphs)
 
 
-def list_base_types(dataset_name, username=None):
+def list_base_types(dataset, username=None):
     query = f"SELECT DISTINCT ?c WHERE {{?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a/rdfs:subClassOf* ?c. FILTER (?c != rdf:Statement) }} ORDER BY DESC(COUNT(DISTINCT ?s))"
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_time_dimensions(typ, dataset_name, username=None):
+def list_time_dimensions(typ, dataset, username=None):
     t = dim_iri(typ)
     query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?d. FILTER (datatype(?d) = xsd:date)}}"
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_classes(typ, dataset_name, username=None):
+def list_dimensions_classes(typ, dataset, username=None):
     t = dim_iri(typ)
     query = f"""SELECT DISTINCT ?c WHERE {{?s a {t}. ?s [] ?o. ?o a ?c}}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_statements_classes(typ, dataset_name, username=None):
+def list_dimensions_statements_classes(typ, dataset, username=None):
     t = dim_iri(typ)
     query = f"""SELECT DISTINCT ?c WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?o. ?o a ?c}}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_uri_properties(typ, dataset_name, username=None):
+def list_dimensions_uri_properties(typ, dataset, username=None):
     t = dim_iri(typ)
     query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isURI(?l))}}"
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_statements_properties(typ, dataset_name, username=None):
+def list_dimensions_statements_properties(typ, dataset, username=None):
     t = dim_iri(typ)
     query = f"""SELECT DISTINCT ?p WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?l. FILTER (isURI(?l)). ?stmt rdf:predicate ?p.}}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_literal(typ, dataset_name, username=None):
+def list_dimensions_literal(typ, dataset, username=None):
     t = dim_iri(typ)
     query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isLiteral(?l))}}"
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
 
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_dimensions_statements_literal(typ, dataset_name, username=None):
+def list_dimensions_statements_literal(typ, dataset, username=None):
     t = dim_iri(typ)
     query = f"""SELECT DISTINCT ?p WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?l. FILTER (isLiteral(?l)). ?stmt rdf:predicate ?p.}}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_aggr_to_property(prior_line, dataset_name, username=None):
+def list_aggr_to_property(prior_line, dataset, username=None):
     query = f"""SELECT DISTINCT ?d WHERE {{  
     {prior_line}
     ?n ?d ?o.
     FILTER (!isLiteral(?o))
     }}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_aggr_to_property_statement(prior_line, dataset_name, username=None):
+def list_aggr_to_property_statement(prior_line, dataset, username=None):
     query = f"""SELECT DISTINCT ?d WHERE {{  
     {prior_line}
     ?stmt a rdf:Statement. 
@@ -102,23 +104,23 @@ def list_aggr_to_property_statement(prior_line, dataset_name, username=None):
     FILTER (!isLiteral(?o)). 
     ?stmt rdf:predicate ?d.
     }}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_aggr_to_class(prior_line, dataset_name, username=None):
+def list_aggr_to_class(prior_line, dataset, username=None):
     query = f"""SELECT DISTINCT ?c WHERE {{  
     {prior_line}
     ?n [] ?o.
     ?o a ?c.
     }}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_aggr_to_class_statement(prior_line, dataset_name, username=None):
+def list_aggr_to_class_statement(prior_line, dataset, username=None):
     query = f"""SELECT DISTINCT ?c WHERE {{  
     {prior_line}
     ?stmt a rdf:Statement. 
@@ -126,23 +128,23 @@ def list_aggr_to_class_statement(prior_line, dataset_name, username=None):
     ?stmt rdf:object ?o. 
     ?o a ?c.
     }}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_aggr_to_literal(prior_line, dataset_name, username=None):
+def list_aggr_to_literal(prior_line, dataset, username=None):
     query = f"""SELECT DISTINCT ?d WHERE {{  
     {prior_line}
     ?n ?d ?l.
     FILTER (isLiteral(?l))
     }}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
     return dims
 
 
-def list_aggr_to_literal_statement(prior_line, dataset_name, username=None):
+def list_aggr_to_literal_statement(prior_line, dataset, username=None):
     query = f"""SELECT DISTINCT ?d WHERE {{  
     {prior_line}
     ?stmt a rdf:Statement. 
@@ -151,7 +153,7 @@ def list_aggr_to_literal_statement(prior_line, dataset_name, username=None):
     FILTER (isLiteral(?o)). 
     ?stmt rdf:predicate ?d.
     }}"""
-    ret = query_endpoint_smart(query, dataset_name, username)
+    ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
     return dims
 
@@ -375,54 +377,54 @@ def get_all_relationships_entity_query(base_type, entity):
 def get_edges_generator(scenes_generator):
     query = get_edges_query_generator(scenes_generator)
     print(query)
-    ret = query_endpoint_base(query, scenes_generator.dataset_name, scenes_generator.username)
+    ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username)
     return ret
 
 
 def get_nested_generator(scenes_generator):
     query = get_nested_query_generator(scenes_generator)
     print(query)
-    ret = query_endpoint_base(query, scenes_generator.dataset_name, scenes_generator.username)
+    ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username)
     return ret
 
 
-def get_source_data(edge, dataset_name=None, username=None):
+def get_source_data(edge, dataset=None, username=None):
     query = get_source_query(edge, username)
     print(query)
-    ret = query_endpoint_base(query, dataset_name, username)
+    ret = query_endpoint_base(query, dataset, username)
     return ret
 
 
-def get_barchart_data(dim, dataset_name=None, username=None):
+def get_barchart_data(dim, dataset=None, username=None):
     query = get_barchart_query(dim)
     print(query)
-    ret = query_endpoint_base(query, dataset_name, username)
+    ret = query_endpoint_base(query, dataset, username)
     return ret
 
 
-def get_barchart_entity_data(base_type, entity, dataset_name=None, username=None):
+def get_barchart_entity_data(base_type, entity, dataset=None, username=None):
     query = get_barchart_entity_query(base_type, entity)
     # print(query)
-    ret = query_endpoint_base(query, dataset_name, username)
+    ret = query_endpoint_base(query, dataset, username)
     return ret
 
 
-def get_search_entity_data(base_type, entity, dataset_name=None, username=None):
+def get_search_entity_data(base_type, entity, dataset=None, username=None):
     query = get_search_entity_query(base_type, entity)
     # print(query)
-    ret = query_endpoint_base(query, dataset_name, username)
+    ret = query_endpoint_base(query, dataset, username)
     return ret
 
 
-def get_search_literal_data(base_type, entity, dataset_name=None, username=None):
+def get_search_literal_data(base_type, entity, dataset=None, username=None):
     query = get_search_literal_query(base_type, entity)
     # print(query)
-    ret = query_endpoint_base(query, dataset_name, username)
+    ret = query_endpoint_base(query, dataset, username)
     return ret
 
 
-def get_all_relationships(base_type, entity, dataset_name=None, username=None):
+def get_all_relationships(base_type, entity, dataset=None, username=None):
     query = get_all_relationships_entity_query(base_type, entity)
     # print(query)
-    ret = query_endpoint_base(query, dataset_name, username)
+    ret = query_endpoint_base(query, dataset, username)
     return ret

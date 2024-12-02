@@ -22,12 +22,12 @@ export async function postBackend(url, body) {
     return await response.json()
 }
 
-export function getScenesQuery(username, datasetName, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
+export function getScenesQuery(username, dataset, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_scenes/'
 
     var body = {
         username: username,
-        dataset: datasetName,
+        dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: {
@@ -54,12 +54,12 @@ export function getScenesQuery(username, datasetName, selections, filteredEntiti
     return [url, body]
 }
 
-export function getNestedScenesQuery(scene, username, datasetName, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
+export function getNestedScenesQuery(scene, username, dataset, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_nested_scenes/'
 
     var body = {
         username: username,
-        dataset: datasetName,
+        dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: {
@@ -98,44 +98,44 @@ export function getNestedScenesQuery(scene, username, datasetName, selections, f
     return [url, body]
 }
 
-export function getDimensionsForAggrQuery(username, datasetName, aggr) {
+export function getDimensionsForAggrQuery(username, dataset, aggr) {
     var url = '/hyperstorylines/get_dimensions_aggr/'
 
     var body = {
         username: username,
-        dataset: datasetName,
+        dataset: dataset.uri,
         dim: aggr
     }
 
     return [url, body]
 }
 
-export function postCurrentDataset(username, datasetName) {
+export function postCurrentDataset(username, dataset) {
     var url = '/hyperstorylines/set_current_dataset/'
 
     var body = {
         username: username,
-        dataset: datasetName,
+        dataset: dataset.uri,
     }
 
     return [url, body]
 }
 
-export function getBarchartDataURL(username, datasetName, dim, baseType) {
-    var url = '/hyperstorylines/get_barchart_data/?name=' + datasetName + '&type=' + encodeURIComponent(baseType) + '&dim=' + encodeURIComponent(dim) + '&username=' + encodeURIComponent(username)
+export function getBarchartDataURL(username, dataset, dim, baseType) {
+    var url = '/hyperstorylines/get_barchart_data/?dataset=' + dataset.uri + '&type=' + encodeURIComponent(baseType) + '&dim=' + encodeURIComponent(dim) + '&username=' + encodeURIComponent(username)
     console.debug(url)
     return url
 }
 
-export function getBaseTypesURL(username, datasetName) {
-    const url = '/hyperstorylines/get_base_types/?q=' + datasetName + '&username=' + encodeURIComponent(username)
+export function getBaseTypesURL(username, dataset) {
+    const url = '/hyperstorylines/get_base_types/?dataset=' + dataset.uri + '&username=' + encodeURIComponent(username)
     console.debug(url)
     return url
 }
 
 
-export function getDimensionsURL(username, datasetName, uri) {
-    const url = '/hyperstorylines/get_dimensions/?q=' + encodeURIComponent(datasetName) + '&type=' + encodeURIComponent(uri) + '&username=' + encodeURIComponent(username)
+export function getDimensionsURL(username, dataset, uri) {
+    const url = '/hyperstorylines/get_dimensions/?dataset=' + encodeURIComponent(dataset.uri) + '&type=' + encodeURIComponent(uri) + '&username=' + encodeURIComponent(username)
     console.debug(url)
     return url
 }
@@ -146,20 +146,20 @@ export function getDatasetsAvailableURL(username) {
     return url
 }
 
-export function getSourceURL(username, datasetName, sourceName) {
-    const url = '/hyperstorylines/get_source/?q=' + encodeURIComponent(sourceName) + '&i=' + datasetName
+export function getSourceURL(username, dataset, sourceName) {
+    const url = '/hyperstorylines/get_source/?q=' + encodeURIComponent(sourceName) + '&dataset=' + encodeURIComponent(dataset.uri) + '&username=' + encodeURIComponent(username)
     console.debug(url)
     return url
 }
 
-export function getSearchEntitiesUrl(username, datasetName, base, input, strings) {
-    const url = '/hyperstorylines/get_search_entity/?name=' + encodeURIComponent(datasetName) + '&username=' + encodeURIComponent(username) + '&base=' + encodeURIComponent(base) + '&search=' + encodeURIComponent(input) + '&strings=' + strings
+export function getSearchEntitiesUrl(username, dataset, base, input, strings) {
+    const url = '/hyperstorylines/get_search_entity/?dataset=' + encodeURIComponent(dataset.uri) + '&username=' + encodeURIComponent(username) + '&base=' + encodeURIComponent(base) + '&search=' + encodeURIComponent(input) + '&strings=' + strings
     console.debug(url)
     return url
 }
 
-export function getEntityRelationshipsUrl(username, datasetName, base, input) {
-    const url = '/hyperstorylines/get_entity_relationships/?name=' + encodeURIComponent(datasetName) + '&username=' + encodeURIComponent(username) + '&base=' + encodeURIComponent(base) + '&entity=' + encodeURIComponent(input)
+export function getEntityRelationshipsUrl(username, dataset, base, input) {
+    const url = '/hyperstorylines/get_entity_relationships/?dataset=' + encodeURIComponent(dataset.uri) + '&username=' + encodeURIComponent(username) + '&base=' + encodeURIComponent(base) + '&entity=' + encodeURIComponent(input)
     console.debug(url)
     return url
 }

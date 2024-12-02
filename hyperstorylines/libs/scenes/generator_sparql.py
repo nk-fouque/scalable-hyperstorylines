@@ -15,7 +15,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
 
         try:
             self.username = config.get('username', None)
-            self.dataset_name = config['dataset']
+            self.dataset = config['dataset']
 
             self.base_type = config['baseType']
             dims = config['dims']
@@ -242,10 +242,10 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         # 1) LOAD THE DATA FROM DATABASE
         query_result = get_nested_generator(self)
 
-        dim_time = list_time_dimensions(self.dataset_name, self.base_type)
-        dim_nodes = list_dimensions_classes(self.dataset_name, self.base_type)
-        dim_literals = list_dimensions_literal(self.dataset_name, self.base_type)
-        dims_redundant = list_dimensions_uri_properties(self.dataset_name, self.base_type)
+        dim_time = list_time_dimensions(self.dataset, self.base_type)
+        dim_nodes = list_dimensions_classes(self.dataset, self.base_type)
+        dim_literals = list_dimensions_literal(self.dataset, self.base_type)
+        dims_redundant = list_dimensions_uri_properties(self.dataset, self.base_type)
 
         # 2) COMPUTE HYPERGRAPH
         data = build_nodes_edges(query_result, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
