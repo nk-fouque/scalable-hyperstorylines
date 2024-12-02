@@ -17,7 +17,7 @@ export default function details() {
             .attr('class', 'accordion-item edge-details')
             .attr('id', 'article_' + validCssSelector(scene.id))
         const showedEdges = {}
-        const username = _hsl.options().activeSession()
+        const username = _hsl.session().getActive()
         const dataset = _data.dataset()
         const edge = scene.edge
         edge.original_edges_ids.forEach(e => {

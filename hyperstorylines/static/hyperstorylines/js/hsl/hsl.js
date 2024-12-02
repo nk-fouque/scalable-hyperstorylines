@@ -125,7 +125,7 @@ export default function hsl() {
     }
 
     hsl.drawSummary = function () {
-        const url = getBarchartDataURL(_options.activeSession(), _data.dataset(), _sidebar.getBarchartDim(), _uiSelectors.getBaseType())
+        const url = getBarchartDataURL(_options.session().getActive()(), _data.dataset(), _sidebar.getBarchartDim(), _uiSelectors.getBaseType())
         loadingSummary()
         _sidebar.clean()
         d3.json(url)
@@ -143,7 +143,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.updateNarrative = function () {
         const query = getScenesQuery(
-            _options.activeSession(),
+            _options.session().getActive()(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.allFilteredEntitiesIds(),
@@ -190,7 +190,7 @@ export default function hsl() {
 
     hsl.animatedTransition = function () {
         const query = getScenesQuery(
-            _options.activeSession(),
+            _options.session().getActive()(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.allFilteredEntitiesIds(),
@@ -401,7 +401,7 @@ export default function hsl() {
         if (scene.isOpen) {
             const query = getNestedScenesQuery(
                 scene,
-                _options.activeSession(),
+                _options.session().getActive()(),
                 _data.dataset(),
                 selections,
                 _data.allFilteredEntitiesIds(),
@@ -468,7 +468,7 @@ export default function hsl() {
         if (scene.isOpen) {
             const query = getNestedScenesQuery(
                 scene,
-                _options.activeSession(),
+                _options.session().getActive()(),
                 _data.dataset(),
                 _uiSelectors.getAllSelections(),
                 _data.allFilteredEntitiesIds(),
@@ -577,11 +577,11 @@ export default function hsl() {
 
     hsl.changeDataset = function (dataset) {
         d3.select('#dataset-selector-label').node().innerHTML = dataset.name
-        const query = postCurrentDataset(_options.activeSession(), dataset)
+        const query = postCurrentDataset(_options.session().getActive()(), dataset)
         loading()
         postBackend(query[0], query[1])
             .then(() => {
-                const url = getBaseTypesURL(_options.activeSession(), dataset)
+                const url = getBaseTypesURL(_options.session().getActive()(), dataset)
                 d3.json(url).then((jsonData) => {
                     _uiSelectors.baseType(dataset, jsonData.types)
                 })
@@ -590,7 +590,7 @@ export default function hsl() {
 
     hsl.changeBaseType = function (dataset, typename, uri) {
         d3.select('#base-type-selector-label').node().innerHTML = typename
-        const url = getDimensionsURL(_options.activeSession(), dataset, uri)
+        const url = getDimensionsURL(_options.session().getActive()(), dataset, uri)
         loading()
         d3.json(url).then((jsonData) => {
             hsl.data(dataset, jsonData.dimensions, jsonData.aggregations).reset().show()
@@ -635,6 +635,10 @@ export default function hsl() {
 
     hsl.options = function () {
         return _options
+    }
+
+    hsl.session = function () {
+        return _options.session()
     }
 
     return hsl

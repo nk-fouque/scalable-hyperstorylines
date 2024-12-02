@@ -153,7 +153,7 @@ export default function search() {
         } else {
             stats[entity.type] = 1
         }
-        const url = getEntityRelationshipsUrl(_hsl.options().activeSession(), _data.dataset(), _uiSelectors.getBaseType(), entity.id)
+        const url = getEntityRelationshipsUrl(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), entity.id)
         d3.json(url).then(jsonData => {
             entity.original_edges_ids = jsonData.edges
             entity.related_edges = jsonData.edges
@@ -176,7 +176,7 @@ export default function search() {
     function runSearch(input, strings) {
         _last_search = input
         if (input !== '') {
-            const url = getSearchEntitiesUrl(_hsl.options().activeSession(), _data.dataset(), _uiSelectors.getBaseType(), input, strings)
+            const url = getSearchEntitiesUrl(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), input, strings)
             d3.json(url).then((jsonData) => {
                 if (_last_search !== input) return // In case the request answer comes too late and another search has been sent since, ignore new results
                 d3.select('#searchResults').select('table').selectAll('*').remove()

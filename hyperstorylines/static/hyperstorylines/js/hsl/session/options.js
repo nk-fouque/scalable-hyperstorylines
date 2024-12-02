@@ -175,8 +175,8 @@ export default function options() {
         return button
     }
 
-    options.activeSession = function () {
-        return _session.getActive()
+    options.session = function () {
+        return _session
     }
 
     options.askLogin = function () {
