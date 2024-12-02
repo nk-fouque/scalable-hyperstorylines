@@ -20,7 +20,7 @@ Below are the instructions to install the tool using Django in a virtual envirom
 
 - Python 3
 - pipenv (https://pipenv.pypa.io/en/latest/)
-- An RDF Store with a SPARQL 1.1 endpoint. 
+- A Virtuoso RDF Store with an open sparql endpoint
 
 
 ### 1.- Create the virtual environment
@@ -33,16 +33,23 @@ Below are the instructions to install the tool using Django in a virtual envirom
 
 `pipenv shell`
 
-### 2.- Populate the RDF Store with the necessary data
+### 2.- Set up environment variables
+
+Run the command `cp rest_app/default.env rest_app/.env` to create the default `.env` file in the `rest_app` folder.
+
+To use a different endpoint than Virtuoso's default `http://localhost:8890/`, change the `VIRTUOSO_ENDPOINT` variable in
+`.env`.   
+Change the `VIRTUOSO_USER` and `VIRTUOSO_PWD` variables in .env to the login info for your Virtuoso account
+(even if you use the default admin account 'dba', you should change the default password for safety reasons)
+
+Change the `ELASTIC_PWD` variable to the password for your ElasticSearch instance
+
+### 3.- Populate the RDF Store with the necessary data
 
 Upload the dataset you want to explore.
 
 In Virtuoso this is made through the conductor (http://localhost:8890/conductor/) > Linked Data > Quad Store Upload.
 
-### 3. - Specify the endpoint's address
-
-If your SPARQL endpoint's url is different from the default Virtuoso local (http://localhost:8890/sparql/),
-you'll have to change the variable `SPARQL_ENDPOINT` in `hyperstorylines/libs/sparql/query_builder.py`.
 
 ### 4.- Run the server
 

@@ -6,14 +6,12 @@ import environ
 
 env = environ.Env()
 
-from .query_manager import query_endpoint_smart, session_graph_iri, graph_iri
-
-# DBA_PWD = os.environ['VIRTUOSO_DBA_PWD']
-DBA_PWD = env('VIRTUOSO_DBA_PWD')
+VIRTUOSO_USER = env('VIRTUOSO_USER')
+VIRTUOSO_PWD = env('VIRTUOSO_PWD')
 
 
 def odbcConnection():
-    c = pyodbc.connect(f'DSN=Local Virtuoso;UID=dba;PWD={DBA_PWD}')
+    c = pyodbc.connect(f'DSN=Local Virtuoso;UID={VIRTUOSO_USER};PWD={VIRTUOSO_PWD}')
     return c
 
 
