@@ -74,6 +74,7 @@ export default function details() {
             .attr('class', 'accordion-item entity-details')
             .attr('id', 'entity_' + validCssSelector(e))
         const datasetName = _data.dataset()
+        const username = _hsl.session().getActive()
 
         entityDiv
             .append('h2')
