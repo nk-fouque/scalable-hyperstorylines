@@ -118,7 +118,7 @@ def get_dimensions_after_agg(request):
         try:
             aggregations = dict()
             try:
-                aggregator = aggregator_get_serialize(dim, dataset)
+                aggregator = aggregator_get_serialize(dim, dataset, username)
                 aggregations = aggregator['aggregations']
             except Exception as e:
                 print("NO AGGR")

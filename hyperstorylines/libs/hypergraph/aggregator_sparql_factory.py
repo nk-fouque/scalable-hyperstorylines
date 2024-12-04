@@ -5,7 +5,7 @@ from ..sparql.query_builder import iri_or_literal, list_aggr_to_property, list_a
 
 
 def aggregator_get_serialize(dim, dataset_name, username=None):
-    aggregator = HypergraphAggregatorSPARQL('level', 'n', dim)
+    aggregator = HypergraphAggregatorSPARQL('level', 'n', dim, optional=False)
     prior_line = aggregator.get_aggregation_query()
 
     aggr_type = ''
