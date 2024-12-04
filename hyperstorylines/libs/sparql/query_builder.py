@@ -179,9 +179,12 @@ def select_variable(var, dim, dim_type=None):
 
 def filter_entity(entity):
     query = iri_or_literal(entity)
+    # query_part = f"""
+    # {{ BIND({query} AS ?n) }}
+    # UNION
+    # {{ ?n [] {query} }}
+    # """
     query_part = f"""
-    {{ BIND({query} AS ?n) }}
-    UNION
     {{ ?n [] {query} }}
     """
     return query_part
@@ -243,10 +246,10 @@ def get_edges_query_generator(scenes_generator):
             ?n a {dim_iri(scenes_generator.base_type)}.
             {filtered_terms_query}
             {filtered_terms_sources_query}
+            {filtered_entities_query}
             {scenes_generator.dim_x.get_select_query()}
             {scenes_generator.dim_y.get_select_query()}
             {filtered_aggr_entities_query}
-            {filtered_entities_query}
             {scenes_generator.dim_z.get_select_query()}
             {select_optional}
             }} ORDER BY ?x
