@@ -52,13 +52,13 @@ function updateSelectedLines(data, selections) {
         .style('stroke', (d) => {
             const isSelected = data.isEntitySelected(d.character, selections)
             const isTerm = (d.character.isTerm)
-            const hasColor = data.isEntityColored(d.character)
+            const hasColor = data.isAppearanceColored(d.target)
             return style.getLineColor(isSelected, isTerm, hasColor)
         })
         .style('stroke-width', (d) => {
             const isSelected = data.isEntitySelected(d.character, selections)
             const isTerm = (d.character.isTerm)
-            const hasColor = data.isEntityColored(d.character)
+            const hasColor = data.isAppearanceColored(d.target)
             return style.getLineStrokeWidth(isSelected, isTerm, hasColor)
         })
     var toRaise = div.select('#hsl-lines-0')

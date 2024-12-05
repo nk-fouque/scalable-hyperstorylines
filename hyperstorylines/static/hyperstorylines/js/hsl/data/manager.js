@@ -513,6 +513,10 @@ export default function data() {
         return _coloring.isEntityColored(entity)
     }
 
+    data.isAppearanceColored = function (appearance) {
+        return _coloring.isAppearanceColored(appearance)
+    }
+
     data.resetColors = function () {
         return _coloring.resetColors()
     }

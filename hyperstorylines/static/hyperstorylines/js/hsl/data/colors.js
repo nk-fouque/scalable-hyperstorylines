@@ -1,7 +1,10 @@
+import {lineColor} from "../vis/style/stories.js";
+
 export default function colorManager() {
     var coloring = {}
     var _coloredEntitiesManual
     var _coloredEntitiesAgg
+    var _coloredAppearancesAgg
     var _coloredAggregations
     var _agg_nodes
 
@@ -30,6 +33,19 @@ export default function colorManager() {
         } else {
             if (_coloredEntitiesAgg[entity.id]) {
                 return _coloredEntitiesAgg[entity.id]
+            } else {
+                return false
+            }
+        }
+    }
+
+    coloring.isAppearanceColored = function (appearance) {
+        const appearance_id = appearance.scene.edge.id + '_' + appearance.character.id
+        if (_coloredEntitiesManual[appearance.character.id]) {
+            return _coloredEntitiesManual[appearance.character.id]
+        } else {
+            if (_coloredAppearancesAgg[appearance_id]) {
+                return _coloredAppearancesAgg[appearance_id]
             } else {
                 return false
             }
@@ -65,6 +81,7 @@ export default function colorManager() {
 
         _coloredAggregations = {}
         _coloredEntitiesAgg = {}
+        _coloredAppearancesAgg = {}
         _agg_nodes = aggregations
         const size = Object.keys(aggregations).length
         if (size > 0) {
@@ -73,12 +90,20 @@ export default function colorManager() {
             for (let agg_node_id in aggregations) {
                 const agg_node = aggregations[agg_node_id]
 
-                let color = palette[i]
+                var color
+                if (agg_node.name.startsWith('no_')) {
+                    color = lineColor()
+                } else {
+                    color = palette[i]
+                    i++
+                }
                 _coloredAggregations[agg_node_id] = color
                 for (let node of agg_node.aggregated_nodes) {
                     _coloredEntitiesAgg[node.id] = color
                 }
-                i++
+                for (let appearance of agg_node.related_appearances) {
+                    _coloredAppearancesAgg[appearance] = color
+                }
             }
             coloring.createLegend(aggregations)
         }
@@ -90,7 +115,7 @@ export default function colorManager() {
             .attr('height', 20 + Object.keys(aggregations).length * 25)
             .attr('width', '100%')
         legend.selectAll('svg')
-            .data(Object.keys(_coloredAggregations))
+            .data(Object.keys(_coloredAggregations).sort((a, b) => b.startsWith('no_') ? 1 : 0))
             .enter()
             .append('circle')
             .attr("cx", '2rem')
@@ -102,7 +127,7 @@ export default function colorManager() {
                 return _coloredAggregations[d]
             })
         legend.selectAll('svg')
-            .data(Object.keys(_coloredAggregations))
+            .data(Object.keys(_coloredAggregations).sort((a, b) => b.startsWith('no_') ? 1 : 0))
             .enter()
             .append("text")
             .attr("x", '3rem')

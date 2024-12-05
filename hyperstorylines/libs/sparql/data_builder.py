@@ -263,6 +263,30 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             y_id = y_aggr_id
         visible_nodes.add(y_id)
 
+        if aggr_edge:
+            # CREATE EDGE
+            if aggr_edge_id not in edges:
+                if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
+                    # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
+                    continue
+                edges[aggr_edge_id] = {
+                    'id': aggr_edge_id,
+                    'aggr': True,
+                    'nodes_ids': set(),
+                    'original_edges_ids': set(),
+                    'node_types_ids': {
+                        'term': set(),
+                        dim_x: set(),
+                        dim_y: set(),
+                        dim_z: set(),
+                    }
+                }
+                for dim in optional_dims:
+                    edges[aggr_edge_id]['node_types_ids'][dim] = set()
+            edges[aggr_edge_id]['original_edges_ids'].add(edge_id)
+            edge_id = aggr_edge_id
+        visible_edges.add(edge_id)
+
         if 'yColor' in binding:
             if binding['yColor']['type'] == 'uri':
                 if 'yColorLabel' in binding:
@@ -291,36 +315,14 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                         dim_x: set(),
                         dim_y: set(),
                         dim_z: set()
-                    }
+                    },
+                    'related_appearances': set()
                 }
                 for dim_opt in optional_dims:
                     colors[y_color_id]['related_nodes'][dim_opt] = set()
             # Add current node to aggregation's list of aggregated_nodes
             colors[y_color_id]['aggregated_nodes_ids'].add(y_id)
-
-        if aggr_edge:
-            # CREATE EDGE
-            if aggr_edge_id not in edges:
-                if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
-                    # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
-                    continue
-                edges[aggr_edge_id] = {
-                    'id': aggr_edge_id,
-                    'aggr': True,
-                    'nodes_ids': set(),
-                    'original_edges_ids': set(),
-                    'node_types_ids': {
-                        'term': set(),
-                        dim_x: set(),
-                        dim_y: set(),
-                        dim_z: set(),
-                    }
-                }
-                for dim in optional_dims:
-                    edges[aggr_edge_id]['node_types_ids'][dim] = set()
-            edges[aggr_edge_id]['original_edges_ids'].add(edge_id)
-            edge_id = aggr_edge_id
-        visible_edges.add(edge_id)
+            colors[y_color_id]['related_appearances'].add(edge_id + '_' + y_id)
 
         # Link X node (aggregated or not) to edge
         edges[edge_id]['nodes_ids'].add(x_id)
@@ -527,6 +529,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         node['related_edges'] = list(node['related_edges'])
         node['original_edges_ids'] = node['related_edges']
         node['aggregated_nodes_ids'] = list(node['aggregated_nodes_ids'])
+        node['related_appearances'] = list(node['related_appearances'])
         for dim in node['related_nodes']:
             node['related_nodes'][dim] = list(node['related_nodes'][dim])
 
