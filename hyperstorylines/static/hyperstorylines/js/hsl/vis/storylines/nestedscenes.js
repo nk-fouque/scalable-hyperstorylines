@@ -166,7 +166,7 @@ export default function nestedScenes() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => d.character.name)
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.target))
             .on('mouseout', () => entityInteractions.mouseOut())
     }
 
@@ -382,7 +382,7 @@ export default function nestedScenes() {
             .attr('y', '4px')
             .attr('x', '-8px')
             .text(d => d.character.name)
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.target))
             .on('mouseout', () => entityInteractions.mouseOut())
 
         if (scene.isOpen) {

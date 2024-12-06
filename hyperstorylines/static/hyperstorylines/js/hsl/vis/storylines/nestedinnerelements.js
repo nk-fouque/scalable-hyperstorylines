@@ -46,7 +46,7 @@ export function addInnerElements(
         .style('opacity', 0)
         .style('stroke-width', '3px')
         .style('cursor', 'pointer')
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.target))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),

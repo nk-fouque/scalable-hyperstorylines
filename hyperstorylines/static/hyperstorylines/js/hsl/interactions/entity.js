@@ -45,13 +45,17 @@ export default function entityInteractions() {
         }
     }
 
-    interaction.mouseOver = function (event, text) {
+    interaction.mouseOver = function (event, text, target) {
+        var tooltipText = text
+        if (target !== undefined) {
+            tooltipText += ' : ' + _hsl.getColorAggName(target)
+        }
         d3.select('.tooltip')
             .transition()
             .duration(200)
             .style('opacity', 0.9)
         d3.select('.tooltip')
-            .html(text)
+            .html(tooltipText)
             .style('left', event.pageX + 'px')
             .style('top', event.pageY - 28 + 'px')
     }

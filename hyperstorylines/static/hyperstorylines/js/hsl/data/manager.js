@@ -517,6 +517,10 @@ export default function data() {
         return _coloring.isAppearanceColored(appearance)
     }
 
+    data.getColorAggName = function (appearance) {
+        return _coloring.getColorAggName(appearance)
+    }
+
     data.resetColors = function () {
         return _coloring.resetColors()
     }

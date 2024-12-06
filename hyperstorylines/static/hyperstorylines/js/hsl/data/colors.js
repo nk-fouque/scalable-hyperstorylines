@@ -32,7 +32,7 @@ export default function colorManager() {
             return _coloredEntitiesManual[entity.id]
         } else {
             if (_coloredEntitiesAgg[entity.id]) {
-                return _coloredEntitiesAgg[entity.id]
+                return _coloredAggregations[_coloredEntitiesAgg[entity.id]]
             } else {
                 return false
             }
@@ -42,13 +42,22 @@ export default function colorManager() {
     coloring.isAppearanceColored = function (appearance) {
         const appearance_id = appearance.scene.edge.id + '_' + appearance.character.id
         if (_coloredEntitiesManual[appearance.character.id]) {
-            return _coloredEntitiesManual[appearance.character.id]
+            return _coloredAggregations[_coloredEntitiesManual[appearance.character.id]]
         } else {
             if (_coloredAppearancesAgg[appearance_id]) {
-                return _coloredAppearancesAgg[appearance_id]
+                return _coloredAggregations[_coloredAppearancesAgg[appearance_id]]
             } else {
                 return false
             }
+        }
+    }
+
+    coloring.getColorAggName = function (appearance) {
+        const appearance_id = appearance.scene.edge.id + '_' + appearance.character.id
+        if (_coloredAppearancesAgg[appearance_id]) {
+            return _agg_nodes[_coloredAppearancesAgg[appearance_id]].name
+        } else {
+            return ''
         }
     }
 
@@ -99,10 +108,10 @@ export default function colorManager() {
                 }
                 _coloredAggregations[agg_node_id] = color
                 for (let node of agg_node.aggregated_nodes) {
-                    _coloredEntitiesAgg[node.id] = color
+                    _coloredEntitiesAgg[node.id] = agg_node_id
                 }
                 for (let appearance of agg_node.related_appearances) {
-                    _coloredAppearancesAgg[appearance] = color
+                    _coloredAppearancesAgg[appearance] = agg_node_id
                 }
             }
             coloring.createLegend(aggregations)
