@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 
 from rdflib import Graph, Literal, RDF, RDFS, URIRef, SKOS, OWL
 from rdflib.namespace import Namespace, NamespaceManager, XSD
+from rdflib.term import Identifier
 from rdflib.util import from_n3
 from urllib.parse import quote_plus
 
@@ -21,10 +22,10 @@ PREFIXES = {
 
 
 def iri(g, id, prefix=':'):
-    if type(id) != URIRef:
-        return URIRef(from_n3(prefix + quote_plus(id), nsm=g.namespace_manager))
-    else:
+    if isinstance(id, Identifier):
         return id
+    else:
+        return URIRef(from_n3(prefix + quote_plus(id), nsm=g.namespace_manager))
 
 
 def prefixes(g):
@@ -190,7 +191,10 @@ def main(output_file):
                         date_end = date_end.text
                         property_date(g, struct_id, 'dateEndStruct', date_end)
 
-                    STRUCT_DATES[struct_id] = (date_start, date_end)
+                    if typ == 'Researchteam':  # Handle team affiliation separately in another script
+                        STRUCT_DATES[struct_id] = (None, None)
+                    else:
+                        STRUCT_DATES[struct_id] = (date_start, date_end)
 
         print('Projects')
         projects = soup.find('back').find('listOrg', attrs={'type': 'projects'})

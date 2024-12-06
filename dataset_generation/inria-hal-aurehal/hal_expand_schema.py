@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup, Doctype
 from rdflib import Graph, URIRef, Literal, XSD, RDFS, OWL, SKOS, RDF
 from tqdm import tqdm
 
-from hal_xml_to_rdf import prefixes, iri, class_member, snake_case, property_node, property_string
+from hal_xml_to_rdf import prefixes, iri, class_member, snake_case, property_node, property_string, property_timed
 
 
 def radar_team_url(year=2023, team=None):
@@ -47,13 +47,108 @@ def keyword_split(g_out, kw, team_uri, keywords):
         keywords.add(kw_id)
 
 
+def team_affiliations(g_in, g_out, start_year, end_year, team_label, team_uri, PERSON_FIRST_HDR):
+    TEAM_YEARS = dict()
+
+    property_start = URIRef('http://hyperstorylines.com/func/rdf#propertyStart')
+    property_end = URIRef('http://hyperstorylines.com/func/rdf#propertyEnd')
+
+    for year in range(start_year, end_year + 1):
+        year_radar_url = radar_team_url(year, team_label)
+        year_page = requests.get(year_radar_url)
+        soup = BeautifulSoup(year_page.text, 'xml')
+        doctype = [item for item in soup.contents if isinstance(item, Doctype)]
+        if 'html' in doctype:
+            continue
+
+        team = soup.find('team')
+        if team is None:
+            print(team_uri, team_label)
+            print(year_radar_url)
+            continue
+
+        TEAM_YEARS[year] = dict()
+
+        try:
+            members = team.findAll('person')
+            for member in members:
+                first_name = member.find('firstname').text
+                last_name = member.find('lastname').text
+                full_name = first_name + ' ' + last_name
+                category = member.find('categoryPro')
+                if category is not None:
+                    category = category.text
+                hdr = member.find('hdr') is not None
+                moreinfo = member.find('moreinfo')
+                if moreinfo is not None:
+                    moreinfo = moreinfo.text
+
+                TEAM_YEARS[year][full_name] = {
+                    'fullname': full_name,
+                    'category': category,
+                    'hdr': hdr,
+                    'moreinfo': moreinfo
+                }
+        except Exception as e:
+            print(team_uri, team_label)
+            print(year_radar_url)
+            raise e
+
+    aff_q = f"""
+    SELECT DISTINCT ?stmt ?person ?name
+    WHERE {{
+        ?stmt rdf:object <{team_uri}>.
+        ?stmt rdf:predicate <http://hyperstorylines.com/hal/rdf#affiliation>.
+        ?stmt rdf:subject ?person.
+        ?person rdfs:label ?name.
+    }}
+    """
+    aff_res = json.loads(g_in.query(aff_q).serialize(format='json'))
+    for aff_binding in aff_res['results']['bindings']:
+        aff_uri = URIRef(aff_binding['stmt']['value'])
+        person_uri = aff_binding['person']['value']
+        person_name = aff_binding['name']['value']
+
+        min_year = end_year
+        max_year = start_year
+
+        for year in range(start_year, end_year + 1):
+            if year in TEAM_YEARS:
+                if person_name in TEAM_YEARS[year]:
+                    min_year = min(min_year, year)
+                    max_year = max(max_year, year)
+
+                    if TEAM_YEARS[year][person_name]['hdr']:
+                        if person_uri not in PERSON_FIRST_HDR:
+                            PERSON_FIRST_HDR[person_uri] = year
+                        else:
+                            PERSON_FIRST_HDR[person_uri] = min(year, PERSON_FIRST_HDR[person_uri])
+
+        if min_year > max_year:
+            min_year = start_year
+            max_year = end_year
+
+        aff_start = str(min_year) + '-01-01'
+        aff_end = str(max_year) + '-12-31'
+
+        g_out.add((aff_uri, property_start, Literal(aff_start, datatype=XSD.date)))
+        g_out.add((aff_uri, property_end, Literal(aff_end, datatype=XSD.date)))
+
+
 def handle_team_info(g_in, g_out):
     print("Teams RADAR...")
 
-    q = f"""SELECT DISTINCT ?team ?teamLabel ?end WHERE {{ 
+    TEAMS_YEARS = dict()
+    PERSON_FIRST_HDR = dict()
+
+    property_start = URIRef('http://hyperstorylines.com/func/rdf#propertyStart')
+    property_end = URIRef('http://hyperstorylines.com/func/rdf#propertyEnd')
+
+    q = f"""SELECT DISTINCT ?team ?teamLabel ?end ?start WHERE {{ 
         ?team a <http://hyperstorylines.com/hal/rdf#Researchteam>.
         ?team rdfs:label ?teamLabel.
         OPTIONAL {{ ?team <http://hyperstorylines.com/hal/rdf#dateEndStruct> ?end }}
+        OPTIONAL {{ ?team <http://hyperstorylines.com/hal/rdf#dateStartStruct> ?start }}
         }}"""
     res = json.loads(g_in.query(q).serialize(format='json'))
     for binding in tqdm(res['results']['bindings']):
@@ -68,24 +163,56 @@ def handle_team_info(g_in, g_out):
         team_page = requests.get(radar_url)
         soup = BeautifulSoup(team_page.text, 'xml')
         doctype = [item for item in soup.contents if isinstance(item, Doctype)]
-        if 'html' in doctype:
-            continue
+        if 'html' in doctype:  # Means we got a html page instead of xml (Probably 404) so the team is not in radar
+            aff_q = f"""
+            SELECT DISTINCT ?stmt
+            WHERE {{
+                ?stmt rdf:object <{team_uri}>.
+                ?stmt rdf:predicate <http://hyperstorylines.com/hal/rdf#affiliation>.
+            }}
+            """
+            aff_res = json.loads(g_in.query(aff_q).serialize(format='json'))
+            for aff_binding in aff_res['results']['bindings']:
+                aff_uri = URIRef(aff_binding['stmt']['value'])
+                if 'start' in binding:
+                    g_out.add((aff_uri, property_start, Literal(binding['start']['value'], datatype=XSD.date)))
+                if 'end' in binding:
+                    g_out.add((aff_uri, property_end, Literal(binding['end']['value'], datatype=XSD.date)))
+        else:
+            TEAMS_YEARS[team_uri] = dict()
 
-        theme = soup.find('theme-de-recherche')
-        if theme is not None:
-            property_string(g_out, team_uri, 'themeInria', theme.text)
-        domaine = soup.find('domaine-de-recherche')
-        if domaine is not None:
-            property_string(g_out, team_uri, 'domaineInria', domaine.text)
+            theme = soup.find('theme-de-recherche')
+            if theme is not None:
+                property_string(g_out, team_uri, 'themeInria', theme.text)
+            domaine = soup.find('domaine-de-recherche')
+            if domaine is not None:
+                property_string(g_out, team_uri, 'domaineInria', domaine.text)
 
-        keywords = set()
-        if soup.find('keywordsSdN') is not None:
-            for kw in soup.find('keywordsSdN').findAll('term'):
-                keyword_split(g_out, kw.text, team_uri, keywords)
+            keywords = set()
+            if soup.find('keywordsSdN') is not None:
+                for kw in soup.find('keywordsSdN').findAll('term'):
+                    keyword_split(g_out, kw.text, team_uri, keywords)
 
-        if soup.find('keywordsSecteurs') is not None:
-            for kw in soup.find('keywordsSecteurs').findAll('term'):
-                keyword_split(g_out, kw.text, team_uri, keywords)
+            if soup.find('keywordsSecteurs') is not None:
+                for kw in soup.find('keywordsSecteurs').findAll('term'):
+                    keyword_split(g_out, kw.text, team_uri, keywords)
+
+            if 'start' in binding:
+                start_year = int(binding['start']['value'][:4])
+            else:
+                start_year = end_year - 6
+            start_year = max(start_year, 2004)
+
+            team_affiliations(g_in, g_out, start_year, end_year, team_label, team_uri, PERSON_FIRST_HDR)
+
+    for person in PERSON_FIRST_HDR:
+        person_uri = URIRef(person)
+        hdr_first_year = PERSON_FIRST_HDR[person]
+        hdr_start = str(hdr_first_year) + '-01-01'
+
+        aff_id = f'aff_{person}_hdr'
+
+        property_timed(g_out, person_uri, 'hdr', Literal('Yes', datatype=XSD.string), aff_id, hdr_start, None)
 
 
 def valid_conf_title(conf_title):
@@ -213,21 +340,22 @@ def main(input_file, output_file, output_inference):
     g_out = Graph()
     prefixes(g_out)
 
-    handle_conference_title(g, g_out)
+    # handle_conference_title(g, g_out)
     # handle_doc_keywords(g, g_out)
     handle_team_info(g, g_out)
 
-    g_inf = Graph()
-    prefixes(g_inf)
-
-    export_inference(g, g_inf)
-    export_inference(g_out, g_inf)
 
     with open(output_file, 'w') as f:
         f.write(g_out.serialize(format='turtle'))
 
-    with open(output_inference, 'w') as f:
-        f.write(g_inf.serialize(format='turtle'))
+    # g_inf = Graph()
+    # prefixes(g_inf)
+    #
+    # export_inference(g, g_inf)
+    # export_inference(g_out, g_inf)
+    #
+    # with open(output_inference, 'w') as f:
+    #     f.write(g_inf.serialize(format='turtle'))
 
 
 if __name__ == '__main__':
