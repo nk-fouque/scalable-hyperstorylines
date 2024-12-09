@@ -76,18 +76,9 @@ def get_dimensions(request):
                 dims_redundant = list_dimensions_uri_properties(typ, dataset, username)
                 dimensions = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant)
 
-                aggregations = dict()
-                try:
-                    for dim in dimensions:
-                        aggregations[dim] = aggregator_get_serialize({'uri': dim, 'type': dimensions[dim]['type']},
-                                                                     dataset)
-                except Exception as e:
-                    print("NO AGGR")
-                    print(type(e), e)
 
                 data = {
                     'dimensions': dimensions,
-                    'aggregations': aggregations
                 }
 
                 return HttpResponse(json.dumps(data), content_type='application/json')

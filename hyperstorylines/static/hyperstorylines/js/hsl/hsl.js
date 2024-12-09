@@ -64,8 +64,8 @@ export default function hsl() {
         return hsl
     }
 
-    hsl.data = function (dataset, dimensions, aggregations) {
-        _data = data().init(dataset, dimensions, aggregations)
+    hsl.data = function (dataset, dimensions) {
+        _data = data().init(dataset, dimensions)
         _search.data(_data)
         return hsl
     }
@@ -415,7 +415,7 @@ export default function hsl() {
                     hsl.constructScenes(fdata)
                     const nestedScenes = fdata.scenes
                     scene.nestedScenes = nestedScenes
-                    const isXDimAggr = _data.isXDimAggregated(selections.dim.x.uri, selections.aggr.x)
+                    const isXDimAggr = selections.aggr.x !== 'aggr_default'
                     _view.expandScene(
                         scene,
                         animationDuration,
@@ -607,7 +607,7 @@ export default function hsl() {
                 hsl.session().setParams(userParams)
                 const url = getDimensionsURL(hsl.session().getActive(), dataset, uri)
                 d3.json(url).then((jsonData) => {
-                    hsl.data(dataset, jsonData.dimensions, jsonData.aggregations).reset().show()
+                    hsl.data(dataset, jsonData.dimensions).reset().show()
                 })
             })
     }

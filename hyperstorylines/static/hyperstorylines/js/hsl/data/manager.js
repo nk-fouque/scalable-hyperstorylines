@@ -1,5 +1,4 @@
 import * as sceneStyle from '../vis/style/scenes.js'
-import aggregatorFactory from '../aggregators/factory.js'
 import filterManager from './filter.js'
 import selectionManager from './selection.js'
 import colorManager from "./colors.js"
@@ -24,9 +23,6 @@ export default function data() {
     // FILTER
     var _filter
 
-    // AGGREGATION
-    var _aggregators = {}
-
     // GEO INFO
     var _geometry
 
@@ -36,10 +32,9 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // INIT
     /////////////////////////////////////////////////////////////////////////////
-    data.init = function (dataset, dimensions, aggregations) {
+    data.init = function (dataset, dimensions) {
         _activeDataset = dataset
         _dimensions = dimensions
-        data.createAggregators(aggregations)
         _filter = filterManager().init()
         _selection = selectionManager().init()
         _coloring = colorManager().init()
@@ -276,31 +271,8 @@ export default function data() {
         return Object.keys(_dimensions)
     }
 
-    data.aggregations = function () {
-        const r = {}
-        for (let d in _dimensions) {
-            const dim = _dimensions[d]
-            r[dim.uri] = _aggregators[dim.uri]
-        }
-        return r
-    }
-
     data.visibleEntities = function () {
         return _visibleEntities
-    }
-
-    /////////////////////////////////////////////////////////////////////////////
-    // AGGREGATION
-    /////////////////////////////////////////////////////////////////////////////
-    data.createAggregators = function (aggregations) {
-        for (let d in aggregations) {
-            const dim = aggregations[d]
-            _aggregators[dim.entity_type] = aggregatorFactory(_activeDataset.name, dim)
-        }
-    }
-
-    data.isXDimAggregated = function (xDim, xAggr) {
-        return _aggregators[xDim].ignoredLevels().indexOf(xAggr) < 0
     }
 
     /////////////////////////////////////////////////////////////////////////////
