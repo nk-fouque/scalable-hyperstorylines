@@ -202,9 +202,19 @@ export default function dimensionSelect() {
                     disabled: _activeColors === color
                 })
             }
-            const colorsMenu = {
-                title: "Color by",
-                children: colors
+            var colorsMenu
+            if (colors.length > 0) {
+                colorsMenu = {
+                    title: "Color by",
+                    children: colors
+                }
+            } else {
+                colorsMenu = {
+                    title: "Color by",
+                    action: function () {
+                    },
+                    disabled: true
+                }
             }
             menu.push(colorsMenu)
         }

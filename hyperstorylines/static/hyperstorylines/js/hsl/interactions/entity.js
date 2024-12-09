@@ -48,7 +48,10 @@ export default function entityInteractions() {
     interaction.mouseOver = function (event, text, target) {
         var tooltipText = text
         if (target !== undefined) {
-            tooltipText += ' : ' + _hsl.getColorAggName(target)
+            const color = _hsl.getColorAggName(target)
+            if (color !== '') {
+                tooltipText += ' : ' + color
+            }
         }
         d3.select('.tooltip')
             .transition()
