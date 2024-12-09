@@ -40,6 +40,7 @@ export default function colorManager() {
     }
 
     coloring.isAppearanceColored = function (appearance) {
+        if (appearance.scene === undefined) return false
         const appearance_id = appearance.scene.edge.id + '_' + appearance.character.id
         if (_coloredEntitiesManual[appearance.character.id]) {
             return _coloredAggregations[_coloredEntitiesManual[appearance.character.id]]

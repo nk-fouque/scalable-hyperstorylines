@@ -44,14 +44,12 @@ class HypergraphAggregatorSPARQL:
                 aggr = ''
             if self.optional:
                 select = self.get_aggregation_line(self.target_var + 'Op')
-                after_op = self.get_line_after_optional()
                 label = self.get_label_line(self.target_var + 'Op')
                 query = f"""
                 OPTIONAL {{ 
                     {select} 
                     {label}
                 }} 
-                {after_op}
                 BIND( COALESCE(?{self.target_var}Op,<no_aggr_{self.uri}>) AS ?{self.target_var}).
                 BIND( IF( BOUND(?{self.target_var + 'Op'}), ?{self.target_var + 'OpLabel'}, "no_{short_name(self.uri)}") AS ?{self.target_var}Label ).
                 {aggr}
@@ -60,10 +58,8 @@ class HypergraphAggregatorSPARQL:
             else:
                 select = self.get_aggregation_line()
                 label = self.get_label_line()
-                after_op = self.get_line_after_optional()
                 query = f"""
                 {select}
-                {after_op}
                 {label}
                 {aggr}
                 """
@@ -93,12 +89,6 @@ class HypergraphAggregatorSPARQL:
         else:
             return ""
 
-    def get_line_after_optional(self):
-        if self.optional:
-            if self.type in ['class_statement', 'property_statement']:
-                return self.get_aggregation_line_timed_after_optional()
-        return ""
-
     def get_aggregation_line_time(self):
         if self.uri == 'aggr_day':
             return f"""BIND( CONCAT( STR(YEAR(?{self.var})), "-", IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})) , "-",  IF( STRLEN(STR(DAY(?{self.var}))) < 2, "0",""), STR(DAY(?{self.var})) ) AS ?{self.target_var})."""
@@ -115,8 +105,16 @@ class HypergraphAggregatorSPARQL:
         return f"""
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
-        ?{self.var}_statement rdf:predicate ?{self.uri}.
+        ?{self.var}_statement rdf:predicate <{self.uri}>.
         ?{self.var}_statement rdf:object ?{target_var}.
+        OPTIONAL {{
+        ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
+        }}
+        FILTER (!BOUND(?{self.var}_start) || ?{self.var}_start < ?x)
+        OPTIONAL {{ 
+        ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
+        }}
+        FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
         """
 
     def get_aggregation_line_property(self, target_var):
@@ -127,18 +125,14 @@ class HypergraphAggregatorSPARQL:
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
         ?{self.var}_statement rdf:object ?{target_var}. ?{target_var} a <{self.uri}>.
-        """
-
-    def get_aggregation_line_timed_after_optional(self):
-        return f"""
-        FILTER NOT EXISTS {{ 
-            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start. 
-            FILTER (?{self.var}_start > ?x)
+        OPTIONAL {{
+        ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
         }}
-        FILTER NOT EXISTS {{ 
-            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
-            FILTER (?{self.var}_end < ?x)
+        FILTER (!BOUND(?{self.var}_start) || ?{self.var}_start < ?x)
+        OPTIONAL {{ 
+        ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
         }}
+        FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
         """
 
     def get_aggregation_line_class(self, target_var):
