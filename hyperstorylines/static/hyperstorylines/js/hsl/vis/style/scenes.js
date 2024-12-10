@@ -1,4 +1,5 @@
 const _appearanceWidth = 7
+const _sceneBaseHeight = 0
 const _innerGlyphSize = 325
 
 function getStyle(style, mode) {
@@ -10,6 +11,10 @@ function getStyle(style, mode) {
 
 export function appearanceWidth() {
     return _appearanceWidth
+}
+
+function sceneBaseHeight() {
+    return _sceneBaseHeight
 }
 
 function innerGlyphSize() {
@@ -60,7 +65,7 @@ export function sceneWidth(mode) {
 
 export function sceneHeight(mode, height) {
     const style = {
-        'default': height, 'cluster-glyph': innerGlyphSize(),
+        'default': sceneBaseHeight() + height, 'cluster-glyph': innerGlyphSize(),
     }
     return getStyle(style, mode)
 }
