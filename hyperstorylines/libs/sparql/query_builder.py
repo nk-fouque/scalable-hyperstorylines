@@ -23,7 +23,7 @@ def list_graphs(username=None):
 
 
 def list_base_types(dataset, username=None):
-    query = f"SELECT DISTINCT ?c WHERE {{?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a/rdfs:subClassOf* ?c. FILTER (?c != rdf:Statement) }} ORDER BY DESC(COUNT(DISTINCT ?s))"
+    query = f"SELECT DISTINCT ?c WHERE {{?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a ?c. FILTER (?c != rdf:Statement) }} ORDER BY DESC(COUNT(DISTINCT ?s))"
     ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
     return dims
