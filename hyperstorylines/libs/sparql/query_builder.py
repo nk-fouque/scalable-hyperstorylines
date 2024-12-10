@@ -3,7 +3,9 @@ import re
 from .query_keyword_parser import parse_keywords, generate_search_in_entities
 from .query_manager import query_endpoint_smart, dim_iri, iri_or_literal, query_endpoint_base
 
-EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class", "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"]
+EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class",
+              "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+              "http://www.w3.org/2004/02/skos/core#Concept"]
 FULL_TEXT_PROPERTY = "http://example.com/test#FullTextProperty"
 
 
@@ -48,6 +50,14 @@ def list_dimensions_statements_classes(typ, dataset, username=None):
     query = f"""SELECT DISTINCT ?c WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?o. ?o a ?c}}"""
     ret = query_endpoint_smart(query, dataset, username)
     dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    return dims
+
+
+def list_dimensions_skos_concepts(typ, dataset, username=None):
+    t = dim_iri(typ)
+    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. ?l a <http://www.w3.org/2004/02/skos/core#Concept>}}"
+    ret = query_endpoint_smart(query, dataset, username)
+    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
     return dims
 
 
@@ -158,11 +168,37 @@ def list_aggr_to_literal_statement(prior_line, dataset, username=None):
     return dims
 
 
+def max_skos_depth(prior_line, dataset, username=None):
+    query = f"""PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+    SELECT ?scheme (MAX (?step) AS ?max_dist) WHERE {{  
+        {prior_line}
+        {{
+        SELECT *
+        WHERE 
+            {{
+            ?n skos:broader ?o.
+            }}
+        }} OPTION (TRANSITIVE,
+                 t_distinct,
+                 t_in(?n),
+                 t_out(?o),
+                 t_no_cycles,
+                 T_shortest_only,
+                 t_step (?n) as ?link,
+                 t_step ('path_id') as ?path,
+                 t_step ('step_no') as ?step,
+                 t_direction 3) .
+        ?o skos:topConceptOf ?scheme.
+    }}"""
+    ret = query_endpoint_base(query, dataset, username)
+    return ret
+
+
 def select_variable(var, dim, dim_type=None):
     query = dim_iri(dim)
     if dim_type in ['class']:
         query_part = f"""?n [] ?{var}. ?{var} a {query}."""
-    elif dim_type in ['literal', 'date']:
+    elif dim_type in ['literal', 'date', 'property_skos']:
         query_part = f"""?n {query} ?{var}."""
     else:
         query_part = f"""
@@ -241,6 +277,7 @@ def get_edges_query_generator(scenes_generator):
     filtered_terms_sources_query = "UNION".join(terms_queries_relationships)
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
+    SELECT * WHERE {{
         SELECT DISTINCT *
         WHERE {{
             ?n a {dim_iri(scenes_generator.base_type)}.
@@ -252,8 +289,8 @@ def get_edges_query_generator(scenes_generator):
             {filtered_aggr_entities_query}
             {scenes_generator.dim_z.get_select_query()}
             {select_optional}
-            }} ORDER BY ?x
-        """
+        }} ORDER BY ?x
+    }}"""
     return query
 
 
@@ -287,6 +324,7 @@ def get_nested_query_generator(scenes_generator):
 
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
+    SELECT * WHERE {{
         SELECT DISTINCT *
         WHERE {{
             VALUES ?n {{ {values_n} }}
@@ -299,8 +337,8 @@ def get_nested_query_generator(scenes_generator):
             {filtered_entities_query}
             {scenes_generator.dim_z.get_select_query()}
             {select_optional}
-            }} ORDER BY ?x
-        """
+        }} ORDER BY ?x
+    }}"""
     return query
 
 

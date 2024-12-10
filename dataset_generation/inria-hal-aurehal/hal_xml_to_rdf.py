@@ -406,48 +406,37 @@ def main(output_file):
                     elif keyword['scheme'] in ['halOldTypology', 'halTreeTypology']:
                         continue  # ignored types
                     else:
-                        cls = keyword['scheme'].title() + "Keyword"
-                        CLASSES.add(cls)
-                        g.add((iri(g, cls), RDFS.subClassOf, iri(g, 'Keyword')))
+                        scheme = keyword['scheme'].title() + "Keyword"
+                        g.add((iri(g, scheme), RDF.type, SKOS.ConceptScheme))
+
                         kw_split = keyword.text.split('/')
-                        if len(kw_split) > 1:
-                            prev_kw = set()
-                            for i, kw in enumerate(kw_split):
-                                if keyword['scheme'] == 'halDomain':
-                                    s = re.search(r'\[(.*?)]', kw)
-                                    if s is not None:
-                                        kw_uri = keyword['scheme'] + "Keyword_" + s.group(1) + snake_case(
-                                            kw.split('[', maxsplit=1)[0])
-                                    else:
-                                        kw_uri = keyword['scheme'] + "Keyword_" + snake_case(kw)
-                                else:
-                                    this_kw_split = re.split(r'[:\-]+', kw, 1)
-                                    kw_uri = keyword['scheme'] + 'Keyword_' + snake_case(this_kw_split[0].strip('. '))
-                                kw_txt = kw.strip()
-                                class_member(g, kw_uri, cls, kw_txt)
-                                subcls = cls + 'Level' + str(i)
-                                CLASSES.add(subcls)
-                                g.add((iri(g, subcls), RDFS.subClassOf, iri(g, cls)))
-                                g.add((iri(g, kw_uri), RDF.type, iri(g, subcls)))
-                                if i > 0:
-                                    for prev in prev_kw:
-                                        property_node(g, kw_uri, SKOS.broader, prev)
-                                    g.add((iri(g, cls + 'Level' + str(i - 1)), RDFS.subClassOf, iri(g, subcls)))
-                                if i == len(kw_split) - 1:
-                                    property_node(g, paper_uri, 'keyword', kw_uri)
-                                prev_kw.add(kw_uri)
-                        else:
+
+                        prev_kw = None
+                        for i, kw in enumerate(kw_split):
                             if keyword['scheme'] == 'halDomain':
-                                s = re.search(r'\[(.*?)]', keyword.text)
+                                s = re.search(r'\[(.*?)]', kw)
                                 if s is not None:
-                                    kw_uri = keyword['scheme'] + "Keyword_" + s.group(1)
+                                    kw_uri = keyword['scheme'] + "Keyword_" + s.group(1) + snake_case(
+                                        kw.split('[', maxsplit=1)[0])
                                 else:
-                                    kw_uri = keyword['scheme'] + "Keyword_" + snake_case(keyword.text)
+                                    kw_uri = keyword['scheme'] + "Keyword_" + snake_case(kw)
                             else:
-                                this_kw_split = re.split(r'[:\-]+', keyword.text, 1)
+                                this_kw_split = re.split(r'[:\-]+', kw, 1)
                                 kw_uri = keyword['scheme'] + 'Keyword_' + snake_case(this_kw_split[0].strip('. '))
-                            class_member(g, kw_uri, cls, keyword.text)
-                            property_node(g, paper_uri, 'keyword', kw_uri)
+                            kw_txt = kw.strip()
+
+                            g.add((iri(g, kw_uri), RDF.type, SKOS.Concept))
+                            g.add((iri(g, kw_uri), SKOS.inScheme, iri(g, scheme)))
+                            g.add((iri(g, kw_uri), RDFS.label, Literal(kw_txt, datatype=XSD.string)))
+                            if prev_kw is not None:
+                                property_node(g, kw_uri, SKOS.broader, prev_kw)
+                            else:
+                                property_node(g, kw_uri, SKOS.topConceptOf, scheme)
+                                property_node(g, scheme, SKOS.hasTopConcept, kw_uri)
+                            prev_kw = kw_uri
+
+                            if i == len(kw_split) - 1:
+                                property_node(g, paper_uri, 'keyword', kw_uri)
 
                 property_date(g, paper_uri, 'publicationDate', paper_publication)
 

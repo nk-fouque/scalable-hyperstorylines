@@ -16,7 +16,7 @@ def build_base_types(types):
     return result
 
 
-def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant):
+def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, dims_skos_concepts):
     result = {}
     default = True
     for dim in sorted(dim_nodes):
@@ -36,6 +36,9 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant):
     for dim in sorted(dims_redundant):
         result[dim] = {'available': ['y', 'z'], 'default': '',
                        'uri': dim, 'name': short_name(dim), 'type': 'property'}
+    for dim in sorted(dims_skos_concepts):
+        result[dim] = {'available': ['y', 'z'], 'default': '',
+                       'uri': dim, 'name': short_name(dim), 'type': 'property_skos'}
     return result
 
 

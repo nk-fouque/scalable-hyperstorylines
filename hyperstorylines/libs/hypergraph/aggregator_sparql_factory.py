@@ -1,7 +1,7 @@
 from .aggregator_sparql_query import HypergraphAggregatorSPARQL
 from ..sparql.data_builder import short_name
 from ..sparql.query_builder import iri_or_literal, list_aggr_to_property, list_aggr_to_class, list_aggr_to_literal, \
-    list_aggr_to_class_statement
+    list_aggr_to_class_statement, list_aggr_to_literal_statement, list_aggr_to_property_statement, max_skos_depth
 
 
 def aggregator_get_serialize(dim, dataset_name, username=None):
@@ -10,33 +10,31 @@ def aggregator_get_serialize(dim, dataset_name, username=None):
 
     aggr_type = ''
 
-    recur = True
-    while recur:
-        if aggregator.aggregator is not None:
-            aggregator = aggregator.aggregator
-            aggr_type = aggregator.type
-            aggr_uri = aggregator.uri
-        else:
-            recur = False
+    while aggregator.aggregator is not None:
+        aggregator = aggregator.aggregator
+        aggr_type = aggregator.type
+        aggr_uri = aggregator.uri
 
     if aggr_type == '':
         aggr_type = dim['type']
         aggr_uri = dim['uri']
 
+    print(aggr_uri, aggr_type)
+
     if aggr_type == 'date':
-        levels, aggregations = get_levels_time()
+        aggregations = get_levels_time()
     elif aggr_type == 'class':
-        levels, aggregations = get_levels_class(dataset_name, aggr_uri, prior_line, username)
+        aggregations = get_levels_class(dataset_name, prior_line, username)
     elif aggr_type == 'property':
-        levels, aggregations = get_levels_property(dataset_name, aggr_uri, prior_line, username)
+        aggregations = get_levels_property(dataset_name, prior_line, username)
+    elif aggr_type == 'property_skos':
+        aggregations = get_levels_skos(dataset_name, prior_line, username)
     else:
-        levels, aggregations = get_levels_default()
+        aggregations = get_levels_default()
 
     return {
         'entity_type': aggr_uri,
         'aggregator_type': aggr_type,
-        'levels': levels,
-        'ignored_levels': ['aggr_default'],
         'name': short_name(aggr_type),
         'aggregations': aggregations
     }
@@ -53,70 +51,74 @@ def get_levels_time():
         aggregations[aggr_level] = {'entity_type': aggr_level, 'name': levels[aggr_level],
                                     'aggregator_type': 'time'}
 
-    return levels, aggregations
+    return aggregations
 
 
-def get_levels_class(dataset_name, entity_type, prior_line=None, username=None):
-    levels = dict()
+def get_levels_class(dataset_name, prior_line=None, username=None):
     aggregations = dict()
-
-    if prior_line is None:
-        prior_line = get_prior_line_class(entity_type)
 
     properties = list_aggr_to_property(prior_line, dataset_name, username)
     for prop in properties:
-        levels[prop] = short_name(prop)
         aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
     properties = list_aggr_to_literal(prior_line, dataset_name, username)
     for prop in properties:
-        levels[prop] = short_name(prop)
         aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
+    properties = list_aggr_to_property_statement(prior_line, dataset_name, username)
+    for prop in properties:
+        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property_statement'}
+    properties = list_aggr_to_literal_statement(prior_line, dataset_name, username)
+    for prop in properties:
+        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property_statement'}
     classes = list_aggr_to_class(prior_line, dataset_name, username)
     for cls in classes:
-        levels[cls] = short_name(cls)
         aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class'}
     class_statements = list_aggr_to_class_statement(prior_line, dataset_name, username)
     for cls in class_statements:
-        levels[cls] = short_name(cls)
         aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class_statement'}
 
+    return aggregations
 
-    return levels, aggregations
 
-
-def get_levels_property(dataset_name, entity_type, prior_line=None, username=None):
-    levels = dict()
+def get_levels_property(dataset_name, prior_line=None, username=None):
     aggregations = dict()
-
-    if prior_line is None:
-        prior_line = get_prior_line_property(entity_type)
 
     properties = list_aggr_to_property(prior_line, dataset_name, username)
     for prop in properties:
-        levels[prop] = short_name(prop)
         aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
     properties = list_aggr_to_literal(prior_line, dataset_name, username)
     for prop in properties:
-        levels[prop] = short_name(prop)
         aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
     classes = list_aggr_to_class(prior_line, dataset_name, username)
     for cls in classes:
-        levels[cls] = short_name(cls)
         aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class'}
 
-    return levels, aggregations
+    return aggregations
+
+
+def get_levels_skos(dataset_name, prior_line=None, username=None):
+    print(prior_line)
+
+    aggregations = dict()
+
+    ret = max_skos_depth(prior_line, dataset_name, username)
+
+    max_depth = 0
+    for binding in ret['results']['bindings']:
+        max_dist = int(binding['max_dist']['value'])
+
+        max_depth = max(max_depth, max_dist)
+
+    for i in range(0, int(max_depth) + 1):
+        aggr_level = 'aggr_skos_depth_' + str(i)
+        level_name = 'Hierarchical Level ' + str(i)
+
+        aggregations[aggr_level] = {'entity_type': aggr_level, 'name': level_name, 'aggregator_type': 'skos',
+                                    'depth': i}
+
+    return aggregations
 
 
 def get_levels_default():
-    levels = dict()
     aggregations = dict()
 
-    return levels, aggregations
-
-
-def get_prior_line_class(dimension):
-    return f"?n a {iri_or_literal(dimension)}."
-
-
-def get_prior_line_property(dimension):
-    return f"?s <{dimension}> ?n."
+    return aggregations

@@ -278,26 +278,42 @@ def handle_conference_title(g_in, g_out):
 
 def handle_doc_keywords(g_in, g_out):
     print("Keywords...")
+    keyword_schemes = dict()
     keyword_dictionary = dict()
     threshold = 0.95
-    q = f"""SELECT DISTINCT ?kw ?kwLabel (count(?s) AS ?c) WHERE {{ 
-        ?kw a/rdfs:subClassOf* <http://hyperstorylines.com/hal/rdf#Keyword>.
-        ?kw rdfs:label ?kwLabel.
-        ?s ?p ?kw.
-        }} GROUP BY ?kw ORDER BY DESC(?c)"""
+    q = f""" PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+    SELECT DISTINCT ?kw ?kwLabel ?scheme (count(?s) AS ?c) WHERE {{ 
+    ?kw a skos:Concept.
+    ?kw rdfs:label ?kwLabel.
+    ?kw skos:inScheme ?scheme.
+    ?s ?p ?kw.
+    }} GROUP BY ?kw ORDER BY DESC(?c)"""
     res = json.loads(g_in.query(q).serialize(format='json'))
     for binding in tqdm(res['results']['bindings']):
         keyword = binding['kwLabel']['value']
         keyword_uri = binding['kw']['value']
 
+        keyword_scheme = binding['scheme']['value']
+        keyword_schemes[keyword_uri] = keyword_scheme
+
+        keyword_text = re.split(r'[:\-]+', keyword, maxsplit=1)[-1].strip()
+
+        # Exclude the "general" keyword level at the beginning of many sections
+        if keyword_text.lower().endswith('general'): continue
+
         for kw_key in keyword_dictionary:
             other_kw = keyword_dictionary[kw_key]
+
+            # if other_kw.lower() == keyword.lower():
+            #     property_node(g_out, URIRef(keyword_uri), SKOS.exactMatch, URIRef(kw_key))
+            #     property_node(g_out, URIRef(kw_key), SKOS.exactMatch, URIRef(keyword_uri))
+            # else:
             similarity = jellyfish.jaro_similarity(str.lower(keyword), str.lower(other_kw))
             if similarity > threshold:
-                property_node(g_out, URIRef(keyword_uri), OWL.sameAs, URIRef(kw_key))
-                property_node(g_out, URIRef(kw_key), OWL.sameAs, URIRef(keyword_uri))
+                property_node(g_out, URIRef(keyword_uri), SKOS.closeMatch, URIRef(kw_key))
+                property_node(g_out, URIRef(kw_key), SKOS.closeMatch, URIRef(keyword_uri))
 
-        keyword_dictionary[keyword_uri] = keyword
+        keyword_dictionary[keyword_uri] = keyword_text
 
 
 def export_inference(g_in, g_out):
@@ -341,7 +357,7 @@ def main(input_file, output_file, output_inference):
     prefixes(g_out)
 
     # handle_conference_title(g, g_out)
-    # handle_doc_keywords(g, g_out)
+    handle_doc_keywords(g, g_out)
     handle_team_info(g, g_out)
 
 

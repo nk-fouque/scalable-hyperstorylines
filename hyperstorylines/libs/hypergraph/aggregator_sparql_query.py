@@ -77,6 +77,10 @@ class HypergraphAggregatorSPARQL:
             return self.get_aggregation_line_timed_class(target_var)
         elif self.type in ['property_statement']:
             return self.get_aggregation_line_timed_property(target_var)
+        elif self.type in ['property_skos']:
+            return self.get_aggregation_line_property_skos(target_var)
+        elif self.type in ['skos']:
+            return self.get_aggregation_line_skos_concept(target_var)
         else:
             return ""
 
@@ -84,7 +88,7 @@ class HypergraphAggregatorSPARQL:
         if target_var is None: target_var = self.target_var
         if self.type in ['time', 'literal']:
             return self.get_label_line_literal(target_var)
-        elif self.type in ['property', 'class', 'class_statement', 'property_statement']:
+        elif self.type in ['property', 'class', 'class_statement', 'property_statement', 'skos']:
             return self.get_label_line_uri(target_var)
         else:
             return ""
@@ -119,6 +123,23 @@ class HypergraphAggregatorSPARQL:
 
     def get_aggregation_line_property(self, target_var):
         return f"""?{self.var} <{self.uri}> ?{target_var}."""
+
+    def get_aggregation_line_property_skos(self, target_var):
+        return f"""?{self.var} <{self.uri}> ?{target_var}. ?n a skos:Concept."""
+
+    def get_aggregation_line_skos_concept(self, target_var):
+        depth = int(self.uri.split('_depth_')[-1])
+        query_part = f"""
+        ?{self.var} skos:inScheme ?scheme.
+        ?{self.var}TopConcept skos:topConceptOf ?scheme.
+        {{
+        ?{self.var} skos:broader{{0, {depth}}}  ?{self.var}TopConcept.
+        BIND (?{self.var} AS ?{target_var})
+        }} UNION {{
+        ?{self.var} skos:broader+ ?{target_var}.
+        ?{target_var} skos:broader{{{depth}}} ?{self.var}TopConcept.
+        }}"""
+        return query_part
 
     def get_aggregation_line_timed_class(self, target_var):
         return f"""

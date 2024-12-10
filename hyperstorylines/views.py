@@ -11,7 +11,7 @@ from hyperstorylines.libs.sparql.data_builder import build_dimensions_default, b
     build_base_types, build_search_entities, build_all_edges
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data, list_dimensions_uri_properties, list_base_types, \
-    get_search_entity_data, get_all_relationships, get_search_literal_data
+    get_search_entity_data, get_all_relationships, get_search_literal_data, list_dimensions_skos_concepts
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
 from .libs.sparql.session_management import check_exist_graph, change_dataset, valid_username, get_session, \
@@ -74,8 +74,9 @@ def get_dimensions(request):
                 dim_nodes = list_dimensions_classes(typ, dataset, username)
                 dim_literals = list_dimensions_literal(typ, dataset, username)
                 dims_redundant = list_dimensions_uri_properties(typ, dataset, username)
-                dimensions = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant)
-
+                dims_skos_concepts = list_dimensions_skos_concepts(typ, dataset, username)
+                dimensions = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant,
+                                                      dims_skos_concepts)
 
                 data = {
                     'dimensions': dimensions,
