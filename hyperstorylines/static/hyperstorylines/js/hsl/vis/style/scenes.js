@@ -1,4 +1,4 @@
-import {appearanceWidth, sceneBaseHeight, innerGlyphSize} from "./constants.js"
+import {appearanceWidth, sceneBaseHeight, innerGlyphSize, left} from "./constants.js"
 
 function getStyle(style, mode) {
     if (mode === undefined) {
@@ -10,7 +10,7 @@ function getStyle(style, mode) {
 // Size of the intro labels' "hitbox" when detecting collisions with scenes and other intros [width, height]
 export function labelSize(mode) {
     const style = {
-        'default': [195, 30], 'cluster-glyph': [0, 0],
+        'default': [left(), 30], 'cluster-glyph': [0, 0],
     }
     return getStyle(style, mode)
 }

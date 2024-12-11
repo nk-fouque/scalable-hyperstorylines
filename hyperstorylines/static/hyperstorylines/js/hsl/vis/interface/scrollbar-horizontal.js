@@ -1,4 +1,5 @@
 import {getTranslateCoordinates} from '../../hsl-utils.js'
+import {left} from "../style/constants.js";
 
 export default function horizontalScrollbar() {
     var scrollbar = {}
@@ -94,7 +95,7 @@ export default function horizontalScrollbar() {
     scrollbar.updateSize = function () {
         _range = $('.hsl-horizontal-scroll').width()
         _height = $('.hsl-horizontal-scroll').height()
-        _left = 195
+        _left = left()
         //_left = 0
         _scaleContainer = d3.scaleLinear().domain([0, _range]).range([0, _domain])
         _scaleChart = d3.scaleLinear().domain([0, _domain]).range([0, _range])
@@ -112,7 +113,7 @@ export default function horizontalScrollbar() {
             .attr('height', _height)
             .style('padding-left', _left)
         d3.selectAll('#svgHorizontalScrollbarLeft')
-            .attr('width', 195)
+            .attr('width', left())
             .attr('height', _height)
         d3
             .selectAll('#svgHorizontalScrollbar')
@@ -168,7 +169,7 @@ export default function horizontalScrollbar() {
         _filterRects.push(newRect)
         var svg = d3.select('#svgHorizontalScrollbar')
         var scaledX = _scaleChart(x)
-        if (x === 195) {
+        if (x === left()) {
             scaledX = 0
         }
         svg

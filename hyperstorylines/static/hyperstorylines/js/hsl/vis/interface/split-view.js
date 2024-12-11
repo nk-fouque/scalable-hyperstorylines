@@ -3,6 +3,7 @@ import {layout} from "../style/layout.js";
 import geometryCoordinated from "../geometry/geometry-coordinated.js";
 import geometryTimeGlyph from "../geometry/geometry-time-glyph.js";
 import storylinesPanel from "./storylines-panel.js";
+import {left} from "../style/constants.js";
 
 export default function splitView() {
     var view = {}
@@ -132,7 +133,7 @@ export default function splitView() {
         view.clean()
         d3
             .selectAll('#hsl-main')
-            .attr('transform', 'translate(' + (-195) + ',25)')
+            .attr('transform', 'translate(' + (-left()) + ',25)')
         d3
             .selectAll('#hsl-scene-svg')
             .style('background-color', '#f7f7f7')

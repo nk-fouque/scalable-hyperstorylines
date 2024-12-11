@@ -1,15 +1,16 @@
 import stories from './stories.js'
 import * as style from '../style/stories.js'
-import {getChartDimensions, layout} from "../style/layout.js";
+import {getChartDimensions} from "../style/layout.js";
 import yAxis from "./axis-y.js";
 import {cleanName, validCssSelector} from "../../hsl-utils.js";
+import {left} from "../style/constants.js";
 
 export default function chart() {
     var chart = {
         width: 1000,
         height: 1000,
         padding: 50,
-        left: 195
+        left: left()
     }
     var _stories
     var _yAxis

@@ -11,6 +11,7 @@ import {
 } from './nestedinnerelements.js'
 import {validCssSelector} from '../../hsl-utils.js';
 import {isForcedOutliers} from '../../session/options.js';
+import {left} from "../style/constants.js";
 
 export default function nestedScenes() {
     var nestedScenes = {}
@@ -187,7 +188,7 @@ export default function nestedScenes() {
 
     function getOpenWidth(nestedScenes, isXDimAggr) {
         if (!isXDimAggr) return nestedScenes.length * 30 + getOpenLinksSize()
-        else return nestedScenes.length * 40 + getOpenLinksSize() + 195
+        else return nestedScenes.length * 40 + getOpenLinksSize() + left()
     }
 
     function getOpenSceneVerticalOffset() {

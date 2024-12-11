@@ -10,6 +10,7 @@ var _selectedStrokeWidthMax = 36
 var _defaultSceneRectStrokeWidth = 1
 var _selectedSceneRectStrokeWidth = 6
 
+// Colors must correspond to colors in common.css
 var _lineColor = '#bdbdbd'
 var _dotColor = '#525252'
 var _sceneRectangleColor = 'grey'
@@ -20,6 +21,13 @@ var _sceneScrollLineColor = '#bdbdbd'
 
 var _defaultOpa = 1
 var _obscureOpa = 0.15
+
+var _left = 195 // If changed, --left must be changed in hsl.css
+
+// MISC
+export function left() {
+    return _left
+}
 
 // SCENE SIZE
 export function appearanceWidth() {

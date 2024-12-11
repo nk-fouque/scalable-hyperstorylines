@@ -1,4 +1,5 @@
 import * as style from '../style/stories.js'
+import {left} from "../style/constants.js";
 
 export default function xAxis() {
     var axis = {}
@@ -234,7 +235,7 @@ export default function xAxis() {
             .attr('class', 'xDimLegend')
             .attr('id', (d) => 'xaxis_' + d.keyEntity.id)
             .attr('transform', function (d, i) {
-                return 'translate(' + (d.xpos - 195) + ',' + 0 + ')'
+                return 'translate(' + (d.xpos - left()) + ',' + 0 + ')'
             })
 
         legendGroupsLegend
@@ -292,7 +293,7 @@ export default function xAxis() {
             .transition()
             .duration(animationDuration)
             .attr('transform', function (d, i) {
-                return 'translate(' + (d.xpos - 195) + ',' + 0 + ')'
+                return 'translate(' + (d.xpos - left()) + ',' + 0 + ')'
             })
         if (!transition.empty()) {
             return transition.end()

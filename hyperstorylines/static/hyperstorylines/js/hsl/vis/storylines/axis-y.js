@@ -1,6 +1,7 @@
 import * as style from '../style/stories.js'
 import {getTranslateCoordinates, validCssSelector} from '../../hsl-utils.js'
 import {isForcedOutliers} from '../../session/options.js';
+import {left} from "../style/constants.js";
 
 export default function yAxis() {
     var axis = {}
@@ -63,7 +64,7 @@ export default function yAxis() {
             .enter()
             .append('g')
             .attr('class', 'intro')
-            .attr('id', d => 'intro_' + validCssSelector(validCssSelector(d.character.id)))
+            .attr('id', d => 'intro_' + validCssSelector(d.character.id))
             .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
             .on('contextmenu', (event, d) => {
                 const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
@@ -159,7 +160,7 @@ export default function yAxis() {
         return promises
     }
 
-    axis.updateScroll = function (narrative, animationDuration = 0, yLegendWidth = 195, panels = []) {
+    axis.updateScroll = function (narrative, animationDuration = 0, yLegendWidth = left(), panels = []) {
         var node = d3.select('.' + _divId)
             .selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)

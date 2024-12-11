@@ -1,3 +1,7 @@
+:root {
+    --left: 195px;
+}
+
 .hsl-container {
     grid-column: 1;
     grid-row: 1;
@@ -9,7 +13,7 @@
 .hsl-legend-x {
     grid-column: 1 / -2;
     grid-row: 1;
-    margin-left: 195px;
+    margin-left: var(--left);
     overflow: hidden;
 }
 
@@ -54,7 +58,7 @@
 .hsl-horizontal-scroll {
     grid-column: 1 / -2;
     grid-row: 7;
-    margin-left: 195px;
+    margin-left: var(--left);
 }
 
 /* SELECTORS */
@@ -129,7 +133,7 @@ body {
 
 .storylines-container {
     display: grid;
-    grid-template-columns: minmax(195px, 195px) 1fr 1fr 1fr 1fr 1fr;
+    grid-template-columns: minmax(var(--left), var(--left)) 1fr 1fr 1fr 1fr 1fr;
 }
 
 .hsl-storylines {
