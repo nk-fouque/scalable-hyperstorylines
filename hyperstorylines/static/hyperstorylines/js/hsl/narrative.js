@@ -36,7 +36,7 @@ d3.narrative = function () {
 
     // HyperStorylines Parameters
     var outliers, outlierLinks
-    var _mode, sceneWidth, sceneHeight
+    var _mode
 
     //var nested = false
 
@@ -47,13 +47,6 @@ d3.narrative = function () {
 
     narrative.init = function (mode = 'default') {
         _mode = mode
-        if (_mode === 'cluster-glyph') {
-            sceneWidth = 350
-            sceneHeight = 350
-        } else {
-            sceneWidth = 7
-            sceneHeight = 0
-        }
         return narrative
     }
 
@@ -150,6 +143,18 @@ d3.narrative = function () {
             return max;
         }, [0, 0]);
     };
+
+    // Scene size
+    // ----------
+    //
+    // `narrative.sceneSize([width, height])`
+    //
+    //
+    narrative.sceneSize = function (size) {
+        sceneWidth = size[0]
+        sceneHeight = size[1]
+        return narrative
+    }
 
     // Path space
     // ----------
@@ -278,10 +283,10 @@ d3.narrative = function () {
             x0 += xTranslate
             if (_mode === 'cluster-glyph') {
                 if (d.source.scene) {
-                    x0 += 325 + 70 - 5 // + 50
+                    x0 += 325 + 70 - 5 // + 50 // Inner Glyph size + Left Padding - Circle Radius ?
                 }
                 if (d.target.scene) {
-                    x1 += 55
+                    x1 += 55 // Don't know why 55
                 }
             }
             y0 += yTranslate

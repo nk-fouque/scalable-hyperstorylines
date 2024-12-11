@@ -1,4 +1,4 @@
-import {lineColor} from "../vis/style/stories.js";
+import {lineColor} from "../vis/style/constants.js";
 
 export default function colorManager() {
     var coloring = {}

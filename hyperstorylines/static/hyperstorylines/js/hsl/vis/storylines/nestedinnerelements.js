@@ -235,6 +235,7 @@ export function updateInnerElements(openWidth, scene, newNestedScenes, divId) {
         .narrative()
         .scenes(newNestedScenes)
         .size([openWidth, scene.height])
+        .sceneSize(sceneStyle.sceneSize())
         .pathSpace(sceneStyle.pathSpace())
         .labelSize([0, 0])
         .scenePadding([5, 0, 0, 0])

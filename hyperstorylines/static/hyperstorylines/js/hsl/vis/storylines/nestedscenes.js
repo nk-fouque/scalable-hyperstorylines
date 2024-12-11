@@ -43,6 +43,7 @@ export default function nestedScenes() {
             .init()
             .scenes(nestedScenesData)
             .size([openWidth, scene.height * 2])
+            .sceneSize(sceneStyle.sceneSize())
             .pathSpace(sceneStyle.pathSpace())
             .labelSize([0, 0])
             .groupMargin(sceneStyle.groupMargin())

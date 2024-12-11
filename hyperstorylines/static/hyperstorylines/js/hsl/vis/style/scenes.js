@@ -1,24 +1,10 @@
-const _appearanceWidth = 7
-const _sceneBaseHeight = 0
-const _innerGlyphSize = 325
+import {appearanceWidth, sceneBaseHeight, innerGlyphSize} from "./constants.js"
 
 function getStyle(style, mode) {
     if (mode === undefined) {
         mode = 'default'
     }
     return style[mode]
-}
-
-export function appearanceWidth() {
-    return _appearanceWidth
-}
-
-function sceneBaseHeight() {
-    return _sceneBaseHeight
-}
-
-function innerGlyphSize() {
-    return _innerGlyphSize
 }
 
 // Size of the intro labels' "hitbox" when detecting collisions with scenes and other intros [width, height]
@@ -65,6 +51,9 @@ export function rightPadding(mode) {
 // SCENE RECTANGLES
 // Rectangles where the appearances appear (closed scene OR inner scene)
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+export function sceneSize(mode) {
+    return [appearanceWidth(mode), sceneHeight(mode, 0)]
+}
 
 // Position of the scene rectangle left border from the center of appearance circles
 export function sceneRectangleX(mode) {

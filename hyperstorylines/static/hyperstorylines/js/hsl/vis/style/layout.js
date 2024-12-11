@@ -1,4 +1,5 @@
 import * as sceneStyle from "./scenes.js";
+import {appearanceWidth} from "./constants.js";
 
 export function getChartDimensions(nScenes, mode) {
     var w = 500 + nScenes * 30
@@ -14,7 +15,7 @@ export function layout(characteristic, split) {
     var style = {}
     if (split) {
         var hslBbox = d3.select('.hsl-container').node().getBoundingClientRect()
-        style['yAxisSize'] = ((hslBbox.width) / sceneStyle.appearanceWidth()) * 3
+        style['yAxisSize'] = ((hslBbox.width) / appearanceWidth()) * 3
         style['yAxisMargin'] = 30
     } else {
         style['yAxisSize'] = sceneStyle.labelSize()[0]

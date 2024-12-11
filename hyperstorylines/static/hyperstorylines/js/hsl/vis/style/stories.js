@@ -1,17 +1,19 @@
-import {appearanceWidth} from "./scenes.js";
+import {
+    appearanceWidth,
+    defaultHighlightColor,
+    defaultOpacity,
+    defaultStrokeWidth,
+    defaultStrokeWidthMax,
+    dotColor,
+    lineColor,
+    obscureOpacity,
+    obscureOpacityGlyph,
+    sceneRectangleColor,
+    selectedStrokeWidth,
+    selectedStrokeWidthMax,
+    termColor, glyphColor, defaultSceneRectStrokeWidth, selectedSceneRectStrokeWidth
+} from "./constants.js";
 
-var _highlightColor = '#4292c6'
-var _defaultOpa = 1
-var _obscureOpa = 0.15
-var _lineColor = '#bdbdbd'
-var _dotColor = '#525252'
-var _sceneRectangleColor = 'grey'
-var _termColor = '#d94801'
-var _glyphColor = '#d9d9d9'
-var _sceneScrollLineColor = '#bdbdbd'
-
-var _default_stroke_width = 3
-var _selected_stroke_width = 5
 
 // STROKE WIDTH
 function defaultStrokeWidth() {
@@ -30,10 +32,6 @@ export function getLineStrokeWidth(isSelected, isTerm, hasColor) {
     }
 }
 
-function glyphColor() {
-    return _glyphColor
-}
-
 // COLOR UTILS
 function highlightColor(color) {
     // let hcl_c = d3.hcl(color)
@@ -46,14 +44,10 @@ function highlightColor(color) {
 // COLOR GETTERS
 export function selectedColor(color = undefined) {
     if (color === undefined) {
-        return _highlightColor
+        return defaultHighlightColor()
     } else {
         return highlightColor(color)
     }
-}
-
-export function termColor() {
-    return _termColor
 }
 
 export function getGlyphColor(isIncluded, isSelected, hasColor) {
@@ -80,23 +74,7 @@ export function getGlyphColor(isIncluded, isSelected, hasColor) {
     }
 }
 
-export function defaultOpacity() {
-    return _defaultOpa
-}
-
-export function obscureOpacity() {
-    return _obscureOpa
-}
-
-export function obscureOpacityGlyph() {
-    return _obscureOpa
-}
-
 // LINES
-export function lineColor() {
-    return _lineColor
-}
-
 export function getLineColor(isSelected, isTerm, hasColor) {
     if (hasColor) {
         if (isSelected) {
@@ -133,6 +111,8 @@ export function getOpacity(isSelectionActive, isSelected, isRelatedSelected) {
     }
 }
 
+// GLYPHS
+
 export function getOpacityGlyph(isSelectionActive, isSelected, isRelatedSelected) {
     if (isSelectionActive) {
         if (isSelected) {
@@ -146,10 +126,6 @@ export function getOpacityGlyph(isSelectionActive, isSelected, isRelatedSelected
 }
 
 // SCENES RECTS
-export function sceneRectangleColor() {
-    return _sceneRectangleColor
-}
-
 export function getSceneRectColor(isSelected) {
     if (isSelected) {
         return selectedColor()
@@ -160,15 +136,15 @@ export function getSceneRectColor(isSelected) {
 
 export function getSceneRectStrokeWidth(isSelected) {
     if (isSelected) {
-        return 6
+        return selectedSceneRectStrokeWidth()
     } else {
-        return 1
+        return defaultSceneRectStrokeWidth()
     }
 }
 
 // SCENES CIRCLES
-export function dotColor() {
-    return _dotColor
+export function getSceneCircleStrokeColor() {
+    return dotColor()
 }
 
 export function getSceneCircleFillColor(isSelected, isTerm) {
@@ -182,13 +158,9 @@ export function getSceneCircleFillColor(isSelected, isTerm) {
     }
 }
 
-export function getSceneCircleStrokeColor() {
-    return _dotColor
-}
-
 export function getSceneCircleRadius(isSelected) {
     if (isSelected) return appearanceWidth() + 2
-    return (appearanceWidth() - 1) / 2
+    return (appearanceWidth() - getSceneRectStrokeWidth(isSelected)) / 2
 }
 
 export function getSceneCircleOpacity(isSelectionActive, isSelected, isRelatedSelected) {

@@ -292,6 +292,7 @@ export default function data() {
             .init(mode)
             .scenes(newScenes)
             .size([width, height])
+            .sceneSize(sceneStyle.sceneSize(mode))
             .pathSpace(sceneStyle.pathSpace(mode))
             .groupMargin(sceneStyle.groupMargin(mode))
             .labelSize(sceneStyle.labelSize(mode))
