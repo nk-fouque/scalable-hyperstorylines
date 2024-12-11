@@ -1,3 +1,5 @@
+import {appearanceWidth} from "./scenes.js";
+
 var _highlightColor = '#4292c6'
 var _defaultOpa = 1
 var _obscureOpa = 0.15
@@ -185,8 +187,8 @@ export function getSceneCircleStrokeColor() {
 }
 
 export function getSceneCircleRadius(isSelected) {
-    if (isSelected) return 9
-    return 3
+    if (isSelected) return appearanceWidth() + 2
+    return (appearanceWidth() - 1) / 2
 }
 
 export function getSceneCircleOpacity(isSelectionActive, isSelected, isRelatedSelected) {
