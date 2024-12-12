@@ -37,7 +37,7 @@ export default function backgroundInteractions() {
 
     function doubleClick() {
         _hsl.resetSelected()
-        _hsl.filter()
+        // _hsl.filter()
     }
 
     return interaction
