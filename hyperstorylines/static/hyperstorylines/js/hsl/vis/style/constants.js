@@ -23,10 +23,15 @@ var _defaultOpa = 1
 var _obscureOpa = 0.15
 
 var _left = 195 // If changed, --left must be changed in hsl.css
+var _xDefaultWidth = 30
 
 // MISC
 export function left() {
     return _left
+}
+
+export function xDefaultWidth() {
+    return _xDefaultWidth
 }
 
 // SCENE SIZE
