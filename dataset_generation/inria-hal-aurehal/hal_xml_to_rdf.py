@@ -390,27 +390,84 @@ def main(output_file):
                     for keyword in keywords.findAll('term'):
                         property_string(g, paper_uri, "keyword_s", keyword.text)
 
-                paper_typo = profile.find('classCode', scheme='halTypology')
-                if paper_typo is not None:
-                    typo = pascal_case(paper_typo.text)
-                    CLASSES.add(typo)
-                    g.add((iri(g, typo), RDFS.subClassOf, iri(g, 'Paper')))
-                    g.add((paper_uri, RDF.type, iri(g, typo)))
-
                 for keyword in profile.findAll('classCode'):
                     if keyword['scheme'] == 'halTypology':
-                        typo = pascal_case(paper_typo.text)
+                        typo = pascal_case(keyword.text)
                         CLASSES.add(typo)
-                        g.add((iri(g, typo), RDFS.subClassOf, iri(g, 'Paper')))
-                        g.add((paper_uri, RDF.type, iri(g, typo)))
+                        property_node(g, typo, RDFS.subClassOf, 'Paper')
+                        property_node(g, paper_uri, RDF.type, typo)
                     elif keyword['scheme'] in ['halOldTypology', 'halTreeTypology']:
                         continue  # ignored types
+                    elif keyword.text[:4] == 'http':
+                        continue  # ignored keywords
                     else:
-                        scheme = keyword['scheme'].title() + "Keyword"
-                        g.add((iri(g, scheme), RDF.type, SKOS.ConceptScheme))
+                        scheme = keyword['scheme'] + "Keyword"
+                        property_node(g, scheme.title(), RDF.type, SKOS.ConceptScheme)
 
-                        kw_split = keyword.text.split('/')
+                        if keyword['scheme'] == 'classification':
+                            sub_keywords = []
+                            ams = re.findall(r'(\d\d[A-Z]\d\d)', keyword.text)
+                            if len(ams) > 0:
+                                scheme = 'mathematicsSubjectClassificationKeyword'
+                                for kw_id in ams:
+                                    s = re.search(r'(\d\d)([A-Z])(\d\d)', kw_id)
+                                    kw_1 = s.group(1)
+                                    kw_2 = kw_1 + s.group(2)
+                                    kw_3 = kw_2 + s.group(3)
 
+                                    levels = [kw_1, kw_2, kw_3]
+                                    sub_keywords.append(levels)
+                            cpc = re.findall(r'([A-Z]\d\d[A-Z] \d+/\d+)', keyword.text)
+                            if len(cpc) > 0:
+                                scheme = 'cooperativePatentClassificationKeyword'
+                                for kw_id in cpc:
+                                    s = re.search(r'([A-Z])(\d\d)([A-Z]) (\d+)/(\d+)', kw_id)
+                                    kw_1 = s.group(1)
+                                    kw_2 = kw_1 + s.group(2)
+                                    kw_3 = kw_2 + s.group(3)
+                                    kw_4 = kw_3 + ' ' + s.group(4)
+                                    kw_5 = kw_4 + '/' + s.group(5)
+
+                                    levels = [kw_1, kw_2, kw_3, kw_4, kw_5]
+                                    sub_keywords.append(levels)
+                            pacs = re.findall(r'(\d\d\.\d\d\.[a-zA-Z\-]*)', keyword.text)
+                            if len(pacs) > 0:
+                                scheme = 'physicsAndAstronomyClassificationKeyword'
+                                for kw_id in pacs:
+                                    s = re.search(r'(\d\d)\.(\d\d)\.([a-zA-Z\-]*)', kw_id)
+                                    kw_1 = s.group(1)
+                                    kw_2 = kw_1 + '.' + s.group(2)
+                                    kw_3 = kw_2 + '.' + s.group(3)
+
+                                    levels = [kw_1, kw_2, kw_3]
+                                    sub_keywords.append(levels)
+
+                            if len(sub_keywords) == 0:
+                                other = keyword.text.split(';')
+                                if len(other) > 1:
+                                    for kw_id in other:
+                                        levels = kw_id.split('→')
+                                        sub_keywords.append(levels)
+
+                            if len(sub_keywords) > 0:
+                                property_node(g, scheme.title(), RDF.type, SKOS.ConceptScheme)
+                                for levels in sub_keywords:
+                                    for i, kw in enumerate(levels):
+                                        kw_uri = scheme + '_' + snake_case(kw)
+                                        if i == 0:
+                                            property_node(g, kw_uri, SKOS.topConceptOf, scheme.title())
+                                            property_node(g, scheme.title(), SKOS.hasTopConcept, kw_uri)
+                                        else:
+                                            property_node(g, kw_uri, SKOS.broader, prev_kw)
+                                        property_node(g, kw_uri, RDF.type, SKOS.Concept)
+                                        property_node(g, kw_uri, SKOS.inScheme, scheme.title())
+                                        property_string(g, kw_uri, RDFS.label, kw.strip('•. '))
+                                        prev_kw = kw_uri
+                                        if i == len(sub_keywords) - 1:
+                                            property_node(g, paper_uri, 'keyword', kw_uri)
+                                continue
+
+                        kw_split = re.split(r'/+', keyword.text)
                         prev_kw = None
                         for i, kw in enumerate(kw_split):
                             if keyword['scheme'] == 'halDomain':
@@ -421,9 +478,9 @@ def main(output_file):
                                 else:
                                     kw_uri = keyword['scheme'] + "Keyword_" + snake_case(kw)
                             else:
-                                this_kw_split = re.split(r'[:\-]+', kw, 1)
+                                this_kw_split = re.split(r'[:\-→]+', kw, 1)
                                 kw_uri = keyword['scheme'] + 'Keyword_' + snake_case(this_kw_split[0].strip('. '))
-                            kw_txt = kw.strip()
+                            kw_txt = kw.strip('•. ')
 
                             g.add((iri(g, kw_uri), RDF.type, SKOS.Concept))
                             g.add((iri(g, kw_uri), SKOS.inScheme, iri(g, scheme)))

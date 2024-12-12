@@ -298,6 +298,9 @@ def handle_doc_keywords(g_in, g_out):
 
         keyword_text = re.split(r'[:\-]+', keyword, maxsplit=1)[-1].strip()
 
+        # Exclude schemes that we know are codes and not words
+        if keyword_scheme in ['PhysicsAndAstronomyClassificationKeyword', 'CooperativePatentClassificationKeyword',
+                              'MathematicsSubjectClassificationKeyword']: continue
         # Exclude the "general" keyword level at the beginning of many sections
         if keyword_text.lower().endswith('general'): continue
 
