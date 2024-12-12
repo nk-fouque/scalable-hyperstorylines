@@ -1,5 +1,54 @@
 # Changelog
 
+<a name="0.8.1"></a>
+
+## 0.8.1 (2024-12-12)
+
+### Added
+
+- ✨ Specific implementation for SKOS Concepts [4746fb9]
+- ✨ Line tooltip displays aggregation [531c2f7]
+- ✨ Color takes into account timed aggregations [5a716c2]
+- ✨ Aggregator optional, creates a &quot;no_info&quot; group [b27b3d4]
+- ✨ Using session to restore last opened dataset [27e8fb0]
+
+### Changed
+
+- 🎨 Use own methods for triples generation [9993c62]
+- 🍱 Inria team keywords aligned on the skos implementation [1165072]
+- 🍱 Specific treatment for unclassified keywords [00baa51]
+- ♻️ Adjustable constant for X width [bcce37b]
+- 💄 Removed no_aggr from legend color [3e03a67]
+- ♻️ Refactored hardcoded 195px to variable in CSS and JS [552e337]
+- 💄 Moved all style constants to the same file [27df59d]
+- ♻️ Linked appearance circle size to scene width [0b3c90a]
+- ♻️ Scene height as variable [2a60edd]
+- 👽 Removed propertypath for base type [8e057f7]
+- 🎨 Fix variable name [7941ea6]
+- ♻️ Fully removed old aggregators in js [692fc7a]
+- 🍱 Handle team affiliation dates with radar [7d7efa2]
+- 🍱 Keep only one rdfs:label per node [4aad858]
+- ⚡ Removed filter entity union [339f713]
+- ♻️ Proper get/set structure of session info [ec23748]
+- ♻️ Get session from hsl [2c4d162]
+- ♻️ Refactored datasets to differentiate name and uri [b84cd47]
+
+### Fixed
+
+- 🐛 Double click on background only resets selected [32670dc]
+- 🐛 Fix Empty color name or agg menu [c5b1de6]
+- 🐛 Handle affiliation present then absent and vice versa [f109939]
+- 🐛 Fix username used for entity details [4f61c42]
+- 🐛 Fix username for edge details [cba9a31]
+
+### Security
+
+- 🔒 Use env variable in dataset_generation&#x27;s old scripts [a60e14d]
+
+### Miscellaneous
+
+- 📝 Documented style/scene variables [010770e]
+
 <a name="0.8.0"></a>
 
 ## 0.8.0 (2024-12-02)
