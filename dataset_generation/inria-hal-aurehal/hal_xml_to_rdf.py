@@ -43,13 +43,13 @@ def classes(g, classes):
 def class_member(g, member, class_name, label=None):
     if label is None:
         label = member
-    g.add((iri(g, member), RDF.type, iri(g, class_name)))
+    property_node(g, member, RDF.type, class_name)
     if label != '':
-        g.add((iri(g, member), RDFS.label, Literal(label.strip())))
+        property_string(g, member, RDFS.label, label.strip())
 
 
 def property_string(g, s, p, o):
-    g.add((iri(g, s), iri(g, p), Literal(o, datatype=XSD.string)))
+    property_node(g, s, p, Literal(o.strip(), datatype=XSD.string))
 
 
 def property_date(g, s, p, o):
@@ -57,22 +57,23 @@ def property_date(g, s, p, o):
     if len(o) == 0:
         return
     else:
-        g.add((iri(g, s), iri(g, p), Literal(o, datatype=XSD.date)))
+        property_node(g, s, p, Literal(o, datatype=XSD.date))
 
 
 def property_node(g, s, p, o):
+    if (s == ''): return
     g.add((iri(g, s), iri(g, p), iri(g, o)))
 
 
 def property_timed(g, subject, predicate, obj, statement_id, start=None, end=None):
-    g.add((iri(g, statement_id), RDF.type, RDF.Statement))
-    g.add((iri(g, statement_id), RDF.subject, iri(g, subject)))
-    g.add((iri(g, statement_id), RDF.predicate, iri(g, predicate)))
-    g.add((iri(g, statement_id), RDF.object, iri(g, obj)))
+    property_node(g, statement_id, RDF.type, RDF.Statement)
+    property_node(g, statement_id, RDF.subject, subject)
+    property_node(g, statement_id, RDF.predicate, predicate)
+    property_node(g, statement_id, RDF.object, obj)
     if start is not None:
-        g.add((iri(g, statement_id), iri(g, 'propertyStart', 'hsl:'), Literal(fix_date(start), datatype=XSD.date)))
+        property_date(g, statement_id, iri(g, 'propertyStart', 'hsl:'), start)
     if end is not None:
-        g.add((iri(g, statement_id), iri(g, 'propertyEnd', 'hsl:'), Literal(fix_date(end), datatype=XSD.date)))
+        property_date(g, statement_id, iri(g, 'propertyEnd', 'hsl:'), end)
 
 
 def fix_date(d):
@@ -100,7 +101,7 @@ def snake_case(s):
     return '_'.join(
         re.sub('([A-Z][a-z]+)', r' \1',
                re.sub('([A-Z]+)', r' \1',
-                      s.replace('-', ' '))).split()).lower()
+                      s.replace('-', ' ').strip())).split()).lower()
 
 
 def pascal_case(s):
@@ -159,7 +160,7 @@ def main(output_file):
                             property_string(g, struct_id, SKOS.altLabel, name.text)
 
                     CLASSES.add(typ)
-                    g.add((iri(g, typ), RDFS.subClassOf, iri(g, 'Structure')))
+                    property_node(g, typ, RDFS.subClassOf, 'Structure')
                     class_member(g, struct_id, typ, label)
 
                     address = structure.find('address')
@@ -213,7 +214,7 @@ def main(output_file):
 
                     typ = project['type'].title()
                     CLASSES.add(typ)
-                    g.add((iri(g, typ), RDFS.subClassOf, iri(g, 'Project')))
+                    property_node(g, typ, RDFS.subClassOf, 'Project')
                     class_member(g, proj_id, typ, label)
                     property_string(g, proj_id, 'status', project['status'])
 
@@ -252,7 +253,7 @@ def main(output_file):
                 for abstract in paper.findAll('abstract'):
                     abstract_s = abstract.get_text()
                     try:
-                        g.add((paper_uri, iri(g, 'abstract_s'), Literal(abstract_s, lang=abstract['xml:lang'])))
+                        property_node(g, paper_uri, 'abstract_s', Literal(abstract_s, lang=abstract['xml:lang']))
                     except ValueError:
                         property_string(g, paper_uri, 'abstract_s', abstract_s)
 
@@ -263,8 +264,8 @@ def main(output_file):
                 for i, t in enumerate(title.findAll('title')):
                     if i == 0:
                         label = Literal(t.text, lang=t['xml:lang'])
-                    g.add((paper_uri, iri(g, 'title'), Literal(t.text, lang=t['xml:lang'])))
-                g.add((paper_uri, RDFS.label, label))
+                    property_node(g, paper_uri, 'title', Literal(t.text, lang=t['xml:lang']))
+                property_node(g, paper_uri, RDFS.label, label)
 
                 for funder in title.findAll('funder'):
                     if funder.get('ref', None) is not None:
@@ -482,9 +483,9 @@ def main(output_file):
                                 kw_uri = keyword['scheme'] + 'Keyword_' + snake_case(this_kw_split[0].strip('. '))
                             kw_txt = kw.strip('•. ')
 
-                            g.add((iri(g, kw_uri), RDF.type, SKOS.Concept))
-                            g.add((iri(g, kw_uri), SKOS.inScheme, iri(g, scheme)))
-                            g.add((iri(g, kw_uri), RDFS.label, Literal(kw_txt, datatype=XSD.string)))
+                            property_node(g, kw_uri, RDF.type, SKOS.Concept)
+                            property_node(g, kw_uri, SKOS.inScheme, scheme)
+                            property_string(g, kw_uri, RDFS.label, kw_txt)
                             if prev_kw is not None:
                                 property_node(g, kw_uri, SKOS.broader, prev_kw)
                             else:
@@ -510,13 +511,13 @@ def main(output_file):
 
     classes(g, CLASSES)
 
-    g.add((SKOS.broader, RDFS.subPropertyOf, SKOS.broaderTransitive))
-    g.add((SKOS.broaderTransitive, RDF.type, OWL.TransitiveProperty))
-    g.add((SKOS.narrower, RDFS.subPropertyOf, SKOS.narrowerTransitive))
-    g.add((SKOS.narrowerTransitive, RDF.type, OWL.TransitiveProperty))
+    property_node(g, SKOS.broader, RDFS.subPropertyOf, SKOS.broaderTransitive)
+    property_node(g, SKOS.broaderTransitive, RDF.type, OWL.TransitiveProperty)
+    property_node(g, SKOS.narrower, RDFS.subPropertyOf, SKOS.narrowerTransitive)
+    property_node(g, SKOS.narrowerTransitive, RDF.type, OWL.TransitiveProperty)
 
     for id_pred in IDPREDS:
-        g.add((iri(g, id_pred), RDFS.subPropertyOf, iri(g, 'id')))
+        property_node(g, id_pred, RDFS.subPropertyOf, 'id')
 
     print('Saving...')
     with open(output_file, 'w') as f:
