@@ -28,21 +28,20 @@ def keyword_split(g_out, kw, team_uri, keywords):
     kw_levels_split = kw_levels.strip().split('.')
     kw_label = kw_split[1].strip()
 
+    scheme = iri(g_out, 'InriaTeamKeyword')
+    property_node(g_out, scheme, RDF.type, SKOS.ConceptScheme)
+
     kw_id = 'inriaTeamKeyword_' + '_'.join(kw_levels_split)
     property_node(g_out, team_uri, 'teamKeyword', kw_id)
     if kw_id not in keywords:
-        subcls = 'InriaTeamKeywordLevel' + str(len(kw_levels_split))
-        class_member(g_out, kw_id, subcls, kw_label)
-        g_out.add((iri(g_out, subcls), RDFS.subClassOf, iri(g_out, 'InriaTeamKeyword')))
-        for i in range(len(kw_levels_split) + 1):
+        for i in range(0, len(kw_levels_split) + 1):
             level = 'inriaTeamKeyword_' + '_'.join(kw_levels_split[:i])
+            g_out.add((iri(g_out, level), RDF.type, SKOS.Concept))
+            property_node(g_out, level, SKOS.inScheme, scheme)
+
             if i > 1:
                 prev_level = 'inriaTeamKeyword_' + '_'.join(kw_levels_split[:i - 1])
                 property_node(g_out, level, SKOS.broader, prev_level)
-
-                g_out.add((iri(g_out, level), RDF.type, iri(g_out, 'InriaTeamKeywordLevel' + str(i - 1))))
-                g_out.add(
-                    (iri(g_out, 'InriaTeamKeywordLevel' + str(i - 1)), RDFS.subClassOf, iri(g_out, 'InriaTeamKeyword')))
 
         keywords.add(kw_id)
 
@@ -141,6 +140,8 @@ def handle_team_info(g_in, g_out):
     TEAMS_YEARS = dict()
     PERSON_FIRST_HDR = dict()
 
+    keywords = set()
+
     property_start = URIRef('http://hyperstorylines.com/func/rdf#propertyStart')
     property_end = URIRef('http://hyperstorylines.com/func/rdf#propertyEnd')
 
@@ -188,7 +189,6 @@ def handle_team_info(g_in, g_out):
             if domaine is not None:
                 property_string(g_out, team_uri, 'domaineInria', domaine.text)
 
-            keywords = set()
             if soup.find('keywordsSdN') is not None:
                 for kw in soup.find('keywordsSdN').findAll('term'):
                     keyword_split(g_out, kw.text, team_uri, keywords)
