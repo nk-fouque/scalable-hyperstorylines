@@ -498,5 +498,19 @@ export default function data() {
         return _coloring.resetColors()
     }
 
+    /////////////////////////////////////////////////////////////////////////////
+    // WIDTH
+    /////////////////////////////////////////////////////////////////////////////
+    data.getMaxAggrSize = function () {
+        var max = 1
+        for (let i in _nodesDict) {
+            const node = _nodesDict[i]
+            max = Math.max(max, node.aggregated_nodes_ids.length)
+        }
+        return max
+    }
+
+
+
     return data
 }

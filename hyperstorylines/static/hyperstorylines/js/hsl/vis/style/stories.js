@@ -16,20 +16,23 @@ import {
 
 
 // STROKE WIDTH
-function defaultStrokeWidth() {
-    return _default_stroke_width
+function localStrokeWidthMax(strokeWidth, maxStrokeWidth, maxSize) {
+    return Math.min(maxSize * strokeWidth, maxStrokeWidth)
 }
 
-function selectedStrokeWidth() {
-    return _selected_stroke_width
-}
-
-export function getLineStrokeWidth(isSelected, isTerm, hasColor) {
+export function getLineStrokeWidth(isSelected, isTerm, hasColor, size, maxSize) {
+    var strokeWidth, maxStrokeWidth
     if (isSelected || isTerm) {
-        return selectedStrokeWidth()
+        strokeWidth = selectedStrokeWidth()
+        maxStrokeWidth = selectedStrokeWidthMax()
     } else {
-        return defaultStrokeWidth()
+        strokeWidth = defaultStrokeWidth()
+        maxStrokeWidth = defaultStrokeWidthMax()
     }
+    const size_factor = d3.scaleLinear()
+        .domain([1, maxSize])
+        .range([strokeWidth, localStrokeWidthMax(strokeWidth, maxStrokeWidth, maxSize)])
+    return size_factor(size)
 }
 
 // COLOR UTILS

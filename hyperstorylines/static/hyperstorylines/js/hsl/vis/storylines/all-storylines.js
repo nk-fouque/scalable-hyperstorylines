@@ -36,6 +36,7 @@ function updateSelectedStorylinesLabel(data, selections) {
 function updateSelectedLines(data, selections) {
     const div = d3
     const isSelectionActive = data.isSelectionActive()
+    const maxSize = data.getMaxAggrSize()
     div.selectAll('.link')
         .style('opacity', (d) => {
             const isSelected = data.isEntitySelected(d.character, selections)
@@ -59,7 +60,8 @@ function updateSelectedLines(data, selections) {
             const isSelected = data.isEntitySelected(d.character, selections)
             const isTerm = (d.character.isTerm)
             const hasColor = data.isAppearanceColored(d.target)
-            return style.getLineStrokeWidth(isSelected, isTerm, hasColor)
+            const aggrSize = d.character.aggregated_nodes_ids.length
+            return style.getLineStrokeWidth(isSelected, isTerm, hasColor, aggrSize, maxSize)
         })
     var toRaise = div.select('#hsl-lines-0')
         .selectAll('.link-g')

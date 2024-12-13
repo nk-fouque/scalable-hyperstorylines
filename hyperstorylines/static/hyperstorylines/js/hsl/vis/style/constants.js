@@ -23,7 +23,7 @@ var _defaultOpa = 1
 var _obscureOpa = 0.15
 
 var _left = 195 // If changed, --left must be changed in hsl.css
-var _xDefaultWidth = 30
+var _xDefaultWidth = 75
 
 // MISC
 export function left() {
