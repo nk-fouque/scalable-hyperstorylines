@@ -55,6 +55,9 @@ class HypergraphAggregatorSPARQL:
                 {aggr}
                 """
                 return query
+            #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}", STR(?{self.var}), STR(?n) )) ) AS ?{self.target_var}). FOR ONE PER PERSON PER SCENE
+            #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}", STR(?{self.var}) )) ) AS ?{self.target_var}). FOR ONE PER PERSON
+            #  BIND( COALESCE(?{self.target_var}Op,<no_aggr_{self.uri}>) AS ?{self.target_var}). FOR ONE BIG GROUP
             else:
                 select = self.get_aggregation_line()
                 label = self.get_label_line()
