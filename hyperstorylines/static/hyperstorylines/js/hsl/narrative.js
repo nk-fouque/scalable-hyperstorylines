@@ -424,6 +424,7 @@ d3.narrative = function () {
         computeSceneCharacters();
         computeCharacterGroups();
         setSceneGroups();
+        uniteSingleSceneGroups() // Hyperstorylines added, comment this line to preserve single-scene groups
         computeGroupAppearances();
         sortGroups();
         computeGroupPositions();
@@ -953,6 +954,27 @@ d3.narrative = function () {
         });
     }
 
+    // Hyperstorylines
+    // Unite all groups that have only one scene as the same group
+    function uniteSingleSceneGroups() {
+        const soloGroup = {
+            id: -1,
+            characters: [],
+            medianCount: 0
+        }
+        scenes.forEach(function (scene) {
+            if (scene.group.medianCount === 1) {
+                soloGroup.characters = soloGroup.characters.concat(scene.group.characters)
+                groups.splice(groups.indexOf(scene.group), 1);
+                scene.group = soloGroup
+            }
+        })
+        soloGroup.characters.forEach(function (character) {
+            character.group = soloGroup
+        })
+        groups.push(soloGroup)
+    }
+
     // Group appearances
     // -----------------
     //
@@ -994,7 +1016,7 @@ d3.narrative = function () {
             group = (alt) ? groups.pop() : groups.shift();
             group.order = i;
             i++;
-            sortedGroups.push(group);
+            sortedGroups.unshift(group);
             alt = !alt;
         }
 
@@ -1014,7 +1036,17 @@ d3.narrative = function () {
             /*console.log("group")
             console.log(group)*/
             // TODO: NOT SURE WHY I NEED THIS!
-            if (group.appearances) {
+            if (group.medianCount === 0) {
+                var biggestScene = 0
+                scenes.filter((scene) => scene.group.id === group.id)
+                    .forEach((scene) => {
+                        biggestScene = Math.max(biggestScene, scene.appearances.length)
+                    })
+                var groupHeight = characterGroupHeight(biggestScene)
+                group.min = max
+                group.max = max = group.min + groupHeight * 2
+                max += groupMargin
+            } else if (group.appearances) {
                 group.min = max;
                 group.max = max = characterGroupHeight(group.appearances.length) + group.min;
                 max += groupMargin;
@@ -1291,8 +1323,14 @@ d3.narrative = function () {
     // Compute the actual x and y positions for each scene.
     function computeScenePositions() {
 
+        scenes.sort((a, b) => {
+            if (a.key > b.key) return 1;
+            else if (a.key < b.key) return -1;
+            else return 0
+        })
+        var i = 0
 
-        scenes.forEach(function (scene, i) {
+        scenes.forEach(function (scene) {
             var sum, avg, appearances;
 
 
@@ -1321,6 +1359,22 @@ d3.narrative = function () {
 
             avg = sum / appearances.length;
 
+            if (scene.group.medianCount === 0) {
+                switch (i % 4) {
+                    case 0:
+                        avg = scene.group.min + ((scene.group.max - scene.group.min) / 5)
+                        break;
+                    case 1:
+                        avg = scene.group.min + (2 * (scene.group.max - scene.group.min) / 5)
+                        break
+                    case 2:
+                        avg = scene.group.min + (3 * (scene.group.max - scene.group.min) / 5)
+                        break
+                    default:
+                        avg = scene.group.min + (4 * (scene.group.max - scene.group.min) / 5)
+                }
+                i++
+            }
 
             if (orientation === 'vertical') {
                 scene.x = scene._x || Math.max(0, Math.min(size[0], avg - scene.width / 2));
@@ -1438,11 +1492,11 @@ d3.narrative = function () {
         var collidables, intros;
 
         // Get a list of things introductions can collide with.
-        collidables = introductions.concat(scenes).concat(outliers).concat(scenes);
+        collidables = introductions.concat(outliers).concat(scenes);
 
         // Use a copy of the introductions array so we can sort it without changing
         // the main array's order.
-        intros = introductions.concat(outliers).slice();
+        intros = introductions.concat(outliers);
 
         // Sort by y-axis position top to bottom.
         intros.sort(function (a, b) {
