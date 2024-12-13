@@ -118,7 +118,7 @@ export default function scrollbars() {
                 })
                 if (isSelected || isRelatedSelected) {
                     const lineColor = style.getSceneRectColor(isSelected)
-                    _vertical.addLine(scene.y, lineColor)
+                    _vertical.addLine(scene.y, lineColor) // TODO Fix height in split storyline
                     _horizontal.addLine(scene.x, lineColor)
                 }
             })
