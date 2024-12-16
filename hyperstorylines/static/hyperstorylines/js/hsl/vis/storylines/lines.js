@@ -3,6 +3,7 @@ import * as sceneStyle from '../style/scenes.js'
 import {getLinkGroupId, validCssSelector} from '../../hsl-utils.js'
 import {updateExtraLinks} from './nestedlines.js'
 import {isForcedOutliers} from '../../session/options.js'
+import {getLineOpacity} from "../style/stories.js";
 
 export default function lines() {
     var lines = {}
@@ -233,7 +234,7 @@ export default function lines() {
                     d.character,
                     selections,
                 )
-                return style.getOpacity(
+                return style.getLineOpacity(
                     isSelectionActive,
                     isSelected,
                     isRelatedSelected,

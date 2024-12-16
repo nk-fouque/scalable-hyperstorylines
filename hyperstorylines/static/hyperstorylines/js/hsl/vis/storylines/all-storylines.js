@@ -1,5 +1,6 @@
 import * as style from "../style/stories.js";
 import {cleanName} from "../../hsl-utils.js";
+import {getLineOpacity} from "../style/stories.js";
 
 export function updateSelected(data, selections) {
     updateSelectedCharts(data, selections)
@@ -44,7 +45,7 @@ function updateSelectedLines(data, selections) {
                 d.character,
                 selections,
             )
-            return style.getOpacity(
+            return style.getLineOpacity(
                 isSelectionActive,
                 isSelected,
                 isRelatedSelected,

@@ -21,6 +21,7 @@ var _sceneScrollLineColor = '#bdbdbd'
 
 var _defaultOpa = 1
 var _obscureOpa = 0.15
+var _lineOpaMod = 0.8
 
 var _left = 195 // If changed, --left must be changed in hsl.css
 var _xDefaultWidth = 75
@@ -109,4 +110,8 @@ export function obscureOpacity() {
 
 export function obscureOpacityGlyph() {
     return _obscureOpa
+}
+
+export function lineOpacityModifier() {
+    return _lineOpaMod
 }

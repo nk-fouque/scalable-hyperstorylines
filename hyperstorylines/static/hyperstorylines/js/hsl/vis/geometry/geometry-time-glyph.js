@@ -1,5 +1,6 @@
 import * as style from "../style/stories.js";
 import {cleanName, narrativeLink} from "../../hsl-utils.js";
+import {getLineOpacity} from "../style/stories.js";
 
 export default function geometryTimeGlyph() {
     var view = {}
@@ -194,7 +195,7 @@ export default function geometryTimeGlyph() {
                     d.node,
                     selections,
                 )
-                return style.getOpacity(
+                return style.getLineOpacity(
                     isSelectionActive,
                     isSelected,
                     isRelatedSelected,

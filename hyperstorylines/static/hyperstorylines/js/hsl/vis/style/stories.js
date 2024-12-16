@@ -11,7 +11,7 @@ import {
     sceneRectangleColor,
     selectedStrokeWidth,
     selectedStrokeWidthMax,
-    termColor, glyphColor, defaultSceneRectStrokeWidth, selectedSceneRectStrokeWidth
+    termColor, glyphColor, defaultSceneRectStrokeWidth, selectedSceneRectStrokeWidth, lineOpacityModifier
 } from "./constants.js";
 
 
@@ -33,6 +33,19 @@ export function getLineStrokeWidth(isSelected, isTerm, hasColor, size, maxSize) 
         .domain([1, maxSize])
         .range([strokeWidth, localStrokeWidthMax(strokeWidth, maxStrokeWidth, maxSize)])
     return size_factor(size)
+}
+
+// GENERAL
+export function getOpacity(isSelectionActive, isSelected, isRelatedSelected) {
+    if (isSelectionActive) {
+        if (isSelected || isRelatedSelected) {
+            return defaultOpacity()
+        } else {
+            return obscureOpacity()
+        }
+    } else {
+        return defaultOpacity()
+    }
 }
 
 // COLOR UTILS
@@ -102,20 +115,11 @@ export function getLineColor(isSelected, isTerm, hasColor) {
     }
 }
 
-export function getOpacity(isSelectionActive, isSelected, isRelatedSelected) {
-    if (isSelectionActive) {
-        if (isSelected || isRelatedSelected) {
-            return defaultOpacity()
-        } else {
-            return obscureOpacity()
-        }
-    } else {
-        return defaultOpacity()
-    }
+export function getLineOpacity(isSelected, isTerm, hasColor) {
+    return getOpacity(isSelected, isTerm, hasColor) * lineOpacityModifier()
 }
 
 // GLYPHS
-
 export function getOpacityGlyph(isSelectionActive, isSelected, isRelatedSelected) {
     if (isSelectionActive) {
         if (isSelected) {

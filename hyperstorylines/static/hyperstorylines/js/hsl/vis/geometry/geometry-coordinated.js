@@ -2,6 +2,7 @@ import {layout} from "../style/layout.js";
 import {cleanName, getTranslateCoordinates, narrativeLink} from "../../hsl-utils.js";
 import * as sceneStyle from '../style/scenes.js'
 import * as style from "../style/stories.js";
+import {getLineOpacity} from "../style/stories.js";
 
 export default function geometryCoordinated() {
     var view = {}
@@ -114,7 +115,7 @@ export default function geometryCoordinated() {
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 const isRelatedSelected = _data.isSceneRelatedSelected(d.scene)
-                return style.getOpacity(
+                return style.getLineOpacity(
                     isSelectionActive,
                     isSelected,
                     isRelatedSelected,
@@ -255,7 +256,7 @@ export default function geometryCoordinated() {
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 const isRelatedSelected = _data.isSceneRelatedSelected(d.scene)
-                return style.getOpacity(
+                return style.getLineOpacity(
                     isSelectionActive,
                     isSelected,
                     isRelatedSelected,
@@ -342,7 +343,7 @@ export default function geometryCoordinated() {
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 const isRelatedSelected = _data.isSceneRelatedSelected(d.scene)
-                return style.getOpacity(
+                return style.getLineOpacity(
                     isSelectionActive,
                     isSelected,
                     isRelatedSelected,
