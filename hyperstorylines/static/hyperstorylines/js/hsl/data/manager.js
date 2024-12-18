@@ -300,6 +300,7 @@ export default function data() {
             .labelPosition('left')
             .setGroupSortCriteria(layoutOrder ? layoutOrder.sortFunc : undefined)
             .setGroupSortMode(layoutOrder ? layoutOrder.sortMode : undefined)
+            .setEgocentricCharacters(Object.keys(_filter.filteredEntities()))
             .layout()
 
         if (mode === 'cluster-glyph') {

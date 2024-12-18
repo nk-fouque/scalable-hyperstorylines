@@ -39,6 +39,7 @@ d3.narrative = function () {
     // HyperStorylines Parameters
     var outliers, outlierLinks
     var _mode
+    var filteredCharacters
 
     //var nested = false
 
@@ -426,6 +427,7 @@ d3.narrative = function () {
         computeSceneCharacters();
         computeCharacterGroups();
         setSceneGroups();
+        uniteEgocentricCharactersGroups() // Hyperstorylines added, comment this line to preserve groups
         uniteSingleSceneGroups() // Hyperstorylines added, comment this line to preserve single-scene groups
         computeGroupAppearances();
         sortGroups();
@@ -677,13 +679,21 @@ d3.narrative = function () {
 
     }
 
+    // Hyperstorylines
     narrative.setGroupSortCriteria = function (f) {
         setGroupSortCriteria(f)
         return narrative
     }
 
+    // Hyperstorylines
     narrative.setGroupSortMode = function (mode) {
         setGroupSortMode(mode)
+        return narrative
+    }
+
+    // Hyperstorylines
+    narrative.setEgocentricCharacters = function (charactersList) {
+        filteredCharacters = charactersList
         return narrative
     }
 
@@ -838,12 +848,33 @@ d3.narrative = function () {
         if (groups.length > 0) {
             groups = groups.filter((d, i) => groups.indexOf(d) === i)
         } else {
+            // Hyperstorylines : If some characters are aggregations, only consider those for group creation
+            const aggregatedCharacters = characters.filter(character => character.aggr)
+            var tempCharacters
+            if (aggregatedCharacters.length > 0) {
+                // Also include characters that do not appear in any scene where one of the characters is an aggregation
+                // Needed because those characters don't have a group to fall back on afterwards
+                const charactersNotLinkedToAnyAggr = characters.filter(character => {
+                    return !character.aggr &&
+                        (character
+                            .appearances
+                            .map(app => app.scene)
+                            .filter(scene => scene.characters
+                                .filter(otherChar => otherChar.aggr).length > 0
+                            ).length === 0)
+                })
+                tempCharacters = aggregatedCharacters.concat(charactersNotLinkedToAnyAggr)
+            } else {
+                tempCharacters = characters
+            }
+            // Hyperstorylines
+
             // An array of character indexes.
-            nodes = characters.map(function (d, i) {
+            nodes = tempCharacters.map(function (d, i) {
                 return i;
             });
 
-            initGroups = characters.reduce(function (g, d, i) {
+            initGroups = tempCharacters.reduce(function (g, d, i) {
                 if (d.initialgroup) {
                     g[i] = +d.initialgroup;
                 }
@@ -893,7 +924,7 @@ d3.narrative = function () {
             // Put all characters in groups with bi-directional reference.
             groups = [];
             groupsMap = {};
-            characters.forEach(function (character, i) {
+            tempCharacters.forEach(function (character, i) {
                 var groupId, group;
                 groupId = clusters[i];
                 group = groupsMap[groupId];
@@ -908,6 +939,25 @@ d3.narrative = function () {
                 group.characters.push(character);
                 character.group = group;
             });
+
+            // Put all characters that haven't been placed in the group most present in their aggregations neighbors
+            characters.filter(character => !character.group).forEach(character => {
+                const otherGroupMap = {}
+                character.appearances.forEach(appearance => {
+                    appearance.scene.characters.forEach(otherChar => {
+                        if (otherChar.aggr) {
+                            var count = otherGroupMap[otherChar.group.id] || 0
+                            otherGroupMap[otherChar.group.id] = count + 1
+                        }
+                    })
+                })
+                const mostUsedGroupInNeighborsIdx = Object.keys(otherGroupMap).reduce(function (a, b) {
+                    return otherGroupMap[a] > otherGroupMap[b] ? a : b
+                });
+                const mostUsedGroupInNeighbors = groupsMap[mostUsedGroupInNeighborsIdx]
+                character.group = mostUsedGroupInNeighbors
+                mostUsedGroupInNeighbors.characters.push(character)
+            })
         }
 
         // Creates a single link between each pair of characters in a scene.
@@ -962,6 +1012,9 @@ d3.narrative = function () {
             medianGroup.medianCount = medianGroup.medianCount || 0;
             medianGroup.medianCount++;
             scene.group = medianGroup;
+            // HSL Added : Also record in a group
+            medianGroup.medianScenes = medianGroup.medianScenes || []
+            medianGroup.medianScenes.push(scene);
         });
     }
 
@@ -971,19 +1024,89 @@ d3.narrative = function () {
         const soloGroup = {
             id: -1,
             characters: [],
-            medianCount: 0
+            medianCount: 0,
+            medianScenes: [],
         }
         scenes.forEach(function (scene) {
             if (scene.group.medianCount === 1) {
                 soloGroup.characters = soloGroup.characters.concat(scene.group.characters)
                 groups.splice(groups.indexOf(scene.group), 1);
                 scene.group = soloGroup
+                soloGroup.medianScenes.push(scene)
             }
         })
         soloGroup.characters.forEach(function (character) {
             character.group = soloGroup
         })
-        groups.push(soloGroup)
+        if (soloGroup.characters.length > 0) {
+            groups.push(soloGroup)
+        }
+    }
+
+    function uniteEgocentricCharactersGroups() {
+        const newGroups = []
+        const newGroupsMap = {}
+        var groupId = 0
+        groups.forEach(function (group) {
+            const egoMap = {}
+            filteredCharacters.forEach(function (characterId) {
+                egoMap[characterId] = 0
+            })
+            if (group.medianScenes !== undefined) {
+                group.medianScenes.forEach(function (medianScene) {
+                    medianScene.characters.forEach(function (character) {
+                        if (filteredCharacters.indexOf(character.id) >= 0) {
+                            egoMap[character.id] += 1
+                        } else {
+                            character.aggregated_nodes_ids.forEach(aggCharId => {
+                                if (filteredCharacters.indexOf(aggCharId) >= 0) {
+                                    egoMap[aggCharId] += 1
+                                }
+                            })
+                        }
+                    })
+                })
+            }
+            const allEgos = Object.keys(egoMap).filter(egoId => egoMap[egoId] > 0)
+            const allEgosIds = allEgos.sort().join('')
+            if (allEgosIds !== '') {
+                var egoGroup = newGroupsMap[allEgosIds]
+                if (!egoGroup) {
+                    egoGroup = {
+                        characters: [],
+                        medianCount: 0,
+                        medianScenes: [],
+                        egoCount: allEgos.length
+                    }
+                    newGroupsMap[allEgosIds] = egoGroup
+                }
+                group.characters.forEach(function (character) {
+                    character.group = egoGroup
+                    if (egoGroup.characters.indexOf(character) === -1) {
+                        egoGroup.characters.push(character)
+                    }
+                })
+                group.medianScenes.forEach(function (medianScene) {
+                    egoGroup.medianCount++
+                    egoGroup.medianScenes.push(medianScene)
+                    medianScene.group = egoGroup
+                })
+                group.medianScenes = []
+                group.medianCount = 0
+            } else {
+                group.id = groupId
+                group.egoCount = 0
+                newGroups.push(group)
+                groupId++
+            }
+        })
+        for (let groupIdx in newGroupsMap) {
+            const egoGroup = newGroupsMap[groupIdx]
+            egoGroup.id = groupId
+            groupId++
+            newGroups.push(egoGroup)
+        }
+        groups = newGroups
     }
 
     // Group appearances
@@ -1008,10 +1131,17 @@ d3.narrative = function () {
     // -----------
     function setGroupSortCriteria(f) {
         if (typeof f !== 'function') {
+            // If egocentric mode has been activated, place groups with most different egos
 
             // By default, sort by the group's medianCount property (the number of times the
             // group is the median group in a scene).
             groupSortFunc = function (a, b) {
+                var diff = 0
+                if (a.egoCount && b.egoCount) {
+                    diff = a.egoCount - b.egoCount
+                }
+                if (diff !== 0) return diff
+
                 return a.medianCount - b.medianCount;
             }
         } else {
