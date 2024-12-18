@@ -3,7 +3,6 @@ import * as sceneStyle from '../style/scenes.js'
 import {getLinkGroupId, validCssSelector} from '../../hsl-utils.js'
 import {updateExtraLinks} from './nestedlines.js'
 import {isForcedOutliers} from '../../session/options.js'
-import {getLineOpacity} from "../style/stories.js";
 
 export default function lines() {
     var lines = {}
@@ -127,7 +126,7 @@ export default function lines() {
                     const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
                     return y0 - 20
                 })
-                .attr('width', 6)
+                .attr('width', sceneStyle.clipPathWidth(mode))
                 .attr('height', 40)
             // TARGET
             mask
@@ -135,13 +134,13 @@ export default function lines() {
                 .attr('id', 'target')
                 .attr('x', (d) => {
                     const x1 = d.target.scene ? d.target.scene.x + d.target.x : d.target.x
-                    return x1 - sceneStyle.sceneWidth() - 6
+                    return x1 - sceneStyle.sceneWidth() - sceneStyle.clipPathWidth(mode)
                 })
                 .attr('y', (d) => {
                     const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
                     return y1 - 20
                 })
-                .attr('width', 6)
+                .attr('width', sceneStyle.clipPathWidth(mode))
                 .attr('height', 40)
         }
         // PATH

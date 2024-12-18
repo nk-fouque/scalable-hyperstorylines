@@ -32,7 +32,7 @@ export function getLineStrokeWidth(isSelected, isTerm, hasColor, size, maxSize) 
     const size_factor = d3.scaleLinear()
         .domain([1, maxSize])
         .range([strokeWidth, localStrokeWidthMax(strokeWidth, maxStrokeWidth, maxSize)])
-    return size_factor(size)
+    return size_factor(Math.max(size, 1))
 }
 
 // GENERAL

@@ -7,7 +7,15 @@ function getStyle(style, mode) {
     return style[mode]
 }
 
-// Size of the intro labels' "hitbox" when detecting collisions with scenes and other intros [width, height]
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// GLOBAL
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+export function xWidth(mode) {
+    return sceneWidth(mode) + leftPadding(mode) + rightPadding(mode)
+}
+
+// Size of the intro labels' : [width, height]
+// Affects "hitbox" when detecting collisions
 export function labelSize(mode) {
     const style = {
         'default': [left(), 30], 'cluster-glyph': [0, 0],
@@ -31,18 +39,18 @@ export function groupMargin(mode) {
     return getStyle(style, mode)
 }
 
-// Value added to all scene X for placement
-// TODO : Should probably be linked to relevant variables
+// Padding to the left of scene (between scene and X bar or between scene and last scene)
 export function leftPadding(mode) {
     const style = {
-        'default': 20, 'cluster-glyph': 70,
+        'default': 50, 'cluster-glyph': 70,
     }
     return getStyle(style, mode)
 }
 
+// Padding to the right of scene (between scene and X bar, does not affect distance between scenes)
 export function rightPadding(mode) {
     const style = {
-        'default': 10, 'cluster-glyph': 70,
+        'default': 20, 'cluster-glyph': 70,
     }
     return getStyle(style, mode)
 }
@@ -82,11 +90,9 @@ export function sceneHeight(mode, height) {
 }
 
 // Variables controlling the position scenes on their line
-// Unsure how to modify this without breaking the visualization
-// TODO : Should probably be linked to other relevant variables
 export function scenePadding(mode) {
     const style = {
-        'default': [5, 4, 5, 24], 'cluster-glyph': [0, innerGlyphSize(), 0, innerGlyphSize()],
+        'default': [5, 4, 5, 4 + leftPadding(mode)], 'cluster-glyph': [0, innerGlyphSize(), 0, innerGlyphSize()],
     }
     return getStyle(style, mode)
 }
@@ -133,4 +139,9 @@ export function whiteRectangleHeight(mode, height) {
         'default': height + 2, 'cluster-glyph': innerGlyphSize(),
     }
     return getStyle(style, mode)
+}
+
+// Clip path width
+export function clipPathWidth(mode) {
+    return whiteRectangleExtraWidth(mode) + 0.5
 }

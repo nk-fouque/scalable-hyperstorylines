@@ -176,7 +176,7 @@ function createLinkInsideOpenScene(
         .attr('id', 'source')
         .attr('x', 0)
         .attr('y', 0)
-        .attr('width', 6)
+        .attr('width', sceneStyle.clipPathWidth())
         .attr('height', 40)
 
     // TARGET
@@ -185,7 +185,7 @@ function createLinkInsideOpenScene(
         .attr('id', 'target')
         .attr('x', 0)
         .attr('y', 0)
-        .attr('width', 6)
+        .attr('width', sceneStyle.clipPathWidth())
         .attr('height', 40)
 
     linkG
@@ -256,7 +256,7 @@ function createLinkOutsideOpenScene(
         .attr('id', 'source')
         .attr('x', 200)
         .attr('y', 0)
-        .attr('width', 6)
+        .attr('width', sceneStyle.clipPathWidth())
         .attr('height', 40)
 
     // TARGET
@@ -265,7 +265,7 @@ function createLinkOutsideOpenScene(
         .attr('id', 'target')
         .attr('x', 0)
         .attr('y', 0)
-        .attr('width', 6)
+        .attr('width', sceneStyle.clipPathWidth())
         .attr('height', 40)
 
     // PATH
