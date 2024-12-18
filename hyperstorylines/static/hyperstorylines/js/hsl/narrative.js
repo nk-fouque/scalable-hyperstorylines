@@ -1043,27 +1043,26 @@ d3.narrative = function () {
             // No modification to make
         } else if (groupSortMode === 'maxExterior') {
             sortedGroups = [];
-            i = 0;
             while (groups.length) {
                 group = groups.shift();
-                group.order = i;
-                i++;
                 (alt) ? sortedGroups.unshift(group) : sortedGroups.push(group);
                 alt = !alt;
             }
             groups = sortedGroups;
         } else { // Default mode = 'maxCenter'
             sortedGroups = [];
-            i = 0;
             while (groups.length) {
                 group = groups.pop();
-                group.order = i;
-                i++;
                 (alt) ? sortedGroups.unshift(group) : sortedGroups.push(group);
                 alt = !alt;
             }
             groups = sortedGroups;
         }
+        i = 0;
+        groups.forEach(group => {
+            group.order = i
+            i++
+        })
     }
 
     // Group positions
@@ -1127,6 +1126,7 @@ d3.narrative = function () {
                     return diff;
                 }
 
+                // Compares which of the two characters is the most used with the group's hub
                 var characterTemp = group.characters.sort(function (a, b) {
                     return b.appearances.length - a.appearances.length;
                 });
