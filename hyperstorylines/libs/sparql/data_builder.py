@@ -227,43 +227,44 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             # If node should be aggregated, process aggregation node
         if 'y_aggr' in binding:
             aggr_edge = True
-            if binding['y_aggr']['type'] == 'uri':
-                if 'y_aggrLabel' in binding:
-                    y_aggr_name = binding['y_aggrLabel']['value']
+            if binding['y_aggr']['value'] != y_id:
+                if binding['y_aggr']['type'] == 'uri':
+                    if 'y_aggrLabel' in binding:
+                        y_aggr_name = binding['y_aggrLabel']['value']
+                    else:
+                        y_aggr_name = binding['y_aggr']['value']
+                    y_aggr_id = 'aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_uri(binding['y_aggr']['value'])
+                elif binding['y_aggr']['type'] == 'typed-literal':
+                    y_aggr_name = binding['y_aggr']['value']
+                    y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(
+                        binding['y_aggr']['value'], binding['y_aggr']['datatype'])
                 else:
                     y_aggr_name = binding['y_aggr']['value']
-                y_aggr_id = 'aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_uri(binding['y_aggr']['value'])
-            elif binding['y_aggr']['type'] == 'typed-literal':
-                y_aggr_name = binding['y_aggr']['value']
-                y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(
-                    binding['y_aggr']['value'], binding['y_aggr']['datatype'])
-            else:
-                y_aggr_name = binding['y_aggr']['value']
-                y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(
-                    binding['y_aggr']['value'])
-            # Add aggregation node if not already created
-            if y_aggr_id not in nodes:
-                nodes[y_aggr_id] = {
-                    'id': y_aggr_id,
-                    'name': y_aggr_name,
-                    'type': dim_y,
-                    'aggr': True,
-                    'related_edges': set(),
-                    'aggregated_nodes_ids': set(),
-                    'first_appearance': x_name,
-                    'related_nodes': {
-                        'term': set(),
-                        dim_x: set(),
-                        dim_y: set(),
-                        dim_z: set()
+                    y_aggr_id = 'literal_aggr_y>' + dim_y + '>' + aggr_y_dim + '>' + create_id_literal(
+                        binding['y_aggr']['value'])
+                # Add aggregation node if not already created
+                if y_aggr_id not in nodes:
+                    nodes[y_aggr_id] = {
+                        'id': y_aggr_id,
+                        'name': y_aggr_name,
+                        'type': dim_y,
+                        'aggr': True,
+                        'related_edges': set(),
+                        'aggregated_nodes_ids': set(),
+                        'first_appearance': x_name,
+                        'related_nodes': {
+                            'term': set(),
+                            dim_x: set(),
+                            dim_y: set(),
+                            dim_z: set()
+                        }
                     }
-                }
-                for dim_opt in optional_dims:
-                    nodes[y_aggr_id]['related_nodes'][dim_opt] = set()
-            # Add current node to aggregation's list of aggregated_nodes
-            nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
-            # Make it so that everything that should be linked to X in the future is linked to the aggregated node instead
-            y_id = y_aggr_id
+                    for dim_opt in optional_dims:
+                        nodes[y_aggr_id]['related_nodes'][dim_opt] = set()
+                # Add current node to aggregation's list of aggregated_nodes
+                nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
+                # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
+                y_id = y_aggr_id
         visible_nodes.add(y_id)
 
         if aggr_edge:

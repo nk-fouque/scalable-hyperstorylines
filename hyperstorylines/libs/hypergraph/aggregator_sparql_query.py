@@ -50,13 +50,14 @@ class HypergraphAggregatorSPARQL:
                     {select} 
                     {label}
                 }} 
-                BIND( COALESCE(?{self.target_var}Op,<no_aggr_{self.uri}>) AS ?{self.target_var}).
-                BIND( IF( BOUND(?{self.target_var + 'Op'}), ?{self.target_var + 'OpLabel'}, "no_{short_name(self.uri)}") AS ?{self.target_var}Label ).
+                BIND( COALESCE(?{self.target_var}Op, ?{self.var}) AS ?{self.target_var}).
+                BIND( IF( BOUND(?{self.target_var + 'Op'}), ?{self.target_var + 'OpLabel'}, ?{self.var}Label) AS ?{self.target_var}Label ).
                 {aggr}
                 """
                 return query
-            #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}", STR(?{self.var}), STR(?n) )) ) AS ?{self.target_var}). FOR ONE PER PERSON PER SCENE
-            #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}", STR(?{self.var}) )) ) AS ?{self.target_var}). FOR ONE PER PERSON
+            #  BIND( COALESCE(?{self.target_var}Op, ?{self.var}) AS ?{self.target_var}). FOR REDUCTION TO PREVIOUS VARIABLE.
+            #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}_node_", STR(?{self.var}), STR(?n) )) ) AS ?{self.target_var}). FOR ONE PER ENTITY PER SCENE
+            #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}_node_", STR(?{self.var}) )) ) AS ?{self.target_var}). FOR ONE PER ENTITY
             #  BIND( COALESCE(?{self.target_var}Op,<no_aggr_{self.uri}>) AS ?{self.target_var}). FOR ONE BIG GROUP
             else:
                 select = self.get_aggregation_line()
