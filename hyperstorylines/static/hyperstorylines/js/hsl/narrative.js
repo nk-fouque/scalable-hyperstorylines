@@ -1516,20 +1516,31 @@ d3.narrative = function () {
                 scene.height = sceneHeight;
             }
 
+            appearances = scene.appearances;
 
-            appearances = scene.appearances.filter(function (appearance) {
-                return appearance.character.group !== scene.group;
-            });
+            var total, totalweight
+            total = 0
+            totalweight = 0
 
-            if (!appearances.length) {
-                appearances = scene.appearances;
-            }
+            const egoweight = 4
 
-            sum = appearances.reduce(function (total, appearance) {
-                return total += characterPosition(scene.group.appearances.indexOf(appearance.character)) + scene.group.min;
-            }, 0);
+            appearances.forEach(function (appearance) {
+                if (filteredCharacters.indexOf(appearance.character.id) >= 0 || appearance.character.aggregated_nodes_ids.some(aggCharId => filteredCharacters.indexOf(aggCharId) >= 0)) {
+                    total += scene.group.min + characterPosition(scene.group.appearances.indexOf(appearance.character)) * egoweight
+                    totalweight += egoweight
+                } else {
+                    total += scene.group.min + characterPosition(scene.group.appearances.indexOf(appearance.character))
+                    totalweight += 1
+                }
+            })
 
-            avg = sum / appearances.length;
+            avg = total / totalweight
+
+            // sum = appearances.reduce(function (total, appearance) {
+            //     return total += characterPosition(scene.group.appearances.indexOf(appearance.character)) + scene.group.min;
+            // }, 0);
+            //
+            // avg = sum / appearances.length;
 
             if (scene.group.medianCount === 0) {
                 switch (i % 4) {
