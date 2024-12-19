@@ -6,6 +6,10 @@ SPARQL_ENDPOINT = os.environ.get('VIRTUOSO_ENDPOINT',
                                  'http://scalable-storylines.irisa.fr:8890/') + 'sparql/'  # Default demo endpoint only accessible with inria VPN
 
 
+def session_graph_iri(username):
+    return 'http://hyperstorylines.com/session/' + username
+
+
 def iri_or_literal(s):
     if s.startswith('literal_'):
         return unquote_plus(s[8:])
@@ -28,14 +32,22 @@ def inference(username=None):
                 """
 
 
+## TODO : Fix implementation with two queried graphs
+# def default_graph(dataset=None, username=None):
+#     res = ""
+#     if dataset is not None:
+#         res += f"""define input:default-graph-uri <{dataset}> """
+#     if username is not None:
+#         res += f"""define input:default-graph-uri <{session_graph_iri(username)}> """
+#     return res
+
 def default_graph(dataset=None, username=None):
-    res = ""
-    if dataset is not None:
-        res += f"""define input:default-graph-uri <{dataset}> """
-    # TODO Can't use the session graph in the query yet
-    # if username is not None:
-    #     res += f"""define input:default-graph-uri <{session_graph_iri(username)}> """
-    return res
+    if username is not None:
+        return f"""define input:default-graph-uri <{session_graph_iri(username)}> """
+    elif dataset is not None:
+        return f"""define input:default-graph-uri <{dataset}> """
+    else:
+        return ""
 
 
 def query_endpoint_smart(query_string, dataset=None, username=None, method='GET'):
