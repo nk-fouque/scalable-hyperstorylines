@@ -1485,7 +1485,7 @@ d3.narrative = function () {
             sortedAggrAppearances.sort(sortAppearances)
 
             const midsection = Math.floor(sortedNonAggrAppearances.length / 2)
-            sortedAppearances = sortedNonAggrAppearances.slice(0, midsection + 1).concat(sortedAggrAppearances).concat(sortedNonAggrAppearances.slice(midsection + 1))
+            sortedAppearances = sortedNonAggrAppearances.slice(0, midsection).concat(sortedAggrAppearances).concat(sortedNonAggrAppearances.slice(midsection))
 
             sortedAppearances.forEach(function (appearance, i) {
                 // if (appearance.y && appearance.x) return
