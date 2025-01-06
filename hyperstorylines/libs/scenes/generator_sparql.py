@@ -243,11 +243,12 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         # 1) LOAD THE DATA FROM DATABASE
         query_result = get_nested_generator(self)
 
-        dim_time = list_time_dimensions(self.base_type, self.dataset, self.username)
-        dim_nodes = list_dimensions_classes(self.base_type, self.dataset, self.username)
-        dim_literals = list_dimensions_literal(self.base_type, self.dataset, self.username)
-        dims_redundant = list_dimensions_uri_properties(self.base_type, self.dataset, self.username)
-        dims_skos_concepts = list_dimensions_skos_concepts(self.base_type, self.dataset, self.username)
+        # Unsure why I needed that at some point, keep comments just in case
+        # dim_time = list_time_dimensions(self.base_type, self.dataset, self.username)
+        # dim_nodes = list_dimensions_classes(self.base_type, self.dataset, self.username)
+        # dim_literals = list_dimensions_literal(self.base_type, self.dataset, self.username)
+        # dims_redundant = list_dimensions_uri_properties(self.base_type, self.dataset, self.username)
+        # dims_skos_concepts = list_dimensions_skos_concepts(self.base_type, self.dataset, self.username)
 
         # 2) COMPUTE HYPERGRAPH
         data = build_nodes_edges(query_result, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
@@ -258,8 +259,8 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                                  self.display_limit)
         data = build_nested_empty(data, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
                                   [opt.uri for opt in self.optional_dims])
-        data['dimensions'] = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant,
-                                                      dims_skos_concepts)
+        # data['dimensions'] = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant,
+        #                                               dims_skos_concepts)
 
         self.original_hyp = copy.deepcopy(data)
 
