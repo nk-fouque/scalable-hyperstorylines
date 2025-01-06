@@ -361,7 +361,7 @@ function getExtraLink(
     }
 
     var newLink = {}
-    newLink.character = anAppe.character
+    newLink.character = scene.appearances.map(a => a.character).filter(c => c.id === anAppe.character.id)[0]
     newLink.sceneId = scene.id
     newLink.originalPathId = originalPathId
     newLink.next = next
