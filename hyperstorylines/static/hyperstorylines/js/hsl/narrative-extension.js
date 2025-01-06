@@ -60,29 +60,49 @@ function moveForCollisionHorizontal(collisions, collidables, introduction) {
     // Record the original y-axis position so we can revert if a move is a failure.
     _y = introduction.y;
 
-    // Calculate the two move options (up or down).
+    // Calculate the two move options (up or down)e
     moveOptions = [collisionBounds[1][1] - introBounds[0][1], collisionBounds[0][1] - introBounds[1][1]];
 
     // Sort by absolute distance. Try the smallest move first.
+    // If both moved are as small, try moving up first
     moveOptions.sort(function (a, b) {
-        return Math.abs(a) - Math.abs(b);
+        var diff = 0
+        diff = Math.abs(a) - Math.abs(b);
+        if (diff !== 0) return diff
+
+        return a - b
     });
 
-    // Try the move options in turn.
-    while (move = moveOptions.shift()) {
-
-        introduction.y += move;
-        collisions = collidesWith(introduction, collidables);
-
-        if (collisions) {
-            if (move > 0 && collisions.every(isMovable)) {
-                collisions.forEach(moveCollision);
-                break;
+    // First try only moving self, revert if impossible
+    var moved = false
+    moveOptions.forEach(move => {
+        if (!moved) {
+            introduction.y += move;
+            collisions = collidesWith(introduction, collidables)
+            if (!collisions) {
+                moved = true
             } else {
                 introduction.y = _y;
             }
-        } else {
-            break;
+        }
+    })
+
+    // If previous step couldn't move the intro, retry the move options with permission to move other "movable" items (i.e. other intros).
+    if (!moved) {
+        while (move = moveOptions.shift()) {
+            introduction.y += move;
+            collisions = collidesWith(introduction, collidables);
+
+            if (collisions) {
+                if (move > 0 && collisions.every(isMovable)) {
+                    collisions.forEach(moveCollision);
+                    break;
+                } else {
+                    introduction.y = _y;
+                }
+            } else {
+                break;
+            }
         }
     }
 

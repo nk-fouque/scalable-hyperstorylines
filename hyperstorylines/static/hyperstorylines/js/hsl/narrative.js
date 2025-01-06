@@ -39,7 +39,7 @@ d3.narrative = function () {
     // HyperStorylines Parameters
     var outliers, outlierLinks
     var _mode
-    var filteredCharacters
+    var filteredCharacters = []
 
     //var nested = false
 
@@ -697,6 +697,10 @@ d3.narrative = function () {
         return narrative
     }
 
+    function isEgo(character) {
+        return filteredCharacters.indexOf(character.id) >= 0 || character.aggregated_nodes_ids.some(aggCharId => filteredCharacters.indexOf(aggCharId) >= 0)
+    }
+
     // Return the public API.
     return narrative;
 
@@ -1044,6 +1048,7 @@ d3.narrative = function () {
     }
 
     function uniteEgocentricCharactersGroups() {
+        if (!filteredCharacters.length) return
         const newGroups = []
         const newGroupsMap = {}
         var groupId = 0
@@ -1445,35 +1450,44 @@ d3.narrative = function () {
     //
     // Compute the position of characters within a scene.
     function computeAppearancePositions() {
+        function sortAppearances(a, b) {
+
+            var diff = 0;
+
+            // For characters in different groups.  Try simple group order.
+            diff = a.character.group.order - b.character.group.order;
+            if (diff !== 0) {
+                return diff;
+            }
+
+            // For characters in the same group use average scene position.
+            diff = a.character.averageScenePosition - b.character.averageScenePosition;
+            if (diff !== 0) {
+                return diff;
+            }
+
+            /*		diff = a.character.group.characters.indexOf(a.character) - b.character.group.characters.indexOf(b.character);
+                if (diff !== 0) {
+                  return diff;
+                }*/
+
+            // All else failing use main characters array order to keep things consistent.
+            return characters.indexOf(a.character) - characters.indexOf(b.character);
+        }
 
         scenes.forEach(function (scene) {
+            var sortedNonAggrAppearances, sortedAggrAppearances, sortedAppearances
 
-            scene.appearances.sort(function (a, b) {
+            sortedNonAggrAppearances = scene.appearances.filter(a => !a.character.aggr)
+            sortedNonAggrAppearances.sort(sortAppearances);
 
-                var diff = 0;
+            sortedAggrAppearances = scene.appearances.filter(a => a.character.aggr)
+            sortedAggrAppearances.sort(sortAppearances)
 
-                // For characters in different groups.  Try simple group order.
-                diff = a.character.group.order - b.character.group.order;
-                if (diff !== 0) {
-                    return diff;
-                }
+            const midsection = Math.floor(sortedNonAggrAppearances.length / 2)
+            sortedAppearances = sortedNonAggrAppearances.slice(0, midsection + 1).concat(sortedAggrAppearances).concat(sortedNonAggrAppearances.slice(midsection + 1))
 
-                // For characters in the same group use average scene position.
-                diff = a.character.averageScenePosition - b.character.averageScenePosition;
-                if (diff !== 0) {
-                    return diff;
-                }
-
-                /*		diff = a.character.group.characters.indexOf(a.character) - b.character.group.characters.indexOf(b.character);
-                    if (diff !== 0) {
-                      return diff;
-                    }*/
-
-                // All else failing use main characters array order to keep things consistent.
-                return characters.indexOf(a.character) - characters.indexOf(b.character);
-            });
-
-            scene.appearances.forEach(function (appearance, i) {
+            sortedAppearances.forEach(function (appearance, i) {
                 // if (appearance.y && appearance.x) return
                 if (orientation === 'vertical') {
                     appearance.y = scenePadding[0];
@@ -1502,6 +1516,8 @@ d3.narrative = function () {
         })
         var i = 0
 
+        var lastScenePos = {}
+
         scenes.forEach(function (scene) {
             var sum, avg, appearances;
 
@@ -1522,14 +1538,15 @@ d3.narrative = function () {
             total = 0
             totalweight = 0
 
-            const egoweight = 4
+            const egoweight = 3
 
             appearances.forEach(function (appearance) {
-                if (filteredCharacters.indexOf(appearance.character.id) >= 0 || appearance.character.aggregated_nodes_ids.some(aggCharId => filteredCharacters.indexOf(aggCharId) >= 0)) {
-                    total += scene.group.min + characterPosition(scene.group.appearances.indexOf(appearance.character)) * egoweight
+                var charPos = lastScenePos[appearance.character.id] ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.indexOf(appearance.character))
+                if (isEgo(appearance.character)) {
+                    total += charPos * egoweight
                     totalweight += egoweight
                 } else {
-                    total += scene.group.min + characterPosition(scene.group.appearances.indexOf(appearance.character))
+                    total += charPos
                     totalweight += 1
                 }
             })
@@ -1562,6 +1579,7 @@ d3.narrative = function () {
             if (orientation === 'vertical') {
                 scene.x = scene._x || Math.max(0, Math.min(size[0], avg - scene.width / 2));
                 scene.y = scene._y || Math.max(0, Math.min(size[1], scale * scene.start + labelSize[1]));
+                scene.appearances.forEach(a => lastScenePos[a.character.id] = scene.x)
             } else {
                 if (_mode === 'default') {
                     scene.x = scene._x || Math.max(0, Math.min(size[0], scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]));
@@ -1570,6 +1588,7 @@ d3.narrative = function () {
                     scene.x = scene._x || Math.max(0, scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]);
                     scene.y = scene._y || Math.max(0, avg - scene.height / 2);
                 }
+                scene.appearances.forEach(a => lastScenePos[a.character.id] = avg)
             }
             // ILDA
             scene.originalY = scene.y
