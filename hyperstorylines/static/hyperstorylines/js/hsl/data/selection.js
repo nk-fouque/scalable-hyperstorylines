@@ -55,11 +55,6 @@ export default function selectionManager() {
                 _selectedEntities[entity.id].entityRelated.push(id)
             })
         }
-        if (entity.aggregated_nodes) {
-            entity.aggregated_nodes.forEach(n => {
-                selectEntity(n)
-            })
-        }
     }
 
     function unselectEntity(entity) {
@@ -74,11 +69,6 @@ export default function selectionManager() {
             }
         })
         delete _selectedEntities[entity.id]
-        if (entity.aggregated_nodes) {
-            entity.aggregated_nodes.forEach(n => {
-                unselectEntity(n)
-            })
-        }
     }
 
     selection.resetSelected = function () {
@@ -97,8 +87,13 @@ export default function selectionManager() {
 
     // BASE
     selection.isSelected = function (entityId) {
-        if (entityId in _selectedEntities) {
-            return true
+        for (let eId in _selectedEntities) {
+            if (eId === entityId) {
+                return true
+            }
+            if (_selectedEntities[eId].entity.aggregated_nodes_ids.indexOf(entityId) !== -1) {
+                return true
+            }
         }
         return false
     }
