@@ -386,6 +386,13 @@ def main(output_file):
                     class_member(g, lang_id, "Language", language.text)
                     property_node(g, paper_uri, "language", lang_id)
 
+                series = paper.find('seriesStmt')
+                for stamp in series.findAll('idno', type='stamp'):
+                    stamp_id = 'stamp_' + stamp['n']
+                    stamp_text = stamp.text
+                    class_member(g, stamp_id, "Stamp", stamp_text)
+                    property_node(g, paper_uri, "stamp", stamp_id)
+
                 keywords = profile.find('keywords')
                 if keywords is not None:
                     for keyword in keywords.findAll('term'):
