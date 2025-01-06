@@ -409,7 +409,6 @@ export default function hsl() {
                 _data.searchedTermsForEntities(),
                 _data.searchedTermsForRelationships()
             )
-            loading()
             postBackend(query[0], query[1])
                 .then(function (fdata) {
                     hsl.constructScenes(fdata)
@@ -439,7 +438,6 @@ export default function hsl() {
                     if (callback !== undefined) {
                         callback()
                     }
-                    ready()
                 })
         } else {
             scene.nestedScenes = undefined
