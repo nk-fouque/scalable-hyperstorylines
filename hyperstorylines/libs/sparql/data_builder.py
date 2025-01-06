@@ -292,41 +292,42 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         visible_edges.add(edge_id)
 
         if 'yColor' in binding:
-            if binding['yColor']['type'] == 'uri':
-                if 'yColorLabel' in binding:
-                    y_color_name = binding['yColorLabel']['value']
+            if binding['yColor']['value'] != y_id:
+                if binding['yColor']['type'] == 'uri':
+                    if 'yColorLabel' in binding:
+                        y_color_name = binding['yColorLabel']['value']
+                    else:
+                        y_color_name = binding['yColor']['value']
+                    y_color_id = create_id_uri(binding['yColor']['value'])
+                elif binding['yColor']['type'] == 'typed-literal':
+                    y_color_name = binding['yColor']['value']
+                    y_color_id = create_id_literal(binding['yColor']['value'], binding['yColor']['datatype'])
                 else:
                     y_color_name = binding['yColor']['value']
-                y_color_id = create_id_uri(binding['yColor']['value'])
-            elif binding['yColor']['type'] == 'typed-literal':
-                y_color_name = binding['yColor']['value']
-                y_color_id = create_id_literal(binding['yColor']['value'], binding['yColor']['datatype'])
-            else:
-                y_color_name = binding['yColor']['value']
-                y_color_id = create_id_literal(binding['yColor']['value'])
-            # Add aggregation node if not already created
-            if y_color_id not in colors:
-                colors[y_color_id] = {
-                    'id': y_color_id,
-                    'name': y_color_name,
-                    'type': dim_y,
-                    'aggr': True,
-                    'related_edges': set(),
-                    'aggregated_nodes_ids': set(),
-                    'first_appearance': x_name,
-                    'related_nodes': {
-                        'term': set(),
-                        dim_x: set(),
-                        dim_y: set(),
-                        dim_z: set()
-                    },
-                    'related_appearances': set()
-                }
-                for dim_opt in optional_dims:
-                    colors[y_color_id]['related_nodes'][dim_opt] = set()
-            # Add current node to aggregation's list of aggregated_nodes
-            colors[y_color_id]['aggregated_nodes_ids'].add(y_id)
-            colors[y_color_id]['related_appearances'].add(edge_id + '_' + y_id)
+                    y_color_id = create_id_literal(binding['yColor']['value'])
+                # Add aggregation node if not already created
+                if y_color_id not in colors:
+                    colors[y_color_id] = {
+                        'id': y_color_id,
+                        'name': y_color_name,
+                        'type': dim_y,
+                        'aggr': True,
+                        'related_edges': set(),
+                        'aggregated_nodes_ids': set(),
+                        'first_appearance': x_name,
+                        'related_nodes': {
+                            'term': set(),
+                            dim_x: set(),
+                            dim_y: set(),
+                            dim_z: set()
+                        },
+                        'related_appearances': set()
+                    }
+                    for dim_opt in optional_dims:
+                        colors[y_color_id]['related_nodes'][dim_opt] = set()
+                # Add current node to aggregation's list of aggregated_nodes
+                colors[y_color_id]['aggregated_nodes_ids'].add(y_id)
+                colors[y_color_id]['related_appearances'].add(edge_id + '_' + y_id)
 
         # Link X node (aggregated or not) to edge
         edges[edge_id]['nodes_ids'].add(x_id)

@@ -147,7 +147,7 @@ function createLinkInsideOpenScene(
         .style('stroke-width', '3px')
         .style('opacity', 0)
         .style('cursor', 'pointer')
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.target))
+        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.source))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
@@ -392,6 +392,8 @@ function getExtraLink(
             newLink.target.extraY = target.__data__.y
             newLink.target.x += sceneStyle.leftPadding()
             newLink.target.sceneData = targetData
+        } else {
+            newLink.target.sceneData = anAppe.scene
         }
     } else {
         newLink.target.id = anAppe.scene.id
@@ -414,6 +416,8 @@ function getExtraLink(
             newLink.source.extraY = target.__data__.y
             newLink.target.x += sceneStyle.leftPadding()
             newLink.target.sceneData = targetData
+        } else {
+            newLink.target.sceneData = anAppe.scene
         }
     }
     // HIDE ORIGINAL LINK

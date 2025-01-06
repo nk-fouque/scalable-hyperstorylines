@@ -40,8 +40,12 @@ export default function colorManager() {
     }
 
     coloring.isAppearanceColored = function (appearance) {
-        if (appearance.scene === undefined) return false
-        const appearance_id = appearance.scene.edge.id + '_' + appearance.character.id
+        var scene = appearance.scene ? appearance.scene : appearance.sceneData
+        if (scene === undefined) {
+            console.warn(appearance)
+            return undefined
+        }
+        const appearance_id = scene.edge.id + '_' + appearance.character.id
         if (_coloredEntitiesManual[appearance.character.id]) {
             return _coloredAggregations[_coloredEntitiesManual[appearance.character.id]]
         } else {
@@ -54,7 +58,12 @@ export default function colorManager() {
     }
 
     coloring.getColorAggName = function (appearance) {
-        const appearance_id = appearance.scene.edge.id + '_' + appearance.character.id
+        var scene = appearance.scene ? appearance.scene : appearance.sceneData
+        if (scene === undefined) {
+            console.warn(appearance)
+            return ''
+        }
+        const appearance_id = scene.edge.id + '_' + appearance.character.id
         if (_coloredAppearancesAgg[appearance_id]) {
             return _agg_nodes[_coloredAppearancesAgg[appearance_id]].name
         } else {
@@ -93,7 +102,7 @@ export default function colorManager() {
         _coloredEntitiesAgg = {}
         _coloredAppearancesAgg = {}
         _agg_nodes = aggregations
-        const size = Object.keys(aggregations).filter(key => !key.startsWith('no_')).length
+        const size = Object.keys(aggregations).length
         if (size > 0) {
             let palette = coloring.createPalette(size)
             let i = 0
@@ -101,12 +110,8 @@ export default function colorManager() {
                 const agg_node = aggregations[agg_node_id]
 
                 var color
-                if (agg_node.name.startsWith('no_')) {
-                    color = lineColor()
-                } else {
-                    color = palette[i]
-                    i++
-                }
+                color = palette[i]
+                i++
                 _coloredAggregations[agg_node_id] = color
                 for (let node of agg_node.aggregated_nodes) {
                     _coloredEntitiesAgg[node.id] = agg_node_id
