@@ -21,7 +21,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
             self.base_type = config['baseType']
             dims = config['dims']
             self.dim_x = HypergraphDimensionSPARQL('x', dims['x'])
-            self.dim_y = HypergraphDimensionSPARQL('y', dims['y'])
+            self.dim_y = HypergraphDimensionSPARQL('y', dims['y'], user_knowledge=True)
             self.dim_z = HypergraphDimensionSPARQL('z', dims['z'])
             self.optional_dims = []
             for i, dim in enumerate(dims.get('optional', [])):

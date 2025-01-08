@@ -16,6 +16,7 @@ from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, 
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
 from .libs.sparql.session_management import check_exist_graph, change_dataset, valid_username, get_session, \
     change_base_type
+from .libs.sparql.user_knowledge import insert_same_as, insert_new_group, clear_manual_groups, get_manual_groups
 
 
 def search(request):
@@ -332,6 +333,99 @@ def set_current_base_type(request):
             if session_exists:
                 try:
                     res = change_base_type(username, base_type)
+                    return HttpResponse(json.dumps(res), content_type='application/json',
+                                        status=http.HTTPStatus.OK)
+                except Exception as e:
+                    print(type(e), e)
+                    traceback.print_exc()
+                    return HttpResponse('', content_type='application/json',
+                                        status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+            else:
+                return HttpResponse('Invalid username', content_type='application/json',
+                                    status=http.HTTPStatus.UNAUTHORIZED)
+        else:
+            return HttpResponse('Not logged in', content_type='application/json',
+                                status=http.HTTPStatus.UNAUTHORIZED)
+    else:
+        return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+
+def add_group_same_as(request):
+    if request.method == 'POST':
+        body_unicode = request.body.decode('utf-8')
+        body = json.loads(body_unicode)
+
+        username = body.get('username', None)
+        uris = body['uris']
+        keep = body.get('keep', [])
+        if valid_username(username):
+            session_exists = check_exist_graph(username)
+            if session_exists:
+                try:
+                    res = insert_same_as(username, uris, keep)
+                    return HttpResponse(json.dumps(res), content_type='application/json',
+                                        status=http.HTTPStatus.OK)
+                except Exception as e:
+                    print(type(e), e)
+                    traceback.print_exc()
+                    return HttpResponse('', content_type='application/json',
+                                        status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+            else:
+                return HttpResponse('Invalid username', content_type='application/json',
+                                    status=http.HTTPStatus.UNAUTHORIZED)
+        else:
+            return HttpResponse('Not logged in', content_type='application/json',
+                                status=http.HTTPStatus.UNAUTHORIZED)
+    else:
+        return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+
+def add_group_manual(request):
+    if request.method == 'POST':
+        body_unicode = request.body.decode('utf-8')
+        body = json.loads(body_unicode)
+
+        username = body.get('username', None)
+        uris = body['uris']
+        group = body['group'].lower()
+        if group == '':
+            group = 'unnamed_group'
+        if valid_username(username):
+            session_exists = check_exist_graph(username)
+            if session_exists:
+                try:
+                    created = insert_new_group(username, group, uris)
+                    groups = get_manual_groups(username)
+
+                    return HttpResponse(json.dumps({'created': created, 'groups': groups}),
+                                        content_type='application/json',
+                                        status=http.HTTPStatus.OK)
+                except Exception as e:
+                    print(type(e), e)
+                    traceback.print_exc()
+                    return HttpResponse('', content_type='application/json',
+                                        status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+            else:
+                return HttpResponse('Invalid username', content_type='application/json',
+                                    status=http.HTTPStatus.UNAUTHORIZED)
+        else:
+            return HttpResponse('Not logged in', content_type='application/json',
+                                status=http.HTTPStatus.UNAUTHORIZED)
+    else:
+        return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+
+def reset_manual_groups(request):
+    if request.method == 'POST':
+        body_unicode = request.body.decode('utf-8')
+        body = json.loads(body_unicode)
+
+        username = body.get('username', None)
+        if valid_username(username):
+            session_exists = check_exist_graph(username)
+            if session_exists:
+                try:
+                    res = clear_manual_groups(username)
                     return HttpResponse(json.dumps(res), content_type='application/json',
                                         status=http.HTTPStatus.OK)
                 except Exception as e:

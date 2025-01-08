@@ -1,0 +1,244 @@
+import {loading, ready, validCssSelector} from "../hsl-utils.js";
+import {
+    postBackend,
+    postUserKnowledgeAddToGroup,
+    postUserKnowledgeResetGroups,
+    postUserKnowledgeSameAs
+} from "../url-utils.js";
+
+export default function userKnowledge() {
+    var _hsl
+
+    var _userGroups
+
+    var knowledge = {}
+
+    knowledge.hsl = function (hsl) {
+        _hsl = hsl
+        _userGroups = []
+        createContainers()
+        return knowledge
+    }
+
+    function createContainers() {
+        const div = d3.select('.toolbar')
+            .append('div')
+            .attr('class', 'user-knowledge-modal-panel')
+
+        const knowledgeModal = div.append('div')
+            .attr('id', 'user-knowledge-modal')
+            .attr('class', 'modal fade')
+            .attr('data-bs-backdrop', 'static')
+            .attr('data-bs-keyboard', false)
+            .append('div').attr('class', 'modal-dialog')
+            .append('div').attr('class', 'modal-content')
+            .style('max-height', 'calc(100vh - 2 * var(--bs-modal-margin))')
+            .style('overflow', 'scroll')
+
+        const header = knowledgeModal.append('div').attr('class', 'modal-header')
+        header.append('h5')
+            .attr('class', 'modal-title')
+            .attr('id', 'user-knowledge-modal-title')
+            .html("User Knowledge")
+        header.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn-close')
+            .attr('aria-label', 'Close')
+            .attr('data-bs-dismiss', 'modal')
+
+        const body = knowledgeModal.append('div')
+            .attr('class', 'modal-body')
+            .attr('id', 'user-knowledge-modal-body')
+
+
+        body.append('p')
+            .attr('id', 'user-knowledge-input-label')
+            .html('Give a name for your new Group :')
+        body.append('input')
+            .attr('id', 'user-knowledge-input')
+        body
+            .append('div')
+            .style('overflow', 'scroll')
+            .append('table')
+            .attr('class', 'table table-hover')
+
+        const footer = knowledgeModal.append('div')
+            .attr('class', 'modal-footer')
+
+        footer
+            .append('button')
+            .attr('id', 'user-knowledge-cancel')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-danger')
+            .html('Cancel')
+            .on('click', () => knowledge.hideModal())
+
+        footer
+            .append('button')
+            .attr('id', 'user-knowledge-confirm')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .html('Confirm')
+    }
+
+    knowledge.showModal = function () {
+        const modal = bootstrap.Modal.getOrCreateInstance('#user-knowledge-modal')
+        modal.show()
+    }
+
+    knowledge.hideModal = function () {
+        const modal = bootstrap.Modal.getOrCreateInstance('#user-knowledge-modal')
+        modal.hide()
+    }
+
+    knowledge.resetContent = function () {
+        d3.select('#user-knowledge-modal-title')
+            .html("User Knowledge")
+        d3.select('#user-knowledge-modal-body')
+            .select('table')
+            .selectAll('*')
+            .remove()
+        d3.select('#user-knowledge-input')
+            .style('display', 'none')
+        d3.select('#user-knowledge-input-label')
+            .style('display', 'none')
+    }
+
+    knowledge.setContent = function (entities) {
+        const table = d3.select('#user-knowledge-modal-body')
+            .select('table')
+
+        const head_row = table
+            .append('thead')
+            .append('tr')
+        head_row.append('th').attr('scope', 'col').html('Name')
+        head_row.append('th').attr('scope', 'col').html('Type')
+        head_row.append('th').attr('scope', 'col').html('URI')
+
+        table.append('tbody')
+            .selectAll('tr')
+            .data(entities)
+            .enter()
+            .append('tr')
+            .attr('class', 'user-selected-entities')
+
+        const res_rows = d3.selectAll('.user-selected-entities')
+            .attr('test', d => {
+                console.log(d)
+                return ''
+            })
+            .attr('id', d => 'selected_' + validCssSelector(d.id))
+        res_rows.append('th')
+            .attr('scope', 'row')
+            .html(d => d.name)
+        res_rows.append('td').html(d => d.type)
+        res_rows.append('td').html(d => d.id)
+    }
+
+    knowledge.handleSameAs = function () {
+        knowledge.resetContent()
+
+        const selection = _hsl.getSelectedEntities()
+        const entities = Object.values(selection).map(d => d.entity)
+        d3.select('#user-knowledge-modal-title')
+            .html("Mark as same entity")
+
+        knowledge.setContent(entities)
+
+        d3.select('#user-knowledge-confirm')
+            .on('click', () => {
+                const query = postUserKnowledgeSameAs(_hsl.session().getActive(), entities.map(d => d.id))
+                loading()
+                knowledge.hideModal()
+                postBackend(query[0], query[1])
+                    .then(jsonData => {
+                        ready()
+                        _hsl.animatedTransition()
+                    })
+            })
+        knowledge.showModal()
+    }
+
+    knowledge.handleAddToManualGroup = function (group, entities) {
+        knowledge.resetContent()
+
+        d3.select('#user-knowledge-modal-title')
+            .html("Add entities to group : " + group)
+
+        knowledge.setContent(entities)
+
+        d3.select('#user-knowledge-confirm')
+            .on('click', () => {
+                const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id))
+                loading()
+                entities.forEach(d => {
+                    _hsl.select(d, true)
+                }) // Deselect all entities that are going to be grouped, without updating right now
+                knowledge.hideModal()
+                postBackend(query[0], query[1])
+                    .then(jsonData => {
+                        ready()
+                        _hsl.animatedTransition()
+                    })
+            })
+        knowledge.showModal()
+
+    }
+
+    knowledge.handleNewManualGroup = function (entities) {
+        knowledge.resetContent()
+
+        d3.select('#user-knowledge-modal-title')
+            .html("Create a manual group")
+        d3.select('#user-knowledge-input')
+            .style('display', 'block')
+        d3.select('#user-knowledge-input-label')
+            .style('display', 'block')
+        d3.select('#user-knowledge-input').property('value', 'Other')
+
+        knowledge.setContent(entities)
+
+        d3.select('#user-knowledge-confirm')
+            .on('click', () => {
+                const group = d3.select('#user-knowledge-input').property('value')
+                const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id))
+                loading()
+                entities.forEach(d => {
+                    _hsl.select(d, true)
+                }) // Deselect all entities that are going to be grouped, without updating right now
+                knowledge.hideModal()
+                postBackend(query[0], query[1])
+                    .then(jsonData => {
+                        _userGroups = jsonData.groups
+                        ready()
+                        _hsl.animatedTransition()
+                    })
+            })
+        knowledge.showModal()
+    }
+
+    knowledge.setManualGroups = function (groups) {
+        _userGroups = groups
+    }
+
+    knowledge.getManualGroups = function () {
+        return _userGroups
+    }
+
+    knowledge.resetManualGroups = function () {
+        const query = postUserKnowledgeResetGroups(_hsl.session().getActive())
+        loading()
+        postBackend(query[0], query[1])
+            .then(jsonData => {
+                _userGroups = []
+                ready()
+                _hsl.animatedTransition()
+            })
+    }
+
+    knowledge.reset = function () {
+        knowledge.resetManualGroups()
+    }
+
+    return knowledge
+}

@@ -2,27 +2,30 @@ from hyperstorylines.libs.sparql.data_builder import short_name
 
 
 class HypergraphAggregatorSPARQL:
-    def __init__(self, var, final_var, levels=None, level=0, optional=True, initial_var=None):
+    def __init__(self, var, final_var, levels=None, level=0, optional=True, initial_var=None, user_knowledge=False):
         if initial_var is None:
             initial_var = var
         self.var = var
         self.final_var = final_var
+        self.optional = optional
+        self.user_knowledge = user_knowledge
 
         if levels is None:
             self.uri = ''
             self.type = ''
             self.aggregator = None
+            self.target_var = var + '_aggr'
         else:
             self.uri = levels['uri']
             self.type = levels['type']
-            self.optional = optional
 
             aggr = levels.get('aggr', None)
             color = levels.get('color', None)
             if aggr is not None:
                 self.target_var = var + '_' + str(level)
                 self.aggregator = HypergraphAggregatorSPARQL(self.target_var, final_var, aggr, level=level + 1,
-                                                             initial_var=initial_var, optional=optional)
+                                                             initial_var=initial_var, optional=optional,
+                                                             user_knowledge=user_knowledge)
             else:
                 self.target_var = final_var
                 self.aggregator = HypergraphAggregatorSPARQL(final_var, initial_var + 'Color', color,
@@ -36,7 +39,22 @@ class HypergraphAggregatorSPARQL:
 
     def get_aggregation_query(self):
         if self.type == '':
-            return ''
+            if self.user_knowledge:
+                user_knowledge = self.get_aggregation_line_user_knowledge()
+                return f"""
+                OPTIONAL {{
+                    {user_knowledge}
+                }}
+                BIND( COALESCE(?{self.target_var}Op, ?{self.target_var}Us, ?{self.var}) AS ?{self.target_var}).
+                BIND( IF( BOUND(?{self.target_var}Op), 
+                            ?{self.target_var}OpLabel, 
+                            IF( BOUND(?{self.target_var}Us), 
+                                ?{self.target_var}UsLabel, 
+                                ?{self.var}Label)
+                        ) AS ?{self.target_var}Label ).
+                """
+            else:
+                return ''
         else:
             if self.aggregator is not None:
                 aggr = self.aggregator.get_aggregation_query()
@@ -45,16 +63,26 @@ class HypergraphAggregatorSPARQL:
             if self.optional:
                 select = self.get_aggregation_line(self.target_var + 'Op')
                 label = self.get_label_line(self.target_var + 'Op')
+                user_knowledge = self.get_aggregation_line_user_knowledge()
                 query = f"""
                 OPTIONAL {{ 
-                    {select} 
-                    {label}
-                }} 
-                BIND( COALESCE(?{self.target_var}Op, ?{self.var}) AS ?{self.target_var}).
-                BIND( IF( BOUND(?{self.target_var + 'Op'}), ?{self.target_var + 'OpLabel'}, ?{self.var}Label) AS ?{self.target_var}Label ).
+                        {select} 
+                        {label}
+                    }}
+                OPTIONAL {{
+                    {user_knowledge}
+                }}
+                BIND( COALESCE(?{self.target_var}Op, ?{self.target_var}Us, ?{self.var}) AS ?{self.target_var}).
+                BIND( IF( BOUND(?{self.target_var}Op), 
+                            ?{self.target_var}OpLabel, 
+                            IF( BOUND(?{self.target_var}Us), 
+                                ?{self.target_var}UsLabel, 
+                                ?{self.var}Label)
+                        ) AS ?{self.target_var}Label ).
                 {aggr}
                 """
                 return query
+            #
             #  BIND( COALESCE(?{self.target_var}Op, ?{self.var}) AS ?{self.target_var}). FOR REDUCTION TO PREVIOUS VARIABLE.
             #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}_node_", STR(?{self.var}), STR(?n) )) ) AS ?{self.target_var}). FOR ONE PER ENTITY PER SCENE
             #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}_node_", STR(?{self.var}) )) ) AS ?{self.target_var}). FOR ONE PER ENTITY
@@ -96,6 +124,12 @@ class HypergraphAggregatorSPARQL:
             return self.get_label_line_uri(target_var)
         else:
             return ""
+
+    def get_aggregation_line_user_knowledge(self):
+        return f"""
+        ?{self.var} <http://hyperstorylines.com/func/userKnowledgeGroup> ?{self.target_var}Us.
+        ?{self.target_var}Us rdfs:label ?{self.target_var}UsLabel.
+        """
 
     def get_aggregation_line_time(self):
         if self.uri == 'aggr_day':

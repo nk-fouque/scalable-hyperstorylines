@@ -268,9 +268,9 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // REACT TO SELECTION
     //////////////////////////////////////////////////////////////////////////////
-    hsl.select = function (entity) {
+    hsl.select = function (entity, silent) {
         _data.toggleSelection(entity)
-        hsl.updateSelected()
+        if (!silent) hsl.updateSelected()
         if (_data.isEntitySelected(entity)) {
             _view.scrollIntoView(entity)
             hsl.addEntityDetails(entity)
@@ -284,10 +284,10 @@ export default function hsl() {
         _sidebar.updateSelected(_data)
     }
 
-    hsl.resetSelected = function () {
+    hsl.resetSelected = function (silent) {
         _data.resetSelected()
         _sidebar.removeEntityDetails()
-        hsl.updateSelected()
+        if (!silent) hsl.updateSelected()
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -638,6 +638,10 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // Getters
     //////////////////////////////////////////////////////////////////////////////
+    hsl.getSelectedEntities = function () {
+        return _data.getSelectedEntities()
+    }
+
     hsl.isEntitySelected = function (entity) {
         return _data.isEntitySelected(entity)
     }
@@ -655,7 +659,11 @@ export default function hsl() {
     }
 
     hsl.session = function () {
-        return _options.session()
+        return hsl.options().session()
+    }
+
+    hsl.userKnowledge = function () {
+        return hsl.session().userKnowledge()
     }
 
     return hsl

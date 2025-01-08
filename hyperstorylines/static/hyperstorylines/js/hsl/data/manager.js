@@ -416,6 +416,9 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // SELECTION
     /////////////////////////////////////////////////////////////////////////////
+    data.getSelectedEntities = function () {
+        return _selection.getSelection()
+    }
     data.isSelectionActive = function () {
         return _selection.isSelectionActive()
     }

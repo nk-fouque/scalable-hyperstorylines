@@ -1,6 +1,7 @@
 import environ
 import pyodbc
 from .query_manager import query_endpoint_smart, session_graph_iri
+from .user_knowledge import get_manual_groups
 
 env = environ.Env()
 
@@ -49,6 +50,9 @@ def get_session(username):
         base_type = get_base_type(username)
         if base_type is not None:
             res['base_type'] = base_type
+        manual_groups = get_manual_groups(username)
+        if manual_groups is not None:
+            res['manual_groups'] = manual_groups
         return res
 
 

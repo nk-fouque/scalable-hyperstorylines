@@ -14,11 +14,16 @@ export default function options() {
     }
 
     options.open = function (tab) {
-        let myModal = new bootstrap.Modal(document.getElementById('optionsModal'), {})
+        const myModal = bootstrap.Modal.getOrCreateInstance('#optionsModal')
         myModal.show()
         if (tab !== undefined) {
             options.selectTab(tab)
         }
+    }
+
+    options.close = function () {
+        const myModal = bootstrap.Modal.getOrCreateInstance('#optionsModal')
+        myModal.hide()
     }
 
     options.selectTab = function (tab) {
@@ -91,10 +96,14 @@ export default function options() {
         createCheckbox('#outliersOptions', 'forceOutlierCheck', 'Outliers always visible')
 
         createSection('sessionOptions', 'Session')
-        const session = createButton('#sessionOptions', 'sessionModalOptionsButton', "Change Session")
-        session
+
+        createButton('#sessionOptions', 'sessionModalOptionsButton', "Change Session")
             .attr('data-bs-toggle', 'modal')
             .attr('data-bs-target', '#sessionModal')
+        createButton('#sessionOptions', 'user-knowledge-clear-button', "Reset User Knowledge", () => {
+            _session.userKnowledge().reset()
+            options.close()
+        })
 
         createSection('dateOptions', 'Dates')
         createDatePicker('#dateOptions')

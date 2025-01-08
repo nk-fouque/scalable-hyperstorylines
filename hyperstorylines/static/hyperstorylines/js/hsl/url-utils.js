@@ -1,3 +1,4 @@
+// UTIL
 export async function postBackend(url, body) {
     const headers = new Headers();
     headers.append('X-CSRFToken', csrftoken);
@@ -22,6 +23,7 @@ export async function postBackend(url, body) {
     return await response.json()
 }
 
+// MAIN QUERIES NEEDING A POST
 export function getScenesQuery(username, dataset, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_scenes/'
 
@@ -98,18 +100,7 @@ export function getNestedScenesQuery(scene, username, dataset, selections, filte
     return [url, body]
 }
 
-export function getDimensionsForAggrQuery(username, dataset, aggr) {
-    var url = '/hyperstorylines/get_dimensions_aggr/'
-
-    var body = {
-        username: username,
-        dataset: dataset.uri,
-        dim: aggr
-    }
-
-    return [url, body]
-}
-
+// POST SESSION
 export function postCurrentDataset(username, dataset) {
     var url = '/hyperstorylines/set_current_dataset/'
 
@@ -132,6 +123,58 @@ export function postCurrentBaseType(username, typeUri) {
     return [url, body]
 }
 
+export function postUserKnowledgeSameAs(username, entities) {
+    var url = '/hyperstorylines/post_group_same_as/'
+
+    var body = {
+        username: username,
+        uris: entities,
+        keep: []
+    }
+
+    return [url, body]
+
+}
+
+export function postUserKnowledgeAddToGroup(username, group, entities) {
+    var url = '/hyperstorylines/post_group_manual/'
+
+    var body = {
+        username: username,
+        group: group,
+        uris: entities,
+        keep: []
+    }
+
+    return [url, body]
+
+}
+
+export function postUserKnowledgeResetGroups(username) {
+    var url = '/hyperstorylines/post_reset_group_manual/'
+
+    var body = {
+        username: username,
+    }
+
+    return [url, body]
+
+}
+
+// OTHER QUERIES NEEDING POST
+export function getDimensionsForAggrQuery(username, dataset, aggr) {
+    var url = '/hyperstorylines/get_dimensions_aggr/'
+
+    var body = {
+        username: username,
+        dataset: dataset.uri,
+        dim: aggr
+    }
+
+    return [url, body]
+}
+
+// GET QUERIES
 export function getBarchartDataURL(username, dataset, dim, baseType) {
     var url = '/hyperstorylines/get_barchart_data/?dataset=' + dataset.uri + '&type=' + encodeURIComponent(baseType) + '&dim=' + encodeURIComponent(dim) + '&username=' + encodeURIComponent(username)
     console.debug(url)

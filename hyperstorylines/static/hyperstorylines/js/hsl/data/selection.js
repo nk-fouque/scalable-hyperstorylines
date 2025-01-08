@@ -12,7 +12,8 @@ export default function selectionManager() {
     //////////////////////////////////////////////////////////////////////////////
     // SELECT BY ENTITY
     selection.toggleSelection = function (entity) {
-        if (!_selectedEntities[entity.id]) {
+        const eId = entity.id.split('>>').pop()
+        if (!_selectedEntities[eId]) {
             selectEntity(entity)
             if (entity.isFake) {
                 selection.toggleSeveralEntities(entity.name.substring(0, 7), true)
@@ -42,33 +43,35 @@ export default function selectionManager() {
 
     function selectEntity(entity) {
         entity.isSelected = true
-        if (_selectedEntities[entity.id]) {
+        const eId = entity.id.split('>>').pop()
+        if (_selectedEntities[eId]) {
             return
         }
         // CREATE NEW ITEM IF IT DOESN'T EXIST
-        _selectedEntities[entity.id] = {}
-        _selectedEntities[entity.id].entity = entity
-        _selectedEntities[entity.id].entityRelated = []
+        _selectedEntities[eId] = {}
+        _selectedEntities[eId].entity = entity
+        _selectedEntities[eId].entityRelated = []
         for (var entityType in entity.related_nodes) {
             entity.related_nodes[entityType].forEach(function (id) {
                 _relatedSelectedEntities.push(id)
-                _selectedEntities[entity.id].entityRelated.push(id)
+                _selectedEntities[eId].entityRelated.push(id)
             })
         }
     }
 
     function unselectEntity(entity) {
         entity.isSelected = false
-        if (!(entity.id in _selectedEntities)) {
+        const eId = entity.id.split('>>').pop()
+        if (!(eId in _selectedEntities)) {
             return
         }
-        _selectedEntities[entity.id].entityRelated.forEach(function (d) {
+        _selectedEntities[eId].entityRelated.forEach(function (d) {
             const index = _relatedSelectedEntities.indexOf(d)
             if (index > -1) {
                 _relatedSelectedEntities.splice(index, 1)
             }
         })
-        delete _selectedEntities[entity.id]
+        delete _selectedEntities[eId]
     }
 
     selection.resetSelected = function () {
@@ -89,6 +92,9 @@ export default function selectionManager() {
     selection.isSelected = function (entityId) {
         for (let eId in _selectedEntities) {
             if (eId === entityId) {
+                return true
+            }
+            if (eId === entityId.split('>>').pop()) {
                 return true
             }
             if (_selectedEntities[eId].entity.aggregated_nodes_ids.indexOf(entityId) !== -1) {
@@ -157,6 +163,11 @@ export default function selectionManager() {
             return selection.isRelatedSelected(element.id)
         })
         return flag
+    }
+
+
+    selection.getSelection = function () {
+        return _selectedEntities
     }
 
     return selection

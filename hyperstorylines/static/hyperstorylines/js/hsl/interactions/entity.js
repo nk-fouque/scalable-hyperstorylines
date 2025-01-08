@@ -124,6 +124,38 @@ export default function entityInteractions() {
                         }
                     }
                 ]
+            },
+            // TODO Performance Issues
+            // {
+            //     title: 'Same Entity',
+            //     action: function () {
+            //         _hsl.userKnowledge().handleSameAs()
+            //     },
+            //     disabled: Object.keys(_hsl.getSelectedEntities()).length <= 1
+            // },
+            {
+                title: 'Group',
+                children: _hsl.userKnowledge().getManualGroups().map(group => {
+                    return {
+                        title: group,
+                        action: function () {
+                            const selection = _hsl.getSelectedEntities()
+                            var entities
+                            if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
+                            else entities = [entity]
+                            _hsl.userKnowledge().handleAddToManualGroup(group, entities)
+                        }
+                    }
+                }).concat([{
+                    title: "New Group",
+                    action: function () {
+                        const selection = _hsl.getSelectedEntities()
+                        var entities
+                        if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
+                        else entities = [entity]
+                        _hsl.userKnowledge().handleNewManualGroup(entities)
+                    }
+                }])
             }
         ]
         return entityMenu

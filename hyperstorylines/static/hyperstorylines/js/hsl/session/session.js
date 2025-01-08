@@ -1,4 +1,5 @@
 import {getLoginUrl} from "../url-utils.js";
+import userKnowledge from "./user-knowledge.js";
 
 export default function session() {
     var _hsl
@@ -6,10 +7,13 @@ export default function session() {
     var _activeSession
     var _activeParams
 
+    var _userKnowledge
+
     var session = {}
 
     session.hsl = function (hsl) {
         _hsl = hsl
+        _userKnowledge = userKnowledge().hsl(hsl)
         createContainers()
         return session
     }
@@ -100,6 +104,7 @@ export default function session() {
     session.setParams = function (params) {
         // console.debug(params)
         _activeParams = params
+        _userKnowledge.setManualGroups(params.manual_groups)
     }
 
     //GETTERS
@@ -109,6 +114,10 @@ export default function session() {
 
     session.getParams = function () {
         return _activeParams
+    }
+
+    session.userKnowledge = function () {
+        return _userKnowledge
     }
 
     return session
