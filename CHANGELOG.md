@@ -1,5 +1,59 @@
 # Changelog
 
+<a name="0.8.3"></a>
+
+## 0.8.3 (2025-01-08)
+
+### Added
+
+- ✨ Control aggregation optional or not [f3ace0e]
+- ✨ Using filtered characters as egos to straighten the layout [9b1428d]
+
+### Fixed
+
+- 🐛 Fixed aggregation line in the middle of relationships [7dceec9]
+- 🐛 Fixed group order miscalculation [1604692]
+
+### Miscellaneous
+
+- 🚧 Straighten ego lines with a weight method [d857cca]
+- 🚧 Compacting layout by forcing egocentric groups on filtered entities [a88955e]
+- 🚧 Modifiable &quot;layout order&quot; [6c525c0]
+- 🔀 Merge experimental-layout into backend [2b3e930]
+
+<a name="0.8.2"></a>
+
+## 0.8.2 (2025-01-08)
+
+### Added
+
+- ✨ Possibility to manually create groups that supercede display [91f5b7c]
+- ✨ Differenciating non-aggregated and aggregated entities [2ca2724]
+- ✨ All groups with single scene agglomerated in the same area [c27ce6e]
+
+### Changed
+
+- ⚡ Removed useless label COALESCE [2ab3c87]
+- ♻️ Changed how selecting aggregation selects aggregated nodes [a422a00]
+- ⚡ Removed short loading when expanding scenes [9e96914]
+- 🍱 Keeping &quot;stamps&quot; in hal dataset, could be useful for some selections [8ab3de5]
+- ⚡ Removed useless &quot;dimensions&quot; built for nested scenes [9d87666]
+- 👽 Changed user session graph to copy of dataset [ccf23a3]
+- 💄 Linked scene padding to relevant variables [c1995bd]
+- 💄 Reduced line opacity to increase readability of crossings [2f1bede]
+
+### Fixed
+
+- 🐛 Fixed line thickness in nested scenes [60a00f7]
+- 🐛 Fix color in nested scene [f66604e]
+
+### Miscellaneous
+
+- 🔨 Add command to delete user [71bc36d]
+- 🚧 WIP Thickness [e531fce]
+- 📝 Document alternate ways to handle optional aggr [e6719b2]
+- 📝 Add TODO [3451196]
+
 <a name="0.8.1"></a>
 
 ## 0.8.1 (2024-12-12)
