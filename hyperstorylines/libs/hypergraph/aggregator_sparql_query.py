@@ -7,7 +7,6 @@ class HypergraphAggregatorSPARQL:
             initial_var = var
         self.var = var
         self.final_var = final_var
-        self.optional = optional
         self.user_knowledge = user_knowledge
 
         if levels is None:
@@ -18,6 +17,7 @@ class HypergraphAggregatorSPARQL:
         else:
             self.uri = levels['uri']
             self.type = levels['type']
+            self.optional = levels.get('optional', optional)
 
             aggr = levels.get('aggr', None)
             color = levels.get('color', None)
@@ -69,9 +69,7 @@ class HypergraphAggregatorSPARQL:
                         {select} 
                         {label}
                     }}
-                OPTIONAL {{
-                    {user_knowledge}
-                }}
+                {user_knowledge}
                 BIND( COALESCE(?{self.target_var}Op, ?{self.target_var}Us, ?{self.var}) AS ?{self.target_var}).
                 BIND( IF( BOUND(?{self.target_var}Op), 
                             ?{self.target_var}OpLabel, 
@@ -126,10 +124,15 @@ class HypergraphAggregatorSPARQL:
             return ""
 
     def get_aggregation_line_user_knowledge(self):
-        return f"""
-        ?{self.var} <http://hyperstorylines.com/func/userKnowledgeGroup> ?{self.target_var}Us.
-        ?{self.target_var}Us rdfs:label ?{self.target_var}UsLabel.
-        """
+        if self.user_knowledge:
+            return f"""
+            OPTIONAL {{
+            ?{self.var} <http://hyperstorylines.com/func/userKnowledgeGroup> ?{self.target_var}Us.
+            ?{self.target_var}Us rdfs:label ?{self.target_var}UsLabel.
+            }}
+            """
+        else:
+            return ''
 
     def get_aggregation_line_time(self):
         if self.uri == 'aggr_day':

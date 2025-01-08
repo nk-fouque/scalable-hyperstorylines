@@ -18,6 +18,7 @@ export default function dimensionSelect() {
     var _layoutOrder
     var _activeLayoutOrder
 
+    var _aggr_optional
     var _availableAggs = []
     var _activeAggs = []
 
@@ -38,6 +39,11 @@ export default function dimensionSelect() {
 
     selector.setOrderable = function (order) {
         _order = order
+        return selector
+    }
+
+    selector.setAggrOptional = function (optional) {
+        _aggr_optional = optional
         return selector
     }
 
@@ -520,6 +526,9 @@ export default function dimensionSelect() {
             result = {
                 uri: aggs[0].entity_type,
                 type: aggs[0].aggregator_type,
+            }
+            if (_aggr_optional !== undefined) {
+                result['optional'] = _aggr_optional
             }
             if (aggs.length > 1) {
                 result['aggr'] = serializeAgg(aggs.slice(1))
