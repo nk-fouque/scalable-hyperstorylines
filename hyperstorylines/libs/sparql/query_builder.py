@@ -207,8 +207,7 @@ def select_variable(var, dim, dim_type=None):
         {{ ?n {query} ?{var}. }}"""
 
     query_part += f"""
-    OPTIONAL {{ ?{var} rdfs:label ?{var}LabelOp.}}
-    BIND ( COALESCE(?{var}LabelOp, ?{var}) AS ?{var}Label)
+    OPTIONAL {{ ?{var} rdfs:label ?{var}Label.}}
     """
     return query_part
 
