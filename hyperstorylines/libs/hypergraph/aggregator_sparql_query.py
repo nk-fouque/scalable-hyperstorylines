@@ -28,7 +28,7 @@ class HypergraphAggregatorSPARQL:
                                                              user_knowledge=user_knowledge)
             else:
                 self.target_var = final_var
-                self.aggregator = HypergraphAggregatorSPARQL(final_var, initial_var + 'Color', color,
+                self.aggregator = HypergraphAggregatorSPARQL(final_var, initial_var + '_color', color,
                                                              initial_var=initial_var, optional=optional)
 
     def get_aggregation_dim_string(self):

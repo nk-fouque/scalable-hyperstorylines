@@ -291,20 +291,20 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             edge_id = aggr_edge_id
         visible_edges.add(edge_id)
 
-        if 'yColor' in binding:
-            if binding['yColor']['value'] != y_id:
-                if binding['yColor']['type'] == 'uri':
-                    if 'yColorLabel' in binding:
-                        y_color_name = binding['yColorLabel']['value']
+        if 'y_color' in binding:
+            if binding['y_color']['value'] != y_id:
+                if binding['y_color']['type'] == 'uri':
+                    if 'y_colorLabel' in binding:
+                        y_color_name = binding['y_colorLabel']['value']
                     else:
-                        y_color_name = binding['yColor']['value']
-                    y_color_id = create_id_uri(binding['yColor']['value'])
-                elif binding['yColor']['type'] == 'typed-literal':
-                    y_color_name = binding['yColor']['value']
-                    y_color_id = create_id_literal(binding['yColor']['value'], binding['yColor']['datatype'])
+                        y_color_name = binding['y_color']['value']
+                    y_color_id = create_id_uri(binding['y_color']['value'])
+                elif binding['y_color']['type'] == 'typed-literal':
+                    y_color_name = binding['y_color']['value']
+                    y_color_id = create_id_literal(binding['y_color']['value'], binding['y_color']['datatype'])
                 else:
-                    y_color_name = binding['yColor']['value']
-                    y_color_id = create_id_literal(binding['yColor']['value'])
+                    y_color_name = binding['y_color']['value']
+                    y_color_id = create_id_literal(binding['y_color']['value'])
                 # Add aggregation node if not already created
                 if y_color_id not in colors:
                     colors[y_color_id] = {

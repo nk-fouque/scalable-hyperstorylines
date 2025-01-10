@@ -18,7 +18,7 @@ class HypergraphDimensionSPARQL:
         else:
             aggr = levels.get('color', None)
             if aggr is not None:
-                self.aggregator = HypergraphAggregatorSPARQL(var, var + 'Color', aggr)
+                self.aggregator = HypergraphAggregatorSPARQL(var, var + '_color', aggr)
             else:
                 self.aggregator = HypergraphAggregatorSPARQL(var, var + aggr_suffix, None,
                                                              user_knowledge=user_knowledge)
