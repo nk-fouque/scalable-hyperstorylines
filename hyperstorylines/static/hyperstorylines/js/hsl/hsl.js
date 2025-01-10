@@ -275,7 +275,7 @@ export default function hsl() {
     hsl.select = function (entity, silent) {
         _data.toggleSelection(entity)
         if (!silent) hsl.updateSelected()
-        if (_data.isEntitySelected(entity)) {
+        if (_data.isSelected(entity.id)) {
             _view.scrollIntoView(entity)
             hsl.addEntityDetails(entity)
         } else {

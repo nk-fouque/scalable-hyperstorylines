@@ -132,7 +132,7 @@ export default function userKnowledge() {
             .attr('scope', 'row')
             .html(d => d.name)
         res_rows.append('td').html(d => d.type)
-        res_rows.append('td').html(d => d.id)
+        res_rows.append('td').html(d => d.id.split('>>').pop())
     }
 
     knowledge.handleSameAs = function () {
@@ -201,7 +201,7 @@ export default function userKnowledge() {
         d3.select('#user-knowledge-confirm')
             .on('click', () => {
                 const group = d3.select('#user-knowledge-input').property('value')
-                const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id))
+                const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id.split('>>').pop()))
                 loading()
                 entities.forEach(d => {
                     _hsl.select(d, true)
