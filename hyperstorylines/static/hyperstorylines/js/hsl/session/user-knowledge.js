@@ -10,12 +10,14 @@ export default function userKnowledge() {
     var _hsl
 
     var _userGroups
+    var _userGroupsMap
 
     var knowledge = {}
 
     knowledge.hsl = function (hsl) {
         _hsl = hsl
         _userGroups = []
+        _userGroupsMap = {}
         createContainers()
         return knowledge
     }
@@ -132,7 +134,7 @@ export default function userKnowledge() {
             .attr('scope', 'row')
             .html(d => d.name)
         res_rows.append('td').html(d => d.type)
-        res_rows.append('td').html(d => d.id.split('>>').pop())
+        res_rows.append('td').html(d => d.id)
     }
 
     knowledge.handleSameAs = function () {
@@ -178,6 +180,7 @@ export default function userKnowledge() {
                 postBackend(query[0], query[1])
                     .then(jsonData => {
                         ready()
+                        _userGroupsMap = jsonData.groups_map
                         _hsl.animatedTransition()
                     })
             })
@@ -201,7 +204,7 @@ export default function userKnowledge() {
         d3.select('#user-knowledge-confirm')
             .on('click', () => {
                 const group = d3.select('#user-knowledge-input').property('value')
-                const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id.split('>>').pop()))
+                const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id))
                 loading()
                 entities.forEach(d => {
                     _hsl.select(d, true)
@@ -210,6 +213,7 @@ export default function userKnowledge() {
                 postBackend(query[0], query[1])
                     .then(jsonData => {
                         _userGroups = jsonData.groups
+                        _userGroupsMap = jsonData.groups_map
                         ready()
                         _hsl.animatedTransition()
                     })
@@ -217,12 +221,17 @@ export default function userKnowledge() {
         knowledge.showModal()
     }
 
-    knowledge.setManualGroups = function (groups) {
+    knowledge.setManualGroups = function (groups, groups_map) {
         _userGroups = groups
+        _userGroupsMap = groups_map
     }
 
     knowledge.getManualGroups = function () {
         return _userGroups
+    }
+
+    knowledge.getManualGroupsMap = function () {
+        return _userGroupsMap
     }
 
     knowledge.resetManualGroups = function () {
@@ -231,6 +240,7 @@ export default function userKnowledge() {
         postBackend(query[0], query[1])
             .then(jsonData => {
                 _userGroups = []
+                _userGroupsMap = {}
                 ready()
                 _hsl.animatedTransition()
             })

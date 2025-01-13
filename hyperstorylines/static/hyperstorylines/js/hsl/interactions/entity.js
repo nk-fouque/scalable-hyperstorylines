@@ -135,7 +135,7 @@ export default function entityInteractions() {
             // },
             {
                 title: 'Group',
-                children: _hsl.userKnowledge().getManualGroups().map(group => {
+                children: Object.values(_hsl.userKnowledge().getManualGroups()).map(group => {
                     return {
                         title: group,
                         action: function () {

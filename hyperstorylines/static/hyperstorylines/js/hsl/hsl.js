@@ -143,7 +143,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.updateNarrative = function () {
         const query = getScenesQuery(
-            hsl.session().getActive(),
+            hsl.session(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.allFilteredEntitiesIds(),
@@ -190,7 +190,7 @@ export default function hsl() {
 
     hsl.animatedTransition = function () {
         const query = getScenesQuery(
-            hsl.session().getActive(),
+            hsl.session(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.allFilteredEntitiesIds(),
@@ -405,7 +405,7 @@ export default function hsl() {
         if (scene.isOpen) {
             const query = getNestedScenesQuery(
                 scene,
-                hsl.session().getActive(),
+                hsl.session(),
                 _data.dataset(),
                 selections,
                 _data.allFilteredEntitiesIds(),
@@ -470,7 +470,7 @@ export default function hsl() {
         if (scene.isOpen) {
             const query = getNestedScenesQuery(
                 scene,
-                hsl.session().getActive(),
+                hsl.session(),
                 _data.dataset(),
                 _uiSelectors.getAllSelections(),
                 _data.allFilteredEntitiesIds(),

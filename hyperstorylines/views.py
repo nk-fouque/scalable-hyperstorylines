@@ -397,7 +397,8 @@ def add_group_manual(request):
                     created = insert_new_group(username, group, uris)
                     groups = get_manual_groups(username)
 
-                    return HttpResponse(json.dumps({'created': created, 'groups': groups}),
+                    return HttpResponse(json.dumps(
+                        {'created': created, 'groups': groups['groups'], 'groups_map': groups['groups_map']}),
                                         content_type='application/json',
                                         status=http.HTTPStatus.OK)
                 except Exception as e:

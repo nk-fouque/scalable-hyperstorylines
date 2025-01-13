@@ -104,7 +104,7 @@ export default function session() {
     session.setParams = function (params) {
         // console.debug(params)
         _activeParams = params
-        _userKnowledge.setManualGroups(params.manual_groups)
+        _userKnowledge.setManualGroups(params.manual_groups, params.manual_groups_map)
     }
 
     //GETTERS

@@ -24,11 +24,11 @@ export async function postBackend(url, body) {
 }
 
 // MAIN QUERIES NEEDING A POST
-export function getScenesQuery(username, dataset, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
+export function getScenesQuery(session, dataset, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_scenes/'
 
     var body = {
-        username: username,
+        username: session.getActive(),
         dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
@@ -38,6 +38,8 @@ export function getScenesQuery(username, dataset, selections, filteredEntities, 
             termsForRelationships: termsForRelationships,
             termsForEntities: '',
         },
+        manualGroups: session.userKnowledge().getManualGroups(),
+        manualGroupsMap: session.userKnowledge().getManualGroupsMap(),
         options: {}
     }
 
@@ -56,11 +58,11 @@ export function getScenesQuery(username, dataset, selections, filteredEntities, 
     return [url, body]
 }
 
-export function getNestedScenesQuery(scene, username, dataset, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
+export function getNestedScenesQuery(scene, session, dataset, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
     var url = '/hyperstorylines/get_nested_scenes/'
 
     var body = {
-        username: username,
+        username: session.getActive(),
         dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
@@ -70,6 +72,8 @@ export function getNestedScenesQuery(scene, username, dataset, selections, filte
             termsForRelationships: termsForRelationships,
             termsForEntities: '',
         },
+        manualGroups: session.userKnowledge().getManualGroups(),
+        manualGroupsMap: session.userKnowledge().getManualGroupsMap(),
         options: {}
     }
 

@@ -52,7 +52,8 @@ def get_session(username):
             res['base_type'] = base_type
         manual_groups = get_manual_groups(username)
         if manual_groups is not None:
-            res['manual_groups'] = manual_groups
+            res['manual_groups'] = manual_groups['groups']
+            res['manual_groups_map'] = manual_groups['groups_map']
         return res
 
 

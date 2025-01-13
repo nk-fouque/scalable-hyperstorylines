@@ -1,7 +1,7 @@
 import re
 import unicodedata
 
-from .query_manager import session_graph_iri, query_endpoint_smart
+from .query_manager import session_graph_iri, query_endpoint_smart, query_endpoint_base
 
 CLASS_MANUAL_GROUP = 'http://hyperstorylines.com/func/UserKnowledgeGroup'
 PROP_MANUAL_GROUP = 'http://hyperstorylines.com/func/userKnowledgeGroup'
@@ -59,9 +59,18 @@ def insert_new_group(username, group_label, uris):
 
 def get_manual_groups(username):
     session_graph = session_graph_iri(username)
-    query = f"""SELECT ?l WHERE {{ GRAPH <{session_graph}> {{?g a <{CLASS_MANUAL_GROUP}>. ?g rdfs:label ?l.}} }}"""
-    ret = query_endpoint_smart(query)
-    return [r.value for r in ret.getValues('l')]
+    query = f"""SELECT * WHERE {{ GRAPH <{session_graph}> {{?s <{PROP_MANUAL_GROUP}> ?g. ?g rdfs:label ?l.}} }}"""
+    ret = query_endpoint_base(query)
+    groups_map = dict()
+    groups = dict()
+    for binding in ret['results']['bindings']:
+        entity = binding['s']['value']
+        group_uri = binding['g']['value']
+        group_label = binding['l']['value']
+        groups[group_uri] = group_label
+        groups_map[entity] = group_uri
+
+    return {'groups': groups, 'groups_map': groups_map}
 
 
 def clear_manual_groups(username):

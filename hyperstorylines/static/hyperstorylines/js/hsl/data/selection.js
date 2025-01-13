@@ -12,7 +12,7 @@ export default function selectionManager() {
     //////////////////////////////////////////////////////////////////////////////
     // SELECT BY ENTITY
     selection.toggleSelection = function (entity) {
-        const eId = entity.id.split('>>').pop()
+        const eId = entity.id
         if (!_selectedEntities[eId]) {
             selectEntity(entity)
             if (entity.isFake) {
@@ -43,7 +43,7 @@ export default function selectionManager() {
 
     function selectEntity(entity) {
         entity.isSelected = true
-        const eId = entity.id.split('>>').pop()
+        const eId = entity.id
         if (_selectedEntities[eId]) {
             return
         }
@@ -61,7 +61,7 @@ export default function selectionManager() {
 
     function unselectEntity(entity) {
         entity.isSelected = false
-        const eId = entity.id.split('>>').pop()
+        const eId = entity.id
         if (!(eId in _selectedEntities)) {
             return
         }
@@ -92,9 +92,6 @@ export default function selectionManager() {
     selection.isSelected = function (entityId) {
         for (let eId in _selectedEntities) {
             if (eId === entityId) {
-                return true
-            }
-            if (eId === entityId.split('>>').pop()) {
                 return true
             }
             if (_selectedEntities[eId].entity.aggregated_nodes_ids.indexOf(entityId) !== -1) {

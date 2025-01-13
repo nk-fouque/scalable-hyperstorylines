@@ -68,7 +68,7 @@ export default function details() {
 
     details.addEntity = function (_data, entity) {
         if (entity.id.startsWith('literal_')) return
-        const e = entity.id.split('>')[entity.id.split('>').length - 1]
+        const e = entity.id
         const entityDiv = d3.select('#details-accordion')
             .append('div')
             .attr('class', 'accordion-item entity-details')
@@ -113,7 +113,7 @@ export default function details() {
             d3.selectAll('#details-accordion').selectAll('.entity-details').remove()
             return
         }
-        const e = entity.id.split('>')[entity.id.split('>').length - 1]
+        const e = entity.id
         d3.selectAll('#entity_' + validCssSelector(e)).remove()
 
     }
@@ -160,7 +160,7 @@ export default function details() {
     }
 
     function addAggregationDetails(div, entity) {
-        var id_split = entity.id.split('>').splice(1)
+        var id_split = entity.id
         var i = 0
         var desc = "<strong>Aggregation : " + entity.aggregated_nodes.length + " </strong>"
         for (let id_part of id_split) {

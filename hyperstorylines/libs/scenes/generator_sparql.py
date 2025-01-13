@@ -34,6 +34,10 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
             self.terms_for_relationships = config['filtered'].get('termsForRelationships', [])
             self.terms_for_entities = config['filtered'].get('termsForRelationships', '')
 
+            self.manual_groups = config['manualGroups']
+            self.manual_groups_map = config['manualGroupsMap']
+            print(self.manual_groups_map)
+
             self.display_limit = config['options'].get('edgesLimit', 200)
 
         except KeyError as e:
@@ -50,6 +54,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
                                  self.dim_x.aggregator.get_aggregation_dim_string(),
                                  self.dim_y.aggregator.get_aggregation_dim_string(),
                                  self.dim_z.aggregator.get_aggregation_dim_string(),
+                                 self.manual_groups, self.manual_groups_map,
                                  self.display_limit)
         self.original_hyp = copy.deepcopy(data)
 
@@ -256,6 +261,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                                  self.dim_x.aggregator.get_aggregation_dim_string(),
                                  self.dim_y.aggregator.get_aggregation_dim_string(),
                                  self.dim_z.aggregator.get_aggregation_dim_string(),
+                                 self.manual_groups, self.manual_groups_map,
                                  self.display_limit)
         data = build_nested_empty(data, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
                                   [opt.uri for opt in self.optional_dims])

@@ -1,19 +1,16 @@
-from hyperstorylines.libs.sparql.data_builder import short_name
-
-
 class HypergraphAggregatorSPARQL:
     def __init__(self, var, final_var, levels=None, level=0, optional=True, initial_var=None, user_knowledge=False):
         if initial_var is None:
             initial_var = var
         self.var = var
         self.final_var = final_var
-        self.user_knowledge = user_knowledge
+        self.aggregator = None
 
         if levels is None:
             self.uri = ''
             self.type = ''
-            self.aggregator = None
             self.target_var = var + '_aggr'
+            self.optional = False
         else:
             self.uri = levels['uri']
             self.type = levels['type']
@@ -28,8 +25,9 @@ class HypergraphAggregatorSPARQL:
                                                              user_knowledge=user_knowledge)
             else:
                 self.target_var = final_var
-                self.aggregator = HypergraphAggregatorSPARQL(final_var, initial_var + '_color', color,
-                                                             initial_var=initial_var, optional=optional)
+                if color is not None:
+                    self.aggregator = HypergraphAggregatorSPARQL(final_var, initial_var + '_color', color,
+                                                                 initial_var=initial_var, optional=optional)
 
     def get_aggregation_dim_string(self):
         if self.aggregator is None:
@@ -38,62 +36,30 @@ class HypergraphAggregatorSPARQL:
             return self.uri + '>' + self.aggregator.get_aggregation_dim_string()
 
     def get_aggregation_query(self):
-        if self.type == '':
-            if self.user_knowledge:
-                user_knowledge = self.get_aggregation_line_user_knowledge()
-                return f"""
-                OPTIONAL {{
-                    {user_knowledge}
-                }}
-                BIND( COALESCE(?{self.target_var}Op, ?{self.target_var}Us, ?{self.var}) AS ?{self.target_var}).
-                BIND( IF( BOUND(?{self.target_var}Op), 
-                            ?{self.target_var}OpLabel, 
-                            IF( BOUND(?{self.target_var}Us), 
-                                ?{self.target_var}UsLabel, 
-                                ?{self.var}Label)
-                        ) AS ?{self.target_var}Label ).
-                """
-            else:
-                return ''
+        if self.aggregator is not None:
+            aggr = self.aggregator.get_aggregation_query()
         else:
-            if self.aggregator is not None:
-                aggr = self.aggregator.get_aggregation_query()
-            else:
-                aggr = ''
-            if self.optional:
-                select = self.get_aggregation_line(self.target_var + 'Op')
-                label = self.get_label_line(self.target_var + 'Op')
-                user_knowledge = self.get_aggregation_line_user_knowledge()
-                query = f"""
-                OPTIONAL {{ 
-                        {select} 
-                        {label}
-                    }}
-                {user_knowledge}
-                BIND( COALESCE(?{self.target_var}Op, ?{self.target_var}Us, ?{self.var}) AS ?{self.target_var}).
-                BIND( IF( BOUND(?{self.target_var}Op), 
-                            ?{self.target_var}OpLabel, 
-                            IF( BOUND(?{self.target_var}Us), 
-                                ?{self.target_var}UsLabel, 
-                                ?{self.var}Label)
-                        ) AS ?{self.target_var}Label ).
-                {aggr}
-                """
-                return query
-            #
-            #  BIND( COALESCE(?{self.target_var}Op, ?{self.var}) AS ?{self.target_var}). FOR REDUCTION TO PREVIOUS VARIABLE.
-            #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}_node_", STR(?{self.var}), STR(?n) )) ) AS ?{self.target_var}). FOR ONE PER ENTITY PER SCENE
-            #  BIND( COALESCE(?{self.target_var}Op, IRI(CONCAT("no_aggr_{self.uri}_node_", STR(?{self.var}) )) ) AS ?{self.target_var}). FOR ONE PER ENTITY
-            #  BIND( COALESCE(?{self.target_var}Op,<no_aggr_{self.uri}>) AS ?{self.target_var}). FOR ONE BIG GROUP
-            else:
-                select = self.get_aggregation_line()
-                label = self.get_label_line()
-                query = f"""
-                {select}
-                {label}
-                {aggr}
-                """
-                return query
+            aggr = ''
+        if self.optional:
+            select = self.get_aggregation_line(self.target_var)
+            label = self.get_label_line(self.target_var)
+            query = f"""
+            OPTIONAL {{ 
+                    {select} 
+                    {label}
+                }}
+            {aggr}
+            """
+            return query
+        else:
+            select = self.get_aggregation_line()
+            label = self.get_label_line()
+            query = f"""
+            {select}
+            {label}
+            {aggr}
+            """
+            return query
 
     def get_aggregation_line(self, target_var=None):
         if target_var is None: target_var = self.target_var
@@ -122,17 +88,6 @@ class HypergraphAggregatorSPARQL:
             return self.get_label_line_uri(target_var)
         else:
             return ""
-
-    def get_aggregation_line_user_knowledge(self):
-        if self.user_knowledge:
-            return f"""
-            OPTIONAL {{
-            ?{self.var} <http://hyperstorylines.com/func/userKnowledgeGroup> ?{self.target_var}Us.
-            ?{self.target_var}Us rdfs:label ?{self.target_var}UsLabel.
-            }}
-            """
-        else:
-            return ''
 
     def get_aggregation_line_time(self):
         if self.uri == 'aggr_day':
@@ -205,6 +160,5 @@ class HypergraphAggregatorSPARQL:
 
     def get_label_line_uri(self, target_var):
         return f"""
-        OPTIONAL {{ ?{target_var} rdfs:label ?{target_var}LabelOp.}}
-        BIND ( COALESCE(?{target_var}LabelOp, ?{target_var}) AS ?{target_var}Label)
+        OPTIONAL {{ ?{target_var} rdfs:label ?{target_var}Label.}}
         """
