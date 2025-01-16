@@ -160,20 +160,12 @@ export default function details() {
     }
 
     function addAggregationDetails(div, entity) {
-        var id_split = entity.id
-        var i = 0
-        var desc = "<strong>Aggregation : " + entity.aggregated_nodes.length + " </strong>"
-        for (let id_part of id_split) {
-            if (i === id_split.length - 1) break
-            if (i !== 0) desc += " merged by "
-            desc += id_part
-            i++
-        }
+        const desc = "<strong>Aggregation : " + entity.aggregated_nodes.length + " </strong>"
 
         const accDiv = div
             .append('div')
             .attr('class', 'accordion')
-            .attr('id', 'aggDetails' + id_split[id_split.length - 1])
+            .attr('id', 'aggDetails' + entity.id)
             .append('div')
             .attr('class', 'accordion-item')
 
