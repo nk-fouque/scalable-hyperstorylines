@@ -374,13 +374,16 @@ export default function hsl() {
 
     // SEARCH HISTORY
     hsl.removeSearchedTerm = function (text, entityId, type) {
-        const text_clean = validCssSelector(text)
+        var text_clean
         if (type === 'term_relationship') {
             _data.removeTermForRelationships(text)
+            text_clean = validCssSelector(text)
         } else if (type === 'term_entity') {
             _data.removeTermForEntities(text)
+            text_clean = validCssSelector(text)
         } else if (type === 'entity') {
             _data.removeFilteredEntity(entityId)
+            text_clean = validCssSelector(entityId)
         } else {
             // THERE IS AN ERROR IF THERE IS SOMETHING ELSE
         }
