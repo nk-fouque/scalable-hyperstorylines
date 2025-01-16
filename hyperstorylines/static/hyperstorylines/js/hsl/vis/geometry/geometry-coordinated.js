@@ -73,36 +73,21 @@ export default function geometryCoordinated() {
             })
             .style('fill-opacity', (d) => {
                 const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
-                return style.getOpacity(
-                    isSelectionActive,
-                    isSelected,
-                    isRelatedSelected,
-                )
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isProxySelected = data.isEntityProxySelected(d.properties.node)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-opacity', d => {
                 if (d.properties.highlighted) return 'red'
                 const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
-                return style.getOpacity(
-                    isSelectionActive,
-                    isSelected,
-                    isRelatedSelected,
-                )
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isProxySelected = data.isEntityProxySelected(d.properties.node)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-width', (d) => {
                 if (d.properties.highlighted) return '3'
                 const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
                 if (isSelectionActive && (isSelected || isRelatedSelected)) return 3
                 // PAPER CONF
                 //if (isSelectionActive && (isSelected || isRelatedSelected)) return 2
@@ -290,15 +275,9 @@ export default function geometryCoordinated() {
             .style('fill', '#bdbdbd')
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
-                const isRelatedSelected = _data.isSceneRelatedSelected(
-                    d.scene,
-                    selections,
-                )
-                return style.getOpacity(
-                    isSelectionActive,
-                    isSelected,
-                    isRelatedSelected,
-                )
+                const isRelatedSelected = _data.isSceneRelatedSelected(d.scene, selections)
+                const isProxySelected = _data.isSceneProxySelected(d.scene)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
@@ -375,15 +354,9 @@ export default function geometryCoordinated() {
             .style('fill', '#bdbdbd')
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
-                const isRelatedSelected = _data.isSceneRelatedSelected(
-                    d.scene,
-                    selections,
-                )
-                return style.getOpacity(
-                    isSelectionActive,
-                    isSelected,
-                    isRelatedSelected,
-                )
+                const isRelatedSelected = _data.isSceneRelatedSelected(d.scene, selections)
+                const isProxySelected = _data.isSceneProxySelected(d.scene)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
@@ -414,15 +387,9 @@ export default function geometryCoordinated() {
             .attr('cy', d => centroids[d[_geometryDimName].name][1])
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
-                const isRelatedSelected = _data.isSceneRelatedSelected(
-                    d.scene,
-                    selections,
-                )
-                return style.getOpacity(
-                    isSelectionActive,
-                    isSelected,
-                    isRelatedSelected,
-                )
+                const isRelatedSelected = _data.isSceneRelatedSelected(d.scene, selections)
+                const isProxySelected = _data.isSceneProxySelected(d.scene)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('fill', '#000')
             .style('stroke', (d) => {

@@ -250,19 +250,22 @@ export default function yAxis() {
             .selectAll('text')
             .style('fill', d => {
                 const isSelected = data.isEntitySelected(d.character, selections)
+                const isProxySelected = data.isEntityProxySelected(d.character)
                 const isSelectedEditing = data.isEntitySelectedEditing(d.character)
                 const isTerm = (d.character.isTerm)
-                return style.getTextColor(isSelected, isTerm, isSelectedEditing)
+                return style.getTextColor(isSelected, isTerm, isProxySelected, isSelectedEditing)
             })
             .style('font-weight', d => {
                 const isSelected = data.isEntitySelected(d.character, selections)
+                const isProxySelected = data.isEntityProxySelected(d.character)
                 const isSelectedEditing = data.isEntitySelectedEditing(d.character)
-                return style.getTextFontWeight(isSelected, isSelectedEditing)
+                return style.getTextFontWeight(isSelected, isProxySelected, isSelectedEditing)
             })
             .style('fill-opacity', d => {
                 const isSelected = data.isEntitySelected(d.character, selections)
                 const isRelatedSelected = data.isEntityRelatedSelected(d.character, selections)
-                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
+                const isProxySelected = data.isEntityProxySelected(d.character)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .text(d => {
                 const isSelectedEditing = data.isEntitySelectedEditing(d.character)
@@ -276,7 +279,8 @@ export default function yAxis() {
             .style('fill-opacity', d => {
                 const isSelected = data.isEntitySelected(d.character, selections)
                 const isRelatedSelected = data.isEntityRelatedSelected(d.character, selections)
-                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
+                const isProxySelected = data.isEntityProxySelected(d.character)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
     }
 

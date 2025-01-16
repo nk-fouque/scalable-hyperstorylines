@@ -15,6 +15,7 @@ var _lineColor = '#bdbdbd'
 var _dotColor = '#525252'
 var _sceneRectangleColor = 'grey'
 var _highlightColor = '#4292c6'
+var _proxyHighlightColor = '#55cbce'
 var _termColor = '#d94801'
 var _glyphColor = '#d9d9d9'
 var _sceneScrollLineColor = '#bdbdbd'
@@ -77,6 +78,10 @@ export function selectedStrokeWidthMax() {
 // COLORS
 export function defaultHighlightColor() {
     return _highlightColor
+}
+
+export function proxyHighlightColor() {
+    return _proxyHighlightColor
 }
 
 export function termColor() {

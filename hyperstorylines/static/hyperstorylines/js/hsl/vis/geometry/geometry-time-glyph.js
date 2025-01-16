@@ -131,32 +131,21 @@ export default function geometryTimeGlyph() {
             .style('stroke', (d) => {
                 if (d.properties.highlighted) return 'red'
                 const isSelected = data.isEntitySelected(d.properties.node, selections)
+                const isProxySelected = data.isEntityProxySelected(d.properties.node)
                 return style.getSceneCircleFillColor(isSelected)
             })
             .style('fill-opacity', (d) => {
                 const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
-                return style.getOpacity(
-                    isSelectionActive,
-                    isSelected,
-                    isRelatedSelected,
-                )
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isProxySelected = data.isEntityProxySelected(d.properties.node)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-opacity', d => {
                 if (d.properties.highlighted) return 'red'
                 const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
-                return style.getOpacity(
-                    isSelectionActive,
-                    isSelected,
-                    isRelatedSelected,
-                )
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isProxySelected = data.isEntityProxySelected(d.properties.node)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-width', (d) => {
                 if (d.properties.highlighted) return '3'

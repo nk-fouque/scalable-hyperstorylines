@@ -469,6 +469,14 @@ export default function data() {
         return _selection.isRelatedSelected(entityId)
     }
 
+    data.isSceneProxySelected = function (node) {
+        return _selection.isSceneProxySelected(node)
+    }
+
+    data.isEntityProxySelected = function (node) {
+        return _selection.isEntityProxySelected(node)
+    }
+
     /////////////////////////////////////////////////////////////////////////////
     // SELECTION EDITING
     /////////////////////////////////////////////////////////////////////////////

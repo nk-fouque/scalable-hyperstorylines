@@ -142,16 +142,19 @@ export default function chart() {
             .style('color', (d) => {
                 const isSelected = data.isEntitySelected(d, selections)
                 const isTerm = (d.isTerm)
-                return style.getTextColor(isSelected, isTerm)
+                const isProxySelected = data.isEntityProxySelected(d)
+                return style.getTextColor(isSelected, isTerm, isProxySelected)
             })
             .style('font-weight', (d) => {
                 const isSelected = data.isEntitySelected(d, selections)
-                return style.getTextFontWeight(isSelected)
+                const isProxySelected = data.isEntityProxySelected(d)
+                return style.getTextFontWeight(isSelected, isProxySelected)
             })
             .style('fill-opacity', (d) => {
                 const isSelected = data.isEntitySelected(d, selections)
                 const isRelatedSelected = data.isEntityRelatedSelected(d, selections)
-                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
+                const isProxySelected = data.isEntityProxySelected(d)
+                return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
         _stories.updateSelected(data, selections)
         _yAxis.updateSelected(data, selections)

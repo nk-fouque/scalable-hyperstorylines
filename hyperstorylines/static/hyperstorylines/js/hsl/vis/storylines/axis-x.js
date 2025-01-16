@@ -96,11 +96,13 @@ export default function xAxis() {
             .selectAll('text')
             .style('fill', (d) => {
                 const isSelected = data.isEntitySelected(d.keyEntity, selections)
-                return style.getTextColor(isSelected)
+                const isProxySelected = data.isEntityProxySelected(d.keyEntity)
+                return style.getTextColor(isSelected, false, isProxySelected)
             })
             .style('font-weight', (d) => {
                 const isSelected = data.isEntitySelected(d.keyEntity, selections)
-                return style.getTextFontWeight(isSelected)
+                const isProxySelected = data.isEntityProxySelected(d.keyEntity)
+                return style.getTextFontWeight(isSelected, isProxySelected)
             })
             .style('fill-opacity', (d) => {
                 const isSelected = data.isEntitySelected(d.keyEntity, selections)

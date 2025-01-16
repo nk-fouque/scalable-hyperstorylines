@@ -21,16 +21,19 @@ function updateSelectedStorylinesLabel(data, selections) {
         .style('color', (d) => {
             const isSelected = data.isEntitySelected(d, selections)
             const isTerm = (d.isTerm)
-            return style.getTextColor(isSelected, isTerm)
+            const isProxySelected = data.isEntityProxySelected(d)
+            return style.getTextColor(isSelected, isTerm, isProxySelected)
         })
         .style('font-weight', (d) => {
             const isSelected = data.isEntitySelected(d, selections)
-            return style.getTextFontWeight(isSelected)
+            const isProxySelected = data.isEntityProxySelected(d)
+            return style.getTextFontWeight(isSelected, isProxySelected)
         })
         .style('fill-opacity', (d) => {
             const isSelected = data.isEntitySelected(d, selections)
             const isRelatedSelected = data.isEntityRelatedSelected(d, selections)
-            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
+            const isProxySelected = data.isEntityProxySelected(d)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
 }
 
@@ -86,18 +89,21 @@ function updateSelectedYAxis(data, selections) {
         .style('fill', d => {
             const isSelected = data.isEntitySelected(d.character, selections)
             const isSelectedEditing = data.isEntitySelectedEditing(d.character)
+            const isProxySelected = data.isEntityProxySelected(d.character)
             const isTerm = (d.character.isTerm)
-            return style.getTextColor(isSelected, isTerm, isSelectedEditing)
+            return style.getTextColor(isSelected, isTerm, isProxySelected, isSelectedEditing)
         })
         .style('font-weight', d => {
             const isSelected = data.isEntitySelected(d.character, selections)
+            const isProxySelected = data.isEntityProxySelected(d.character)
             const isSelectedEditing = data.isEntitySelectedEditing(d.character)
-            return style.getTextFontWeight(isSelected, isSelectedEditing)
+            return style.getTextFontWeight(isSelected, isProxySelected, isSelectedEditing)
         })
         .style('fill-opacity', d => {
             const isSelected = data.isEntitySelected(d.character, selections)
             const isRelatedSelected = data.isEntityRelatedSelected(d.character, selections)
-            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
+            const isProxySelected = data.isEntityProxySelected(d.character)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
         .text(d => {
             const isSelectedEditing = data.isEntitySelectedEditing(d.character)
@@ -110,7 +116,8 @@ function updateSelectedYAxis(data, selections) {
         .style('fill-opacity', d => {
             const isSelected = data.isEntitySelected(d.character, selections)
             const isRelatedSelected = data.isEntityRelatedSelected(d.character, selections)
-            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
+            const isProxySelected = data.isEntityProxySelected(d.character)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
 }
 
@@ -131,11 +138,8 @@ function updateSelectedScenes(data, selections) {
         .style('opacity', (d) => {
             const isSelected = data.isSceneSelected(d, selections)
             const isRelatedSelected = data.isSceneRelatedSelected(d)
-            return style.getOpacity(
-                isSelectionActive,
-                isSelected,
-                isRelatedSelected,
-            )
+            const isProxySelected = data.isSceneProxySelected(d)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
         .style('stroke-width', (d) => {
             const isSelected = data.isSceneSelected(d, selections)
@@ -146,11 +150,8 @@ function updateSelectedScenes(data, selections) {
         .style('opacity', (d) => {
             const isSelected = data.isSceneSelected(d, selections)
             const isRelatedSelected = data.isSceneRelatedSelected(d)
-            return style.getOpacityGlyph(
-                isSelectionActive,
-                isSelected,
-                isRelatedSelected,
-            )
+            const isProxySelected = data.isSceneProxySelected(d)
+            return style.getOpacityGlyph(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
 
     // OPEN SCENES INNER MARKERS
@@ -165,28 +166,16 @@ function updateSelectedScenes(data, selections) {
         .style('fill-opacity', (d) => {
             //if (d.properties.highlighted) return 1
             const isSelected = data.isEntitySelected(d.properties.node, selections)
-            const isRelatedSelected = data.isEntityRelatedSelected(
-                d.properties.node,
-                selections,
-            )
-            return style.getOpacity(
-                isSelectionActive,
-                isSelected,
-                isRelatedSelected,
-            )
+            const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+            const isProxySelected = data.isEntityProxySelected(d.properties.node)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
         .style('stroke-opacity', d => {
             if (d.properties.highlighted) return 'red'
             const isSelected = data.isEntitySelected(d.properties.node, selections)
-            const isRelatedSelected = data.isEntityRelatedSelected(
-                d.properties.node,
-                selections,
-            )
-            return style.getOpacity(
-                isSelectionActive,
-                isSelected,
-                isRelatedSelected,
-            )
+            const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+            const isProxySelected = data.isEntityProxySelected(d.properties.node)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
         .style('stroke-width', (d) => {
             if (d.properties.highlighted) return '3'
@@ -208,11 +197,8 @@ function updateSelectedScenes(data, selections) {
         .style('opacity', (d) => {
             const isSelected = data.isSceneSelected(d, selections)
             const isRelatedSelected = data.isSceneRelatedSelected(d)
-            return style.getOpacityGlyph(
-                isSelectionActive,
-                isSelected,
-                isRelatedSelected,
-            )
+            const isProxySelected = data.isSceneProxySelected(d)
+            return style.getOpacityGlyph(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
         .each(d => {
             d[selections.displays['cluster-glyph'].name].forEach(l => {
@@ -233,11 +219,8 @@ function updateSelectedScenes(data, selections) {
         .style('opacity', (d) => {
             const isSelected = data.isSceneSelected(d, selections)
             const isRelatedSelected = data.isSceneRelatedSelected(d)
-            return style.getOpacity(
-                isSelectionActive,
-                isSelected,
-                isRelatedSelected,
-            )
+            const isProxySelected = data.isSceneProxySelected(d)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
 
 
@@ -297,11 +280,8 @@ function updateSelectedScenes(data, selections) {
         .style('opacity', (d) => {
             const isSelected = data.isSceneSelected(d, selections)
             const isRelatedSelected = data.isSceneRelatedSelected(d)
-            return style.getOpacity(
-                isSelectionActive,
-                isSelected,
-                isRelatedSelected,
-            )
+            const isProxySelected = data.isSceneProxySelected(d)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
         .style('stroke-width', (d) => {
             const isSelected = data.isSceneSelected(d, selections)
@@ -323,11 +303,8 @@ function updateSelectedScenes(data, selections) {
         .style('opacity', (d) => {
             const isSelected = data.isSceneSelected(d, selections)
             const isRelatedSelected = data.isSceneRelatedSelected(d)
-            return style.getOpacity(
-                isSelectionActive,
-                isSelected,
-                isRelatedSelected,
-            )
+            const isProxySelected = data.isSceneProxySelected(d)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
         .style('stroke-width', (d) => {
             const isSelected = data.isSceneSelected(d, selections)
@@ -344,15 +321,9 @@ function updateSelectedScenes(data, selections) {
         })
         .style('opacity', (d) => {
             const isSelected = data.isEntitySelected(d.character, selections)
-            const isRelatedSelected = data.isEntityRelatedSelected(
-                d.character,
-                selections,
-            )
-            return style.getOpacity(
-                isSelectionActive,
-                isSelected,
-                isRelatedSelected,
-            )
+            const isRelatedSelected = data.isEntityRelatedSelected(d.character, selections)
+            const isProxySelected = data.isEntityProxySelected(d.character)
+            return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
         .style('pointer-events', 'none')
     // OPEN SCENES INNER TEXT
@@ -362,19 +333,23 @@ function updateSelectedScenes(data, selections) {
         .style('fill', (d) => {
             if (isXDimAggr) {
                 const isSelected = data.isEntitySelected(d.keyEntity, selections)
-                return style.getTextColor(isSelected)
+                const isProxySelected = data.isEntityProxySelected(d.keyEntity)
+                return style.getTextColor(isSelected, false, isProxySelected)
             } else {
                 const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
-                return style.getTextColor(isSelected)
+                const isProxySelected = data.isEntityProxySelected(d.keyEntityZ)
+                return style.getTextColor(isSelected, false, isProxySelected)
             }
         })
         .style('font-weight', (d) => {
             if (isXDimAggr) {
                 const isSelected = data.isEntitySelected(d.keyEntity, selections)
-                return style.getTextFontWeight(isSelected)
+                const isProxySelected = data.isEntityProxySelected(d.keyEntity)
+                return style.getTextFontWeight(isSelected, isProxySelected)
             } else {
                 const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
-                return style.getTextFontWeight(isSelected)
+                const isProxySelected = data.isEntityProxySelected(d.keyEntityZ)
+                return style.getTextFontWeight(isSelected, isProxySelected)
             }
         })
     // OPEN SCENES INNER AXIS
@@ -383,11 +358,13 @@ function updateSelectedScenes(data, selections) {
         .selectAll('text')
         .style('fill', (d) => {
             const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
-            return style.getTextColor(isSelected)
+            const isProxySelected = data.isEntityProxySelected(d.keyEntityZ)
+            return style.getTextColor(isSelected, false, isProxySelected)
         })
         .style('font-weight', (d) => {
             const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
-            return style.getTextFontWeight(isSelected)
+            const isProxySelected = data.isEntityProxySelected(d.keyEntityZ)
+            return style.getTextFontWeight(isSelected, isProxySelected)
         })
     return scenesDiv
 }

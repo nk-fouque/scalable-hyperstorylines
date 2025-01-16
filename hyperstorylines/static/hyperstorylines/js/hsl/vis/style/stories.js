@@ -1,6 +1,7 @@
 import {
     appearanceWidth,
     defaultHighlightColor,
+    proxyHighlightColor,
     defaultOpacity,
     defaultStrokeWidth,
     defaultStrokeWidthMax,
@@ -36,13 +37,10 @@ export function getLineStrokeWidth(isSelected, isTerm, hasColor, size, maxSize) 
 }
 
 // GENERAL
-export function getOpacity(isSelectionActive, isSelected, isRelatedSelected) {
+export function getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected) {
     if (isSelectionActive) {
-        if (isSelected || isRelatedSelected) {
-            return defaultOpacity()
-        } else {
-            return obscureOpacity()
-        }
+        if (isSelected || isRelatedSelected || isProxySelected) return defaultOpacity()
+        return obscureOpacity()
     } else {
         return defaultOpacity()
     }
@@ -66,52 +64,36 @@ export function selectedColor(color = undefined) {
     }
 }
 
-export function getGlyphColor(isIncluded, isSelected, hasColor) {
-    if (hasColor) {
-        if (isIncluded || isSelected) {
-            return selectedColor(hasColor)
-        } else {
-            return hasColor
-        }
+export function proxySelectedColor(color = undefined) {
+    if (color === undefined) {
+        return proxyHighlightColor()
     } else {
-        if (isSelected) {
-            if (isIncluded) {
-                return termColor()
-            } else {
-                return selectedColor()
-            }
-        } else {
-            if (isIncluded) {
-                return termColor()
-            } else {
-                return glyphColor()
-            }
-        }
+        return highlightColor(color)
+    }
+}
+
+export function getGlyphColor(isIncluded, isSelected, hasColor, isProxySelected) {
+    if (hasColor) {
+        if (isIncluded || isSelected) return selectedColor(hasColor)
+        if (isProxySelected) return proxySelectedColor(hasColor)
+        return hasColor
+    } else {
+        if (isIncluded) return termColor()
+        if (isSelected) return selectedColor()
+        if (isProxySelected) return proxySelectedColor()
+        return glyphColor()
     }
 }
 
 // LINES
 export function getLineColor(isSelected, isTerm, hasColor) {
+    if (isTerm) return termColor()
     if (hasColor) {
-        if (isSelected) {
-            if (isTerm) {
-                return termColor()
-            } else {
-                return selectedColor(hasColor)
-            }
-        } else {
-            return hasColor
-        }
+        if (isSelected) return selectedColor(hasColor)
+        return hasColor
     } else {
-        if (isSelected) {
-            if (isTerm) {
-                return termColor()
-            } else {
-                return selectedColor()
-            }
-        } else {
-            return lineColor()
-        }
+        if (isSelected) return selectedColor()
+        return lineColor()
     }
 }
 
@@ -122,11 +104,8 @@ export function getLineOpacity(isSelected, isTerm, hasColor) {
 // GLYPHS
 export function getOpacityGlyph(isSelectionActive, isSelected, isRelatedSelected) {
     if (isSelectionActive) {
-        if (isSelected) {
-            return defaultOpacity()
-        } else {
-            return obscureOpacityGlyph()
-        }
+        if (isSelected) return defaultOpacity()
+        return obscureOpacityGlyph()
     } else {
         return defaultOpacity()
     }
@@ -134,19 +113,13 @@ export function getOpacityGlyph(isSelectionActive, isSelected, isRelatedSelected
 
 // SCENES RECTS
 export function getSceneRectColor(isSelected) {
-    if (isSelected) {
-        return selectedColor()
-    } else {
-        return sceneRectangleColor()
-    }
+    if (isSelected) return selectedColor()
+    return sceneRectangleColor()
 }
 
 export function getSceneRectStrokeWidth(isSelected) {
-    if (isSelected) {
-        return selectedSceneRectStrokeWidth()
-    } else {
-        return defaultSceneRectStrokeWidth()
-    }
+    if (isSelected) return selectedSceneRectStrokeWidth()
+    return defaultSceneRectStrokeWidth()
 }
 
 // SCENES CIRCLES
@@ -155,14 +128,9 @@ export function getSceneCircleStrokeColor() {
 }
 
 export function getSceneCircleFillColor(isSelected, isTerm) {
-    if (isSelected) {
-        if (isTerm)
-            return termColor()
-        else
-            return selectedColor()
-    } else {
-        return dotColor()
-    }
+    if (isTerm) return termColor()
+    if (isSelected) return selectedColor()
+    return dotColor()
 }
 
 export function getSceneCircleRadius(isSelected) {
@@ -172,48 +140,29 @@ export function getSceneCircleRadius(isSelected) {
 
 export function getSceneCircleOpacity(isSelectionActive, isSelected, isRelatedSelected) {
     if (isSelectionActive) {
-        if (isSelected) {
-            return defaultOpacity()
-        } else if (isRelatedSelected) {
-            return defaultOpacity() / 2
-        } else {
-            return obscureOpacity()
-        }
+        if (isSelected) return defaultOpacity()
+        if (isRelatedSelected) return defaultOpacity() / 2
+        return obscureOpacity()
     } else {
         return defaultOpacity()
     }
 }
 
 // TEXT
-export function getTextColor(isSelected, isTerm, isSelectedEditing) {
-    if (isSelected) {
-        if (isTerm) {
-            return termColor()
-        } else {
-            return selectedColor()
-        }
-    } else {
-        if (isSelectedEditing) {
-            return selectedColor()
-        } else {
-            return '#000'
-        }
-    }
+export function getTextColor(isSelected, isTerm, isProxySelected, isSelectedEditing) {
+    if (isTerm) return termColor()
+    if (isSelected || isSelectedEditing) return selectedColor()
+    if (isProxySelected) return proxySelectedColor()
+    return '#000'
 }
 
-export function getTextFontWeight(isSelected, isSelectedEditing) {
-    if (isSelected || isSelectedEditing) {
-        return 'bold'
-    } else {
-        return 'normal'
-    }
+export function getTextFontWeight(isSelected, isProxySelected, isSelectedEditing) {
+    if (isSelected || isProxySelected || isSelectedEditing) return 'bold'
+    return 'normal'
 }
 
 // FILTER RECTS
 export function getFilterRectColor(isTerm) {
-    if (isTerm) {
-        return termColor()
-    } else {
-        return selectedColor()
-    }
+    if (isTerm) return termColor()
+    return selectedColor()
 }

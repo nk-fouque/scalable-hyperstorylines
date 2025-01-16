@@ -94,9 +94,6 @@ export default function selectionManager() {
             if (eId === entityId) {
                 return true
             }
-            if (_selectedEntities[eId].entity.aggregated_nodes_ids.indexOf(entityId) !== -1) {
-                return true
-            }
         }
         return false
     }
@@ -108,13 +105,21 @@ export default function selectionManager() {
         return false
     }
 
+    selection.isEntityInSelectedGroup = function (entityId) {
+        for (let eId in _selectedEntities) {
+            if (_selectedEntities[eId].entity.aggregated_nodes_ids.indexOf(entityId) !== -1) {
+                return true
+            }
+        }
+    }
+
     // BY ENTITY
     selection.isEntitySelected = function (node) {
         if (node === undefined) {
             console.warn("There shouldn't be an undefined node")
             return false
         }
-        return selection.isSelected(node.id) || selection.isEntityAggregatedSelected(node)
+        return selection.isSelected(node.id)
     }
 
     selection.isEntityRelatedSelected = function (node, selections) {
@@ -128,6 +133,10 @@ export default function selectionManager() {
             if (flag) return flag // To break out of the loop early if possible
         }
         return flag
+    }
+
+    selection.isEntityProxySelected = function (node) {
+        return selection.isEntityInSelectedGroup(node.id) || selection.isEntityAggregatedSelected(node)
     }
 
     selection.isEntityAggregatedSelected = function (node) {
@@ -159,6 +168,24 @@ export default function selectionManager() {
             if (element === undefined) return false
             return selection.isRelatedSelected(element.id)
         })
+        return flag
+    }
+
+    selection.isSceneProxySelected = function (scene, selections) {
+        var flag = false
+        // const yDim = selections.dim.y.uri
+        // flag = flag || scene.edge.nodes_ids.some(n => selection.isSelected(n))
+        // for (let n in _selectedEntities) {
+        //     if (n.includes('No ')) {
+        //         const t = n.substring(3)
+        //         if (scene.edge.node_types_ids[t].length === 0) {
+        //             flag = true
+        //         }
+        //         if (scene.edge.original_edges) {
+        //             flag = flag || scene.edge.original_edges.some(e => (e.node_types_ids[t].length === 0))
+        //         }
+        //     }
+        // }
         return flag
     }
 
