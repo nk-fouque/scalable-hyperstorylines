@@ -26,5 +26,6 @@ urlpatterns = (
             path('set_current_base_type/', views.set_current_base_type, name='set_current_base_type'),
             path('post_group_same_as/', views.add_group_same_as, name='add_group_same_as'),
             path('post_group_manual/', views.add_group_manual, name='add_group_manual'),
+            path('post_group_delete_manual/', views.delete_manual_groups, name='delete_manual_groups'),
             path('post_reset_group_manual/', views.reset_manual_groups, name='reset_manual_groups'),
         ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT))

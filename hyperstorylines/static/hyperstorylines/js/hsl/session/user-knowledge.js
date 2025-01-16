@@ -1,7 +1,7 @@
 import {loading, ready, validCssSelector} from "../hsl-utils.js";
 import {
     postBackend,
-    postUserKnowledgeAddToGroup,
+    postUserKnowledgeAddToGroup, postUserKnowledgeDeleteGroup,
     postUserKnowledgeResetGroups,
     postUserKnowledgeSameAs
 } from "../url-utils.js";
@@ -219,6 +219,19 @@ export default function userKnowledge() {
                     })
             })
         knowledge.showModal()
+    }
+
+    knowledge.handleDeleteManualGroup = function (group) {
+        const query = postUserKnowledgeDeleteGroup(_hsl.session().getActive(), group.id)
+        loading()
+        knowledge.hideModal()
+        postBackend(query[0], query[1])
+            .then(jsonData => {
+                _userGroups = jsonData.groups
+                _userGroupsMap = jsonData.groups_map
+                ready()
+                _hsl.animatedTransition()
+            })
     }
 
     knowledge.setManualGroups = function (groups, groups_map) {

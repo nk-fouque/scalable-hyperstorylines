@@ -120,6 +120,18 @@ export function postUserKnowledgeAddToGroup(username, group, entities) {
 
 }
 
+export function postUserKnowledgeDeleteGroup(username, group) {
+    var url = '/hyperstorylines/post_group_delete_manual/'
+
+    var body = {
+        username: username,
+        group: group
+    }
+
+    return [url, body]
+
+}
+
 export function postUserKnowledgeResetGroups(username) {
     var url = '/hyperstorylines/post_reset_group_manual/'
 

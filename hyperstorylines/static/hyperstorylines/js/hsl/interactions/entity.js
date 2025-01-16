@@ -158,6 +158,12 @@ export default function entityInteractions() {
                 }])
             }
         ]
+        if (entity.user_knowledge) {
+            entityMenu.push({
+                title: 'Delete Group',
+                action: () => _hsl.userKnowledge().handleDeleteManualGroup(entity)
+            })
+        }
         return entityMenu
     }
 

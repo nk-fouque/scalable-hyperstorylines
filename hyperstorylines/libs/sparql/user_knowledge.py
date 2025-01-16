@@ -73,6 +73,15 @@ def get_manual_groups(username):
     return {'groups': groups, 'groups_map': groups_map}
 
 
+def delete_group(username, group_uri):
+    session_graph = session_graph_iri(username)
+    query = f"""DELETE WHERE {{ GRAPH <{session_graph}> {{?s <{PROP_MANUAL_GROUP}> <{group_uri}>.}} }}"""
+    ret = query_endpoint_smart(query)
+    query = f"""DELETE WHERE {{ GRAPH <{session_graph}> {{ <{group_uri}> a <{CLASS_MANUAL_GROUP}>. <{group_uri}> rdfs:label ?l.}} }}"""
+    ret = query_endpoint_smart(query)
+    return []
+
+
 def clear_manual_groups(username):
     session_graph = session_graph_iri(username)
     query = f"""DELETE WHERE {{ GRAPH <{session_graph}> {{?g a <{CLASS_MANUAL_GROUP}>. ?g rdfs:label ?l.}} }}"""
