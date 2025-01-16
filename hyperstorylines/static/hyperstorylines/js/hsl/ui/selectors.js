@@ -27,7 +27,7 @@ export default function uiSelectors() {
     uiSelectors.show = function () {
         _xDimension = dimensionSelect().hsl(_hsl, 'x').setOrderable(true).setAggrOptional(false)
         _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true)
-        _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true)
+        _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true).setOptional(true)
         _displays = displays().init(uiSelectors)
         return uiSelectors
     }

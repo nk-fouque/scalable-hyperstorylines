@@ -11,6 +11,7 @@ export default function dimensionSelect() {
 
     var _available
     var _active
+    var _optional
 
     var _order
     var _activeOrder
@@ -39,6 +40,11 @@ export default function dimensionSelect() {
 
     selector.setOrderable = function (order) {
         _order = order
+        return selector
+    }
+
+    selector.setOptional = function (optional) {
+        _optional = optional
         return selector
     }
 
@@ -494,6 +500,9 @@ export default function dimensionSelect() {
             if (_activeOrder !== undefined) {
                 result['order'] = _activeOrder
             }
+        }
+        if (_optional) {
+            result['optional'] = true
         }
         if (_available[_active].type === 'time') {
             const minDate = getMinDate()
