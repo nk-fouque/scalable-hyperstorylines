@@ -56,8 +56,8 @@ class HypergraphAggregatorSPARQL:
             OPTIONAL {{ 
                     {select} 
                     {label}
+                    {aggr}
                 }}
-            {aggr}
             """
             return query
         else:

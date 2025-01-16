@@ -23,9 +23,9 @@ def aggregator_get_serialize(dim, dataset_name, username=None):
 
     if aggr_type == 'date':
         aggregations = get_levels_time()
-    elif aggr_type == 'class':
+    elif aggr_type in ['class', 'class_statement']:
         aggregations = get_levels_class(dataset_name, prior_line, username)
-    elif aggr_type == 'property':
+    elif aggr_type in ['property', 'property_statement']:
         aggregations = get_levels_property(dataset_name, prior_line, username)
     elif aggr_type == 'property_skos':
         aggregations = get_levels_skos(dataset_name, prior_line, username)
