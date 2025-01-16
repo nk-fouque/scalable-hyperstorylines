@@ -337,7 +337,11 @@ export default function data() {
 
     data.filteredAndSearchedEntities = function () {
         const r = _searchedEntities.concat(data.allFilteredEntitiesIds())
-        return Array.from(new Set(r))
+        const aggr = []
+        for (let nId in _nodesDict) {
+            if (_nodesDict[nId].aggregated_nodes_ids.some(otherId => r.indexOf(otherId) > -1)) aggr.push(nId)
+        }
+        return Array.from(new Set(r.concat(aggr)))
     }
 
     /////////////////////////////////////////////////////////////////////////////
