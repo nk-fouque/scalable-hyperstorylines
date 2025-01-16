@@ -134,10 +134,7 @@ export default function options() {
         createSection('clearButtons', 'Clear', true)
 
         createButton('#clearButtons', 'clearAllSearchsButton', 'Clear Filters', () => {
-            _hsl.resetFilterAndSearch()
-            _hsl.updateAfterFilterAndSearch()
-            _hsl.drawSummary()
-            _hsl.animatedTransition()
+            _hsl.clearAllSearchs()
         })
         createButton('#clearButtons', 'clearAllSelectsButton', 'Clear Selection', () => {
             _hsl.resetSelected()

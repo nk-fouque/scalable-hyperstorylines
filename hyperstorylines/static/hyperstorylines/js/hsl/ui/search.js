@@ -34,8 +34,9 @@ export default function search() {
         div.append('button')
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary')
-            .attr('id', 'clearAllSearchsButton')
+            .attr('id', 'clearAllSearchsMainButton')
             .html('Clear All Search')
+            .on('click', () => _hsl.clearAllSearchs())
 
         const content = div.append('div')
             .attr('id', 'searchModal')
