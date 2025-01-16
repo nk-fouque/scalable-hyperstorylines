@@ -1,3 +1,6 @@
+from hyperstorylines.libs.sparql.query_manager import iri_or_literal
+
+
 class HypergraphAggregatorSPARQL:
     def __init__(self, var, final_var, levels=None, level=0, optional=True, initial_var=None, user_knowledge=False):
         if initial_var is None:
@@ -11,10 +14,12 @@ class HypergraphAggregatorSPARQL:
             self.type = ''
             self.target_var = var + '_aggr'
             self.optional = False
+            self.filter = None
         else:
             self.uri = levels['uri']
             self.type = levels['type']
             self.optional = levels.get('optional', optional)
+            self.filter = levels.get('filtered', None)
 
             aggr = levels.get('aggr', None)
             color = levels.get('color', None)
@@ -40,6 +45,10 @@ class HypergraphAggregatorSPARQL:
             aggr = self.aggregator.get_aggregation_query()
         else:
             aggr = ''
+        if self.filter is not None:
+            filter = f"FILTER (?{self.target_var} = {iri_or_literal(self.filter)})"
+        else:
+            filter = ''
         if self.optional:
             select = self.get_aggregation_line(self.target_var)
             label = self.get_label_line(self.target_var)
@@ -56,6 +65,7 @@ class HypergraphAggregatorSPARQL:
             label = self.get_label_line()
             query = f"""
             {select}
+            {filter}
             {label}
             {aggr}
             """

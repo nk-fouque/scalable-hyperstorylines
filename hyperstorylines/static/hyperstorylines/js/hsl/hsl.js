@@ -146,10 +146,7 @@ export default function hsl() {
             hsl.session(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
-            _data.allFilteredEntitiesIds(),
-            _data.allFilteredEntitiesAggrIds(),
-            _data.searchedTermsForEntities(),
-            _data.searchedTermsForRelationships()
+            _data.serializeFilter()
         )
         loading()
         postBackend(query[0], query[1])
@@ -193,10 +190,7 @@ export default function hsl() {
             hsl.session(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
-            _data.allFilteredEntitiesIds(),
-            _data.allFilteredEntitiesAggrIds(),
-            _data.searchedTermsForEntities(),
-            _data.searchedTermsForRelationships()
+            _data.serializeFilter()
         )
         postBackend(query[0], query[1])
             .then(function (fdata) {
@@ -341,13 +335,30 @@ export default function hsl() {
                 return
             }
         } else {
-            hsl.filterByEntity(entity)
+            if (entity.aggr) {
+                hsl.filterByAggrEntity(entity)
+            } else {
+                hsl.filterByEntity(entity)
+            }
         }
         hsl.animatedTransition()
     }
 
     hsl.filterByEntity = function (entity) {
         _data.filterByEntity(entity)
+        if (hsl.isEntityFiltered(entity)) {
+            _search.addEntitySearchBox(entity)
+        } else {
+            hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
+        }
+    }
+
+    hsl.filterByAggrEntity = function (entity) {
+        if (entity.user_knowledge) {
+            _data.filterByManualGroup(entity)
+        } else {
+            _data.filterByAggrEntity(entity, _uiSelectors.getSingleSerialized('y'))
+        }
         if (hsl.isEntityFiltered(entity)) {
             _search.addEntitySearchBox(entity)
         } else {
@@ -411,10 +422,7 @@ export default function hsl() {
                 hsl.session(),
                 _data.dataset(),
                 selections,
-                _data.allFilteredEntitiesIds(),
-                _data.allFilteredEntitiesAggrIds(),
-                _data.searchedTermsForEntities(),
-                _data.searchedTermsForRelationships()
+                _data.serializeFilter()
             )
             postBackend(query[0], query[1])
                 .then(function (fdata) {
@@ -476,10 +484,7 @@ export default function hsl() {
                 hsl.session(),
                 _data.dataset(),
                 _uiSelectors.getAllSelections(),
-                _data.allFilteredEntitiesIds(),
-                _data.allFilteredEntitiesAggrIds(),
-                _data.searchedTermsForEntities(),
-                _data.searchedTermsForRelationships()
+                _data.serializeFilter()
             )
             loading()
             postBackend(query[0], query[1])

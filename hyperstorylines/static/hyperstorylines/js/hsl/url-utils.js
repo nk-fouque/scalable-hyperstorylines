@@ -24,7 +24,7 @@ export async function postBackend(url, body) {
 }
 
 // MAIN QUERIES NEEDING A POST
-export function getScenesQuery(session, dataset, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
+export function getScenesQuery(session, dataset, selections, serializedFilter) {
     var url = '/hyperstorylines/get_scenes/'
 
     var body = {
@@ -32,33 +32,16 @@ export function getScenesQuery(session, dataset, selections, filteredEntities, f
         dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
-        filtered: {
-            entities: filteredEntities,
-            aggrEntities: filteredAggrEntities,
-            termsForRelationships: termsForRelationships,
-            termsForEntities: '',
-        },
+        filtered: serializedFilter,
         manualGroups: session.userKnowledge().getManualGroups(),
         manualGroupsMap: session.userKnowledge().getManualGroupsMap(),
         options: {}
     }
 
-    var terms = ''
-    if (termsForEntities.length > 0) {
-        for (let i in termsForEntities) {
-            const entityTerm = termsForEntities[i]
-            terms += entityTerm
-            if (i < termsForEntities.length - 1) {
-                terms += '&'
-            }
-        }
-        body.filtered.termsForEntities = terms
-    }
-
     return [url, body]
 }
 
-export function getNestedScenesQuery(scene, session, dataset, selections, filteredEntities, filteredAggrEntities, termsForEntities, termsForRelationships) {
+export function getNestedScenesQuery(scene, session, dataset, selections, serializedFilter) {
     var url = '/hyperstorylines/get_nested_scenes/'
 
     var body = {
@@ -66,12 +49,7 @@ export function getNestedScenesQuery(scene, session, dataset, selections, filter
         dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
-        filtered: {
-            entities: filteredEntities,
-            aggrEntities: filteredAggrEntities,
-            termsForRelationships: termsForRelationships,
-            termsForEntities: '',
-        },
+        filtered: serializedFilter,
         manualGroups: session.userKnowledge().getManualGroups(),
         manualGroupsMap: session.userKnowledge().getManualGroupsMap(),
         options: {}
@@ -88,18 +66,6 @@ export function getNestedScenesQuery(scene, session, dataset, selections, filter
     sceneToExpand.keyEntityName = scene.keyEntity.name
     sceneToExpand.nestedEdges = scene.edge.original_edges_ids
     body.scene = sceneToExpand
-
-    var terms = ''
-    if (termsForEntities.length > 0) {
-        for (let i in termsForEntities) {
-            const entityTerm = termsForEntities[i]
-            terms += entityTerm
-            if (i < termsForEntities.length - 1) {
-                terms += '&'
-            }
-        }
-        body.filtered.termsForEntities = terms
-    }
 
     return [url, body]
 }

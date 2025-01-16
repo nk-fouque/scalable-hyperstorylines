@@ -3,6 +3,7 @@ export default function filterManager() {
     var _filterActive
     var _filteredEntities
     var _filteredAggrEntities
+    var _filteredManualGroups
     var _searchedTermsForRelationships
     var _searchedTermsForEntities
 
@@ -11,6 +12,7 @@ export default function filterManager() {
         _filterActive = false
         _filteredEntities = {}
         _filteredAggrEntities = {}
+        _filteredManualGroups = {}
         _searchedTermsForRelationships = []
         _searchedTermsForEntities = []
         return filter
@@ -34,27 +36,37 @@ export default function filterManager() {
 
     // FILTER BY CLICKING
     filter.filterByEntity = function (data, entity) {
-        if (entity.isFake) {
-            return data.filterByEntity(entity.name.substring(0, 7))
-        }
-        if (entity.aggr) {
-            if (entity.id in _filteredAggrEntities) {
-                entity.isFiltered = false
-                delete _filteredAggrEntities[entity.id]
-            } else {
-                entity.isFiltered = true
-                _filteredAggrEntities[entity.id] = entity
-            }
+        if (entity.id in _filteredEntities) {
+            entity.isFiltered = false
+            delete _filteredEntities[entity.id]
         } else {
-            if (entity.id in _filteredEntities) {
-                entity.isFiltered = false
-                delete _filteredEntities[entity.id]
-            } else {
-                entity.isFiltered = true
-                _filteredEntities[entity.id] = entity
-            }
+            entity.isFiltered = true
+            _filteredEntities[entity.id] = entity
         }
         filter.updateFilterActive()
+    }
+
+    filter.filterByAggrEntity = function (data, entity, dimension) {
+        if (entity.id in _filteredAggrEntities) {
+            entity.isFiltered = false
+            delete entity.filterAggregator
+            delete _filteredAggrEntities[entity.id]
+        } else {
+            entity.isFiltered = true
+            entity.filterAggregator = dimension
+            _filteredAggrEntities[entity.id] = entity
+        }
+        filter.updateFilterActive()
+    }
+
+    filter.filterByManualGroup = function (data, entity) {
+        if (entity.id in _filteredManualGroups) {
+            entity.isFiltered = false
+            delete _filteredManualGroups[entity.id]
+        } else {
+            entity.isFiltered = true
+            _filteredManualGroups[entity.id] = entity
+        }
     }
 
     filter.filteredEntities = function () {
@@ -115,6 +127,57 @@ export default function filterManager() {
 
     filter.searchedTermsForRelationships = function () {
         return _searchedTermsForRelationships
+    }
+
+    // GETTERS
+    filter.allFilteredEntitiesIds = function () {
+        var res = []
+        for (let entityId in _filteredEntities) {
+            res.push(entityId)
+        }
+        return res
+    }
+
+    filter.serializeFilteredEntitiesAggr = function () {
+        var res = []
+        for (let entityId in _filteredAggrEntities) {
+            const aggregator = _filteredAggrEntities[entityId].filterAggregator
+            var aggr = aggregator
+            while (aggr.aggr) {
+                aggr = aggr.aggr
+                aggr.optional = false
+            }
+            aggr.filtered = entityId
+
+            res.push({
+                aggregator
+            })
+        }
+        return res
+    }
+
+    filter.serializeTermsForEntities = function () {
+        var terms = ''
+        if (_searchedTermsForEntities.length > 0) {
+            for (let i in _searchedTermsForEntities) {
+                const entityTerm = _searchedTermsForEntities[i]
+                terms += entityTerm
+                if (i < _searchedTermsForEntities.length - 1) {
+                    terms += '&'
+                }
+            }
+        }
+        return terms
+    }
+
+    filter.serialize = function () {
+        return {
+            entities: filter.allFilteredEntitiesIds(),
+            aggrEntities: filter.serializeFilteredEntitiesAggr(),
+            termsForEntities: filter.searchedTermsForEntities(),
+            termsForRelationships: filter.searchedTermsForRelationships()
+
+        }
     }
 
     return filter

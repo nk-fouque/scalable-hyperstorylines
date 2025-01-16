@@ -160,6 +160,15 @@ export default function uiSelectors() {
 
     }
 
+    uiSelectors.getSingleSerialized = function (axis) {
+        var _dimension = {
+            'x': _xDimension,
+            'y': _yDimension,
+            'z': _zDimension
+        }
+        return _dimension[axis].getSerialized()
+    }
+
     uiSelectors.getAllSerialized = function () {
         const result = {}
         result['x'] = _xDimension.getSerialized()

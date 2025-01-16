@@ -30,7 +30,11 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
             self.time = self.dim_x.uri
 
             self.filtered_entities = config['filtered'].get('entities', [])
-            self.filtered_aggr_entities = config['filtered'].get('aggrEntities', [])
+            self.filtered_aggr_entities = []
+            for i, filtered_aggr_entity in enumerate(config['filtered'].get('aggrEntities', [])):
+                filtered_aggregator = filtered_aggr_entity['aggregator']
+                filtered_selector = HypergraphDimensionSPARQL(f'f{i}', filtered_aggregator, optional=False)
+                self.filtered_aggr_entities.append(filtered_selector)
             self.terms_for_relationships = config['filtered'].get('termsForRelationships', [])
             self.terms_for_entities = config['filtered'].get('termsForRelationships', '')
 

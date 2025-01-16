@@ -226,16 +226,27 @@ def filter_entity(entity):
 
 
 def filter_entity_aggr(entity_query, index):
-    entity_query_split = entity_query.split('>')
-    dim = iri_or_literal(entity_query_split[1])
-    aggr_dim = iri_or_literal(entity_query_split[2])
-    entity = iri_or_literal(entity_query_split[3])
-    query_part = f"""
-    {{
-    {{?n [] ?f{index}. ?f{index} a {dim}.}}  UNION {{ ?n {dim} ?f{index}. }}
-    ?f{index} {aggr_dim} {entity}.
-    }}
-    """
+    entity_query_split = entity_query.split('>>')
+    aggr_line = entity_query_split[0]
+    entity = iri_or_literal(entity_query_split[-1])
+
+    query_part = "{ "
+    aggr_line_split = aggr_line.split('>')
+
+    for i, dim in enumerate(aggr_line_split):
+        if i == 0:
+            source = '?n'
+        else:
+            source = target
+
+        if i == len(aggr_line_split) - 1:
+            target = entity
+        else:
+            target = f"?f{index}_{i}"
+        query_part += f"""{{ {{ {source} [] {target}. {target} a <{dim}>.}}  UNION {{ {source} <{dim}> {target}. }} }}\n"""
+
+    query_part += ' }'
+
     return query_part
 
 
@@ -256,36 +267,32 @@ def get_edges_query_generator(scenes_generator):
         select_optional += dim.get_select_query()
 
     # Create a line querying for specific entity in any dimension
-    entity_queries = [filter_entity(entity) for entity in scenes_generator.filtered_entities]
-    filtered_entities_query = "UNION".join(entity_queries)
+    filters = [filter_entity(entity) for entity in scenes_generator.filtered_entities]
 
-    aggr_entity_queries = [filter_entity_aggr(entity, i) for i, entity in
-                           enumerate(scenes_generator.filtered_aggr_entities)]
-    filtered_aggr_entities_query = "UNION".join(aggr_entity_queries)
+    filters += [aggr_filter.get_select_query() for aggr_filter in scenes_generator.filtered_aggr_entities]
 
     # Create a line querying for term in the label of entities in any dimension
     terms_entities_query = parse_keywords(scenes_generator.terms_for_entities)
     # print(terms_entities_query)
     if len(terms_entities_query) > 0:
-        filtered_terms_query = generate_search_in_entities(terms_entities_query, 0)
-    else:
-        filtered_terms_query = ""
+        filters += [generate_search_in_entities(terms_entities_query, 0)]
 
     # Create a line querying for term in the properties that lead to strings
-    terms_queries_relationships = [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]
-    filtered_terms_sources_query = "UNION".join(terms_queries_relationships)
+    filters += [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]
+
+    filters_queries = "} UNION {".join(filters)
+    if len(filters) > 1:
+        filters_queries = '{' + filters_queries + '}'
+
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
     SELECT * WHERE {{
         SELECT DISTINCT *
         WHERE {{
             ?n a {dim_iri(scenes_generator.base_type)}.
-            {filtered_terms_query}
-            {filtered_terms_sources_query}
-            {filtered_entities_query}
+            {filters_queries}
             {scenes_generator.dim_x.get_select_query()}
             {scenes_generator.dim_y.get_select_query()}
-            {filtered_aggr_entities_query}
             {scenes_generator.dim_z.get_select_query()}
             {select_optional}
         }} ORDER BY ?x
@@ -300,24 +307,22 @@ def get_nested_query_generator(scenes_generator):
         select_optional += dim.get_select_query()
 
     # Create a line querying for specific entity in any dimension
-    entity_queries = [filter_entity(entity) for entity in scenes_generator.filtered_entities]
-    filtered_entities_query = "UNION".join(entity_queries)
+    filters = [filter_entity(entity) for entity in scenes_generator.filtered_entities]
 
-    aggr_entity_queries = [filter_entity_aggr(entity, i) for i, entity in
-                           enumerate(scenes_generator.filtered_aggr_entities)]
-    filtered_aggr_entities_query = "UNION".join(aggr_entity_queries)
+    filters += [aggr_filter.get_select_query() for aggr_filter in scenes_generator.filtered_aggr_entities]
 
     # Create a line querying for term in the label of entities in any dimension
     terms_entities_query = parse_keywords(scenes_generator.terms_for_entities)
     # print(terms_entities_query)
     if len(terms_entities_query) > 0:
-        filtered_terms_query = generate_search_in_entities(terms_entities_query, 0)
-    else:
-        filtered_terms_query = ""
+        filters += [generate_search_in_entities(terms_entities_query, 0)]
 
     # Create a line querying for term in the properties that lead to strings
-    terms_queries_relationships = [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]
-    filtered_terms_sources_query = "UNION".join(terms_queries_relationships)
+    filters += [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]
+
+    filters_queries = "} UNION {".join(filters)
+    if len(filters) > 1:
+        filters_queries = '{' + filters_queries + '}'
 
     values_n = ' '.join([iri_or_literal(uri) for uri in scenes_generator.nested_scenes])
 
@@ -328,12 +333,9 @@ def get_nested_query_generator(scenes_generator):
         WHERE {{
             VALUES ?n {{ {values_n} }}
             ?n a {dim_iri(scenes_generator.base_type)}.
-            {filtered_terms_query}
-            {filtered_terms_sources_query}
+            {filters_queries}
             {scenes_generator.dim_x.get_select_query()}
             {scenes_generator.dim_y.get_select_query()}
-            {filtered_aggr_entities_query}
-            {filtered_entities_query}
             {scenes_generator.dim_z.get_select_query()}
             {select_optional}
         }} ORDER BY ?x

@@ -342,6 +342,10 @@ export default function data() {
         return _filter.isFilterActive()
     }
 
+    data.serializeFilter = function () {
+        return _filter.serialize()
+    }
+
     // FILTERING BY ENTITY
     data.filterByEntity = function (entity) {
         _filter.filterByEntity(data, entity)
@@ -353,21 +357,17 @@ export default function data() {
     }
 
     data.allFilteredEntitiesIds = function () {
-        const filteredEntities = _filter.filteredEntities()
-        var res = []
-        for (let entityId in filteredEntities) {
-            res.push(entityId)
-        }
-        return res
+        return _filter.allFilteredEntitiesIds()
     }
 
-    data.allFilteredEntitiesAggrIds = function () {
-        const filteredAggrEntities = _filter.filteredAggrEntities()
-        var res = []
-        for (let entityId in filteredAggrEntities) {
-            res.push(entityId)
-        }
-        return res
+    data.filterByManualGroup = function (entity) {
+        _filter.filterByManualGroup(data, entity)
+        return data
+    }
+
+    data.filterByAggrEntity = function (entity, dimension) {
+        _filter.filterByAggrEntity(data, entity, dimension)
+        return data
     }
 
     data.removeFilteredEntity = function (entityId) {
