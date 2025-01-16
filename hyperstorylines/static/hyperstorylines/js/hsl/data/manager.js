@@ -2,6 +2,7 @@ import * as sceneStyle from '../vis/style/scenes.js'
 import filterManager from './filter.js'
 import selectionManager from './selection.js'
 import colorManager from "./colors.js"
+import selectionEditingManager from "./selection-editing.js";
 
 export default function data() {
     var data = {}
@@ -20,6 +21,9 @@ export default function data() {
     // SELECT
     var _selection
 
+    // SELECT FOR EDITING
+    var _selectionEditing
+
     // FILTER
     var _filter
 
@@ -37,6 +41,7 @@ export default function data() {
         _dimensions = dimensions
         _filter = filterManager().init()
         _selection = selectionManager().init()
+        _selectionEditing = selectionEditingManager().init()
         _coloring = colorManager().init()
         return data
     }
@@ -462,6 +467,33 @@ export default function data() {
 
     data.isRelatedSelected = function (entityId) {
         return _selection.isRelatedSelected(entityId)
+    }
+
+    /////////////////////////////////////////////////////////////////////////////
+    // SELECTION EDITING
+    /////////////////////////////////////////////////////////////////////////////
+    data.getSelectedEditingEntities = function () {
+        return _selectionEditing.getSelection()
+    }
+    data.isSelectionEditingActive = function () {
+        return _selectionEditing.isSelectionActive()
+    }
+
+    data.toggleSelectionEditing = function (entity) {
+        _selectionEditing.toggleSelection(entity)
+        return data
+    }
+
+    data.resetSelectedEditing = function () {
+        _selectionEditing.resetSelected()
+    }
+
+    data.isEntitySelectedEditing = function (node) {
+        return _selectionEditing.isEntitySelected(node)
+    }
+
+    data.isSelectedEditing = function (entityId) {
+        return _selectionEditing.isSelected(entityId)
     }
 
     /////////////////////////////////////////////////////////////////////////////

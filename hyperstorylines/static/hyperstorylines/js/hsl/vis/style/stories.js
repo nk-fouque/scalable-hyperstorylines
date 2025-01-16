@@ -185,7 +185,7 @@ export function getSceneCircleOpacity(isSelectionActive, isSelected, isRelatedSe
 }
 
 // TEXT
-export function getTextColor(isSelected, isTerm) {
+export function getTextColor(isSelected, isTerm, isSelectedEditing) {
     if (isSelected) {
         if (isTerm) {
             return termColor()
@@ -193,12 +193,16 @@ export function getTextColor(isSelected, isTerm) {
             return selectedColor()
         }
     } else {
-        return '#000'
+        if (isSelectedEditing) {
+            return selectedColor()
+        } else {
+            return '#000'
+        }
     }
 }
 
-export function getTextFontWeight(isSelected) {
-    if (isSelected) {
+export function getTextFontWeight(isSelected, isSelectedEditing) {
+    if (isSelected || isSelectedEditing) {
         return 'bold'
     } else {
         return 'normal'

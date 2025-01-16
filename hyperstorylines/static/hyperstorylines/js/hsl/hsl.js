@@ -277,6 +277,11 @@ export default function hsl() {
         }
     }
 
+    hsl.selectEdit = function (entity, silent) {
+        _data.toggleSelectionEditing(entity)
+        hsl.updateSelected()
+    }
+
     hsl.updateSelected = function () {
         _view.updateSelected(_data, _uiSelectors.getAllSelections())
         _sidebar.updateSelected(_data)
@@ -284,6 +289,7 @@ export default function hsl() {
 
     hsl.resetSelected = function (silent) {
         _data.resetSelected()
+        _data.resetSelectedEditing()
         _sidebar.removeEntityDetails()
         if (!silent) hsl.updateSelected()
     }
@@ -652,6 +658,10 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.getSelectedEntities = function () {
         return _data.getSelectedEntities()
+    }
+
+    hsl.getSelectedEditingEntities = function () {
+        return _data.getSelectedEditingEntities()
     }
 
     hsl.isEntitySelected = function (entity) {

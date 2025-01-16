@@ -250,17 +250,24 @@ export default function yAxis() {
             .selectAll('text')
             .style('fill', d => {
                 const isSelected = data.isEntitySelected(d.character, selections)
+                const isSelectedEditing = data.isEntitySelectedEditing(d.character)
                 const isTerm = (d.character.isTerm)
-                return style.getTextColor(isSelected, isTerm)
+                return style.getTextColor(isSelected, isTerm, isSelectedEditing)
             })
             .style('font-weight', d => {
                 const isSelected = data.isEntitySelected(d.character, selections)
-                return style.getTextFontWeight(isSelected)
+                const isSelectedEditing = data.isEntitySelectedEditing(d.character)
+                return style.getTextFontWeight(isSelected, isSelectedEditing)
             })
             .style('fill-opacity', d => {
                 const isSelected = data.isEntitySelected(d.character, selections)
                 const isRelatedSelected = data.isEntityRelatedSelected(d.character, selections)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected)
+            })
+            .text(d => {
+                const isSelectedEditing = data.isEntitySelectedEditing(d.character)
+                if (isSelectedEditing) return '+ ' + d.character.name
+                else return d.character.name
             })
         d3
             .select('.' + _divId)

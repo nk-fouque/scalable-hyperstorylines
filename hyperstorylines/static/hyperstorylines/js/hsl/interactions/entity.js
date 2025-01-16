@@ -12,19 +12,24 @@ export default function entityInteractions() {
         console.debug(entity)
         d3.contextMenu('close');
         event.stopPropagation();
-        if (interaction.clickedOnce) {
-            interaction.runDoubleClick(source, entity, dim)
+        if (event.shiftKey) {
+            shiftClick(source, entity, dim, toCopy)
         } else {
-            interaction.timerClick = setTimeout(function () {
-                interaction.runSimpleClick(source, entity, dim, toCopy)
-            }, 230)
-            interaction.clickedOnce = true
+            if (interaction.clickedOnce) {
+                interaction.runDoubleClick(source, entity, dim)
+            } else {
+                interaction.timerClick = setTimeout(function () {
+                    interaction.runSimpleClick(source, entity, dim, toCopy)
+                }, 230)
+                interaction.clickedOnce = true
+            }
         }
     }
     interaction.runSimpleClick = function (source, entity, dim, toCopy) {
         click(source, entity, dim, toCopy)
         interaction.clickedOnce = false
     }
+
     interaction.runDoubleClick = function (source, entity, dim) {
         interaction.clickedOnce = false
         clearTimeout(interaction.timerClick)
@@ -34,6 +39,11 @@ export default function entityInteractions() {
     function click(source, entity, dim, toCopy) {
         if (entity.isFake) return
         _hsl.select(entity)
+    }
+
+    function shiftClick(source, entity, dim, toCopy) {
+        if (entity.isFake) return
+        _hsl.selectEdit(entity)
     }
 
     function doubleClick(source, entity, dim) {
@@ -139,7 +149,7 @@ export default function entityInteractions() {
                     return {
                         title: group,
                         action: function () {
-                            const selection = _hsl.getSelectedEntities()
+                            const selection = _hsl.getSelectedEditingEntities()
                             var entities
                             if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
                             else entities = [entity]
@@ -149,7 +159,7 @@ export default function entityInteractions() {
                 }).concat([{
                     title: "New Group",
                     action: function () {
-                        const selection = _hsl.getSelectedEntities()
+                        const selection = _hsl.getSelectedEditingEntities()
                         var entities
                         if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
                         else entities = [entity]
