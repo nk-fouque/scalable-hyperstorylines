@@ -228,11 +228,8 @@ export default function lines() {
         const maxSize = data.getMaxAggrSize()
         div.selectAll('.link')
             .style('opacity', (d) => {
-                const isSelected = data.isEntitySelected(d.character, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.character,
-                    selections,
-                )
+                const isSelected = data.isEntitySelected(d.character)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.character)
                 return style.getLineOpacity(
                     isSelectionActive,
                     isSelected,
@@ -240,13 +237,13 @@ export default function lines() {
                 )
             })
             .style('stroke', (d) => {
-                const isSelected = data.isEntitySelected(d.character, selections)
+                const isSelected = data.isEntitySelected(d.character)
                 const isTerm = (d.character.isTerm)
                 const hasColor = data.isAppearanceColored(d.target)
                 return style.getLineColor(isSelected, isTerm, hasColor)
             })
             .style('stroke-width', (d) => {
-                const isSelected = data.isEntitySelected(d.character, selections)
+                const isSelected = data.isEntitySelected(d.character)
                 const isTerm = (d.character.isTerm)
                 const hasColor = data.isAppearanceColored(d.target)
                 const aggrSize = d.character.aggregated_nodes_ids.length
@@ -255,13 +252,13 @@ export default function lines() {
         var toRaise = div.select('#hsl-lines-0')
             .selectAll('.link-g')
             .filter((d) => {
-                return data.isEntitySelected(d.character, selections)
+                return data.isEntitySelected(d.character)
             })
         toRaise.raise()
         toRaise = div.select('#hsl-lines-open-outside-0')
             .selectAll('.linkG')
             .filter((d) => {
-                return data.isEntitySelected(d.character, selections)
+                return data.isEntitySelected(d.character)
             })
         toRaise.raise()
     }

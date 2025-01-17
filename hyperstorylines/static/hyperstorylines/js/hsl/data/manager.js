@@ -461,8 +461,8 @@ export default function data() {
         return _selection.isEntitySelected(node)
     }
 
-    data.isEntityRelatedSelected = function (node, selections) {
-        return _selection.isEntityRelatedSelected(node, selections)
+    data.isEntityRelatedSelected = function (node) {
+        return _selection.isEntityRelatedSelected(node)
     }
 
     data.isSelected = function (entityId) {

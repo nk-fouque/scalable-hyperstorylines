@@ -140,19 +140,19 @@ export default function chart() {
             .select('.hsl-storyline-label')
             .select('text')
             .style('color', (d) => {
-                const isSelected = data.isEntitySelected(d, selections)
+                const isSelected = data.isEntitySelected(d)
                 const isTerm = (d.isTerm)
                 const isProxySelected = data.isEntityProxySelected(d)
                 return style.getTextColor(isSelected, isTerm, isProxySelected)
             })
             .style('font-weight', (d) => {
-                const isSelected = data.isEntitySelected(d, selections)
+                const isSelected = data.isEntitySelected(d)
                 const isProxySelected = data.isEntityProxySelected(d)
                 return style.getTextFontWeight(isSelected, isProxySelected)
             })
             .style('fill-opacity', (d) => {
-                const isSelected = data.isEntitySelected(d, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(d, selections)
+                const isSelected = data.isEntitySelected(d)
+                const isRelatedSelected = data.isEntityRelatedSelected(d)
                 const isProxySelected = data.isEntityProxySelected(d)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })

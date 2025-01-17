@@ -122,7 +122,7 @@ export default function selectionManager() {
         return selection.isSelected(node.id)
     }
 
-    selection.isEntityRelatedSelected = function (node, selections) {
+    selection.isEntityRelatedSelected = function (node) {
         var flag = false
         if (selection.isSelected(node.id)) return true
         if (selection.isEntityAggregatedSelected(node)) return true

@@ -95,21 +95,18 @@ export default function xAxis() {
             .selectAll('.xDimLegend')
             .selectAll('text')
             .style('fill', (d) => {
-                const isSelected = data.isEntitySelected(d.keyEntity, selections)
+                const isSelected = data.isEntitySelected(d.keyEntity)
                 const isProxySelected = data.isEntityProxySelected(d.keyEntity)
                 return style.getTextColor(isSelected, false, isProxySelected)
             })
             .style('font-weight', (d) => {
-                const isSelected = data.isEntitySelected(d.keyEntity, selections)
+                const isSelected = data.isEntitySelected(d.keyEntity)
                 const isProxySelected = data.isEntityProxySelected(d.keyEntity)
                 return style.getTextFontWeight(isSelected, isProxySelected)
             })
             .style('fill-opacity', (d) => {
-                const isSelected = data.isEntitySelected(d.keyEntity, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.keyEntity,
-                    selections,
-                )
+                const isSelected = data.isEntitySelected(d.keyEntity)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.keyEntity)
                 return style.getOpacity(
                     isSelectionActive,
                     isSelected,

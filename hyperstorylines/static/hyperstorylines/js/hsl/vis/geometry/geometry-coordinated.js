@@ -68,26 +68,26 @@ export default function geometryCoordinated() {
             .selectAll('.geometry-path')
             .style('stroke', (d) => {
                 if (d.properties.highlighted) return 'red'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
                 return style.getSceneCircleFillColor(isSelected)
             })
             .style('fill-opacity', (d) => {
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node)
                 const isProxySelected = data.isEntityProxySelected(d.properties.node)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-opacity', d => {
                 if (d.properties.highlighted) return 'red'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node)
                 const isProxySelected = data.isEntityProxySelected(d.properties.node)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-width', (d) => {
                 if (d.properties.highlighted) return '3'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node)
                 if (isSelectionActive && (isSelected || isRelatedSelected)) return 3
                 // PAPER CONF
                 //if (isSelectionActive && (isSelected || isRelatedSelected)) return 2
@@ -116,7 +116,7 @@ export default function geometryCoordinated() {
         d3.select('.' + _divId)
             .selectAll('.geometry-path')
             .style('fill', d => {
-                const isSelected = _data.isEntitySelected(d.properties.node, selections)
+                const isSelected = _data.isEntitySelected(d.properties.node)
                 const hasColor = _data.isEntityColored(d.properties.node)
                 return style.getGlyphColor(false, isSelected, hasColor)
             })
@@ -128,7 +128,7 @@ export default function geometryCoordinated() {
                 d3.select('.' + _divId)
                     .select('#geometry-path-' + cleanName(l.name, ' ', '-'))
                     .style('fill', d => {
-                        const isSelected = _data.isEntitySelected(d.properties.node, selections)
+                        const isSelected = _data.isEntitySelected(d.properties.node)
                         const hasColor = _data.isEntityColored(d.properties.node)
                         return style.getGlyphColor(true, isSelected, hasColor)
                     })
@@ -248,7 +248,7 @@ export default function geometryCoordinated() {
                 )
             })
             .style('stroke', (d) => {
-                const isSelected = _data.isEntitySelected(d.character, selections)
+                const isSelected = _data.isEntitySelected(d.character)
                 return style.getSceneRectColor(isSelected)
             })
             .style('stroke-width', '3px')

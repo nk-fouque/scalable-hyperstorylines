@@ -135,36 +135,33 @@ export default function scenes() {
             .selectAll('path')
             .style('stroke', (d) => {
                 if (d.properties.highlighted) return 'red'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
                 return style.getSceneCircleFillColor(isSelected)
             })
             .style('fill-opacity', (d) => {
                 //if (d.properties.highlighted) return 1
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node)
                 const isProxySelected = data.isEntityProxySelected(d.properties.node)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-opacity', d => {
                 if (d.properties.highlighted) return 'red'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node)
                 const isProxySelected = data.isEntityProxySelected(d.properties.node)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-width', (d) => {
                 if (d.properties.highlighted) return '3'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
+                const isSelected = data.isEntitySelected(d.properties.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node)
                 if (isSelectionActive && isSelected) return 3
                 return 1
             })
             .style('fill', (d) => {
                 const hasColor = data.isEntityColored(d.properties.node)
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
                 return style.getGlyphColor(false, isSelected, hasColor)
             })
         scenesDiv
@@ -182,7 +179,7 @@ export default function scenes() {
                         .selectAll('path#' + cleanName(l.name))
                         .style('fill', (p) => {
                             const hasColor = data.isEntityColored(p.properties.node)
-                            const isSelected = data.isEntitySelected(p.properties.node, selections)
+                            const isSelected = data.isEntitySelected(p.properties.node)
                             return style.getGlyphColor(true, isSelected, hasColor)
                         })
                         .style('stroke', '#252525')
@@ -202,7 +199,7 @@ export default function scenes() {
         scenesDiv
             .selectAll('.appearance')
             .attr('r', d => {
-                const isSelected = data.isEntitySelected(d.character, selections)
+                const isSelected = data.isEntitySelected(d.character)
                 const isSceneSelected = data.isSceneSelected(d.scene, selections)
                 if (isSceneSelected) {
                     return style.getSceneCircleRadius(isSelected)
@@ -212,7 +209,7 @@ export default function scenes() {
 
             })
             .style('stroke', (d) => {
-                const isSelected = data.isEntitySelected(d.character, selections)
+                const isSelected = data.isEntitySelected(d.character)
                 return style.getSceneCircleFillColor(isSelected, d.isTerm)
             })
             .style('fill', (d) => {
@@ -221,18 +218,15 @@ export default function scenes() {
                 if (isSceneSelected) {
                     return style.getSceneCircleStrokeColor()
                 } else {
-                    const isSelected = data.isEntitySelected(d.character, selections)
+                    const isSelected = data.isEntitySelected(d.character)
                     const isTerm = (d.character.node_type === 'term')
                     return style.getSceneCircleFillColor(isSelected, isTerm)
                 }
 
             })
             .style('opacity', (d) => {
-                const isSelected = data.isEntitySelected(d.character, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.character,
-                    selections,
-                )
+                const isSelected = data.isEntitySelected(d.character)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.character)
                 return style.getSceneCircleOpacity(
                     isSelectionActive,
                     isSelected,
@@ -240,7 +234,7 @@ export default function scenes() {
                 )
             })
             .style('stroke-width', (d) => {
-                const isSelected = data.isEntitySelected(d.character, selections)
+                const isSelected = data.isEntitySelected(d.character)
                 return style.getSceneRectStrokeWidth(isSelected)
             })
         // OPEN RECTANGLE OF THE ORIGINAL SCENES
@@ -286,15 +280,15 @@ export default function scenes() {
         // OPEN SCENES INNER MARKERS
         div.selectAll('.openStoryContainer')
             .selectAll('.appearance')
-            .attr('r', (d) => style.getSceneCircleRadius(data.isEntitySelected(d.character, selections)))
+            .attr('r', (d) => style.getSceneCircleRadius(data.isEntitySelected(d.character)))
             .style('stroke', style.getSceneCircleStrokeColor())
             .style('fill', (d) => {
-                const isSelected = data.isEntitySelected(d.character, selections)
+                const isSelected = data.isEntitySelected(d.character)
                 return style.getSceneCircleFillColor(isSelected)
             })
             .style('opacity', (d) => {
-                const isSelected = data.isEntitySelected(d.character, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(d.character, selections)
+                const isSelected = data.isEntitySelected(d.character)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.character)
                 const isProxySelected = data.isEntityProxySelected(d.character)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
@@ -304,22 +298,22 @@ export default function scenes() {
             .selectAll('text')
             .style('fill', (d) => {
                 if (isXDimAggr) {
-                    const isSelected = data.isEntitySelected(d.keyEntity, selections)
+                    const isSelected = data.isEntitySelected(d.keyEntity)
                     const isProxySelected = data.isEntityProxySelected(d.keyEntity)
                     return style.getTextColor(isSelected, false, isProxySelected)
                 } else {
-                    const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
+                    const isSelected = data.isEntitySelected(d.keyEntityZ)
                     const isProxySelected = data.isEntityProxySelected(d.keyEntityZ)
                     return style.getTextColor(isSelected, false, isProxySelected)
                 }
             })
             .style('font-weight', (d) => {
                 if (isXDimAggr) {
-                    const isSelected = data.isEntitySelected(d.keyEntity, selections)
+                    const isSelected = data.isEntitySelected(d.keyEntity)
                     const isProxySelected = data.isEntityProxySelected(d.keyEntity)
                     return style.getTextFontWeight(isSelected, isProxySelected)
                 } else {
-                    const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
+                    const isSelected = data.isEntitySelected(d.keyEntityZ)
                     const isProxySelected = data.isEntityProxySelected(d.keyEntityZ)
                     return style.getTextFontWeight(isSelected, isProxySelected)
                 }
@@ -329,12 +323,12 @@ export default function scenes() {
             .selectAll('.xDimLegend')
             .selectAll('text')
             .style('fill', (d) => {
-                const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
+                const isSelected = data.isEntitySelected(d.keyEntityZ)
                 const isProxySelected = data.isEntityProxySelected(d.keyEntityZ)
                 return style.getTextColor(isSelected, false, isProxySelected)
             })
             .style('font-weight', (d) => {
-                const isSelected = data.isEntitySelected(d.keyEntityZ, selections)
+                const isSelected = data.isEntitySelected(d.keyEntityZ)
                 const isProxySelected = data.isEntityProxySelected(d.keyEntityZ)
                 return style.getTextFontWeight(isSelected, isProxySelected)
             })

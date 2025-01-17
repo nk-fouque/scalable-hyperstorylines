@@ -130,30 +130,27 @@ export default function geometryTimeGlyph() {
             .selectAll('.geometry-path')
             .style('stroke', (d) => {
                 if (d.properties.highlighted) return 'red'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
                 const isProxySelected = data.isEntityProxySelected(d.properties.node)
                 return style.getSceneCircleFillColor(isSelected)
             })
             .style('fill-opacity', (d) => {
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node)
                 const isProxySelected = data.isEntityProxySelected(d.properties.node)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-opacity', d => {
                 if (d.properties.highlighted) return 'red'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node, selections)
+                const isSelected = data.isEntitySelected(d.properties.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node)
                 const isProxySelected = data.isEntityProxySelected(d.properties.node)
                 return style.getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
             })
             .style('stroke-width', (d) => {
                 if (d.properties.highlighted) return '3'
-                const isSelected = data.isEntitySelected(d.properties.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.properties.node,
-                    selections,
-                )
+                const isSelected = data.isEntitySelected(d.properties.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.properties.node)
                 if (isSelectionActive && (isSelected || isRelatedSelected)) return 3
                 // PAPER CONF
                 //if (isSelectionActive && (isSelected || isRelatedSelected)) return 2
@@ -163,7 +160,7 @@ export default function geometryTimeGlyph() {
         div
             .selectAll('.link-geometry')
             .style('stroke', (d) => {
-                const isSelected = data.isEntitySelected(d.node, selections)
+                const isSelected = data.isEntitySelected(d.node)
                 const lineC = style.getLineColor(isSelected)
                 if (isSelected) {
                     d3
@@ -179,11 +176,8 @@ export default function geometryTimeGlyph() {
                 return lineC
             })
             .style('opacity', (d) => {
-                const isSelected = data.isEntitySelected(d.node, selections)
-                const isRelatedSelected = data.isEntityRelatedSelected(
-                    d.node,
-                    selections,
-                )
+                const isSelected = data.isEntitySelected(d.node)
+                const isRelatedSelected = data.isEntityRelatedSelected(d.node)
                 return style.getLineOpacity(
                     isSelectionActive,
                     isSelected,
