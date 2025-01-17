@@ -174,7 +174,7 @@ export default function userKnowledge() {
                 const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id))
                 loading()
                 entities.forEach(d => {
-                    _hsl.select(d, true)
+                    _hsl.selectEdit(d, true)
                 }) // Deselect all entities that are going to be grouped, without updating right now
                 knowledge.hideModal()
                 postBackend(query[0], query[1])
@@ -207,7 +207,7 @@ export default function userKnowledge() {
                 const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id))
                 loading()
                 entities.forEach(d => {
-                    _hsl.select(d, true)
+                    _hsl.selectEdit(d, true)
                 }) // Deselect all entities that are going to be grouped, without updating right now
                 knowledge.hideModal()
                 postBackend(query[0], query[1])

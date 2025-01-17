@@ -270,7 +270,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             if y_user_knowledge_id not in nodes:
                 nodes[y_user_knowledge_id] = {
                     'id': y_user_knowledge_id,
-                    'name': y_user_knowledge_name,
+                    'name': '🔗' + y_user_knowledge_name,
                     'type': dim_y,
                     'aggr': True,
                     'user_knowledge': True,

@@ -266,9 +266,9 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // REACT TO SELECTION
     //////////////////////////////////////////////////////////////////////////////
-    hsl.select = function (entity, silent) {
+    hsl.select = function (entity) {
         _data.toggleSelection(entity)
-        if (!silent) hsl.updateSelected()
+        hsl.updateSelected()
         if (_data.isSelected(entity.id)) {
             _view.scrollIntoView(entity)
             hsl.addEntityDetails(entity)
@@ -279,7 +279,7 @@ export default function hsl() {
 
     hsl.selectEdit = function (entity, silent) {
         _data.toggleSelectionEditing(entity)
-        hsl.updateSelected()
+        if (!silent) hsl.updateSelected()
     }
 
     hsl.updateSelected = function () {
