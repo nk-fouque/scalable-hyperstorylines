@@ -103,6 +103,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
     # FOR EACH SPARQL RESULT LINE
     for binding in result_data['results']['bindings']:
         edge_id = create_id_uri(binding['n']['value'])
+        group_chain = set()
         # CREATE EDGE
         if edge_id not in edges:
             if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
@@ -263,10 +264,10 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
             # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
             y_id = y_aggr_id
-        while y_id in manual_groups_map:
+        while y_id in manual_groups_map and y_id not in group_chain:
+            group_chain.add(y_id)
             y_user_knowledge_id = manual_groups_map[y_id]
             y_user_knowledge_name = manual_groups[y_user_knowledge_id]
-
             if y_user_knowledge_id not in nodes:
                 nodes[y_user_knowledge_id] = {
                     'id': y_user_knowledge_id,
@@ -290,6 +291,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             nodes[y_user_knowledge_id]['aggregated_nodes_ids'].add(y_id)
             # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
             y_id = y_user_knowledge_id
+            group_chain.add(y_id)
 
         visible_nodes.add(y_id)
 
