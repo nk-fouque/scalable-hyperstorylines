@@ -99,7 +99,7 @@ export default function scenes() {
     scenes.updateSelected = function (data, selections) {
         // TODO: THE UPDATE OF THE OPEN SCENES SHOULD BE SOMEWHERE ELSE
         // TODO: KNOWING WHEN IF THERE ARE LEVELS TO IGNORE SHOULD NOT BE HERE
-        const isXDimAggr = selections.aggr.x !== 'aggr_default'
+        const isXDimAggr = selections.aggr.x !== undefined
 
         const isSelectionActive = data.isSelectionActive()
         const div = d3.select('.' + _divId)

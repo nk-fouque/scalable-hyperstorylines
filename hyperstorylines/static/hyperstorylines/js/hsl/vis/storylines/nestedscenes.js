@@ -50,7 +50,7 @@ export default function nestedScenes() {
             .groupMargin(sceneStyle.groupMargin())
             .scenePadding([
                 5,
-                sceneStyle.sceneWidth() / 2 + sceneStyle.outliersOffset(),
+                (sceneStyle.sceneWidth() + sceneStyle.outliersOffset()) / 2,
                 5,
                 sceneStyle.sceneWidth() / 2,
             ])
@@ -198,8 +198,8 @@ export default function nestedScenes() {
     }
 
     function getOpenWidth(nestedScenes, isXDimAggr) {
-        if (!isXDimAggr) return nestedScenes.length * 30 + getOpenLinksSize()
-        else return nestedScenes.length * 40 + getOpenLinksSize() + left()
+        if (!isXDimAggr) return nestedScenes.length * sceneStyle.xWidth() + getOpenLinksSize() + sceneStyle.outliersOffset()
+        else return nestedScenes.length * sceneStyle.xWidth() + getOpenLinksSize() + left() + sceneStyle.outliersOffset()
     }
 
     function getOpenSceneVerticalOffset() {

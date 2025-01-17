@@ -435,7 +435,7 @@ export default function hsl() {
                     hsl.constructScenes(fdata)
                     const nestedScenes = fdata.scenes
                     scene.nestedScenes = nestedScenes
-                    const isXDimAggr = selections.aggr.x !== 'aggr_default'
+                    const isXDimAggr = selections.aggr.x !== undefined
                     _view.expandScene(
                         scene,
                         animationDuration,
