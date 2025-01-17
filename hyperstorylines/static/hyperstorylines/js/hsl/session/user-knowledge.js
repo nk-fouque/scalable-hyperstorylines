@@ -12,12 +12,15 @@ export default function userKnowledge() {
     var _userGroups
     var _userGroupsMap
 
+    var _groupSizes
+
     var knowledge = {}
 
     knowledge.hsl = function (hsl) {
         _hsl = hsl
         _userGroups = {}
         _userGroupsMap = {}
+        _groupSizes = {}
         createContainers()
         return knowledge
     }
@@ -164,7 +167,7 @@ export default function userKnowledge() {
         // knowledge.showModal()
     }
 
-    // Manual Groups
+    // MANUAL GROUPS
 
     knowledge.handleAddToManualGroup = function (group, entities) {
         knowledge.resetContent()
@@ -262,6 +265,36 @@ export default function userKnowledge() {
                 ready()
                 _hsl.animatedTransition()
             })
+    }
+
+    // VISUAL CONTROLS
+    knowledge.manualChangeSize = function (entity, size) {
+        if (size === undefined) delete _groupSizes[entity.id]
+        else _groupSizes[entity.id] = size
+        _hsl.animatedTransition()
+    }
+
+    knowledge.getSizeMode = function (entity) {
+        return _groupSizes[entity.id]
+    }
+
+    knowledge.getAggrSize = function (entity) {
+        const mode = _groupSizes[entity.id]
+        if (mode === 'simple') {
+            return entity.aggregated_nodes.length
+        } else if (mode === 'one') {
+            return 1
+        }
+        // Default case
+        return aggrSizeRecursive(entity)
+    }
+
+    function aggrSizeRecursive(node) {
+        if (node.aggregated_nodes.length > 0) {
+            return node.aggregated_nodes.map(aNode => aggrSizeRecursive(aNode)).reduce((total, current) => total + current, 0)
+        } else {
+            return 1
+        }
     }
 
     // SETTERS / GETTERS

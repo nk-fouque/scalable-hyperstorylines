@@ -65,7 +65,7 @@ export default function hsl() {
     }
 
     hsl.data = function (dataset, dimensions) {
-        _data = data().init(dataset, dimensions)
+        _data = data().init(dataset, dimensions, hsl.session())
         _search.data(_data)
         return hsl
     }

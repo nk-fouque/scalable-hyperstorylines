@@ -1,6 +1,5 @@
 import * as style from "../style/stories.js";
 import {cleanName} from "../../hsl-utils.js";
-import {getLineOpacity} from "../style/stories.js";
 
 export function updateSelected(data, selections) {
     updateSelectedCharts(data, selections)
@@ -61,7 +60,7 @@ function updateSelectedLines(data, selections) {
             const isSelected = data.isEntitySelected(d.character)
             const isTerm = (d.character.isTerm)
             const hasColor = data.isAppearanceColored(d.target)
-            const aggrSize = d.character.aggregated_nodes_ids.length
+            const aggrSize = data.getAggrSize(d.character)
             return style.getLineStrokeWidth(isSelected, isTerm, hasColor, aggrSize, maxSize)
         })
     var toRaise = div.select('#hsl-lines-0')

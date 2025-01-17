@@ -33,16 +33,20 @@ export default function data() {
     // COLORS
     var _coloring = {}
 
+    // USER KNOWLEDGE
+    var _userKnowledge
+
     /////////////////////////////////////////////////////////////////////////////
     // INIT
     /////////////////////////////////////////////////////////////////////////////
-    data.init = function (dataset, dimensions) {
+    data.init = function (dataset, dimensions, session) {
         _activeDataset = dataset
         _dimensions = dimensions
         _filter = filterManager().init()
         _selection = selectionManager().init()
         _selectionEditing = selectionEditingManager().init()
         _coloring = colorManager().init()
+        _userKnowledge = session.userKnowledge()
         return data
     }
 
@@ -558,6 +562,10 @@ export default function data() {
             max = Math.max(max, node.aggregated_nodes_ids.length)
         }
         return max
+    }
+
+    data.getAggrSize = function (entity) {
+        return _userKnowledge.getAggrSize(entity)
     }
 
 

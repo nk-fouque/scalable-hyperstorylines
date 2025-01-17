@@ -188,6 +188,21 @@ export default function entityInteractions() {
                 title: 'Delete Group',
                 action: () => _hsl.userKnowledge().handleDeleteManualGroup(entity)
             })
+            entityMenu.push({
+                title: 'Appearance',
+                children: [
+                    {
+                        title: 'Default',
+                        action: () => _hsl.userKnowledge().manualChangeSize(entity),
+                        disabled: () => _hsl.userKnowledge().getSizeMode(entity) === undefined
+                    },
+                    {
+                        title: 'Appear as single entity',
+                        action: () => _hsl.userKnowledge().manualChangeSize(entity, 'one'),
+                        disabled: () => _hsl.userKnowledge().getSizeMode(entity) === 'one'
+                    }
+                ]
+            })
         }
         return entityMenu
     }
