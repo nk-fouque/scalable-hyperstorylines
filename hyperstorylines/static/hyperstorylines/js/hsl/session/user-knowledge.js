@@ -16,7 +16,7 @@ export default function userKnowledge() {
 
     knowledge.hsl = function (hsl) {
         _hsl = hsl
-        _userGroups = []
+        _userGroups = {}
         _userGroupsMap = {}
         createContainers()
         return knowledge

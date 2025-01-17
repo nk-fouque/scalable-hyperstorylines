@@ -12,7 +12,7 @@ export default function entityInteractions() {
         console.debug(entity)
         d3.contextMenu('close');
         event.stopPropagation();
-        if (event.shiftKey) {
+        if (event.shiftKey || event.ctrlKey || event.metaKey) {
             shiftClick(source, entity, dim, toCopy)
         } else {
             if (interaction.clickedOnce) {
