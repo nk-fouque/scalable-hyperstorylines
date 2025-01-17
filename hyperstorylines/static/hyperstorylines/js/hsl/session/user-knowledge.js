@@ -13,6 +13,7 @@ export default function userKnowledge() {
     var _userGroupsMap
 
     var _groupSizes
+    var _hiddenEntities
 
     var knowledge = {}
 
@@ -21,6 +22,7 @@ export default function userKnowledge() {
         _userGroups = {}
         _userGroupsMap = {}
         _groupSizes = {}
+        _hiddenEntities = []
         createContainers()
         return knowledge
     }
@@ -258,13 +260,11 @@ export default function userKnowledge() {
     knowledge.resetManualGroups = function () {
         const query = postUserKnowledgeResetGroups(_hsl.session().getActive())
         loading()
-        postBackend(query[0], query[1])
-            .then(jsonData => {
-                _userGroups = []
-                _userGroupsMap = {}
-                ready()
-                _hsl.animatedTransition()
-            })
+        return postBackend(query[0], query[1]).then(() => {
+            _userGroups = {}
+            _userGroupsMap = {}
+            _groupSizes = {}
+        })
     }
 
     // VISUAL CONTROLS
@@ -297,16 +297,34 @@ export default function userKnowledge() {
         }
     }
 
+    knowledge.hideEntities = function (entities) {
+        entities.forEach(e => {
+            _hiddenEntities.push(e.id)
+        })
+        _hsl.animatedTransition()
+    }
+
+    knowledge.resetHiddenEntities = function () {
+        _hiddenEntities = []
+    }
+
     // SETTERS / GETTERS
     knowledge.serialize = function () {
         return {
             manualGroups: knowledge.getManualGroups(),
             manualGroupsMap: knowledge.getManualGroupsMap(),
+            hiddenEntities: Array.from(new Set(_hiddenEntities))
         }
     }
 
     knowledge.reset = function () {
-        knowledge.resetManualGroups()
+        knowledge.resetHiddenEntities()
+        Promise.all([
+            knowledge.resetManualGroups(),
+        ]).then(() => {
+            ready()
+            _hsl.animatedTransition()
+        })
     }
 
     return knowledge

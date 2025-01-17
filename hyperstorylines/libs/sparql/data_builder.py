@@ -57,7 +57,7 @@ def create_id_literal(literal, datatype=''):
 
 def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                       aggr_x_dim, aggr_y_dim, aggr_z_dim,
-                      manual_groups, manual_groups_map,
+                      manual_groups, manual_groups_map, hidden_entities,
                       display_limit):
     # BUILD EMPTY DICT
     # WE USE SETS INSTEAD OF LISTS TO ENSURE NO DUPLICATE IDS
@@ -293,6 +293,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             y_id = y_user_knowledge_id
             group_chain.add(y_id)
 
+        if y_id in hidden_entities:
+            del edges[edge_id]
+            continue
         visible_nodes.add(y_id)
 
         if aggr_edge:

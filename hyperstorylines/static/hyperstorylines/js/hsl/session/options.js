@@ -104,6 +104,11 @@ export default function options() {
             _session.userKnowledge().reset()
             options.close()
         })
+        createButton('#sessionOptions', 'user-knowledge-hidden-clear-button', "Reset Hidden Entities", () => {
+            _session.userKnowledge().resetHiddenEntities()
+            options.close()
+            _hsl.animatedTransition()
+        })
 
         createSection('dateOptions', 'Dates')
         createDatePicker('#dateOptions')

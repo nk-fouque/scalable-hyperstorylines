@@ -40,6 +40,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
 
             self.manual_groups = config['userKnowledge']['manualGroups']
             self.manual_groups_map = config['userKnowledge']['manualGroupsMap']
+            self.hidden_entities = config['userKnowledge']['hiddenEntities']
             print(self.manual_groups_map)
 
             self.display_limit = config['options'].get('edgesLimit', 200)
@@ -58,7 +59,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
                                  self.dim_x.aggregator.get_aggregation_dim_string(),
                                  self.dim_y.aggregator.get_aggregation_dim_string(),
                                  self.dim_z.aggregator.get_aggregation_dim_string(),
-                                 self.manual_groups, self.manual_groups_map,
+                                 self.manual_groups, self.manual_groups_map, self.hidden_entities,
                                  self.display_limit)
         self.original_hyp = copy.deepcopy(data)
 
@@ -265,7 +266,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                                  self.dim_x.aggregator.get_aggregation_dim_string(),
                                  self.dim_y.aggregator.get_aggregation_dim_string(),
                                  self.dim_z.aggregator.get_aggregation_dim_string(),
-                                 self.manual_groups, self.manual_groups_map,
+                                 self.manual_groups, self.manual_groups_map, self.hidden_entities,
                                  self.display_limit)
         data = build_nested_empty(data, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
                                   [opt.uri for opt in self.optional_dims])

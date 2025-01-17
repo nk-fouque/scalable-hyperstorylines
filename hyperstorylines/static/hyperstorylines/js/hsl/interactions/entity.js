@@ -143,6 +143,16 @@ export default function entityInteractions() {
             //     },
             //     disabled: Object.keys(_hsl.getSelectedEntities()).length <= 1
             // },
+            {
+                title: 'Hide',
+                action: () => {
+                    const selection = _hsl.getSelectedEditingEntities()
+                    var entities
+                    if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
+                    else entities = [entity]
+                    _hsl.userKnowledge().hideEntities(entities)
+                }
+            }
         ]
         const groupMenu = {
             title: 'Group',
