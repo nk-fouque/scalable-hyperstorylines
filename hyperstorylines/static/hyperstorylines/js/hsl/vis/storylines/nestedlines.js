@@ -448,7 +448,7 @@ export function removeExtraLinks(scene, animationDuration, narrative, divId) {
             // I'm searching if there is a previous
             if (d.next) {
                 var target = narrative.getScene(d.targetId)
-                if (!target.isOpen) {
+                if (target !== null) if (!target.isOpen) {
                     div
                         //.select('#hsl-lines-0')
                         .selectAll('g#link-' + validCssSelector(d.originalPathId))

@@ -50,11 +50,12 @@ export default function nestedScenes() {
             .groupMargin(sceneStyle.groupMargin())
             .scenePadding([
                 5,
-                sceneStyle.sceneWidth() / 2,
+                sceneStyle.sceneWidth() / 2 + sceneStyle.outliersOffset(),
                 5,
                 sceneStyle.sceneWidth() / 2,
             ])
             .labelPosition('left')
+            .outliersX(sceneStyle.outliersOffset())
             .layout()
 
         addInnerElements(
@@ -121,21 +122,31 @@ export default function nestedScenes() {
     }
 
     function removeOutliers(scene) {
-        if (isForcedOutliers()) return
+        // if (isForcedOutliers()) return
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
         outsideOutliers.forEach(d => {
             d3.select('.' + _divId)
-                .selectAll('#intro_' + validCssSelector(d.character.id))
+                .selectAll('.innerIntro#intro_' + validCssSelector(d.character.id))
                 .remove()
+            d3.select('.' + _divId)
+                .selectAll('#intro_' + validCssSelector(d.character.id))
+                .style('display', 'block')
         })
+
     }
 
     function addOutliers(scene, nestedScenes, openStory, entityInteractions) {
-        if (isForcedOutliers()) return
         var outsideOutliers = scene.characters.filter(d => d.outlier).map(d => d.introduction)
 
+        if (isForcedOutliers()) {
+            outsideOutliers.forEach(d => {
+                d3.select('.' + _divId)
+                    .selectAll('#intro_' + validCssSelector(d.character.id))
+                    .style('display', 'none')
+            })
+        }
+
         var introG = d3.select('.' + _divId)
-            .select('#hsl-lines-open-outside-1')
             .select('#intros-open-scene-' + validCssSelector(scene.id))
             .selectAll('.innerIntro')
             .data(outsideOutliers)
@@ -282,15 +293,19 @@ export default function nestedScenes() {
             .append('g')
             .attr('id', 'links-open-scene-' + validCssSelector(scene.id))
 
-        div.select('#hsl-lines-open-outside-0')
-            .append('g')
-            .attr('id', 'intros-open-scene-' + validCssSelector(scene.id))
+        // div.select('#hsl-lines-open-outside-0')
+        //     .append('g')
+        //     .attr('id', 'intros-open-scene-' + validCssSelector(scene.id))
 
-        div.select('#hsl-lines-open-outside-1')
-            .append('g')
-            .attr('id', 'intros-open-scene-' + validCssSelector(scene.id))
+        // div.select('#hsl-lines-open-outside-1')
+        //     .append('g')
+        //     .attr('id', 'intros-open-scene-' + validCssSelector(scene.id))
 
-        div.select('#hsl-legend-y-g')
+        // div.select('#hsl-legend-y-g')
+        //     .append('g')
+        //     .attr('id', 'intros-open-scene-' + validCssSelector(scene.id))
+
+        div.select('#hsl-scenes-open-1')
             .append('g')
             .attr('id', 'intros-open-scene-' + validCssSelector(scene.id))
     }
@@ -369,7 +384,7 @@ export default function nestedScenes() {
             .attr('cursor', 'pointer')
             .style('pointer-events', 'visible')
             .attr('transform', function (d) {
-                var x = Math.round(d.x)
+                var x = Math.round(d.x) + sceneStyle.outliersOffset()
                 var y = Math.round(d.y)
                 return 'translate(' + [x, y] + ')'
             })
@@ -484,11 +499,14 @@ export default function nestedScenes() {
         }
 
         transition = div
-            .selectAll('#hsl-lines-open-outside-1')
+            .selectAll('#hsl-scenes-open-1')
             .selectAll('.innerIntro')
             .transition()
             .duration(animationDuration)
-            .attr('transform', d => 'translate(' + [d.x, d.y] + ')')
+            .attr('transform', d => {
+                var x = isForcedOutliers() ? 0 : 50 // Don't know where that + 50 difference comes from
+                return 'translate(' + [d.x + x, d.y] + ')'
+            })
         if (!transition.empty()) {
             promises.push(transition.end())
         }

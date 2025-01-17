@@ -3,6 +3,7 @@ import filterManager from './filter.js'
 import selectionManager from './selection.js'
 import colorManager from "./colors.js"
 import selectionEditingManager from "./selection-editing.js";
+import {isForcedOutliers} from "../session/options.js";
 
 export default function data() {
     var data = {}
@@ -310,6 +311,7 @@ export default function data() {
             .setGroupSortCriteria(layoutOrder ? layoutOrder.sortFunc : undefined)
             .setGroupSortMode(layoutOrder ? layoutOrder.sortMode : undefined)
             .setEgocentricCharacters(Object.keys(_filter.filteredEntities()))
+            .outliersX(isForcedOutliers() ? 0 : sceneStyle.outliersOffset())
             .layout()
 
         if (mode === 'cluster-glyph') {

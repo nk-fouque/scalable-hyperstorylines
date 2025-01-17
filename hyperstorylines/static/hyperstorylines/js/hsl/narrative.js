@@ -40,6 +40,7 @@ d3.narrative = function () {
     var outliers, outlierLinks
     var _mode
     var filteredCharacters = []
+    var outliersX = 0
 
     //var nested = false
 
@@ -221,6 +222,14 @@ d3.narrative = function () {
             return labelSize;
         }
         labelSize = _;
+        return narrative;
+    };
+
+    narrative.outliersX = function (_) {
+        if (!arguments.length) {
+            return outliersX;
+        }
+        outliersX = _;
         return narrative;
     };
 
@@ -480,7 +489,7 @@ d3.narrative = function () {
                 intro.originalX = intro.x
                 intro.originalY = intro.y
             }
-            if (intro.x > openscene.x) {
+            if (intro.x - outliersX > openscene.x) {
                 intro.x = intro.x + foldingWidth;
             }
             intro.y = intro.originalY + foldingHeight;
@@ -1694,11 +1703,11 @@ d3.narrative = function () {
         var collidables, intros;
 
         // Get a list of things introductions can collide with.
-        collidables = introductions.concat(outliers).concat(scenes);
+        collidables = introductions.concat(scenes);
 
         // Use a copy of the introductions array so we can sort it without changing
         // the main array's order.
-        intros = introductions.concat(outliers);
+        intros = introductions.slice();
 
         // Sort by y-axis position top to bottom.
         intros.sort(function (a, b) {
@@ -1724,6 +1733,10 @@ d3.narrative = function () {
             collisions = collidesWith(introduction, collidables);
             moveForCollisionVertical(collisions, collidables, introduction, onlyIntros);
         }
+
+        outliers.forEach(introduction => {
+            introduction.x += outliersX
+        })
 
 
     }

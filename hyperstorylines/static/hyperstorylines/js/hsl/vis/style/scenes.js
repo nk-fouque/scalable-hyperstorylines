@@ -55,6 +55,10 @@ export function rightPadding(mode) {
     return getStyle(style, mode)
 }
 
+export function outliersOffset(mode) {
+    return labelSize(mode)[0]
+}
+
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // SCENE RECTANGLES
 // Rectangles where the appearances appear (closed scene OR inner scene)

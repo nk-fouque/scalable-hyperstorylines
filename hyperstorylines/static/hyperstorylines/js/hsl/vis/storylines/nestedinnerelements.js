@@ -240,6 +240,7 @@ export function updateInnerElements(openWidth, scene, newNestedScenes, divId) {
         .labelSize([0, 0])
         .scenePadding([5, 0, 0, 0])
         .labelPosition('left')
+        .outliersX(sceneStyle.outliersOffset())
         .layout()
 
     if (!scene.isOpen) {
