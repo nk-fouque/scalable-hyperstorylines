@@ -38,8 +38,8 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
             self.terms_for_relationships = config['filtered'].get('termsForRelationships', [])
             self.terms_for_entities = config['filtered'].get('termsForRelationships', '')
 
-            self.manual_groups = config['manualGroups']
-            self.manual_groups_map = config['manualGroupsMap']
+            self.manual_groups = config['userKnowledge']['manualGroups']
+            self.manual_groups_map = config['userKnowledge']['manualGroupsMap']
             print(self.manual_groups_map)
 
             self.display_limit = config['options'].get('edgesLimit', 200)

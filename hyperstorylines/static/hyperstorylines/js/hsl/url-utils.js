@@ -33,8 +33,7 @@ export function getScenesQuery(session, dataset, selections, serializedFilter) {
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: serializedFilter,
-        manualGroups: session.userKnowledge().getManualGroups(),
-        manualGroupsMap: session.userKnowledge().getManualGroupsMap(),
+        userKnowledge: session.userKnowledge().serialize(),
         options: {}
     }
 
@@ -50,8 +49,7 @@ export function getNestedScenesQuery(scene, session, dataset, selections, serial
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: serializedFilter,
-        manualGroups: session.userKnowledge().getManualGroups(),
-        manualGroupsMap: session.userKnowledge().getManualGroupsMap(),
+        userKnowledge: session.userKnowledge().serialize(),
         options: {}
     }
 

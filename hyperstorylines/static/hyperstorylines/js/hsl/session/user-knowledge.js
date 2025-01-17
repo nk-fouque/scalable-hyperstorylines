@@ -83,6 +83,8 @@ export default function userKnowledge() {
             .html('Confirm')
     }
 
+    // MODAL CONTROLS
+
     knowledge.showModal = function () {
         const modal = bootstrap.Modal.getOrCreateInstance('#user-knowledge-modal')
         modal.show()
@@ -138,28 +140,31 @@ export default function userKnowledge() {
     }
 
     knowledge.handleSameAs = function () {
-        knowledge.resetContent()
-
-        const selection = _hsl.getSelectedEntities()
-        const entities = Object.values(selection).map(d => d.entity)
-        d3.select('#user-knowledge-modal-title')
-            .html("Mark as same entity")
-
-        knowledge.setContent(entities)
-
-        d3.select('#user-knowledge-confirm')
-            .on('click', () => {
-                const query = postUserKnowledgeSameAs(_hsl.session().getActive(), entities.map(d => d.id))
-                loading()
-                knowledge.hideModal()
-                postBackend(query[0], query[1])
-                    .then(jsonData => {
-                        ready()
-                        _hsl.animatedTransition()
-                    })
-            })
-        knowledge.showModal()
+        // TODO Broken because the same-as pragma tanks the SPARQL engine
+        // knowledge.resetContent()
+        //
+        // const selection = _hsl.getSelectedEntities()
+        // const entities = Object.values(selection).map(d => d.entity)
+        // d3.select('#user-knowledge-modal-title')
+        //     .html("Mark as same entity")
+        //
+        // knowledge.setContent(entities)
+        //
+        // d3.select('#user-knowledge-confirm')
+        //     .on('click', () => {
+        //         const query = postUserKnowledgeSameAs(_hsl.session().getActive(), entities.map(d => d.id))
+        //         loading()
+        //         knowledge.hideModal()
+        //         postBackend(query[0], query[1])
+        //             .then(jsonData => {
+        //                 ready()
+        //                 _hsl.animatedTransition()
+        //             })
+        //     })
+        // knowledge.showModal()
     }
+
+    // Manual Groups
 
     knowledge.handleAddToManualGroup = function (group, entities) {
         knowledge.resetContent()
@@ -257,6 +262,14 @@ export default function userKnowledge() {
                 ready()
                 _hsl.animatedTransition()
             })
+    }
+
+    // SETTERS / GETTERS
+    knowledge.serialize = function () {
+        return {
+            manualGroups: knowledge.getManualGroups(),
+            manualGroupsMap: knowledge.getManualGroupsMap(),
+        }
     }
 
     knowledge.reset = function () {
