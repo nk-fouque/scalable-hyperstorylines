@@ -143,31 +143,46 @@ export default function entityInteractions() {
             //     },
             //     disabled: Object.keys(_hsl.getSelectedEntities()).length <= 1
             // },
-            {
-                title: 'Group',
-                children: Object.values(_hsl.userKnowledge().getManualGroups()).map(group => {
-                    return {
-                        title: group,
-                        action: function () {
-                            const selection = _hsl.getSelectedEditingEntities()
-                            var entities
-                            if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
-                            else entities = [entity]
-                            _hsl.userKnowledge().handleAddToManualGroup(group, entities)
-                        }
-                    }
-                }).concat([{
-                    title: "New Group",
-                    action: function () {
-                        const selection = _hsl.getSelectedEditingEntities()
-                        var entities
-                        if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
-                        else entities = [entity]
-                        _hsl.userKnowledge().handleNewManualGroup(entities)
-                    }
-                }])
-            }
         ]
+        const groupMenu = {
+            title: 'Group',
+            children: []
+        }
+        const groups = _hsl.userKnowledge().getManualGroups()
+        for (let group in groups) {
+            groupMenu.children.push({
+                title: groups[group],
+                action: function () {
+                    const selection = _hsl.getSelectedEditingEntities()
+                    var entities
+                    if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
+                    else entities = [entity]
+                    _hsl.userKnowledge().handleAddToManualGroup(group, entities)
+                },
+                disabled: function () {
+                    // Preventing adding a group to itself or its own children
+                    // TODO should prevent cycles of arbitrary length
+                    if (group === entity.id || entity.aggregated_nodes_ids.indexOf(group) > -1) return true
+                    const selection = _hsl.getSelectedEditingEntities()
+                    for (let e in selection) {
+                        if (e === group) return true
+                        if (selection[e].entity.aggregated_nodes_ids.indexOf(group) > -1) return true
+                    }
+                }
+            })
+        }
+        groupMenu.children.push({
+            title: "New Group",
+            action: function () {
+                const selection = _hsl.getSelectedEditingEntities()
+                var entities
+                if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
+                else entities = [entity]
+                _hsl.userKnowledge().handleNewManualGroup(entities)
+            }
+        })
+        entityMenu.push(groupMenu)
+
         if (entity.user_knowledge) {
             entityMenu.push({
                 title: 'Delete Group',
