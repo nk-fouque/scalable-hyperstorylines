@@ -47,7 +47,7 @@ export default function colorManager() {
         }
         const appearance_id = scene.edge.id + '_' + appearance.character.id
         if (_coloredEntitiesManual[appearance.character.id]) {
-            return _coloredAggregations[_coloredEntitiesManual[appearance.character.id]]
+            return _coloredEntitiesManual[appearance.character.id]
         } else {
             if (_coloredAppearancesAgg[appearance_id]) {
                 return _coloredAggregations[_coloredAppearancesAgg[appearance_id]]
