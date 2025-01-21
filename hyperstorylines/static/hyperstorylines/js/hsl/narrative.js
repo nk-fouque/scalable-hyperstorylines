@@ -37,7 +37,7 @@ d3.narrative = function () {
     orientation = 'horizontal';
 
     // HyperStorylines Parameters
-    var outliers, outlierLinks
+    var outliers, outlierLinks, outliersShown
     var _mode
     var filteredCharacters = []
     var outliersX = 0
@@ -230,6 +230,14 @@ d3.narrative = function () {
             return outliersX;
         }
         outliersX = _;
+        return narrative;
+    };
+
+    narrative.outliersShown = function (_) {
+        if (!arguments.length) {
+            return outliersShown;
+        }
+        outliersShown = _;
         return narrative;
     };
 
@@ -847,6 +855,11 @@ d3.narrative = function () {
                 }
             });
         }
+        appearances.forEach(a => {
+            if (a.character.appearances.length <= 1 && !outliersShown) {
+                a.character.outlier = true
+            }
+        })
     }
 
     // Character clustering
@@ -1485,16 +1498,21 @@ d3.narrative = function () {
         }
 
         scenes.forEach(function (scene) {
-            var sortedNonAggrAppearances, sortedAggrAppearances, sortedAppearances
+            var sortedNonAggrAppearances, sortedAggrAppearances, sortedOutliersAppearances, sortedAppearances
 
-            sortedNonAggrAppearances = scene.appearances.filter(a => !a.character.aggr)
-            sortedNonAggrAppearances.sort(sortAppearances);
+            sortedNonAggrAppearances = scene.appearances.filter(a => !a.character.aggr && !a.character.outlier)
+            sortedNonAggrAppearances.sort(sortAppearances)
 
-            sortedAggrAppearances = scene.appearances.filter(a => a.character.aggr)
+            sortedAggrAppearances = scene.appearances.filter(a => a.character.aggr && !a.character.outlier)
             sortedAggrAppearances.sort(sortAppearances)
 
-            const midsection = Math.floor(sortedNonAggrAppearances.length / 2)
-            sortedAppearances = sortedNonAggrAppearances.slice(0, midsection).concat(sortedAggrAppearances).concat(sortedNonAggrAppearances.slice(midsection))
+            sortedOutliersAppearances = scene.appearances.filter(a => a.character.outlier)
+            sortedOutliersAppearances.sort(sortAppearances)
+
+            // const midsection = Math.floor(sortedNonAggrAppearances.length / 2)
+            // sortedAppearances = sortedNonAggrAppearances.slice(0, midsection).concat(sortedAggrAppearances).concat(sortedNonAggrAppearances.slice(midsection))
+
+            sortedAppearances = sortedAggrAppearances.concat(sortedNonAggrAppearances).concat(sortedOutliersAppearances)
 
             sortedAppearances.forEach(function (appearance, i) {
                 // if (appearance.y && appearance.x) return
@@ -1549,8 +1567,8 @@ d3.narrative = function () {
 
             const egoweight = 3
 
-            appearances.forEach(function (appearance) {
-                var charPos = lastScenePos[appearance.character.id] ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.indexOf(appearance.character))
+            appearances.filter(a => !a.character.outlier).forEach(function (appearance) {
+                var charPos = lastScenePos[appearance.character.id] ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
                 if (isEgo(appearance.character)) {
                     total += charPos * egoweight
                     totalweight += egoweight
@@ -1676,19 +1694,20 @@ d3.narrative = function () {
                 introduction.height = appearance.character._height || labelSize[1];
 
                 appearance.character.introduction = introduction;
-                //ILDA
-                if (appearance.character.appearances.length > 1) {
-                    introductions.push(introduction);
+                // Hyperstorylines
+                if (!appearance.character.outlier) {
+                    introductions.push(introduction)
                 } else {
-                    appearance.character.outlier = true
                     outliers.push(introduction)
                 }
 
             });
         } else {
-            outliers = characters.filter(c => c.outlier).map(c => c.introduction).concat(introductions.filter(intro => intro.character.appearances.length === 1))
-            outliers.forEach(i => i.character.outlier = true)
-            introductions = introductions.filter(intro => intro.character.appearances.length > 1)
+            if (!outliersShown) {
+                outliers = characters.filter(c => c.outlier).map(c => c.introduction).concat(introductions.filter(intro => intro.character.appearances.length === 1))
+                outliers.forEach(i => i.character.outlier = true)
+                introductions = introductions.filter(intro => intro.character.appearances.length > 1)
+            }
         }
 
     }

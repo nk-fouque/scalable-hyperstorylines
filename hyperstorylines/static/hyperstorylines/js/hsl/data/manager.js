@@ -312,6 +312,7 @@ export default function data() {
             .setGroupSortMode(layoutOrder ? layoutOrder.sortMode : undefined)
             .setEgocentricCharacters(Object.keys(_filter.filteredEntities()))
             .outliersX(isForcedOutliers() ? 0 : sceneStyle.outliersOffset())
+            .outliersShown(isForcedOutliers())
             .layout()
 
         if (mode === 'cluster-glyph') {
