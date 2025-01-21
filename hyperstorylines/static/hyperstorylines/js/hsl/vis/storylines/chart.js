@@ -75,6 +75,7 @@ export default function chart() {
         const nScenes = scenes.length
         const chartDimensions = getChartDimensions(nScenes, narrative.getMode())
         chart.width = chartDimensions[0]
+        chart.height = narrative.getGreatestYValue()
         _localNarrative = chart.filterNarrative(narrative)
         chart.height = _localNarrative.getGreatestYValue()
         chart.updateSize()
