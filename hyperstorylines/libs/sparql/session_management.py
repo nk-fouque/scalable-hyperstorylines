@@ -73,8 +73,9 @@ def create_session_graph(username):
     # query = f"""INSERT DATA {{ GRAPH <{inference_graph}> {{<{inference_graph}> a <{CLASS_INFERENCE_GRAPH}>}} }}"""
     # ret = query_endpoint_smart(query, method='POST')
 
+    inference_graph = session_inference_graph_iri(username)
     c = odbc_connection()
-    odbc_query = f"rdfs_rule_set ('user_{username}','{session_graph}')"
+    odbc_query = f"rdfs_rule_set ('user_{username}','{inference_graph}')"
     c.execute(odbc_query)
 
 
