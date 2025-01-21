@@ -1,5 +1,50 @@
 # Changelog
 
+<a name="0.8.4"></a>
+
+## 0.8.4 (2025-01-21)
+
+### Added
+
+- ✨ Interaction to manually hide some entities [6977a0e]
+- ✨ Interaction to control manual groups&#x27; thickness [fe3ac06]
+- ✨ More valid inputs for manipulation [480b14f]
+- ✨ Mark manual groups with 🔗 [c1ecaa6]
+- ✨ Frames for Filtered entities appear on aggregations [21ea801]
+- ✨ New representation for &quot;selected by proxy&quot; [8a91f59]
+- ✨ Different selection with shift+click for manipulation [4f49127]
+- ✨ Delete single manual group [ee61254]
+- ✨ Allow filtering by aggregated entity [509c356]
+
+### Changed
+
+- ♻️ Made user knowledge section serialize itself to simplify future new implementations [a068df1]
+- 🎨 Removed unused &quot;selections&quot; variable [e8fb4d8]
+- 🎨 Clean views.py order of error checks [5eba41b]
+- ♻️ Moved manual groups logic to Python [11d55cf]
+- 🎨 Renamed yColor to y_color [db26057]
+
+### Fixed
+
+- 🐛 Fixed z axis getting squished inside scene rectangle [f51e237]
+- 🐛 Fixed manual color not showing [2a49bd2]
+- 🐛 Fixed statements aggregation not getting aggr dims [35b2b5f]
+- 🐛 Restored z axis optional [2bc4f56]
+- 🐛 Fixed de-filtering not removing search box [4a931a9]
+- 🐛 Fixed clear all search button [61ab572]
+- 🐛 Fix aggregation details without split id [7043a7a]
+- 🐛 Fix manual group id [165698d]
+
+### Security
+
+- 🔒 Changed ODBC connections to properly connect to the demo endpoint [d84e0cf]
+
+### Miscellaneous
+
+- 🩹 Outliers don&#x27;t interfere with layout anymore, appear inside expanded scene rectangle [ced0fcc]
+- 🩹 Prevent computing cycles in manual groups [95cb18d]
+- 🩹 Failsafe to avoid (short) cycles in manual groups [f614b33]
+
 <a name="0.8.3"></a>
 
 ## 0.8.3 (2025-01-08)
