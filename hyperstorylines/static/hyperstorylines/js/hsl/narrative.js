@@ -1610,7 +1610,7 @@ d3.narrative = function () {
             } else {
                 if (_mode === 'default') {
                     scene.x = scene._x || Math.max(0, Math.min(size[0], scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]));
-                    scene.y = scene._y || Math.max(0, Math.min(size[1], avg - scene.height / 2));
+                    scene.y = scene._y || Math.max(0, Math.min(size[1], avg));
                 } else if (_mode === 'cluster-glyph') {
                     scene.x = scene._x || Math.max(0, scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]);
                     scene.y = scene._y || Math.max(0, avg - scene.height / 2);
