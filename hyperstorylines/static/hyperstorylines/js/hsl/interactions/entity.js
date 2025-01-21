@@ -195,7 +195,7 @@ export default function entityInteractions() {
 
         if (entity.user_knowledge) {
             entityMenu.push({
-                title: 'Delete Group',
+                title: 'Ungroup',
                 action: () => _hsl.userKnowledge().handleDeleteManualGroup(entity)
             })
             entityMenu.push({
