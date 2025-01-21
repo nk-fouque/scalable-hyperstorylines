@@ -1567,7 +1567,10 @@ d3.narrative = function () {
 
             const egoweight = 3
 
-            appearances.filter(a => !a.character.outlier).forEach(function (appearance) {
+            var appearancesPosition = appearances.filter(a => !a.character.outlier)
+            if (appearancesPosition.length === 0) appearancesPosition = appearances
+
+            appearancesPosition.forEach(function (appearance) {
                 var charPos = lastScenePos[appearance.character.id] ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
                 if (isEgo(appearance.character)) {
                     total += charPos * egoweight
