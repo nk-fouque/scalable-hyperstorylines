@@ -56,7 +56,4 @@ To use the sample graphs, you can run the command `python manage.py populate_vir
 
 `python manage.py runserver`
 
-
-
-
-
+You'll be able to access Hyperstorylines via http://localhost:8000/
