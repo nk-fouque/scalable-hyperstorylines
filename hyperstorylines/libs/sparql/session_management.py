@@ -7,6 +7,8 @@ env = environ.Env()
 
 VIRTUOSO_USER = env('VIRTUOSO_USER')
 VIRTUOSO_PWD = env('VIRTUOSO_PWD')
+VIRTUOSO_ODBC_DRIVER = env('VIRTUOSO_ODBC_DRIVER')
+VIRTUOSO_ENDPOINT = env('VIRTUOSO_ENDPOINT') + ':' + env('VIRTUOSO_ISQL_PORT')
 
 CLASS_GRAPH = 'http://hyperstorylines.com/session/Graph'
 CLASS_INFERENCE_GRAPH = 'http://hyperstorylines.com/session/InferenceGraph'
@@ -15,7 +17,12 @@ PROPERTY_BASETYPE = 'http://hyperstorylines.com/session/baseType'
 
 
 def odbc_connection():
-    c = pyodbc.connect(f'DSN=Local Virtuoso;UID={VIRTUOSO_USER};PWD={VIRTUOSO_PWD}')
+    try:
+        c = pyodbc.connect(
+            f'Driver={VIRTUOSO_ODBC_DRIVER};ADDRESS={VIRTUOSO_ENDPOINT};HOST={VIRTUOSO_ENDPOINT};UID={VIRTUOSO_USER};PWD={VIRTUOSO_PWD}')
+    except pyodbc.Error as ex:
+        print(ex.args)
+        exit(1)
     return c
 
 

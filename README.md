@@ -20,8 +20,9 @@ Below are the instructions to install the tool using Django in a virtual envirom
 
 - Python 3
 - pipenv (https://pipenv.pypa.io/en/latest/)
-- A Virtuoso RDF Store with an open sparql endpoint
-
+- A Virtuoso RDF Store with an open sparql endpoint (or an access to the inria VPN to access our demo RDF Store)
+- (Optional) If you want to use admin functions (e.g. creating/deleting sessions) : Virtuoso ODBC Driver (The simplest
+  way to install it would be to install it as part of installing the latest virtuoso-opensource version on your system)
 
 ### 1.- Create the virtual environment
 
@@ -37,12 +38,11 @@ Below are the instructions to install the tool using Django in a virtual envirom
 
 Run the command `cp rest_app/default.env rest_app/.env` to create the default `.env` file in the `rest_app` folder.
 
-To use a different endpoint than Virtuoso's default `http://localhost:8890/`, change the `VIRTUOSO_ENDPOINT` variable in
-`.env`.   
-Change the `VIRTUOSO_USER` and `VIRTUOSO_PWD` variables in .env to the login info for your Virtuoso account
-(even if you use the default admin account 'dba', you should change the default password for safety reasons)
+To use a different endpoint than the default demo, change the `VIRTUOSO_*` variables in `.env` to your own
+configuration.  
+(If you don't use admin functions, you can ignore the `VIRTUOSO_ODBC_DRIVER` variable)
 
-Change the `ELASTIC_PWD` variable to the password for your ElasticSearch instance
+Set the `ELASTIC_PWD` variable to the password for your ElasticSearch instance (Unused in current version)
 
 ### 3.- Populate the RDF Store with the necessary data
 

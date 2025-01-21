@@ -1,21 +1,30 @@
 import os
+import environ
 import pyodbc
 from SPARQLWrapper import SPARQLWrapper2, JSON
 
 from django.core.management.base import BaseCommand
 
-SPARQL_ENDPOINT = os.environ.get(
-    'VIRTUOSO_ENDPOINT') + 'sparql/'  # Default demo endpoint only accessible with inria VPN
+env = environ.Env()
+SPARQL_ENDPOINT = 'http://' + os.environ.get('VIRTUOSO_ENDPOINT') + ':' + os.environ.get(
+    'VIRTUOSO_HTTP_PORT') + '/sparql/'
 VIRTUOSO_USER = os.environ.get('VIRTUOSO_USER')
 VIRTUOSO_PWD = os.environ.get('VIRTUOSO_PWD')
+VIRTUOSO_ODBC_DRIVER = env('VIRTUOSO_ODBC_DRIVER')
+VIRTUOSO_ENDPOINT = env('VIRTUOSO_ENDPOINT') + ':' + env('VIRTUOSO_ISQL_PORT')
 
 
 def odbc_connection():
-    conn = pyodbc.connect(f"DSN=Local Virtuoso;UID={VIRTUOSO_USER};PWD={VIRTUOSO_PWD}")
-    conn.setdecoding(pyodbc.SQL_CHAR, encoding='utf-8')
-    conn.setdecoding(pyodbc.SQL_WCHAR, encoding='utf-8')
-    conn.setdecoding(pyodbc.SQL_WMETADATA, encoding='utf-8')
-    return conn
+    try:
+        c = pyodbc.connect(
+            f'Driver={VIRTUOSO_ODBC_DRIVER};ADDRESS={VIRTUOSO_ENDPOINT};HOST={VIRTUOSO_ENDPOINT};UID={VIRTUOSO_USER};PWD={VIRTUOSO_PWD}')
+        c.setdecoding(pyodbc.SQL_CHAR, encoding='utf-8')
+        c.setdecoding(pyodbc.SQL_WCHAR, encoding='utf-8')
+        c.setdecoding(pyodbc.SQL_WMETADATA, encoding='utf-8')
+        return c
+    except pyodbc.Error as ex:
+        print(ex.args)
+        exit(1)
 
 
 def session_graph_iri(username):
