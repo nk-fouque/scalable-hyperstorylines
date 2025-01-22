@@ -138,6 +138,14 @@ export default function filterManager() {
         return res
     }
 
+    filter.allFilteredAggrEntitiesIds = function () {
+        var res = []
+        for (let entityId in _filteredAggrEntities) {
+            res.push(entityId)
+        }
+        return res
+    }
+
     filter.serializeFilteredEntitiesAggr = function () {
         var res = []
         for (let entityId in _filteredAggrEntities) {

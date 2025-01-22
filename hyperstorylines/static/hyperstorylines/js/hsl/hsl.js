@@ -298,7 +298,7 @@ export default function hsl() {
     // SEARCH AND FILTER COMMON
     //////////////////////////////////////////////////////////////////////////////
     hsl.updateAfterFilterAndSearch = function () {
-        _view.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities(), _data.termEntities())
+        _view.updateAfterFilterAndSearch(_data.filteredAndSearchedEntities().concat(_data.allFilteredAggrEntitiesIds()), _data.termEntities())
     }
 
     hsl.resetFilterAndSearch = function () {
