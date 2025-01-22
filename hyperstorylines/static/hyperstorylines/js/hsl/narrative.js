@@ -1246,7 +1246,7 @@ d3.narrative = function () {
                 max += groupMargin
             } else if (group.appearances) {
                 group.min = max;
-                group.max = max = characterGroupHeight(group.appearances.length) + group.min;
+                group.max = max = characterGroupHeight(group.appearances.filter(a => !a.outlier || outliersShown).length) + group.min;
                 max += groupMargin;
             }
         });
