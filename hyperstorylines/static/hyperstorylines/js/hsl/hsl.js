@@ -343,7 +343,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // REACT TO FILTERING  / SEARCH
     //////////////////////////////////////////////////////////////////////////////
-    hsl.filter = function (entity) {
+    hsl.filter = function (entity, dim) {
         if (entity === undefined) {
             if (_data.isFilterActive()) {
                 hsl.resetFilterAndSearch()
@@ -352,7 +352,7 @@ export default function hsl() {
             }
         } else {
             if (entity.aggr) {
-                hsl.filterByAggrEntity(entity)
+                hsl.filterByAggrEntity(entity, dim)
             } else {
                 hsl.filterByEntity(entity)
             }
@@ -369,11 +369,15 @@ export default function hsl() {
         }
     }
 
-    hsl.filterByAggrEntity = function (entity) {
+    hsl.filterByAggrEntity = function (entity, dim) {
         if (entity.user_knowledge) {
             _data.filterByManualGroup(entity)
         } else {
-            _data.filterByAggrEntity(entity, _uiSelectors.getSingleSerialized('y'))
+            var dim_serialized
+            if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
+            else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')
+            else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
+            _data.filterByAggrEntity(entity, dim_serialized)
         }
         if (hsl.isEntityFiltered(entity)) {
             _search.addEntitySearchBox(entity)

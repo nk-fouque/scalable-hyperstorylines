@@ -144,11 +144,16 @@ export function postUserKnowledgeResetGroups(username) {
 // OTHER QUERIES NEEDING POST
 export function getDimensionsForAggrQuery(username, dataset, aggr) {
     var url = '/hyperstorylines/get_dimensions_aggr/'
+    const dim = aggr
+    while (aggr) {
+        aggr.optional = false
+        aggr = aggr.aggr
+    }
 
     var body = {
         username: username,
         dataset: dataset.uri,
-        dim: aggr
+        dim: dim
     }
 
     return [url, body]

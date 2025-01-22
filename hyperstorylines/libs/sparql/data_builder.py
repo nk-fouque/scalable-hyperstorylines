@@ -144,14 +144,14 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     x_aggr_name = binding['x_aggrLabel']['value']
                 else:
                     x_aggr_name = binding['x_aggr']['value']
-                x_aggr_id = "aggr_" + binding['x_aggr']['value']
+                x_aggr_id = binding['x_aggr']['value']
             elif binding['x_aggr']['type'] == 'typed-literal':
                 x_aggr_name = binding['x_aggr']['value']
-                x_aggr_id = 'literal_aggr_' + create_id_literal(binding['x_aggr']['value'],
+                x_aggr_id = 'literal_' + create_id_literal(binding['x_aggr']['value'],
                                                                 binding['x_aggr']['datatype'])
             else:
                 x_aggr_name = binding['x_aggr']['value']
-                x_aggr_id = 'literal_aggr_' + create_id_literal(binding['x_aggr']['value'])
+                x_aggr_id = 'literal_' + create_id_literal(binding['x_aggr']['value'])
 
             # Add aggregation node if not already created
             if x_aggr_id not in nodes:
@@ -413,20 +413,19 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 for dim_opt in optional_dims:
                     nodes[z_id]['related_nodes'][dim_opt] = set()
             if 'z_aggr' in binding:
-                aggr_edge = True
                 if binding['z_aggr']['type'] == 'uri':
                     if 'z_aggrLabel' in binding:
                         z_aggr_name = binding['z_aggrLabel']['value']
                     else:
                         z_aggr_name = binding['z_aggr']['value']
-                    z_aggr_id = "aggr_" + create_id_uri(binding['z_aggr']['value'])
+                    z_aggr_id = create_id_uri(binding['z_aggr']['value'])
                 elif binding['z_aggr']['type'] == 'typed-literal':
                     z_aggr_name = binding['z_aggr']['value']
-                    z_aggr_id = 'literal_aggr_' + create_id_literal(binding['z_aggr']['value'],
+                    z_aggr_id = 'literal_' + create_id_literal(binding['z_aggr']['value'],
                                                                     binding['z_aggr']['datatype'])
                 else:
                     z_aggr_name = binding['z_aggr']['value']
-                    z_aggr_id = 'literal_aggr_' + create_id_literal(binding['z_aggr']['value'])
+                    z_aggr_id = 'literal_' + create_id_literal(binding['z_aggr']['value'])
                 # Add aggregation node if not already created
                 if z_aggr_id not in nodes:
                     nodes[z_aggr_id] = {

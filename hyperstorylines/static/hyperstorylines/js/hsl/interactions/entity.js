@@ -51,7 +51,7 @@ export default function entityInteractions() {
         if (source === 'barchart') {
             _hsl.filter(entity)
         } else {
-            _hsl.filter(entity)
+            _hsl.filter(entity, dim)
         }
     }
 

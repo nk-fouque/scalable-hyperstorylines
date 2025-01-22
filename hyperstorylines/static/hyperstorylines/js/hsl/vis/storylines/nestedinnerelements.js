@@ -210,9 +210,9 @@ export function addInnerElements(
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) => {
             if (isXDimAggr) {
-                entityInteractions.click(event, 'chart', d.keyEntity, 'yDimInnerLine')
+                entityInteractions.click(event, 'chart', d.keyEntity, 'xDimInnerLine')
             } else {
-                entityInteractions.click(event, 'chart', d.keyEntityZ, 'yDimInnerLine')
+                entityInteractions.click(event, 'chart', d.keyEntityZ, 'zDimInnerLine')
             }
         })
 

@@ -108,7 +108,7 @@ export default function chart() {
             .select('.hsl-storyline-label')
             .select('text')
             .on('click', (event => {
-                entityInteractions.click(event, 'chart', _keyEntity, 'yDimLine')
+                entityInteractions.click(event, 'chart', _keyEntity, 'splitDimLabel')
             }))
         _localNarrative = chart.filterNarrative(narrative)
         _yAxis.draw(_localNarrative, chart.height + chart.padding, entityInteractions, backgroundInteractions)

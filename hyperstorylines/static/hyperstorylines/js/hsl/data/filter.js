@@ -53,6 +53,7 @@ export default function filterManager() {
             delete _filteredAggrEntities[entity.id]
         } else {
             entity.isFiltered = true
+            dimension.optional = false
             entity.filterAggregator = dimension
             _filteredAggrEntities[entity.id] = entity
         }
