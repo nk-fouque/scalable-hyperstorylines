@@ -1,5 +1,9 @@
 import {validCssSelector} from "../hsl-utils.js";
-import {getEntityRelationshipsUrl, getSearchEntitiesUrl} from "../url-utils.js";
+import {
+    getEntityRelationshipsQuery,
+    getSearchEntitiesUrl,
+    postBackend
+} from "../url-utils.js";
 
 export default function search() {
     var search = {}
@@ -154,8 +158,9 @@ export default function search() {
         } else {
             stats[entity.type] = 1
         }
-        const url = getEntityRelationshipsUrl(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), entity.id)
-        d3.json(url).then(jsonData => {
+
+        const query = getEntityRelationshipsQuery(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), entity.id, _data.getFilterAggregator(entity.id))
+        postBackend(query[0], query[1]).then(jsonData => {
             entity.original_edges_ids = jsonData.edges
             entity.related_edges = jsonData.edges
             stats['relationships'] = _data.getNumberOfRelationships(entity) + '/' + entity.related_edges.length

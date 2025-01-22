@@ -376,8 +376,16 @@ export default function data() {
         return _filter.allFilteredEntitiesIds()
     }
 
+    data.filteredAggrEntities = function () {
+        return _filter.filteredAggrEntities()
+    }
+
     data.allFilteredAggrEntitiesIds = function () {
         return _filter.allFilteredAggrEntitiesIds()
+    }
+
+    data.getFilterAggregator = function (entityId) {
+        return _filter.getFilterAggregator(entityId)
     }
 
     data.filterByManualGroup = function (entity) {

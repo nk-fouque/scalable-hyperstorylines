@@ -154,6 +154,28 @@ export function getDimensionsForAggrQuery(username, dataset, aggr) {
     return [url, body]
 }
 
+export function getEntityRelationshipsQuery(username, dataset, base, input, dim) {
+    var url = '/hyperstorylines/get_entity_relationships/'
+    if (dim !== undefined) {
+        var aggr = dim
+        while (aggr.aggr) {
+            aggr = aggr.aggr
+            aggr.optional = false
+        }
+        aggr.filtered = input
+    }
+
+    var body = {
+        username: username,
+        dataset: dataset.uri,
+        baseType: base,
+        entityQuery: dim,
+        entity: input
+    }
+
+    return [url, body]
+}
+
 // GET QUERIES
 export function getBarchartDataURL(username, dataset, dim, baseType) {
     var url = '/hyperstorylines/get_barchart_data/?dataset=' + dataset.uri + '&type=' + encodeURIComponent(baseType) + '&dim=' + encodeURIComponent(dim) + '&username=' + encodeURIComponent(username)

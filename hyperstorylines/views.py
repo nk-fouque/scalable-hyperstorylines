@@ -11,9 +11,11 @@ from hyperstorylines.libs.sparql.data_builder import build_dimensions_default, b
     build_base_types, build_search_entities, build_all_edges
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data, list_dimensions_uri_properties, list_base_types, \
-    get_search_entity_data, get_all_relationships, get_search_literal_data, list_dimensions_skos_concepts
+    get_search_entity_data, get_all_relationships, get_search_literal_data, list_dimensions_skos_concepts, \
+    get_default_entity_selector
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
+from .libs.hypergraph.dimension_sparql_query import HypergraphDimensionSPARQL
 from .libs.sparql.session_management import check_exist_graph, change_dataset, valid_username, get_session, \
     change_base_type
 from .libs.sparql.user_knowledge import insert_same_as, insert_new_group, clear_manual_groups, get_manual_groups, \
@@ -204,20 +206,29 @@ def get_search_entity(request):
 
 
 def get_entity_relationships(request):
-    if request.method != 'GET':
-        return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+    if request.method != 'POST':
+        return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+    body_unicode = request.body.decode('utf-8')
+    body = json.loads(body_unicode)
 
     try:
-        dataset = request.GET['dataset']
-        base_type = request.GET['base']
-        entity_input = request.GET['entity']
-        username = request.GET.get('username', None)
+        username = body.get('username', None)
+        dataset = body['dataset']
+        base_type = body['baseType']
+        entity_query = body.get('entityQuery', None)
+        entity_input = body['entity']
+
     except (ValueError, KeyError) as e:
         return HttpResponse('Missing non-optional parameter : {}'.format(e), content_type='application/json',
                             status=http.HTTPStatus.BAD_REQUEST)
 
     try:
-        data_rdf = get_all_relationships(base_type, entity_input, dataset, username)
+        if entity_query is not None:
+            entity_selector = HypergraphDimensionSPARQL('entity', entity_query).get_select_query()
+        else:
+            entity_selector = get_default_entity_selector(entity_input)
+        data_rdf = get_all_relationships(base_type, entity_selector, dataset, username)
         data = build_all_edges(data_rdf)
         return HttpResponse(json.dumps(data), content_type='application/json')
     except Exception as e:

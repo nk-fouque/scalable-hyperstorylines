@@ -59,6 +59,10 @@ export default function filterManager() {
         filter.updateFilterActive()
     }
 
+    filter.getFilterAggregator = function (entityId) {
+        if (_filteredAggrEntities[entityId]) return _filteredAggrEntities[entityId].filterAggregator
+    }
+
     filter.filterByManualGroup = function (data, entity) {
         if (entity.id in _filteredManualGroups) {
             entity.isFiltered = false

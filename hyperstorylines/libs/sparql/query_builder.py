@@ -409,11 +409,15 @@ def get_search_literal_query(base_type, search):
     return query
 
 
-def get_all_relationships_entity_query(base_type, entity):
+def get_default_entity_selector(entity):
+    return f"?n [] {iri_or_literal(entity)}"
+
+
+def get_all_relationships_entity_query(base_type, entity_selector):
     query = f"""SELECT DISTINCT ?n
     WHERE {{
     ?n a <{base_type}>.
-    ?n [] {iri_or_literal(entity)}.
+    {entity_selector}.
     }}
     """
     return query
@@ -468,8 +472,8 @@ def get_search_literal_data(base_type, entity, dataset=None, username=None):
     return ret
 
 
-def get_all_relationships(base_type, entity, dataset=None, username=None):
-    query = get_all_relationships_entity_query(base_type, entity)
+def get_all_relationships(base_type, entity_selector, dataset=None, username=None):
+    query = get_all_relationships_entity_query(base_type, entity_selector)
     # print(query)
     ret = query_endpoint_base(query, dataset, username)
     return ret
