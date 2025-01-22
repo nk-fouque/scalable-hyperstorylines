@@ -40,7 +40,7 @@ class HypergraphAggregatorSPARQL:
         else:
             return self.uri + '>' + self.aggregator.get_aggregation_dim_string()
 
-    def get_aggregation_query(self):
+    def get_aggregation_query(self, **kwargs):
         if self.aggregator is not None:
             aggr = self.aggregator.get_aggregation_query()
         else:
@@ -50,7 +50,7 @@ class HypergraphAggregatorSPARQL:
         else:
             filter = ''
         if self.optional:
-            select = self.get_aggregation_line(self.target_var)
+            select = self.get_aggregation_line(self.target_var, **kwargs)
             label = self.get_label_line(self.target_var)
             query = f"""
             OPTIONAL {{ 
@@ -71,22 +71,22 @@ class HypergraphAggregatorSPARQL:
             """
             return query
 
-    def get_aggregation_line(self, target_var=None):
+    def get_aggregation_line(self, target_var=None, **kwargs):
         if target_var is None: target_var = self.target_var
         if self.type == 'time':
             return self.get_aggregation_line_time()
         elif self.type in ['literal', 'property']:
-            return self.get_aggregation_line_property(target_var)
+            return self.get_aggregation_line_property(target_var, **kwargs)
         elif self.type in ['class']:
-            return self.get_aggregation_line_class(target_var)
+            return self.get_aggregation_line_class(target_var, **kwargs)
         elif self.type in ['class_statement']:
-            return self.get_aggregation_line_timed_class(target_var)
+            return self.get_aggregation_line_timed_class(target_var, **kwargs)
         elif self.type in ['property_statement']:
-            return self.get_aggregation_line_timed_property(target_var)
+            return self.get_aggregation_line_timed_property(target_var, **kwargs)
         elif self.type in ['property_skos']:
-            return self.get_aggregation_line_property_skos(target_var)
+            return self.get_aggregation_line_property_skos(target_var, **kwargs)
         elif self.type in ['skos']:
-            return self.get_aggregation_line_skos_concept(target_var)
+            return self.get_aggregation_line_skos_concept(target_var, **kwargs)
         else:
             return ""
 
@@ -99,7 +99,7 @@ class HypergraphAggregatorSPARQL:
         else:
             return ""
 
-    def get_aggregation_line_time(self):
+    def get_aggregation_line_time(self, **kwargs):
         if self.uri == 'aggr_day':
             return f"""BIND( CONCAT( STR(YEAR(?{self.var})), "-", IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})) , "-",  IF( STRLEN(STR(DAY(?{self.var}))) < 2, "0",""), STR(DAY(?{self.var})) ) AS ?{self.target_var})."""
         if self.uri == 'aggr_month':
@@ -111,8 +111,10 @@ class HypergraphAggregatorSPARQL:
         else:
             return f"""BIND ("" AS {self.target_var})."""
 
-    def get_aggregation_line_timed_property(self, target_var):
+    def get_aggregation_line_timed_property(self, target_var, **kwargs):
+        x_select = kwargs.get('x_select', '')
         return f"""
+        {x_select}
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
         ?{self.var}_statement rdf:predicate <{self.uri}>.
@@ -127,13 +129,13 @@ class HypergraphAggregatorSPARQL:
         FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
         """
 
-    def get_aggregation_line_property(self, target_var):
+    def get_aggregation_line_property(self, target_var, **kwargs):
         return f"""?{self.var} <{self.uri}> ?{target_var}."""
 
-    def get_aggregation_line_property_skos(self, target_var):
+    def get_aggregation_line_property_skos(self, target_var, **kwargs):
         return f"""?{self.var} <{self.uri}> ?{target_var}. ?n a skos:Concept."""
 
-    def get_aggregation_line_skos_concept(self, target_var):
+    def get_aggregation_line_skos_concept(self, target_var, **kwargs):
         depth = int(self.uri.split('_depth_')[-1])
         query_part = f"""
         ?{self.var} skos:inScheme ?scheme.
@@ -147,8 +149,10 @@ class HypergraphAggregatorSPARQL:
         }}"""
         return query_part
 
-    def get_aggregation_line_timed_class(self, target_var):
+    def get_aggregation_line_timed_class(self, target_var, **kwargs):
+        x_select = kwargs.get('x_select', '')
         return f"""
+        {x_select}
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
         ?{self.var}_statement rdf:object ?{target_var}. ?{target_var} a <{self.uri}>.
@@ -162,7 +166,7 @@ class HypergraphAggregatorSPARQL:
         FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
         """
 
-    def get_aggregation_line_class(self, target_var):
+    def get_aggregation_line_class(self, target_var, **kwargs):
         return f"""?{self.var} [] ?{target_var}. ?{target_var} a <{self.uri}>."""
 
     def get_label_line_literal(self, target_var):

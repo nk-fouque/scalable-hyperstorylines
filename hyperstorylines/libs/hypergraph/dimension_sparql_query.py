@@ -19,8 +19,8 @@ class HypergraphDimensionSPARQL:
             aggr = levels.get('color', None)
             self.aggregator = HypergraphAggregatorSPARQL(var, var + '_color', aggr)
 
-    def get_select_query(self):
-        select = select_variable(self.var, self.uri, self.type)
+    def get_select_query(self, **kwargs):
+        select = self.select_variable()
 
         date_query = ''
         if self.type == 'date':
@@ -33,7 +33,7 @@ class HypergraphDimensionSPARQL:
             if date_query_filter != '':
                 date_query = f'FILTER ({date_query_filter}).'
 
-        aggr = self.aggregator.get_aggregation_query()
+        aggr = self.aggregator.get_aggregation_query(**kwargs)
         query = f"""
         {select}
         {date_query}
@@ -43,3 +43,6 @@ class HypergraphDimensionSPARQL:
             return f"OPTIONAL {{ {query} }}"
         else:
             return query
+
+    def select_variable(self):
+        return select_variable(self.var, self.uri, self.type)
