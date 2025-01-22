@@ -103,27 +103,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
     # FOR EACH SPARQL RESULT LINE
     for binding in result_data['results']['bindings']:
         edge_id = create_id_uri(binding['n']['value'])
-        group_chain = set()
-        # CREATE EDGE
-        if edge_id not in edges:
-            if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
-                # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
-                continue
-            edges[edge_id] = {
-                'id': edge_id,
-                'nodes_ids': set(),
-                'original_edges_ids': [edge_id],
-                'node_types_ids': {
-                    'term': set(),
-                    dim_x: set(),
-                    dim_y: set(),
-                    dim_z: set(),
-                }
-            }
-            for dim in optional_dims:
-                edges[edge_id]['node_types_ids'][dim] = set()
         aggr_edge = False
-        aggr_edge_id = 'aggr_' + edge_id
+        group_chain = set()
+
         # PROCESS IDS OF NODES AND ADD NON EXISTING TO DICT
         if binding['x']['type'] == 'uri':
             if binding['xLabel']['value'] != '':
@@ -194,9 +176,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             nodes[x_aggr_id]['aggregated_nodes_ids'].add(x_id)
             # Make it so that everything that should be linked to X in the future is linked to the aggregated node instead
             x_id = x_aggr_id
-            aggr_edge_id = 'aggr_' + x_id
 
-        # SAME FOR Y DIM
+        # CREATE NODE IN Y DIM
         if binding['y']['type'] == 'uri':
             if binding['yLabel']['value'] != '':
                 y_name = binding['yLabel']['value']
@@ -294,11 +275,30 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             group_chain.add(y_id)
 
         if y_id in hidden_entities:
-            del edges[edge_id]
             continue
         visible_nodes.add(y_id)
 
+        # CREATE EDGE
+        if edge_id not in edges:
+            if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
+                # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
+                continue
+            edges[edge_id] = {
+                'id': edge_id,
+                'nodes_ids': set(),
+                'original_edges_ids': [edge_id],
+                'node_types_ids': {
+                    'term': set(),
+                    dim_x: set(),
+                    dim_y: set(),
+                    dim_z: set(),
+                }
+            }
+            for dim in optional_dims:
+                edges[edge_id]['node_types_ids'][dim] = set()
+
         if aggr_edge:
+            aggr_edge_id = 'aggr_' + x_id
             # CREATE EDGE
             if aggr_edge_id not in edges:
                 if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
