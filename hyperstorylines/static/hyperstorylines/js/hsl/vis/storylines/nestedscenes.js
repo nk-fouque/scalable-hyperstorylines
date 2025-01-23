@@ -118,7 +118,6 @@ export default function nestedScenes() {
                     }
                 })
             })
-            console.log(scene.characters)
         })
     }
 

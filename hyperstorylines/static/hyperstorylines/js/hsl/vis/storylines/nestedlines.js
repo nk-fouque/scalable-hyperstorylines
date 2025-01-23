@@ -591,7 +591,8 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
         .transition()
         .duration(animationDuration)
         .attr('x', (d) => {
-            return d.source.x
+            const sourceOffset = d.targetType !== 'scene' ? sceneStyle.sceneWidth(mode) + 5 : 0
+            return d.source.x - sourceOffset
         })
         .attr('y', (d) => {
             return d.source.y - 20
