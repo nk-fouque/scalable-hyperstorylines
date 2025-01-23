@@ -37,10 +37,15 @@ d3.narrative = function () {
     orientation = 'horizontal';
 
     // HyperStorylines Parameters
-    var outliers, outlierLinks, outliersShown
     var _mode
-    var filteredCharacters = []
+    var outliers, outlierLinks, outliersShown, outliersTop
     var outliersX = 0
+    var filteredCharacters = []
+
+    // Dev Options
+    var egoWeight = 3
+    var uniteEgoGroup, uniteSingleScenes, posLastScene, aggrInMiddle, relAnchorTop
+
 
     //var nested = false
 
@@ -51,6 +56,11 @@ d3.narrative = function () {
 
     narrative.init = function (mode = 'default') {
         _mode = mode
+
+        outliersX = 0
+
+        egoWeight = 3
+
         return narrative
     }
 
@@ -225,6 +235,8 @@ d3.narrative = function () {
         return narrative;
     };
 
+    // Hyperstorylines Dev Options
+
     narrative.outliersX = function (_) {
         if (!arguments.length) {
             return outliersX;
@@ -240,6 +252,63 @@ d3.narrative = function () {
         outliersShown = _;
         return narrative;
     };
+
+    narrative.outliersTop = function (_) {
+        if (!arguments.length) {
+            return outliersTop;
+        }
+        outliersTop = _;
+        return narrative;
+    };
+
+    narrative.egoweight = function (_) {
+        if (!arguments.length) {
+            return egoWeight;
+        }
+        egoWeight = _;
+        return narrative;
+    };
+
+    narrative.uniteEgoGroup = function (_) {
+        if (!arguments.length) {
+            return uniteEgoGroup;
+        }
+        uniteEgoGroup = _;
+        return narrative;
+    };
+
+    narrative.uniteSingleScenes = function (_) {
+        if (!arguments.length) {
+            return uniteSingleScenes;
+        }
+        uniteSingleScenes = _;
+        return narrative;
+    };
+
+    narrative.posLastScene = function (_) {
+        if (!arguments.length) {
+            return posLastScene;
+        }
+        posLastScene = _;
+        return narrative;
+    };
+
+    narrative.aggrInMiddle = function (_) {
+        if (!arguments.length) {
+            return aggrInMiddle;
+        }
+        aggrInMiddle = _;
+        return narrative;
+    };
+
+    narrative.relAnchorTop = function (_) {
+        if (!arguments.length) {
+            return relAnchorTop;
+        }
+        relAnchorTop = _;
+        return narrative;
+    };
+
 
     // Label position
     // --------------
@@ -444,8 +513,8 @@ d3.narrative = function () {
         computeSceneCharacters();
         computeCharacterGroups();
         setSceneGroups();
-        uniteEgocentricCharactersGroups() // Hyperstorylines added, comment this line to preserve groups
-        uniteSingleSceneGroups() // Hyperstorylines added, comment this line to preserve single-scene groups
+        uniteEgocentricCharactersGroups() // Hyperstorylines added
+        uniteSingleSceneGroups() // Hyperstorylines added
         computeGroupAppearances();
         sortGroups();
         computeGroupPositions();
@@ -1047,6 +1116,7 @@ d3.narrative = function () {
     // Hyperstorylines
     // Unite all groups that have only one scene as the same group
     function uniteSingleSceneGroups() {
+        if (!uniteSingleScenes) return
         const soloGroup = {
             id: -1,
             characters: [],
@@ -1071,6 +1141,7 @@ d3.narrative = function () {
 
     function uniteEgocentricCharactersGroups() {
         if (!filteredCharacters.length) return
+        if (!uniteEgoGroup) return
         const newGroups = []
         const newGroupsMap = {}
         var groupId = 0
@@ -1228,12 +1299,11 @@ d3.narrative = function () {
     // Compute the actual min and max y-positions of each group.
     function computeGroupPositions() {
         var max;
-        max = 0;
+        max = groupMargin;
 
         groups.forEach(function (group) {
             /*console.log("group")
             console.log(group)*/
-            // TODO: NOT SURE WHY I NEED THIS!
             if (group.medianCount === 0) {
                 var biggestScene = 0
                 scenes.filter((scene) => scene.group.id === group.id)
@@ -1509,10 +1579,18 @@ d3.narrative = function () {
             sortedOutliersAppearances = scene.appearances.filter(a => a.character.outlier)
             sortedOutliersAppearances.sort(sortAppearances)
 
-            // const midsection = Math.floor(sortedNonAggrAppearances.length / 2)
-            // sortedAppearances = sortedNonAggrAppearances.slice(0, midsection).concat(sortedAggrAppearances).concat(sortedNonAggrAppearances.slice(midsection))
+            if (aggrInMiddle) {
+                const midsection = Math.floor(sortedNonAggrAppearances.length / 2)
+                sortedAppearances = sortedNonAggrAppearances.slice(0, midsection).concat(sortedAggrAppearances).concat(sortedNonAggrAppearances.slice(midsection))
+            } else {
+                sortedAppearances = sortedAggrAppearances.concat(sortedNonAggrAppearances)
+            }
 
-            sortedAppearances = sortedAggrAppearances.concat(sortedNonAggrAppearances).concat(sortedOutliersAppearances)
+            if (outliersTop) {
+                sortedAppearances = sortedOutliersAppearances.concat(sortedAppearances)
+            } else {
+                sortedAppearances = sortedAppearances.concat(sortedOutliersAppearances)
+            }
 
             sortedAppearances.forEach(function (appearance, i) {
                 // if (appearance.y && appearance.x) return
@@ -1565,16 +1643,14 @@ d3.narrative = function () {
             total = 0
             totalweight = 0
 
-            const egoweight = 3
-
             var appearancesPosition = appearances.filter(a => !a.character.outlier)
             if (appearancesPosition.length === 0) appearancesPosition = appearances
 
-            appearancesPosition.forEach(function (appearance) {
-                var charPos = lastScenePos[appearance.character.id] ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
+            appearancesPosition.forEach(function (appearance, i) {
+                var charPos = lastScenePos[appearance.character.id] && posLastScene ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
                 if (isEgo(appearance.character)) {
-                    total += charPos * egoweight
-                    totalweight += egoweight
+                    total += charPos * egoWeight
+                    totalweight += egoWeight
                 } else {
                     total += charPos
                     totalweight += 1
@@ -1612,6 +1688,9 @@ d3.narrative = function () {
                 scene.appearances.forEach(a => lastScenePos[a.character.id] = scene.x)
             } else {
                 if (_mode === 'default') {
+                    if (!relAnchorTop) {
+                        avg = avg - scene.height / 2
+                    }
                     scene.x = scene._x || Math.max(0, Math.min(size[0], scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]));
                     scene.y = scene._y || Math.max(0, Math.min(size[1], avg));
                 } else if (_mode === 'cluster-glyph') {

@@ -223,6 +223,28 @@ export default function hsl() {
             })
     }
 
+    hsl.quickAnimatedTransition = function () {
+        const newScenes = _data.narrative().scenes()
+        const nScenes = newScenes.length
+        const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
+        _view.size(chartDimensions[0], chartDimensions[1])
+        const oldNarrative = _data.narrative()
+        const newNarrative = _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode(), _uiSelectors.getActiveLayoutMode())
+        _view.transitionFilter(_data.visibleEntities())
+        setTimeout(function () {
+            if (oldNarrative.scenes().length === 0) {
+                _view.updateSizeNarrative(newNarrative)
+                hsl.draw()
+            } else {
+                oldNarrative.translateAll(newNarrative)
+                Promise.all(hsl.update(oldNarrative)).then(() => {
+                    _view.updateSizeNarrative(newNarrative)
+                    hsl.draw()
+                })
+            }
+        }, 200)
+    }
+
     //////////////////////////////////////////////////////////////////////////////
     // REACT TO UI SELECTORS
     //////////////////////////////////////////////////////////////////////////////

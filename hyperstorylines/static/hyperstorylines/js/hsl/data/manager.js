@@ -3,7 +3,16 @@ import filterManager from './filter.js'
 import selectionManager from './selection.js'
 import colorManager from "./colors.js"
 import selectionEditingManager from "./selection-editing.js";
-import {isForcedOutliers} from "../session/options.js";
+import {
+    getEgoWeight,
+    isAggrInMiddle,
+    isForcedOutliers,
+    isOutliersTop,
+    isPosLastScene,
+    isRelAnchorTop,
+    isUniteEgoGroups,
+    isUniteSingletonGroups
+} from "../session/options.js";
 
 export default function data() {
     var data = {}
@@ -313,6 +322,13 @@ export default function data() {
             .setEgocentricCharacters(Object.keys(_filter.filteredEntities()))
             .outliersX(isForcedOutliers() ? 0 : sceneStyle.outliersOffset())
             .outliersShown(isForcedOutliers())
+            .outliersTop(isOutliersTop())
+            .egoweight(getEgoWeight())
+            .uniteEgoGroup(isUniteEgoGroups())
+            .uniteSingleScenes(isUniteSingletonGroups())
+            .posLastScene(isPosLastScene())
+            .aggrInMiddle(isAggrInMiddle())
+            .relAnchorTop(isRelAnchorTop())
             .layout()
 
         if (mode === 'cluster-glyph') {
@@ -582,7 +598,6 @@ export default function data() {
     data.getAggrSize = function (entity) {
         return _userKnowledge.getAggrSize(entity)
     }
-
 
 
     return data

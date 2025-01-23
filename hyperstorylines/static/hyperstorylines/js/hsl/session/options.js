@@ -83,17 +83,14 @@ export default function options() {
             .attr('data-bs-dismiss', 'modal')
             .html('Save Changes')
             .on('click', () => {
-                _hsl.updateNarrative()
+                _hsl.animatedTransition()
             })
 
         createButton('.modal-footer', 'refreshButton', 'Refresh Visualization', () => {
-            _hsl.updateNarrative()
+            _hsl.quickAnimatedTransition()
         })
 
         createClearButtons()
-
-        createSection('outliersOptions', 'Outliers')
-        createCheckbox('#outliersOptions', 'forceOutlierCheck', 'Outliers always visible')
 
         createSection('sessionOptions', 'Session')
 
@@ -112,6 +109,16 @@ export default function options() {
 
         createSection('dateOptions', 'Dates')
         createDatePicker('#dateOptions')
+
+        createSection('devOptions', 'Dev Options')
+        createCheckbox('#devOptions', 'forceOutlierCheck', 'Outliers always visible')
+        createCheckbox('#devOptions', 'anchorOutliersTopCheck', 'Outliers on top of relationship')
+        createSlider('#devOptions', 'egoWeightSlider', 'Egocentric Weight :', 1, 10, 3)
+        createCheckbox('#devOptions', 'uniteEgoGroupsCheck', 'Unite Groups Around Ego', true)
+        createCheckbox('#devOptions', 'uniteSingletonGroupsCheck', 'Unite all singleton scenes in the same group')
+        createCheckbox('#devOptions', 'posLastSceneCheck', 'Position scenes closer to previous scenes', true)
+        createCheckbox('#devOptions', 'aggrInMiddleCheck', 'Put Groups in the middle of relationships')
+        createCheckbox('#devOptions', 'relAnchorTopCheck', 'Anchor Relationships from top', true)
     }
 
     function createSection(id, text, default_tab) {
@@ -174,6 +181,31 @@ export default function options() {
             .append('br')
     }
 
+    function createSlider(div_id, id, label, min, max, default_value, step) {
+        const div = d3.select(div_id)
+            .append('div')
+            .attr('class', 'form-group form-inline option-input')
+
+        div.append('label')
+            .attr('class', 'form-check-label')
+            .attr('for', id)
+            .style('margin-right', '1rem')
+            .html(label)
+
+        div.append('input')
+            .attr('id', id)
+            .attr('class', 'form-range')
+            .attr('type', 'range')
+            .attr('min', min ? min : 0)
+            .attr('max', max)
+            .attr('step', step ? step : 1)
+            .attr('value', default_value ? default_value : ((min + max) / 2))
+            .style('width', '25%')
+
+        d3.select('#options-menu')
+            .append('br')
+    }
+
     function createButton(div_id, id, text, onclick) {
         const button = d3.select(div_id)
             .append('button')
@@ -214,14 +246,42 @@ export default function options() {
 }
 
 // GETTERS
-export function isForcedOutliers() {
-    return d3.select('#forceOutlierCheck').property('checked')
-}
-
 export function getMinDate() {
     return d3.select('#fromDatePicker').property('value')
 }
 
 export function getMaxDate() {
     return d3.select('#toDatePicker').property('value')
+}
+
+export function isForcedOutliers() {
+    return d3.select('#forceOutlierCheck').property('checked')
+}
+
+export function isOutliersTop() {
+    return d3.select('#anchorOutliersTopCheck').property('checked')
+}
+
+export function getEgoWeight() {
+    return Number(d3.select('#egoWeightSlider').property('value'))
+}
+
+export function isUniteEgoGroups() {
+    return d3.select('#uniteEgoGroupsCheck').property('checked')
+}
+
+export function isUniteSingletonGroups() {
+    return d3.select('#uniteSingletonGroupsCheck').property('checked')
+}
+
+export function isPosLastScene() {
+    return d3.select('#posLastSceneCheck').property('checked')
+}
+
+export function isAggrInMiddle() {
+    return d3.select('#aggrInMiddleCheck').property('checked')
+}
+
+export function isRelAnchorTop() {
+    return d3.select('#relAnchorTopCheck').property('checked')
 }
