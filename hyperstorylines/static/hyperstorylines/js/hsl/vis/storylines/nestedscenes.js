@@ -108,16 +108,17 @@ export default function nestedScenes() {
                     if (a.character.aggr) {
                         a.character.aggregated_nodes.forEach(n => {
                             if (n.id === character.id) {
-                                character.forcedPos = a.character.introduction.y
+                                character.forcedPos = a.y
                             }
                         })
                     } else {
                         if (a.character.id === character.id) {
-                            character.forcedPos = a.character.y
+                            character.forcedPos = a.y
                         }
                     }
                 })
             })
+            console.log(scene.characters)
         })
     }
 

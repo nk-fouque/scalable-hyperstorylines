@@ -1546,6 +1546,11 @@ d3.narrative = function () {
 
             var diff = 0;
 
+            diff = a.forcedPos - b.forcedPos
+            if (diff !== 0) {
+                return diff;
+            }
+
             // For characters in different groups.  Try simple group order.
             diff = a.character.group.order - b.character.group.order;
             if (diff !== 0) {
