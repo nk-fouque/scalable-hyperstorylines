@@ -115,7 +115,7 @@ export default function options() {
         createCheckbox('#devOptions', 'anchorOutliersTopCheck', 'Outliers on top of relationship')
         createSlider('#devOptions', 'egoWeightSlider', 'Egocentric Weight :', 1, 10, 3)
         createCheckbox('#devOptions', 'uniteEgoGroupsCheck', 'Unite Groups Around Ego', true)
-        createCheckbox('#devOptions', 'uniteSingletonGroupsCheck', 'Unite all singleton scenes in the same group')
+        createCheckbox('#devOptions', 'uniteSingletonGroupsCheck', 'Unite all singleton scenes in the same group', true)
         createCheckbox('#devOptions', 'posLastSceneCheck', 'Position scenes closer to previous scenes', true)
         createCheckbox('#devOptions', 'aggrInMiddleCheck', 'Put Groups in the middle of relationships')
         createCheckbox('#devOptions', 'relAnchorTopCheck', 'Anchor Relationships from top', true)

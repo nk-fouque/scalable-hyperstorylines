@@ -1311,8 +1311,9 @@ d3.narrative = function () {
                         biggestScene = Math.max(biggestScene, scene.appearances.length)
                     })
                 var groupHeight = characterGroupHeight(biggestScene)
-                group.min = max
-                group.max = max = group.min + groupHeight * 2
+                group.min = max + 2 * groupMargin
+                if (outliersShown) groupHeight = groupHeight * 2
+                group.max = max = group.min + groupHeight
                 max += groupMargin
             } else if (group.appearances) {
                 group.min = max;
@@ -1629,7 +1630,7 @@ d3.narrative = function () {
         var lastScenePos = {}
 
         scenes.forEach(function (scene) {
-            var sum, avg, appearances;
+            var avg, appearances;
 
 
             /*scene.height = getSceneHeight(scene.appearances.length)*/
@@ -1664,25 +1665,19 @@ d3.narrative = function () {
 
             avg = total / totalweight
 
-            // sum = appearances.reduce(function (total, appearance) {
-            //     return total += characterPosition(scene.group.appearances.indexOf(appearance.character)) + scene.group.min;
-            // }, 0);
-            //
-            // avg = sum / appearances.length;
-
-            if (scene.group.medianCount === 0) {
+            if (scene.group.medianCount === 0 && outliersShown) {
                 switch (i % 4) {
                     case 0:
-                        avg = scene.group.min + ((scene.group.max - scene.group.min) / 5)
+                        avg = scene.group.min
                         break;
                     case 1:
-                        avg = scene.group.min + (2 * (scene.group.max - scene.group.min) / 5)
+                        avg = scene.group.min + ((scene.group.max - scene.group.min) / 4)
                         break
                     case 2:
-                        avg = scene.group.min + (3 * (scene.group.max - scene.group.min) / 5)
+                        avg = scene.group.min + (2 * (scene.group.max - scene.group.min) / 4)
                         break
                     default:
-                        avg = scene.group.min + (4 * (scene.group.max - scene.group.min) / 5)
+                        avg = scene.group.min + (3 * (scene.group.max - scene.group.min) / 4)
                 }
                 i++
             }
