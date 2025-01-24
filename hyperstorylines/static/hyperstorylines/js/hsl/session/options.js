@@ -113,8 +113,10 @@ export default function options() {
         createSection('devOptions', 'Dev Options')
         createCheckbox('#devOptions', 'forceOutlierCheck', 'Outliers always visible')
         createCheckbox('#devOptions', 'anchorOutliersTopCheck', 'Outliers on top of relationship')
+        createDivider()
         createSlider('#devOptions', 'egoWeightSlider', 'Egocentric Weight :', 1, 10, 3)
         createCheckbox('#devOptions', 'uniteEgoGroupsCheck', 'Unite Groups Around Ego', true)
+        createDivider()
         createCheckbox('#devOptions', 'uniteSingletonGroupsCheck', 'Unite all singleton scenes in the same group', true)
         createCheckbox('#devOptions', 'posLastSceneCheck', 'Position scenes closer to previous scenes', true)
         createCheckbox('#devOptions', 'aggrInMiddleCheck', 'Put Groups in the middle of relationships')
@@ -216,6 +218,11 @@ export default function options() {
         d3.select('#options-menu')
             .append('br')
         return button
+    }
+
+    function createDivider(div_id) {
+        d3.select(div_id)
+            .append('hr')
     }
 
     options.session = function () {
