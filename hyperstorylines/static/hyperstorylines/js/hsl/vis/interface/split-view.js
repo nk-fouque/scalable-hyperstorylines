@@ -6,6 +6,7 @@ import storylinesPanel from "./storylines-panel.js";
 import {left} from "../style/constants.js";
 
 export default function splitView() {
+    const updateMinDelay = 100
     var view = {}
 
     var _panels
@@ -172,20 +173,20 @@ export default function splitView() {
 
     // TODO DELAYS ARE A HOTFIX FOR PERFORMANCE ISSUES
     view.updateScrollDelayed = function (narrative, animationDuration) {
-        if (Date.now() - _updateDelay > 100) {
+        if (Date.now() - _updateDelay > updateMinDelay) {
             _updateDelay = Date.now()
             view.updateScroll(narrative, animationDuration)
         }
     }
 
     view.updateScrollHorizontalDelayed = function (narrative, animationDuration) {
-        if (Date.now() - _updateDelay > 100) {
+        if (Date.now() - _updateDelay > updateMinDelay) {
             _updateDelay = Date.now()
             view.updateScrollHorizontal(narrative, animationDuration)
         }
     }
     view.updateScrollVerticalDelayed = function (narrative, animationDuration) {
-        // if (Date.now() - _updateDelay > 100) {
+        // if (Date.now() - _updateDelay > updateMinDelay) {
         //     _updateDelay = Date.now()
         view.updateScrollVertical(narrative, animationDuration)
         // }
