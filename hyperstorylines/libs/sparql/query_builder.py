@@ -194,7 +194,7 @@ def max_skos_depth(prior_line, dataset, username=None):
     return ret
 
 
-def select_variable(var, dim, dim_type=None):
+def select_variable(var, dim, dim_type=None, no_label=False):
     query = dim_iri(dim)
     if dim_type in ['class']:
         query_part = f"""?n [] ?{var}. ?{var} a {query}."""
@@ -206,9 +206,11 @@ def select_variable(var, dim, dim_type=None):
         UNION
         {{ ?n {query} ?{var}. }}"""
 
-    query_part += f"""
-    OPTIONAL {{ ?{var} rdfs:label ?{var}Label.}}
-    """
+    if not no_label:
+        query_part += f"""
+        OPTIONAL {{ ?{var} rdfs:label ?{var}Label.}}
+        """
+
     return query_part
 
 
@@ -261,7 +263,7 @@ def filter_term_sources(term):
 
 
 def get_edges_query_generator(scenes_generator):
-    x_select = scenes_generator.dim_x.get_select_query()
+    x_select = scenes_generator.dim_x.get_select_query(no_aggr=True, no_label=True)
 
     # Create a variable and selection query for each optional dimension
     select_optional = ""
@@ -304,6 +306,8 @@ def get_edges_query_generator(scenes_generator):
 
 
 def get_nested_query_generator(scenes_generator):
+    x_select = scenes_generator.dim_x.get_select_query(no_aggr=True)
+
     # Create a variable and selection query for each optional dimension
     select_optional = ""
     for dim in scenes_generator.optional_dims:
@@ -312,7 +316,8 @@ def get_nested_query_generator(scenes_generator):
     # Create a line querying for specific entity in any dimension
     filters = [filter_entity(entity) for entity in scenes_generator.filtered_entities]
 
-    filters += [aggr_filter.get_select_query() for aggr_filter in scenes_generator.filtered_aggr_entities]
+    filters += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
+                scenes_generator.filtered_aggr_entities]
 
     # Create a line querying for term in the label of entities in any dimension
     terms_entities_query = parse_keywords(scenes_generator.terms_for_entities)
@@ -338,7 +343,7 @@ def get_nested_query_generator(scenes_generator):
             ?n a {dim_iri(scenes_generator.base_type)}.
             {filters_queries}
             {scenes_generator.dim_x.get_select_query()}
-            {scenes_generator.dim_y.get_select_query()}
+            {scenes_generator.dim_y.get_select_query(x_select=x_select)}
             {scenes_generator.dim_z.get_select_query()}
             {select_optional}
         }} ORDER BY ?x
