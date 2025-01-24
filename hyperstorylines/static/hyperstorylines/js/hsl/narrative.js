@@ -383,6 +383,11 @@ d3.narrative = function () {
             x1 += xTranslate
             y1 += yTranslate
 
+            if (y0 === y1) {
+                return "M" + x0 + "," + y0 +
+                    " " + x1 + "," + y1;
+            }
+
             /*if (d.source.scene) {
               x0 += 6
             }

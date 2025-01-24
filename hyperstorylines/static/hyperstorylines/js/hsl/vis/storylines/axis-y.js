@@ -187,7 +187,7 @@ export default function yAxis() {
                     .selectAll('.link')
                     .nodes()
                 charPaths.forEach(function (p) {
-                    var bbox = p.getBBox()
+                    var bbox = p.getBBox() //TODO PERFORMANCE CHOKEPOINT
                     var parent3rd = p.parentNode.parentNode.parentNode
                     var openSceneTranslate = {x: 0, y: 0}
                     // If 3rd grandparent node is not hsl-main, then it's open scene and has additional
