@@ -122,10 +122,10 @@ export function addInnerElements(
         })
         .attr('y', (d) => {
             const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
-            return y0 - 20
+            return y0 - sceneStyle.clipPathHeight() / 2
         })
         .attr('width', 8)
-        .attr('height', 40)
+        .attr('height', sceneStyle.clipPathHeight())
         .style('fill', 'pink')
 
     // TARGET
@@ -138,10 +138,10 @@ export function addInnerElements(
         })
         .attr('y', (d) => {
             const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
-            return y1 - 20
+            return y1 - sceneStyle.clipPathHeight() / 2
         })
         .attr('width', 8)
-        .attr('height', 40)
+        .attr('height', sceneStyle.clipPathHeight())
         .style('fill', 'green')
 
     linkG
@@ -304,7 +304,7 @@ export function addInnerXAxis(
             return 10
         })
         .attr('y2', function (d) {
-            return 20
+            return sceneStyle.clipPathHeight() / 2
         })
     //.on('click', d => backgroundInteractions.click())*/
     var legendGroups = openStoryGroupExtra

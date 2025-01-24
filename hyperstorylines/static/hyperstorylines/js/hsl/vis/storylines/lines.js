@@ -124,10 +124,10 @@ export default function lines() {
                 })
                 .attr('y', (d) => {
                     const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
-                    return y0 - 20
+                    return y0 - sceneStyle.clipPathHeight() / 2
                 })
                 .attr('width', sceneStyle.clipPathWidth(mode))
-                .attr('height', 40)
+                .attr('height', sceneStyle.clipPathHeight())
             // TARGET
             mask
                 .append('rect')
@@ -138,10 +138,10 @@ export default function lines() {
                 })
                 .attr('y', (d) => {
                     const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
-                    return y1 - 20
+                    return y1 - sceneStyle.clipPathHeight() / 2
                 })
                 .attr('width', sceneStyle.clipPathWidth(mode))
-                .attr('height', 40)
+                .attr('height', sceneStyle.clipPathHeight())
         }
         // PATH
         linkG
@@ -191,7 +191,7 @@ export default function lines() {
             })
             .attr('y', (d) => {
                 const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
-                return y0 - 20
+                return y0 - sceneStyle.clipPathHeight() / 2
             })
         if (!transition.empty()) {
             promises.push(transition.end())
@@ -206,7 +206,7 @@ export default function lines() {
             })
             .attr('y', (d) => {
                 const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
-                return y1 - 20
+                return y1 - sceneStyle.clipPathHeight() / 2
             })
         if (!transition.empty()) {
             promises.push(transition.end())

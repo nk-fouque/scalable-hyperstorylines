@@ -1,4 +1,4 @@
-import {appearanceWidth, sceneBaseHeight, innerGlyphSize, left} from "./constants.js"
+import {appearanceWidth, sceneBaseHeight, innerGlyphSize, left, defaultStrokeWidthMax} from "./constants.js"
 
 function getStyle(style, mode) {
     if (mode === undefined) {
@@ -23,10 +23,10 @@ export function labelSize(mode) {
     return getStyle(style, mode)
 }
 
-// Scene rectangle (closed) minimum height
+// Vertical space allocated around an appearance
 export function pathSpace(mode) {
     const style = {
-        'default': 25, 'cluster-glyph': 130,
+        'default': defaultStrokeWidthMax(), 'cluster-glyph': 130,
     }
     return getStyle(style, mode)
 }
@@ -147,5 +147,17 @@ export function whiteRectangleHeight(mode, height) {
 
 // Clip path width
 export function clipPathWidth(mode) {
-    return whiteRectangleExtraWidth(mode) + 0.5
+    const style = {
+        'default': whiteRectangleExtraWidth(mode) + 0.5,
+        'cluster-glyph': whiteRectangleExtraWidth(mode) + 0.5,
+    }
+    return getStyle(style, mode)
+}
+
+export function clipPathHeight(mode) {
+    const style = {
+        'default': pathSpace(mode),
+        'cluster-glyph': pathSpace(mode),
+    }
+    return getStyle(style, mode)
 }

@@ -177,7 +177,7 @@ function createLinkInsideOpenScene(
         .attr('x', 0)
         .attr('y', 0)
         .attr('width', sceneStyle.clipPathWidth())
-        .attr('height', 40)
+        .attr('height', sceneStyle.clipPathHeight())
 
     // TARGET
     mask
@@ -186,7 +186,7 @@ function createLinkInsideOpenScene(
         .attr('x', 0)
         .attr('y', 0)
         .attr('width', sceneStyle.clipPathWidth())
-        .attr('height', 40)
+        .attr('height', sceneStyle.clipPathHeight())
 
     linkG
         .append('path')
@@ -257,7 +257,7 @@ function createLinkOutsideOpenScene(
         .attr('x', 200)
         .attr('y', 0)
         .attr('width', sceneStyle.clipPathWidth())
-        .attr('height', 40)
+        .attr('height', sceneStyle.clipPathHeight())
 
     // TARGET
     mask
@@ -266,7 +266,7 @@ function createLinkOutsideOpenScene(
         .attr('x', 0)
         .attr('y', 0)
         .attr('width', sceneStyle.clipPathWidth())
-        .attr('height', 40)
+        .attr('height', sceneStyle.clipPathHeight())
 
     // PATH
     linkGLayer1
@@ -499,7 +499,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
             }
             var newLink = d
             if (d.next) {
-                newLink.source.x = scene.x + d.source.extraX + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode) + 5
+                newLink.source.x = scene.x + d.source.extraX + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode) + sceneStyle.clipPathWidth(mode)
                 newLink.source.y = scene.y + d.source.extraY
                 // TODO: A TARGET WILL NEVER BE DIFFERENT THAN A SCENE. Is this
                 if (d.targetType === 'scene' && target.isOpen) {
@@ -517,7 +517,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
                             }
                         })
                     })
-                    newLink.target.x = target.x + firstAppearancesInside.scene.x + sceneStyle.leftPadding(mode) + 5
+                    newLink.target.x = target.x + firstAppearancesInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.clipPathWidth(mode)
                     newLink.target.y =
                         target.y + firstAppearancesInside.scene.y + firstAppearancesInside.y
                 } else {
@@ -526,7 +526,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
                 }
                 newLink.visibility = 'visible'
             } else {
-                newLink.target.x = scene.x + d.target.extraX + sceneStyle.leftPadding(mode) + 5
+                newLink.target.x = scene.x + d.target.extraX + sceneStyle.leftPadding(mode) + sceneStyle.clipPathWidth(mode)
                 newLink.target.y = scene.y + d.target.extraY
 
                 if (d.targetType === 'scene' && target.isOpen) {
@@ -591,11 +591,11 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
         .transition()
         .duration(animationDuration)
         .attr('x', (d) => {
-            const sourceOffset = d.targetType !== 'scene' ? sceneStyle.sceneWidth(mode) + 5 : 0
+            const sourceOffset = d.targetType !== 'scene' ? sceneStyle.sceneWidth(mode) + sceneStyle.clipPathWidth(mode) : 0
             return d.source.x - sourceOffset
         })
         .attr('y', (d) => {
-            return d.source.y - 20
+            return d.source.y - sceneStyle.clipPathHeight() / 2
         })
     if (!transition.empty()) {
         promises.push(transition.end())
@@ -608,7 +608,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
             return d.target.x - sceneStyle.sceneWidth()
         })
         .attr('y', (d) => {
-            return d.target.y - 20
+            return d.target.y - sceneStyle.clipPathHeight() / 2
         })
     if (!transition.empty()) {
         promises.push(transition.end())
@@ -654,7 +654,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
         .attr('x', (d) => d.source.x)
         .attr('y', (d) => {
             const y0 = d.source.scene ? d.source.scene.y + d.source.y : d.source.y
-            return d.source.y - 20
+            return d.source.y - sceneStyle.clipPathHeight() / 2
         })
     if (!transition.empty()) {
         promises.push(transition.end())
@@ -670,7 +670,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
         })
         .attr('y', (d) => {
             const y1 = d.target.scene ? d.target.scene.y + d.target.y : d.target.y
-            return d.target.y - 20
+            return d.target.y - sceneStyle.clipPathHeight() / 2
         })
     if (!transition.empty()) {
         promises.push(transition.end())
