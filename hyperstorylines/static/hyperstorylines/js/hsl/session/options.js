@@ -113,14 +113,16 @@ export default function options() {
         createSection('devOptions', 'Dev Options')
         createCheckbox('#devOptions', 'forceOutlierCheck', 'Outliers always visible')
         createCheckbox('#devOptions', 'anchorOutliersTopCheck', 'Outliers on top of relationship')
-        createDivider()
+        createDivider('#devOptions')
         createSlider('#devOptions', 'egoWeightSlider', 'Egocentric Weight :', 1, 10, 3)
         createCheckbox('#devOptions', 'uniteEgoGroupsCheck', 'Unite Groups Around Ego', true)
-        createDivider()
+        createDivider('#devOptions')
         createCheckbox('#devOptions', 'uniteSingletonGroupsCheck', 'Unite all singleton scenes in the same group', true)
         createCheckbox('#devOptions', 'posLastSceneCheck', 'Position scenes closer to previous scenes', true)
         createCheckbox('#devOptions', 'aggrInMiddleCheck', 'Put Groups in the middle of relationships')
         createCheckbox('#devOptions', 'relAnchorTopCheck', 'Anchor Relationships from top', true)
+        createDivider('#devOptions')
+        createSlider('#devOptions', 'curvatureSlider', 'Lines Curvature', 0, 1, 0.5, 0.1)
     }
 
     function createSection(id, text, default_tab) {
@@ -291,4 +293,8 @@ export function isAggrInMiddle() {
 
 export function isRelAnchorTop() {
     return d3.select('#relAnchorTopCheck').property('checked')
+}
+
+export function getCurvature() {
+    return Number(d3.select('#curvatureSlider').property('value'))
 }

@@ -4,6 +4,7 @@ import selectionManager from './selection.js'
 import colorManager from "./colors.js"
 import selectionEditingManager from "./selection-editing.js";
 import {
+    getCurvature,
     getEgoWeight,
     isAggrInMiddle,
     isForcedOutliers,
@@ -329,6 +330,7 @@ export default function data() {
             .posLastScene(isPosLastScene())
             .aggrInMiddle(isAggrInMiddle())
             .relAnchorTop(isRelAnchorTop())
+            .curvature(getCurvature())
             .layout()
 
         if (mode === 'cluster-glyph') {

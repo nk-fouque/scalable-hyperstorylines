@@ -45,6 +45,7 @@ d3.narrative = function () {
     // Dev Options
     var egoWeight = 3
     var uniteEgoGroup, uniteSingleScenes, posLastScene, aggrInMiddle, relAnchorTop
+    var _curvature = 0.5
 
 
     //var nested = false
@@ -309,6 +310,14 @@ d3.narrative = function () {
         return narrative;
     };
 
+    narrative.curvature = function (_) {
+        if (!arguments.length) {
+            return _curvature;
+        }
+        _curvature = _;
+        return narrative;
+    };
+
 
     // Label position
     // --------------
@@ -349,7 +358,7 @@ d3.narrative = function () {
     // an `x` and `y` property. In the context of the narrative chart these are
     // either character apperance or introduction nodes.
     narrative.link = function (xTranslate = 0, yTranslate = 0) {
-        var curvature = 0.5;
+        var curvature = _curvature;
 
         // ### Link path
         //
@@ -1305,6 +1314,16 @@ d3.narrative = function () {
     function computeGroupPositions() {
         var max;
         max = groupMargin;
+
+        groups.forEach(function (group) {
+            var groupScenes = scenes.filter((scene) => scene.group.id === group.id)
+            group.earliestScene = groupScenes.reduce((min, current) => {
+                return current.key < min.key ? current : min
+            }, groupScenes[0])
+            group.latestScene = groupScenes.reduce((max, current) => {
+                return current.key > max.key ? current : max
+            }, groupScenes[0])
+        })
 
         groups.forEach(function (group) {
             /*console.log("group")
