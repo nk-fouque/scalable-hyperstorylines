@@ -1,5 +1,6 @@
 import * as style from "../style/stories.js";
 import {cleanName} from "../../hsl-utils.js";
+import {getMaxWiggle} from "../../session/options.js";
 
 export function updateSelected(data, selections) {
     updateSelectedCharts(data, selections)
@@ -40,6 +41,7 @@ function updateSelectedLines(data, selections) {
     const div = d3
     const isSelectionActive = data.isSelectionActive()
     const maxSize = data.getMaxAggrSize()
+    const maxWiggle = getMaxWiggle()
     div.selectAll('.link')
         .style('opacity', (d) => {
             const isSelected = data.isEntitySelected(d.character)
@@ -54,7 +56,11 @@ function updateSelectedLines(data, selections) {
             const isSelected = data.isEntitySelected(d.character)
             const isTerm = (d.character.isTerm)
             const hasColor = data.isAppearanceColored(d.target)
-            return style.getLineColor(isSelected, isTerm, hasColor)
+            var wiggle = false
+            if (d.source.scene && d.target.scene) {
+                wiggle = Math.abs(d.source.scene.y - d.target.scene.y) > maxWiggle
+            }
+            return style.getLineColor(isSelected, isTerm, hasColor, wiggle)
         })
         .style('stroke-width', (d) => {
             const isSelected = data.isEntitySelected(d.character)

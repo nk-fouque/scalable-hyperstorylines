@@ -2,7 +2,7 @@ import * as style from '../style/stories.js'
 import * as sceneStyle from '../style/scenes.js'
 import {getLinkGroupId, validCssSelector} from '../../hsl-utils.js'
 import {updateExtraLinks} from './nestedlines.js'
-import {isForcedOutliers} from '../../session/options.js'
+import {getMaxWiggle, isForcedOutliers} from '../../session/options.js'
 
 export default function lines() {
     var lines = {}
@@ -226,6 +226,7 @@ export default function lines() {
         const div = d3.select('.' + _divId)
         const isSelectionActive = data.isSelectionActive()
         const maxSize = data.getMaxAggrSize()
+        const maxWiggle = getMaxWiggle()
         div.selectAll('.link')
             .style('opacity', (d) => {
                 const isSelected = data.isEntitySelected(d.character)
@@ -240,7 +241,11 @@ export default function lines() {
                 const isSelected = data.isEntitySelected(d.character)
                 const isTerm = (d.character.isTerm)
                 const hasColor = data.isAppearanceColored(d.target)
-                return style.getLineColor(isSelected, isTerm, hasColor)
+                var wiggle = false
+                if (d.source.scene && d.target.scene) {
+                    wiggle = Math.abs(d.source.scene.y - d.target.scene.y) > maxWiggle
+                }
+                return style.getLineColor(isSelected, isTerm, hasColor, wiggle)
             })
             .style('stroke-width', (d) => {
                 const isSelected = data.isEntitySelected(d.character)

@@ -3,7 +3,7 @@ import * as style from '../style/stories.js'
 import {getChartDimensions} from "../style/layout.js";
 import yAxis from "./axis-y.js";
 import {cleanName, validCssSelector} from "../../hsl-utils.js";
-import {left} from "../style/constants.js";
+import {left, lineColor} from "../style/constants.js";
 
 export default function chart() {
     var chart = {
@@ -57,13 +57,37 @@ export default function chart() {
                 .data([_keyEntity])
         }
 
-        div.select('.hsl-scene')
+        const hslMainG = div.select('.hsl-scene')
             .append('svg')
             .attr('id', 'hsl-scene-svg')
             .attr('width', '100%')
             .attr('height', '100%')
             .append('g')
             .attr('id', 'hsl-main')
+        const grad = hslMainG
+            .append('defs')
+            .append('linearGradient')
+            .attr('id', 'gradLine')
+
+        grad.append('stop')
+            .attr('offset', '0%')
+            .attr('stop-color', lineColor())
+            .attr('stop-opacity', 1)
+
+        grad.append('stop')
+            .attr('offset', '40%')
+            .attr('stop-color', lineColor())
+            .attr('stop-opacity', 0)
+
+        grad.append('stop')
+            .attr('offset', '60%')
+            .attr('stop-color', lineColor())
+            .attr('stop-opacity', 0)
+
+        grad.append('stop')
+            .attr('offset', '100%')
+            .attr('stop-color', lineColor())
+            .attr('stop-opacity', 1)
 
         _yAxis.createContainers(_divId)
         _stories.createContainers()

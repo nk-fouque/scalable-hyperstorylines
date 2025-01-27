@@ -124,6 +124,7 @@ export default function options() {
         createCheckbox('#devOptions', 'relAnchorTopCheck', 'Anchor Relationships from top', true)
         createDivider('#devOptions')
         createSlider('#devOptions', 'curvatureSlider', 'Lines Curvature : ', 0, 1, 0.5, 0.1)
+        createSlider('#devOptions', 'wiggleSlider', 'Max Wiggle : ', 0, 200, 200, 20)
         createDivider('#devOptions')
         createSliderCheck('#devOptions', 'pathSpaceSlider', "Override Path Space : ", 0, 150, sceneStyle.pathSpace(), 10)
 
