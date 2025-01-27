@@ -196,7 +196,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 'name': y_name,
                 'type': dim_y,
                 'related_edges': set(),
-                'aggregated_nodes_ids': [],
+                'aggregated_nodes_ids': set(),
                 'first_appearance': x_name,
                 'related_nodes': {
                     'term': set(),
@@ -221,30 +221,31 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             else:
                 y_aggr_name = binding['y_aggr']['value']
                 y_aggr_id = 'literal_' + create_id_literal(binding['y_aggr']['value'])
-            # Add aggregation node if not already created
-            if y_aggr_id not in nodes:
-                nodes[y_aggr_id] = {
-                    'id': y_aggr_id,
-                    'name': y_aggr_name,
-                    'type': dim_y,
-                    'aggr': True,
-                    'aggr_line': dim_y + '>' + aggr_y_dim,
-                    'related_edges': set(),
-                    'aggregated_nodes_ids': set(),
-                    'first_appearance': x_name,
-                    'related_nodes': {
-                        'term': set(),
-                        dim_x: set(),
-                        dim_y: set(),
-                        dim_z: set()
+            if y_aggr_id != y_id:
+                # Add aggregation node if not already created
+                if y_aggr_id not in nodes:
+                    nodes[y_aggr_id] = {
+                        'id': y_aggr_id,
+                        'name': y_aggr_name,
+                        'type': dim_y,
+                        'aggr': True,
+                        'aggr_line': dim_y + '>' + aggr_y_dim,
+                        'related_edges': set(),
+                        'aggregated_nodes_ids': set(),
+                        'first_appearance': x_name,
+                        'related_nodes': {
+                            'term': set(),
+                            dim_x: set(),
+                            dim_y: set(),
+                            dim_z: set()
+                        }
                     }
-                }
-                for dim_opt in optional_dims:
-                    nodes[y_aggr_id]['related_nodes'][dim_opt] = set()
-            # Add current node to aggregation's list of aggregated_nodes
-            nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
-            # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
-            y_id = y_aggr_id
+                    for dim_opt in optional_dims:
+                        nodes[y_aggr_id]['related_nodes'][dim_opt] = set()
+                # Add current node to aggregation's list of aggregated_nodes
+                nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
+                # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
+                y_id = y_aggr_id
         while y_id in manual_groups_map and y_id not in group_chain:
             group_chain.add(y_id)
             y_user_knowledge_id = manual_groups_map[y_id]
