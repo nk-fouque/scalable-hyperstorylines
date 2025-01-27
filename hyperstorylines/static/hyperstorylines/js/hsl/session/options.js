@@ -122,7 +122,7 @@ export default function options() {
         createCheckbox('#devOptions', 'aggrInMiddleCheck', 'Put Groups in the middle of relationships')
         createCheckbox('#devOptions', 'relAnchorTopCheck', 'Anchor Relationships from top', true)
         createDivider('#devOptions')
-        createSlider('#devOptions', 'curvatureSlider', 'Lines Curvature', 0, 1, 0.5, 0.1)
+        createSlider('#devOptions', 'curvatureSlider', 'Lines Curvature : ', 0, 1, 0.5, 0.1)
     }
 
     function createSection(id, text, default_tab) {
@@ -190,11 +190,13 @@ export default function options() {
             .append('div')
             .attr('class', 'form-group form-inline option-input')
 
-        div.append('label')
+        const l = div.append('label')
             .attr('class', 'form-check-label')
             .attr('for', id)
             .style('margin-right', '1rem')
             .html(label)
+            .append('output')
+            .html(default_value)
 
         div.append('input')
             .attr('id', id)
@@ -205,6 +207,9 @@ export default function options() {
             .attr('step', step ? step : 1)
             .attr('value', default_value ? default_value : ((min + max) / 2))
             .style('width', '25%')
+            .on('input', (event) => {
+                l.html(event.target.value)
+            })
 
         d3.select('#options-menu')
             .append('br')
