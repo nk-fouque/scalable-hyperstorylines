@@ -18,17 +18,46 @@ Below are the instructions to install the tool using Django in a virtual envirom
 
 ### Requirements
 
-- Python 3
+- Python >= 3.6
 - pipenv (https://pipenv.pypa.io/en/latest/)
 - A Virtuoso RDF Store with an open sparql endpoint (or an access to the inria VPN to access our demo RDF Store)
 - (Optional) If you want to use admin functions (e.g. creating/deleting sessions) : Virtuoso ODBC Driver (The simplest
   way to install it would be to install it as part of installing the latest virtuoso-opensource version on your system)
 
+### 0.- (Optional) Install the right python version
+
+It is recommended to install [pyenv](https://github.com/pyenv/pyenv) to manage your python versions.
+
+Run `pyenv install <version>` to install the right version.
+
+The current recommended version is 3.12
+
+<details>
+<summary>To use an older python version (click to expand)</summary>
+
+Theoretically, this project should be compatible with any Python version >= 3.6.
+However, pipenv only allows specifying a single python version, not a minimum, thus it has been set to python 3.12,
+the latest python version at the time of the creation of this project.
+
+You can force the project to adapt to your python version by editing this line in `Pipfile` `python_version = "3.12"` to
+specify your version of python instead.
+
+Using this method requires either :
+
+- Never updating Hyperstorylines to a more recent version
+- A good understanding of git, to pull new Hyperstorylines updates without breaking your edited Pipfile
+
+</details>
+
 ### 1.- Create the virtual environment
 
 **To install**:
 
-`pipenv install`
+Run `pipenv install` to install the virtual environment with your default python version
+
+If you have several python versions on your machine (e.g. if you followed the previous step to install a specific
+version),
+run `pipenv install --python <version>` so the virtual environment will be created from that python version
 
 **To enter in the virtual environment**
 
@@ -44,9 +73,9 @@ configuration.
 
 Set the `ELASTIC_PWD` variable to the password for your ElasticSearch instance (Unused in current version)
 
-### 3.- Populate the RDF Store with the necessary data
+### 3.- (Optional) Populate the RDF Store with the necessary data
 
-Upload the dataset you want to explore.
+If you are setting up a new RDF Store : Upload the dataset you want to explore.
 
 In Virtuoso this is made through the conductor (http://localhost:8890/conductor/) > Linked Data > Quad Store Upload.
 
