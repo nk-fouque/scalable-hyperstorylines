@@ -710,7 +710,7 @@ export default function hsl() {
     }
 
     hsl.isEntityFiltered = function (entity) {
-        return entity.isFiltered || _data.allFilteredEntitiesIds().includes(entity.id)
+        return _data.isEntityFiltered(entity)
     }
 
     hsl.getActiveDimensions = function () {

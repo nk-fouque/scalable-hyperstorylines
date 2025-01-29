@@ -369,6 +369,10 @@ export default function data() {
         return Array.from(new Set(r.concat(aggr)))
     }
 
+    data.isEntityFiltered = function (entity) {
+        return entity.isFiltered || data.allFilteredEntitiesIds().includes(entity.id)
+    }
+
     /////////////////////////////////////////////////////////////////////////////
     // FILTERING
     /////////////////////////////////////////////////////////////////////////////
