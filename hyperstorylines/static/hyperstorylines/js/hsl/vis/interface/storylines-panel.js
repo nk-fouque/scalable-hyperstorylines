@@ -3,7 +3,6 @@ import scrollbars from "./scrollbars.js";
 import chart from "../storylines/chart.js";
 import {cleanName} from "../../hsl-utils.js";
 import {updateSelected} from "../storylines/all-storylines.js";
-import {updateExtraLinks} from "../storylines/nestedlines.js";
 
 export default function storylinesSplitPanel() {
     var panel = {}

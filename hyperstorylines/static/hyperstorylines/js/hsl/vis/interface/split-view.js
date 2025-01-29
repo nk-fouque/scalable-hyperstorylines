@@ -6,19 +6,21 @@ import storylinesPanel from "./storylines-panel.js";
 import {left} from "../style/constants.js";
 
 export default function splitView() {
-    const updateMinDelay = 100
     var view = {}
 
     var _panels
     var _data
     var _uiSelectors
-    var _updateDelay = Date.now()
+    var _lastUpdate
+    var _updateMinDelay
 
     view.init = function () {
         _panels = {
             storylines: [],
             geometries: []
         }
+        _lastUpdate = Date.now()
+        _updateMinDelay = 0
         return view
     }
 
@@ -44,6 +46,7 @@ export default function splitView() {
             }
         } else if (chartMode === 'time-glyph') {
             var geometrySplit = false
+            _updateMinDelay = 100
             for (let dim of splitDims) {
                 geometrySplit = geometrySplit || _uiSelectors.getGeometryDimension(dim.uri) !== undefined
             }
@@ -171,23 +174,27 @@ export default function splitView() {
         return promises
     }
 
+    view.delayOver = function () {
+        return Date.now() - _lastUpdate > _updateMinDelay
+    }
+
     // TODO DELAYS ARE A HOTFIX FOR PERFORMANCE ISSUES
     view.updateScrollDelayed = function (narrative, animationDuration) {
-        if (Date.now() - _updateDelay > updateMinDelay) {
-            _updateDelay = Date.now()
+        if (view.delayOver()) {
+            _lastUpdate = Date.now()
             view.updateScroll(narrative, animationDuration)
         }
     }
 
     view.updateScrollHorizontalDelayed = function (narrative, animationDuration) {
-        if (Date.now() - _updateDelay > updateMinDelay) {
-            _updateDelay = Date.now()
+        if (view.delayOver()) {
+            _lastUpdate = Date.now()
             view.updateScrollHorizontal(narrative, animationDuration)
         }
     }
     view.updateScrollVerticalDelayed = function (narrative, animationDuration) {
-        // if (Date.now() - _updateDelay > updateMinDelay) {
-        //     _updateDelay = Date.now()
+        // if (view.delayOver()) {
+        //     _lastUpdate = Date.now()
         view.updateScrollVertical(narrative, animationDuration)
         // }
     }
