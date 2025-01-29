@@ -1,5 +1,51 @@
 # Changelog
 
+<a name="0.8.5"></a>
+
+## 0.8.5 (2025-01-29)
+
+### Changed
+
+- ⚡ Only delay scroll when split storylines [67cc51c]
+- ⚡ Fixed perf bottleneck in skos transitive option [f0899b4]
+- 💄 Proxy selected color closer to normal selected [fe156c8]
+- ⚡ Calculate viewport height in jQuery only once [9865464]
+- ⚡ Simplify some calculations by using straight lines where appropriate [6d25297]
+- ♻️ Refactored update delay as constant [4818709]
+- 🎨 Moved hard coded variables to style files [d6f8f87]
+- 💄 Divide dev options [1af7b16]
+- ⚡ Solved performance of time dependent aggregations [beef9d0]
+- 💬 Changed &quot;Delete Group&quot; to &quot;Ungroup&quot; [949a4bc]
+
+### Fixed
+
+- 🐛 Fixed quick animation not working as intended [fdd4d44]
+- 🐛 Handling case of self aggregation [d9f5ce6]
+- 🐛 Fixed aggregation in x and y at the same time [78a959c]
+- 🐛 Compressed singleton group when outliers aren&#x27;t shown [2d4c425]
+- 🐛 Fixed clip path for outliers in opened scene [c09c3dd]
+- 🐛 Restored use of forced position in opened scene [271b42d]
+- 🐛 Group height doesn&#x27;t count outliers [ae8fc3c]
+- 🐛 Handle case of filter z dim group [9cdbb03]
+- 🐛 Fixed number of relationships for filtered groups [f29d136]
+- 🐛 Fixed filtered frame on groups [278a98c]
+- 🐛 Fixed impossible to hide groups [e1bed99]
+- 🐛 Fixed split storylines chart dimension [b4b3a40]
+- 🐛 Fixed division by 0 in outliers [01ac193]
+- 🐛 Fixed wrong inference set at session creation [aba6e15]
+- 🐛 Fixed scene y aligned in the middle instead of top [17cce2c]
+- 🐛 Removed all influence from outliers on the layout [3fea13c]
+
+### Miscellaneous
+
+- 📝 Document installation with pyenv [26acdb0]
+- 🧑‍💻 Option to override default style [bc3dca9]
+- 🧑‍💻 Options can be moved to side panel for quick access [1830f2e]
+- 🧑‍💻 Option sliders show value [f78d3a7]
+- 🧑‍💻 Dev option for line curvature [887e3d8]
+- 🧑‍💻 Dev options for layout control [d6b1c65]
+- 📝 Add default endpoint in README [fa9c67a]
+
 <a name="0.8.4"></a>
 
 ## 0.8.4 (2025-01-21)
