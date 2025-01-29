@@ -17,7 +17,8 @@ export default function sidebar() {
         _details = details().hsl(hsl)
         _menus = {
             "summary-barchart": "Summary Bar Chart",
-            "articles-details": "Details"
+            "articles-details": "Details",
+            "options-side": "Options"
         }
         _active = "summary-barchart"
         createDropdown()

@@ -110,7 +110,7 @@ export default function options() {
         createSection('dateOptions', 'Dates')
         createDatePicker('#dateOptions')
 
-        createSection('devOptions', 'Dev Options')
+        createSectionSide('devOptions', 'Dev Options')
         createCheckbox('#devOptions', 'forceOutlierCheck', 'Outliers always visible')
         createCheckbox('#devOptions', 'anchorOutliersTopCheck', 'Outliers on top of relationship')
         createDivider('#devOptions')
@@ -123,6 +123,9 @@ export default function options() {
         createCheckbox('#devOptions', 'relAnchorTopCheck', 'Anchor Relationships from top', true)
         createDivider('#devOptions')
         createSlider('#devOptions', 'curvatureSlider', 'Lines Curvature : ', 0, 1, 0.5, 0.1)
+        createButton('#devOptions', 'refreshButton', 'Refresh Visualization', () => {
+            _hsl.animatedTransition()
+        })
     }
 
     function createSection(id, text, default_tab) {
