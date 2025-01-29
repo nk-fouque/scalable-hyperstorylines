@@ -32,6 +32,8 @@ export default function hsl() {
     var _search
     var _options
 
+    var _lastData
+
     //////////////////////////////////////////////////////////////////////////////
     // INITIALIZE
     //////////////////////////////////////////////////////////////////////////////
@@ -176,6 +178,7 @@ export default function hsl() {
     }
 
     hsl.constructScenes = function (data) {
+        _lastData = _.cloneDeep(data)
         return _data.constructScenes(data, _uiSelectors.getAllGeometries())
     }
 
@@ -224,7 +227,9 @@ export default function hsl() {
     }
 
     hsl.quickAnimatedTransition = function () {
-        const newScenes = _data.narrative().scenes()
+        const newScenes = _lastData.scenes
+        const entitiesDict = hsl.constructScenes(_lastData)
+        _data.updateEntitiesDict(entitiesDict)
         const nScenes = newScenes.length
         const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
         _view.size(chartDimensions[0], chartDimensions[1])
