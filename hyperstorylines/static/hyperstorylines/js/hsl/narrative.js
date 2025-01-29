@@ -537,8 +537,8 @@ d3.narrative = function () {
         sortGroupAppearances();
 
         computeSceneTiming();
-        computeAppearancePositions();
         computeScenePositions();
+        computeAppearancePositions();
 
         //var len = introductions.length;
         if (!introductions || !(introductions.length > 0)) {
@@ -1572,7 +1572,12 @@ d3.narrative = function () {
             var diff = 0;
 
             diff = a.forcedPos - b.forcedPos
-            if (diff !== 0) {
+            if (diff !== 0 && !isNaN(diff)) {
+                return diff;
+            }
+
+            diff = a.lastPos - b.lastPos
+            if (diff !== 0 && !isNaN(diff)) {
                 return diff;
             }
 
@@ -1677,7 +1682,10 @@ d3.narrative = function () {
             if (appearancesPosition.length === 0) appearancesPosition = appearances
 
             appearancesPosition.forEach(function (appearance, i) {
-                var charPos = lastScenePos[appearance.character.id] && posLastScene ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
+                const charPos = lastScenePos[appearance.character.id] && posLastScene ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
+                if (posLastScene) {
+                    appearance.lastPos = charPos
+                }
                 if (isEgo(appearance.character)) {
                     total += charPos * egoWeight
                     totalweight += egoWeight
@@ -1721,7 +1729,9 @@ d3.narrative = function () {
                     scene.x = scene._x || Math.max(0, scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]);
                     scene.y = scene._y || Math.max(0, avg - scene.height / 2);
                 }
-                scene.appearances.forEach(a => lastScenePos[a.character.id] = avg)
+                scene.appearances.forEach(a => {
+                    lastScenePos[a.character.id] = avg
+                })
             }
             // ILDA
             scene.originalY = scene.y
@@ -1948,8 +1958,8 @@ d3.narrative = function () {
         sortGroupAppearances();
 
         computeSceneTiming();
-        computeAppearancePositions();
         computeScenePositions();
+        computeAppearancePositions();
         createIntroductionNodes();
         computeIntroductionPositions();
         createLinks();
@@ -2022,8 +2032,8 @@ d3.narrative = function () {
                 sortGroupAppearances();
 
                 computeSceneTiming();
-                computeAppearancePositions();
                 computeScenePositions();
+                computeAppearancePositions();
                 createIntroductionNodes();
                 computeIntroductionPositions();
                 createLinks();
@@ -2122,8 +2132,8 @@ d3.narrative = function () {
                 sortGroupAppearances();
 
                 computeSceneTiming();
-                computeAppearancePositions();
                 computeScenePositions();
+                computeAppearancePositions();
                 createIntroductionNodes();
                 computeIntroductionPositions();
                 createLinks();
@@ -2167,8 +2177,8 @@ d3.narrative = function () {
         sortGroupAppearances();
 
         computeSceneTiming();
-        computeAppearancePositions();
         computeScenePositions();
+        computeAppearancePositions();
         createIntroductionNodes();
         computeIntroductionPositions();
         createLinks();
