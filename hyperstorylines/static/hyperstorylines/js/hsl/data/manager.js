@@ -5,7 +5,7 @@ import colorManager from "./colors.js"
 import selectionEditingManager from "./selection-editing.js";
 import {
     getCurvature,
-    getEgoWeight,
+    getEgoWeight, getPathSpace,
     isAggrInMiddle,
     isForcedOutliers,
     isOutliersTop,
@@ -313,7 +313,7 @@ export default function data() {
             .scenes(newScenes)
             .size([width, height])
             .sceneSize(sceneStyle.sceneSize(mode))
-            .pathSpace(sceneStyle.pathSpace(mode))
+            .pathSpace(getPathSpace(mode))
             .groupMargin(sceneStyle.groupMargin(mode))
             .labelSize(sceneStyle.labelSize(mode))
             .scenePadding(sceneStyle.scenePadding(mode))

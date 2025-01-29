@@ -1,4 +1,5 @@
 import session from "./session.js";
+import * as sceneStyle from '../vis/style/scenes.js'
 
 export default function options() {
     var options = {}
@@ -123,6 +124,9 @@ export default function options() {
         createCheckbox('#devOptions', 'relAnchorTopCheck', 'Anchor Relationships from top', true)
         createDivider('#devOptions')
         createSlider('#devOptions', 'curvatureSlider', 'Lines Curvature : ', 0, 1, 0.5, 0.1)
+        createDivider('#devOptions')
+        createSliderCheck('#devOptions', 'pathSpaceSlider', "Override Path Space : ", 0, 150, sceneStyle.pathSpace(), 10)
+
         createButton('#devOptions', 'refreshButton', 'Refresh Visualization', () => {
             _hsl.animatedTransition()
         })
@@ -147,6 +151,14 @@ export default function options() {
             .attr('class', 'tab-pane fade' + (default_tab ? ' show active' : ''))
             .attr('id', id)
             .attr('role', 'tabpanel')
+    }
+
+    function createSectionSide(id, text) {
+        const div = d3.select('#options-side')
+            .append('div')
+            .attr('id', id)
+        div.append('h4')
+            .html(text)
     }
 
     function createClearButtons() {
@@ -210,6 +222,45 @@ export default function options() {
             .attr('step', step ? step : 1)
             .attr('value', default_value ? default_value : ((min + max) / 2))
             .style('width', '25%')
+            .on('input', (event) => {
+                l.html(event.target.value)
+            })
+
+        d3.select('#options-menu')
+            .append('br')
+    }
+
+    function createSliderCheck(div_id, id, label, min, max, default_value, step) {
+        const div = d3.select(div_id)
+            .append('div')
+            .attr('class', 'form-group form-inline option-input')
+
+        div.append('input')
+            .attr('id', id + 'Check')
+            .attr('class', 'form-check-input')
+            .attr('type', 'checkbox')
+            .on('input', (event) => {
+                d3.select('#' + id).attr('disabled', event.target.checked ? null : true)
+            })
+
+        const l = div.append('label')
+            .attr('class', 'form-check-label')
+            .attr('for', id)
+            .style('margin-right', '1rem')
+            .html(label)
+            .append('output')
+            .html(default_value)
+
+        div.append('input')
+            .attr('id', id)
+            .attr('class', 'form-range')
+            .attr('type', 'range')
+            .attr('min', min ? min : 0)
+            .attr('max', max)
+            .attr('step', step ? step : 1)
+            .attr('value', default_value ? default_value : ((min + max) / 2))
+            .attr('disabled', true)
+            .style('width', '20%')
             .on('input', (event) => {
                 l.html(event.target.value)
             })
@@ -305,4 +356,16 @@ export function isRelAnchorTop() {
 
 export function getCurvature() {
     return Number(d3.select('#curvatureSlider').property('value'))
+}
+
+export function getPathSpace(mode) {
+    if (d3.select('#pathSpaceSliderCheck').property('checked')) {
+        return Number(d3.select('#pathSpaceSlider').property('value'))
+    } else {
+        return sceneStyle.pathSpace(mode)
+    }
+}
+
+export function getMaxWiggle() {
+    return Number(d3.select('#wiggleSlider').property('value'))
 }
