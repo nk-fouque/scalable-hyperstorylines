@@ -5,7 +5,6 @@ export default function datasets() {
 
     datasets.hsl = function (hsl) {
         _hsl = hsl
-        loadDatasetList()
         return datasets
     }
 
@@ -32,18 +31,16 @@ export default function datasets() {
             .attr('id', 'dataset-selector')
     }
 
-    function loadDatasetList() {
-        d3.json('/hyperstorylines/datasets-available').then(function (data) {
-            d3.select('#dataset-selector')
-                .selectAll('a')
-                .data(data.datasets)
-                .enter()
-                .append('a')
-                .attr('class', 'dropdown-item')
-                .attr('id', d => d.uri)
-                .html(d => d.name)
-                .on('click', (event, d) => _hsl.changeDataset(d))
-        })
+    datasets.loadDatasetList = function (data) {
+        d3.select('#dataset-selector')
+            .selectAll('a')
+            .data(data.datasets)
+            .enter()
+            .append('a')
+            .attr('class', 'dropdown-item')
+            .attr('id', d => d.uri)
+            .html(d => d.name)
+            .on('click', (event, d) => _hsl.changeDataset(d))
     }
 
     return datasets

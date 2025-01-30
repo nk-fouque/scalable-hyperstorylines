@@ -38,6 +38,11 @@ export default function uiSelectors() {
         return uiSelectors
     }
 
+    uiSelectors.loadDatasetList = function (data) {
+        _datasets.loadDatasetList(data)
+        return uiSelectors
+    }
+
     uiSelectors.baseType = function (dataset, types, defaultType) {
         _base.types(dataset, types, defaultType)
         return uiSelectors

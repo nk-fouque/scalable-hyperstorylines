@@ -626,7 +626,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeUser = function (userParams) {
         hsl.session().setParams(userParams)
-        const url = getDatasetsAvailableURL()
+        const url = getDatasetsAvailableURL(hsl.session().getActive())
         d3.json(url).then(function (data) {
             const userDataset = userParams.dataset
             const selectedDatasets = data.datasets.filter(d => d.uri === userDataset)
@@ -636,6 +636,7 @@ export default function hsl() {
             } else {
                 defaultDataset = data.datasets[0]
             }
+            _uiSelectors.loadDatasetList(data)
             hsl.changeDataset(defaultDataset)
         })
     }
