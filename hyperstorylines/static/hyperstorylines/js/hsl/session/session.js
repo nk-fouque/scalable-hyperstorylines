@@ -1,5 +1,6 @@
 import {getLoginUrl} from "../url-utils.js";
 import userKnowledge from "./user-knowledge.js";
+import {alertError} from "../ui/errors.js";
 
 export default function session() {
     var _hsl
@@ -67,7 +68,7 @@ export default function session() {
                     _hsl.changeUser(json)
                 }).catch(error => {
                     console.debug('Login Error')
-                    console.error(error)
+                    alertError(error)
                 })
             })
     }

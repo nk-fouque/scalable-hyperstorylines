@@ -1,6 +1,6 @@
 import {validCssSelector} from "../hsl-utils.js";
 import {getDimensionsForAggrQuery, postBackend} from "../url-utils.js"
-import {alertError} from "./errors.js";
+import {alertWarning} from "./errors.js";
 import {getMaxDate, getMinDate} from "../session/options.js";
 
 export default function dimensionSelect() {
@@ -98,7 +98,7 @@ export default function dimensionSelect() {
             }
         }
         if (_active === undefined) {
-            alertError("No dimension for axis " + _dimName)
+            alertWarning("No dimension for axis " + _dimName)
             console.warn(dims)
         } else {
             changeDimension(_active)
