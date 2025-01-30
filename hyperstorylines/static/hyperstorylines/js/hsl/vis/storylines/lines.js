@@ -59,7 +59,7 @@ export default function lines() {
                 entityInteractions.click(event, 'chart', d.character, 'yDimLine'),
             )
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.target))
-            .on('mouseout', () => entityInteractions.mouseOut())
+            .on('mouseout', (event) => entityInteractions.mouseOut(event))
     }
 
     function drawLayer1(narrative, entityInteractions) {

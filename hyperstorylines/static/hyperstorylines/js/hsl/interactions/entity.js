@@ -63,6 +63,9 @@ export default function entityInteractions() {
                 tooltipText += ' : ' + color
             }
         }
+        if (event.shiftKey || event.ctrlKey || event.metaKey) {
+            event.target.style.cursor = 'copy'
+        }
         d3.select('.tooltip')
             .transition()
             .duration(200)
@@ -72,7 +75,8 @@ export default function entityInteractions() {
             .style('left', event.pageX + 'px')
             .style('top', event.pageY - 28 + 'px')
     }
-    interaction.mouseOut = function () {
+    interaction.mouseOut = function (event) {
+        event.target.style.cursor = 'pointer'
         d3.select('.tooltip')
             .transition()
             .duration(500)

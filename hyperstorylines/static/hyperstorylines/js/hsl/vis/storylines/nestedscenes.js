@@ -180,7 +180,7 @@ export default function nestedScenes() {
             .attr('x', '-8px')
             .text(d => d.character.name)
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.target))
-            .on('mouseout', () => entityInteractions.mouseOut())
+            .on('mouseout', (event) => entityInteractions.mouseOut(event))
     }
 
     nestedScenes.reorderExpandedScenes = function (data, selections) {
@@ -400,7 +400,7 @@ export default function nestedScenes() {
             .attr('x', '-8px')
             .text(d => d.character.name)
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.target))
-            .on('mouseout', () => entityInteractions.mouseOut())
+            .on('mouseout', (event) => entityInteractions.mouseOut(event))
 
         if (scene.isOpen) {
             div.select('#open-scene-' + validCssSelector(scene.id))

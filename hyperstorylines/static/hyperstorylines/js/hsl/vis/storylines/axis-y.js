@@ -91,7 +91,7 @@ export default function yAxis() {
             .attr('x', '-8px')
             .text(d => d.character.name)
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
-            .on('mouseout', () => entityInteractions.mouseOut())
+            .on('mouseout', (event) => entityInteractions.mouseOut(event))
 
         // LEFT RECT
         d3.select('.' + _divId)
@@ -133,7 +133,7 @@ export default function yAxis() {
             .attr('x', '-8px')
             .text(d => d.character.name)
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
-            .on('mouseout', () => entityInteractions.mouseOut())
+            .on('mouseout', (event) => entityInteractions.mouseOut(event))
         return axis
     }
 

@@ -218,8 +218,8 @@ export default function barchart() {
                 const text = barchart.entityDescriptionText(entity)
                 entityInteractions.mouseOver(event, text)
             })
-            .on('mouseout', () => {
-                entityInteractions.mouseOut()
+            .on('mouseout', (event) => {
+                entityInteractions.mouseOut(event)
             })
             .on('click', (event, d) => entityInteractions.click(event, 'barchart', _data[d], 'barchart'))
         const groups = svg.append('g')
@@ -244,8 +244,8 @@ export default function barchart() {
                 const text = barchart.entityDescriptionText(d)
                 entityInteractions.mouseOver(event, text)
             })
-            .on('mouseout', () => {
-                entityInteractions.mouseOut()
+            .on('mouseout', (event) => {
+                entityInteractions.mouseOut(event)
             })
             .on('click', (event, d) => entityInteractions.click(event, 'barchart', d, 'barchart'))
         groups.append('rect')
@@ -261,8 +261,8 @@ export default function barchart() {
                 const text = barchart.entityDescriptionText(d)
                 entityInteractions.mouseOver(event, text)
             })
-            .on('mouseout', () => {
-                entityInteractions.mouseOut()
+            .on('mouseout', (event) => {
+                entityInteractions.mouseOut(event)
             })
             .on('click', (event, d) => entityInteractions.click(event, 'barchart', d, 'barchart'))
         _dataChanged = false

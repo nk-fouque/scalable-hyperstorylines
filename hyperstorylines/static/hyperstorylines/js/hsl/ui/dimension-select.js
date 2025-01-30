@@ -391,7 +391,7 @@ export default function dimensionSelect() {
                     '3px solid',
                 )
             })
-            .on('mouseout', () => {
+            .on('mouseout', (event) => {
                 d3.select('#color-x-' + _dimName).style(
                     'border',
                     '1px solid',

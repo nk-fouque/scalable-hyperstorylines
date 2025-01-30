@@ -258,7 +258,7 @@ export default function geometryCoordinated() {
                 entityInteractions.click(event, 'view', d.character, 'yDimLine'),
             )
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
-            .on('mouseout', (event, d) => entityInteractions.mouseOut())
+            .on('mouseout', (event, d) => entityInteractions.mouseOut(event))
         // Big circle link
         clustersIntros
             .append('circle')
@@ -337,7 +337,7 @@ export default function geometryCoordinated() {
             .style('pointer-events', 'visibleStroke')
             .on('click', (event, d) => entityInteractions.click(event, 'view', d.character, 'yDimLine'))
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
-            .on('mouseout', (event, d) => entityInteractions.mouseOut())
+            .on('mouseout', (event, d) => entityInteractions.mouseOut(event))
         // Big circle link
         clustersGeometry
             .append('circle')
@@ -401,7 +401,7 @@ export default function geometryCoordinated() {
                 return style.getSceneRectStrokeWidth(isSelected)
             })
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.name))
-            .on('mouseout', (event, d) => entityInteractions.mouseOut())
+            .on('mouseout', (event, d) => entityInteractions.mouseOut(event))
     }
 
 

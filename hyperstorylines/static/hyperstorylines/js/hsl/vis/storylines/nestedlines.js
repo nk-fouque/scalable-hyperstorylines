@@ -148,7 +148,7 @@ function createLinkInsideOpenScene(
         .style('opacity', 0)
         .style('cursor', 'pointer')
         .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.source))
-        .on('mouseout', () => entityInteractions.mouseOut())
+        .on('mouseout', (event) => entityInteractions.mouseOut(event))
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
         )
@@ -230,7 +230,7 @@ function createLinkOutsideOpenScene(
         .style('opacity', 0)
         .style('cursor', 'pointer')
         .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.target))
-        .on('mouseout', () => entityInteractions.mouseOut())
+        .on('mouseout', (event) => entityInteractions.mouseOut(event))
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
         )

@@ -246,7 +246,7 @@ export default function xAxis() {
                 return 'rotate(-45)'
             })
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.label))
-            .on('mouseout', () => entityInteractions.mouseOut())
+            .on('mouseout', (event) => entityInteractions.mouseOut(event))
             .on('click', (event, d) =>
                 entityInteractions.click(event, 'chart', d.keyEntity, 'xDim', d.label),
             )

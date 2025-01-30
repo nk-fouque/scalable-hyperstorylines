@@ -73,7 +73,7 @@ export default function geometryTimeGlyph() {
             .attr('cx', d => d.coords[0])
             .attr('cy', d => d.coords[1])
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.name))
-            .on('mouseout', d => entityInteractions.mouseOut())
+            .on('mouseout', event => entityInteractions.mouseOut(event))
             .on('click', (event, d) => entityInteractions.click(event, 'geometry', d.node, 'yDimLine'))
 
         const top = $('#' + _divId + '-geometry-svg').offset().top
@@ -111,7 +111,7 @@ export default function geometryTimeGlyph() {
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.name))
-            .on('mouseout', () => entityInteractions.mouseOut())
+            .on('mouseout', (event) => entityInteractions.mouseOut(event))
             .on('click', (event, d) => entityInteractions.click(event, 'geometry', d.node, 'yDimLine'))
 
         view.updateSelected(_data, selections)

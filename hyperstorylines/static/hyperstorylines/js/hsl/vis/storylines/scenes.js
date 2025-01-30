@@ -509,7 +509,7 @@ export default function scenes() {
                 .style('cursor', 'pointer')
                 .style('pointer-events', 'visible')
                 .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.properties.name))
-                .on('mouseout', () => entityInteractions.mouseOut())
+                .on('mouseout', (event) => entityInteractions.mouseOut(event))
                 .on('click', (event, d) => {
                     entityInteractions.click(event, 'mini', d.properties.node, 'zDim', d.properties.name)
                     d3.select(event.target).raise()
