@@ -27,6 +27,7 @@ export default function scrollbars() {
             var currentY = _vertical.scaleContainer(parseFloat(d3.select('#svgVerticalScrollbar').select('.slider').attr('y')))
             _deltaX = currentX + event.x
             _deltaY = currentY + event.y
+            d3.select('.hsl-storylines').style('cursor', 'grabbing')
         })
         .on('drag', (event) => {
             var x = _deltaX - event.x
@@ -36,6 +37,7 @@ export default function scrollbars() {
         })
         .on('end', () => {
             _chart.updateScroll()
+            d3.select('.hsl-storylines').style('cursor', 'grab')
         })
 
     scrollbars.chart = function (chart) {

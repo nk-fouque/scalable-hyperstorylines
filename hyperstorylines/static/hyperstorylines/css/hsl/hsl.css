@@ -140,8 +140,13 @@ body {
     grid-row: 2 / -2;
     grid-column: 1 / -2;
     overflow: hidden;
+    cursor: grab;
 }
 
 #summary-barchart {
     display: grid;
+}
+
+.xDimLegend {
+    cursor: pointer;
 }

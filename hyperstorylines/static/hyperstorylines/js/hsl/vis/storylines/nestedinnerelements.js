@@ -206,6 +206,7 @@ export function addInnerElements(
         .style('fill', (d) => {
             return 'black'
         })
+        .style('cursor', 'pointer')
         .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.keyEntityZ.name))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) => {
@@ -321,6 +322,7 @@ export function addInnerXAxis(
         .append('text')
         .text((d) => nameCutter(d.label))
         .attr('transform', 'rotate(-45)')
+        .style('cursor', 'pointer')
         .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.label))
         .on('mouseout', () => entityInteractions.mouseOut())
         .on('click', (event, d) =>
