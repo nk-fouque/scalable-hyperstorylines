@@ -124,7 +124,7 @@ export default function options() {
         createCheckbox('#devOptions', 'relAnchorTopCheck', 'Anchor Relationships from top', true)
         createDivider('#devOptions')
         createSlider('#devOptions', 'curvatureSlider', 'Lines Curvature : ', 0, 1, 0.5, 0.1)
-        createSlider('#devOptions', 'wiggleSlider', 'Max Wiggle : ', 0, 200, 200, 20)
+        createSliderCheck('#devOptions', 'wiggleSlider', 'Fade high wiggle : ', 0, 200, 200, 20, true)
         createDivider('#devOptions')
         createSliderCheck('#devOptions', 'pathSpaceSlider', "Override Path Space : ", 0, 150, sceneStyle.pathSpace(), 10)
 
@@ -231,18 +231,22 @@ export default function options() {
             .append('br')
     }
 
-    function createSliderCheck(div_id, id, label, min, max, default_value, step) {
+    function createSliderCheck(div_id, id, label, min, max, default_value, step, default_checked) {
         const div = d3.select(div_id)
             .append('div')
             .attr('class', 'form-group form-inline option-input')
 
-        div.append('input')
+        const box = div.append('input')
             .attr('id', id + 'Check')
             .attr('class', 'form-check-input')
             .attr('type', 'checkbox')
             .on('input', (event) => {
                 d3.select('#' + id).attr('disabled', event.target.checked ? null : true)
             })
+
+        if (default_checked) {
+            box.property('checked', true)
+        }
 
         const l = div.append('label')
             .attr('class', 'form-check-label')
@@ -368,5 +372,9 @@ export function getPathSpace(mode) {
 }
 
 export function getMaxWiggle() {
-    return Number(d3.select('#wiggleSlider').property('value'))
+    if (d3.select('#wiggleSliderCheck').property('checked')) {
+        return Number(d3.select('#wiggleSlider').property('value'))
+    } else {
+        return Infinity
+    }
 }
