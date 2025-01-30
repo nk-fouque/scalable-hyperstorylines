@@ -34,6 +34,11 @@ export default function filterManager() {
         _filterActive = Object.keys(_filteredEntities).length > 0 || Object.keys(_filteredAggrEntities).length > 0 || _searchedTermsForRelationships.length > 0 || _searchedTermsForEntities.length > 0;
     }
 
+    filter.isEntityFiltered = function (entity) {
+        if (!_filterActive) return false
+        return entity.isFiltered || _filteredEntities[entity.id] !== undefined || entity.aggregated_nodes.some(n => filter.isEntityFiltered(n))
+    }
+
     // FILTER BY CLICKING
     filter.filterByEntity = function (data, entity) {
         if (entity.id in _filteredEntities) {

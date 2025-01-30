@@ -370,7 +370,7 @@ export default function data() {
     }
 
     data.isEntityFiltered = function (entity) {
-        return entity.isFiltered || data.allFilteredEntitiesIds().includes(entity.id)
+        return _filter.isEntityFiltered(entity)
     }
 
     /////////////////////////////////////////////////////////////////////////////
