@@ -1,5 +1,6 @@
 import http
 import traceback
+from urllib.error import URLError
 
 from django.http import HttpResponse
 
@@ -39,6 +40,9 @@ def get_available_datasets(request):
     try:
         graphs = list_graphs(username)
         return HttpResponse(json.dumps({"datasets": graphs}), content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         if 'Errno 111' in str(e):
@@ -58,6 +62,9 @@ def get_base_types(request):
             types = list_base_types(dataset, username)
             data = {"types": build_base_types(types)}
             return HttpResponse(json.dumps(data), content_type='application/json')
+        except URLError as e:
+            return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                                status=http.HTTPStatus.NOT_FOUND)
         except Exception as e:
             print(type(e), e)
             return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -70,11 +77,12 @@ def get_dimensions(request):
     if request.method != 'GET':
         return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
 
-    dataset = request.GET.get('dataset', None)
-    username = request.GET.get('username', None)
-    typ = request.GET.get('type', None)
-    if dataset is None:
-        return HttpResponse('Missing non-optional parameter : dataset', content_type='application/json',
+    try:
+        dataset = request.GET['dataset']
+        username = request.GET['username']
+        typ = request.GET['type']
+    except KeyError as e:
+        return HttpResponse(f'Missing non-optional parameter : {str(e)}', content_type='application/json',
                             status=http.HTTPStatus.BAD_REQUEST)
 
     try:
@@ -91,6 +99,9 @@ def get_dimensions(request):
         }
 
         return HttpResponse(json.dumps(data), content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -125,6 +136,9 @@ def get_dimensions_after_agg(request):
         }
 
         return HttpResponse(json.dumps(data), content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -148,6 +162,9 @@ def get_source(request):
         data_rdf = get_source_data(name, dataset, username)
         data = build_source(data_rdf)
         return HttpResponse(json.dumps(data), content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -170,6 +187,9 @@ def get_barchart(request):
         data_rdf = get_barchart_data(dim, dataset, username)
         data = build_barchart(data_rdf, dataset, base_type, dim)
         return HttpResponse(json.dumps(data), content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -200,6 +220,9 @@ def get_search_entity(request):
 
         data.sort(key=lambda x: int(x['count']), reverse=True)
         return HttpResponse(json.dumps(data), content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -231,6 +254,9 @@ def get_entity_relationships(request):
         data_rdf = get_all_relationships(base_type, entity_selector, dataset, username)
         data = build_all_edges(data_rdf)
         return HttpResponse(json.dumps(data), content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -254,6 +280,9 @@ def get_scenes(request):
         return HttpResponse(
             json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr}),
             content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -279,6 +308,9 @@ def get_nested_scenes(request):
         # scenes, nodes_dict = IdsCleaner.clean(scenes, nodes_dict)
         return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': []}),
                             content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -298,6 +330,9 @@ def login(request):
     try:
         session = get_session(username)
         return HttpResponse(json.dumps(session), content_type='application/json', status=http.HTTPStatus.OK)
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -321,13 +356,16 @@ def set_current_dataset(request):
     if not valid_username(username):
         return HttpResponse('Invalid username', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
 
-    session_exists = check_exist_graph(username)
-    if not session_exists:
-        return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
-
     try:
+        session_exists = check_exist_graph(username)
+        if not session_exists:
+            return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
+
         res = change_dataset(username, dataset)
         return HttpResponse(json.dumps(res), content_type='application/json', status=http.HTTPStatus.OK)
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -351,13 +389,16 @@ def set_current_base_type(request):
     if not valid_username(username):
         return HttpResponse('Invalid username', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
 
-    session_exists = check_exist_graph(username)
-    if not session_exists:
-        return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
-
     try:
+        session_exists = check_exist_graph(username)
+        if not session_exists:
+            return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
+
         res = change_base_type(username, base_type)
         return HttpResponse(json.dumps(res), content_type='application/json', status=http.HTTPStatus.OK)
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -382,13 +423,16 @@ def add_group_same_as(request):
     if not valid_username(username):
         return HttpResponse('Invalid username', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
 
-    session_exists = check_exist_graph(username)
-    if not session_exists:
-        return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
-
     try:
+        session_exists = check_exist_graph(username)
+        if not session_exists:
+            return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
+
         res = insert_same_as(username, uris, keep)
         return HttpResponse(json.dumps(res), content_type='application/json', status=http.HTTPStatus.OK)
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -415,16 +459,19 @@ def add_group_manual(request):
     if not valid_username(username):
         return HttpResponse('Invalid username', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
 
-    session_exists = check_exist_graph(username)
-    if not session_exists:
-        return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
-
     try:
+        session_exists = check_exist_graph(username)
+        if not session_exists:
+            return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
+
         created = insert_new_group(username, group, uris)
         groups = get_manual_groups(username)
         return HttpResponse(json.dumps(
             {'created': created, 'groups': groups['groups'], 'groups_map': groups['groups_map']}),
             content_type='application/json', status=http.HTTPStatus.OK)
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -448,16 +495,19 @@ def delete_manual_groups(request):
     if not valid_username(username):
         return HttpResponse('Invalid username', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
 
-    session_exists = check_exist_graph(username)
-    if not session_exists:
-        return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
-
     try:
+        session_exists = check_exist_graph(username)
+        if not session_exists:
+            return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
+
         deleted = delete_group(username, group_uri)
         groups = get_manual_groups(username)
         return HttpResponse(json.dumps(
             {'deleted': deleted, 'groups': groups['groups'], 'groups_map': groups['groups_map']}),
             content_type='application/json', status=http.HTTPStatus.OK)
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -480,13 +530,16 @@ def reset_manual_groups(request):
     if not valid_username(username):
         return HttpResponse('Invalid username', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
 
-    session_exists = check_exist_graph(username)
-    if not session_exists:
-        return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
-
     try:
+        session_exists = check_exist_graph(username)
+        if not session_exists:
+            return HttpResponse('Not logged in', content_type='application/json', status=http.HTTPStatus.UNAUTHORIZED)
+
         res = clear_manual_groups(username)
         return HttpResponse(json.dumps(res), content_type='application/json', status=http.HTTPStatus.OK)
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
