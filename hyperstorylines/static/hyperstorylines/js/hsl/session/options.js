@@ -256,7 +256,7 @@ export default function options() {
             .append('output')
             .html(default_value)
 
-        div.append('input')
+        const slider = div.append('input')
             .attr('id', id)
             .attr('class', 'form-range')
             .attr('type', 'range')
@@ -264,11 +264,14 @@ export default function options() {
             .attr('max', max)
             .attr('step', step ? step : 1)
             .attr('value', default_value ? default_value : ((min + max) / 2))
-            .attr('disabled', true)
             .style('width', '20%')
             .on('input', (event) => {
                 l.html(event.target.value)
             })
+
+        if (!default_checked) {
+            slider.attr('disabled', true)
+        }
 
         d3.select('#options-menu')
             .append('br')
