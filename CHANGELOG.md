@@ -1,5 +1,35 @@
 # Changelog
 
+<a name="0.8.6"></a>
+
+## 0.8.6 (2025-02-03)
+
+### Added
+
+- ✨ Appearances vertical order based on last scene [247ff34]
+- ✨ Gradient applied on lines with big vertical displacement (wiggle) [9f3263f]
+
+### Changed
+
+- 💄 Removed fading for groups [4572148]
+- 💄 Press enter to trigger login [af4a79c]
+- 💄 Explicit colors in context menu [14e2cb1]
+- 💄 Special cursor for manipulation selection [ab11d87]
+- 💄 Grabbing cursor while dragging [cac51af]
+
+### Fixed
+
+- 🐛 Fixed checked slider disabled by default [095b6bb]
+- 🐛 Fixed filtered not counted for aggregations [d482c96]
+- 🐛 Moved request to list datasets to after login [426ffcd]
+
+### Miscellaneous
+
+- 🧑‍💻 Checkbox to disable fading lines [23a146a]
+- 🥅 Show login error on screen [df33b38]
+- 🥅 Catch Connection Refused Errors [2930e48]
+- 🚧 Don&#x27;t fade filtered entities [6554966]
+
 <a name="0.8.5"></a>
 
 ## 0.8.5 (2025-01-29)
