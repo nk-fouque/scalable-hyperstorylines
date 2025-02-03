@@ -120,19 +120,19 @@ export default function entityInteractions() {
                         }
                     },
                     {
-                        title: 'Green',
+                        title: '<a style="color: green">■</a> Green',
                         action: function () {
                             _hsl.addColor(entity, 'green')
                         }
                     },
                     {
-                        title: 'Blue',
+                        title: '<a style="color: blue">■</a> Blue',
                         action: function () {
                             _hsl.addColor(entity, 'blue')
                         }
                     },
                     {
-                        title: 'Red',
+                        title: '<a style="color: red">■</a> Red',
                         action: function () {
                             _hsl.addColor(entity, 'red')
                         }
