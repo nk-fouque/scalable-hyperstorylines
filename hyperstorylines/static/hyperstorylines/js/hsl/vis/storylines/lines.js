@@ -243,7 +243,7 @@ export default function lines() {
                 const hasColor = data.isAppearanceColored(d.target)
                 var wiggle = false
                 if (d.source.scene && d.target.scene) {
-                    wiggle = Math.abs(d.source.scene.y - d.target.scene.y) > maxWiggle && !data.isEntityFiltered(d.character)
+                    wiggle = Math.abs(d.source.scene.y - d.target.scene.y) > maxWiggle && !data.isEntityFiltered(d.character) && !d.character.aggr
                 }
                 return style.getLineColor(isSelected, isTerm, hasColor, wiggle)
             })
