@@ -46,12 +46,31 @@ export default function session() {
                 }
             })
 
+        function submit() {
+            const username = d3.select('#usernameInput').property('value')
+            session.setSession(username)
+            login(username).then(json => {
+                console.debug(json)
+                session.hideModal()
+                _hsl.changeUser(json)
+            }).catch(error => {
+                console.debug('Login Error')
+                alertError(error)
+            })
+        }
+
         const body = sessionModal.append('div')
             .attr('class', 'modal-body')
         body.append('p')
             .html('Give a name for your session :')
         body.append('input')
             .attr('id', 'usernameInput')
+            .on('keydown', (event) => {
+                if (event.keyCode === 13) {
+                    submit()
+                    event.preventDefault()
+                }
+            })
 
         sessionModal.append('div')
             .attr('class', 'modal-footer')
@@ -60,16 +79,7 @@ export default function session() {
             .attr('class', 'btn btn-secondary')
             .html('Save')
             .on('click', () => {
-                const username = d3.select('#usernameInput').property('value')
-                session.setSession(username)
-                login(username).then(json => {
-                    console.debug(json)
-                    session.hideModal()
-                    _hsl.changeUser(json)
-                }).catch(error => {
-                    console.debug('Login Error')
-                    alertError(error)
-                })
+                submit()
             })
     }
 
