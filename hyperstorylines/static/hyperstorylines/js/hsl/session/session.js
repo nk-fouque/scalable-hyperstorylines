@@ -31,6 +31,9 @@ export default function session() {
             .append('div').attr('class', 'modal-content')
             .style('max-height', 'calc(100vh - 2 * var(--bs-modal-margin))')
             .style('overflow', 'scroll')
+        $('#sessionModal').on('shown.bs.modal', () => {
+            $('#usernameInput').focus()
+        })
 
         const header = sessionModal.append('div').attr('class', 'modal-header')
         header.append('h5')
