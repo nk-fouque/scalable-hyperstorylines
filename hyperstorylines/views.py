@@ -449,7 +449,7 @@ def add_group_manual(request):
 
         username = body.get('username', None)
         uris = body['uris']
-        group = body['group'].lower()
+        group = body['group'].strip()
         if group == '':
             group = 'unnamed_group'
     except (ValueError, KeyError) as e:

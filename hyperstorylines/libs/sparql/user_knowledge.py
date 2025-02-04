@@ -24,7 +24,7 @@ def snake_case(s):
 
 
 def group_iri(label):
-    return 'http://hyperstorylines.com/session/manualGroup/' + snake_case(label)
+    return 'http://hyperstorylines.com/session/manualGroup/' + label.replace(' ', '_')
 
 
 def insert_same_as(username, uris, keep):

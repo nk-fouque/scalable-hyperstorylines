@@ -186,7 +186,7 @@ export default function entityInteractions() {
             })
         }
         groupMenu.children.push({
-            title: "New Group",
+            title: "Create new group",
             action: function () {
                 const selection = _hsl.getSelectedEditingEntities()
                 var entities

@@ -1,7 +1,8 @@
 import {loading, ready, validCssSelector} from "../hsl-utils.js";
 import {
     postBackend,
-    postUserKnowledgeAddToGroup, postUserKnowledgeDeleteGroup,
+    postUserKnowledgeAddToGroup,
+    postUserKnowledgeDeleteGroup,
     postUserKnowledgeResetGroups,
     postUserKnowledgeSameAs
 } from "../url-utils.js";
@@ -207,7 +208,7 @@ export default function userKnowledge() {
             .style('display', 'block')
         d3.select('#user-knowledge-input-label')
             .style('display', 'block')
-        d3.select('#user-knowledge-input').property('value', 'Other')
+        d3.select('#user-knowledge-input').property('value', getNextName())
 
         knowledge.setContent(entities)
 
@@ -222,8 +223,7 @@ export default function userKnowledge() {
                 knowledge.hideModal()
                 postBackend(query[0], query[1])
                     .then(jsonData => {
-                        _userGroups = jsonData.groups
-                        _userGroupsMap = jsonData.groups_map
+                        knowledge.setManualGroups(jsonData.groups, jsonData.groups_map)
                         ready()
                         _hsl.animatedTransition()
                     })
@@ -237,11 +237,21 @@ export default function userKnowledge() {
         knowledge.hideModal()
         postBackend(query[0], query[1])
             .then(jsonData => {
-                _userGroups = jsonData.groups
-                _userGroupsMap = jsonData.groups_map
+                knowledge.setManualGroups(jsonData.groups, jsonData.groups_map)
                 ready()
                 _hsl.animatedTransition()
             })
+    }
+
+    function getNextName() {
+        const default_name = "New Group"
+        var name = default_name + ' 1'
+        var i = 2
+        while (Object.values(_userGroups).indexOf(name) !== -1) {
+            name = default_name + ' ' + i
+            i++
+        }
+        return name
     }
 
     knowledge.setManualGroups = function (groups, groups_map) {
@@ -261,8 +271,7 @@ export default function userKnowledge() {
         const query = postUserKnowledgeResetGroups(_hsl.session().getActive())
         loading()
         return postBackend(query[0], query[1]).then(() => {
-            _userGroups = {}
-            _userGroupsMap = {}
+            knowledge.setManualGroups({}, {})
             _groupSizes = {}
         })
     }
