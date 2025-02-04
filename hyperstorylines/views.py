@@ -49,7 +49,8 @@ def get_available_datasets(request):
             return HttpResponse('Data server : Connection refused', content_type='application/json',
                                 status=http.HTTPStatus.BAD_GATEWAY)
         else:
-            return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+            return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_base_types(request):
@@ -67,7 +68,8 @@ def get_base_types(request):
                                 status=http.HTTPStatus.NOT_FOUND)
         except Exception as e:
             print(type(e), e)
-            return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+            return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     else:
         return HttpResponse('No dataset specified', content_type='application/json',
                             status=http.HTTPStatus.BAD_REQUEST)
@@ -104,7 +106,8 @@ def get_dimensions(request):
                             status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_dimensions_after_agg(request):
@@ -141,7 +144,8 @@ def get_dimensions_after_agg(request):
                             status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_source(request):
@@ -167,7 +171,8 @@ def get_source(request):
                             status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_barchart(request):
@@ -193,7 +198,8 @@ def get_barchart(request):
                             status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_search_entity(request):
@@ -226,7 +232,8 @@ def get_search_entity(request):
                             status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_entity_relationships(request):
@@ -260,7 +267,8 @@ def get_entity_relationships(request):
                             status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:
         print(type(e), e)
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_scenes(request):
@@ -287,7 +295,8 @@ def get_scenes(request):
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def get_nested_scenes(request):
@@ -315,7 +324,8 @@ def get_nested_scenes(request):
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def login(request):
@@ -337,7 +347,8 @@ def login(request):
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def set_current_dataset(request):
@@ -370,7 +381,8 @@ def set_current_dataset(request):
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def set_current_base_type(request):
@@ -403,7 +415,8 @@ def set_current_base_type(request):
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def add_group_same_as(request):
@@ -437,7 +450,8 @@ def add_group_same_as(request):
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def add_group_manual(request):
@@ -476,7 +490,8 @@ def add_group_manual(request):
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def delete_manual_groups(request):
@@ -512,7 +527,8 @@ def delete_manual_groups(request):
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
 
 
 def reset_manual_groups(request):
@@ -544,4 +560,5 @@ def reset_manual_groups(request):
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
-        return HttpResponse('', content_type='application/json', status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
