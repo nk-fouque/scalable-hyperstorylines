@@ -171,7 +171,7 @@ export default function entityInteractions() {
                     var entities
                     if (Object.values(selection).length > 0) entities = Object.values(selection).map(d => d.entity)
                     else entities = [entity]
-                    _hsl.userKnowledge().handleAddToManualGroup(group, entities)
+                    _hsl.userKnowledge().handleAddToManualGroup(groups[group], entities)
                 },
                 disabled: function () {
                     // Preventing adding a group to itself or its own children
