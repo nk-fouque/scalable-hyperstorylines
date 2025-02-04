@@ -212,17 +212,20 @@ export default function hsl() {
                 const oldNarrative = _data.narrative()
                 const newNarrative = _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode(), _uiSelectors.getActiveLayoutMode())
                 _view.transitionFilter(_data.visibleEntities())
+
+                function afterUpdate() {
+                    _view.updateSizeNarrative(newNarrative)
+                    hsl.draw()
+                    hsl.moveToPositions(scrollPositions)
+                }
+
                 setTimeout(function () {
                     if (oldNarrative.scenes().length === 0) {
-                        _view.updateSizeNarrative(newNarrative)
-                        hsl.draw()
-                        hsl.moveToPositions(scrollPositions)
+                        afterUpdate()
                     } else {
                         oldNarrative.translateAll(newNarrative)
                         Promise.all(hsl.update(oldNarrative)).then(() => {
-                            _view.updateSizeNarrative(newNarrative)
-                            hsl.draw()
-                            hsl.moveToPositions(scrollPositions)
+                            afterUpdate()
                         })
                     }
                 }, 200)
@@ -240,17 +243,20 @@ export default function hsl() {
         const oldNarrative = _data.narrative()
         const newNarrative = _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode(), _uiSelectors.getActiveLayoutMode())
         _view.transitionFilter(_data.visibleEntities())
+
+        function afterUpdate() {
+            _view.updateSizeNarrative(newNarrative)
+            hsl.draw()
+            hsl.moveToPositions(scrollPositions)
+        }
+
         setTimeout(function () {
             if (oldNarrative.scenes().length === 0) {
-                _view.updateSizeNarrative(newNarrative)
-                hsl.draw()
-                hsl.moveToPositions(scrollPositions)
+                afterUpdate()
             } else {
                 oldNarrative.translateAll(newNarrative)
                 Promise.all(hsl.update(oldNarrative)).then(() => {
-                    _view.updateSizeNarrative(newNarrative)
-                    hsl.draw()
-                    hsl.moveToPositions(scrollPositions)
+                    afterUpdate()
                 })
             }
         }, 200)
