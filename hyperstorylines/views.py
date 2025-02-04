@@ -185,9 +185,10 @@ def get_barchart(request):
 
     try:
         data_rdf = get_barchart_data(dim, dataset, username)
-        data = build_barchart(data_rdf, dataset, base_type, dim)
+        data = build_barchart(data_rdf, base_type, dim, dataset, username)
         return HttpResponse(json.dumps(data), content_type='application/json')
     except URLError as e:
+        print(type(e), e)
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
     except Exception as e:

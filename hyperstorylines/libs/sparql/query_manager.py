@@ -65,12 +65,12 @@ def query_endpoint_smart(query_string, dataset=None, username=None, same_as=Fals
     return sparql.queryAndConvert()
 
 
-def query_endpoint_base(query_string, dataset=None, username=None, same_as=False, method='GET'):
+def query_endpoint_base(query_string, dataset=None, username=None, same_as=False, method='GET', verbose=True):
     sparql = SPARQLWrapper(SPARQL_ENDPOINT)
     sparql.setMethod(method)
     sparql.setReturnFormat(JSON)
     query = inference(username, same_as) + default_graph(dataset, username) + query_string
     sparql.setQuery(query)
-    if username is not None:
+    if verbose:
         print(query)
     return sparql.queryAndConvert()

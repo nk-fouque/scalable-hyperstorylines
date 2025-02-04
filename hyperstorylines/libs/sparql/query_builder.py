@@ -461,7 +461,7 @@ def get_barchart_data(dim, dataset=None, username=None):
 def get_barchart_entity_data(base_type, entity, dataset=None, username=None):
     query = get_barchart_entity_query(base_type, entity)
     # print(query)
-    ret = query_endpoint_base(query, dataset, username)
+    ret = query_endpoint_base(query, dataset, username, verbose=False)
     return ret
 
 
