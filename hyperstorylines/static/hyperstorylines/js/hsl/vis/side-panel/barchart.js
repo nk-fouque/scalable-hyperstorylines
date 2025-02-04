@@ -27,56 +27,43 @@ export default function barchart() {
     }
 
     function createContainers() {
+        const compares = {
+            "number of relationships on screen": compareValueByVisible,
+            "number of relationships in dataset": compareValueByData,
+            "alphabetical order": compareAlphabetical
+        }
+
         const div = d3.select('#summary-sort')
-        d3
-            .select('#summary-sort_label')
-            .html('Sort by number of relationships on screen')
-        div.append('a')
-            .attr('class', () => {
-                if (_compare === compareValueByVisible) {
-                    return 'dropdown-item active'
-                } else {
-                    return 'dropdown-item'
-                }
-            })
-            .html('Number of relationships on screen')
-            .on('click', (event) => {
-                d3
-                    .select('#summary-sort')
-                    .selectAll('.dropdown-item')
-                    .classed('active', false)
-                d3
-                    .select(event.target)
-                    .classed('active', true)
-                _compare = compareValueByVisible
-                d3
-                    .select('#summary-sort_label')
-                    .html('Sort by number of relationships on screen')
-                _hsl.drawSummary()
-            })
-        div.append('a')
-            .attr('class', () => {
-                if (_compare === compareValueByData) {
-                    return 'dropdown-item active'
-                } else {
-                    return 'dropdown-item'
-                }
-            })
-            .html('Number of relationships in dataset')
-            .on('click', (event) => {
-                d3
-                    .select('#summary-sort')
-                    .selectAll('.dropdown-item')
-                    .classed('active', false)
-                d3
-                    .select(event.target)
-                    .classed('active', true)
-                _compare = compareValueByData
-                d3
-                    .select('#summary-sort_label')
-                    .html('Sort by number of relationships in dataset')
-                _hsl.drawSummary()
-            })
+
+        for (let c in compares) {
+            div.append('a')
+                .attr('class', () => {
+                    if (_compare === compares[c]) {
+                        return 'dropdown-item active'
+                    } else {
+                        return 'dropdown-item'
+                    }
+                })
+                .html(c)
+                .on('click', (event) => {
+                    d3
+                        .select('#summary-sort')
+                        .selectAll('.dropdown-item')
+                        .classed('active', false)
+                    d3
+                        .select(event.target)
+                        .classed('active', true)
+                    _compare = compares[c]
+                    d3
+                        .select('#summary-sort_label')
+                        .html('Sort by ' + c)
+                    _hsl.drawSummary()
+                })
+            if (_compare === compares[c]) {
+                d3.select('#summary-sort_label')
+                    .html('Sort by ' + c)
+            }
+        }
     }
 
     barchart.dimensions = function (dimensions, selections) {
@@ -156,7 +143,12 @@ export default function barchart() {
         if (diff !== 0) return diff
         diff = a.related_edges.length - b.related_edges.length
         if (diff !== 0) return diff
-        return a.original_edges_ids.length - b.original_edges_ids.length
+        diff = a.original_edges_ids.length - b.original_edges_ids.length
+        if (diff !== 0) return diff
+
+        if (a.name.toLowerCase() < b.name.toLowerCase()) return 1
+        else if (a.name.toLowerCase() > b.name.toLowerCase()) return -1
+        else return 0
     }
 
     function compareValueByData(a, b) {
@@ -164,7 +156,18 @@ export default function barchart() {
         if (diff !== 0) return diff
         diff = a.entity_visible - b.entity_visible
         if (diff !== 0) return diff
-        return a.related_edges.length - b.related_edges.length
+        diff = a.related_edges.length - b.related_edges.length
+        if (diff !== 0) return diff
+
+        if (a.name.toLowerCase() < b.name.toLowerCase()) return 1
+        else if (a.name.toLowerCase() > b.name.toLowerCase()) return -1
+        else return 0
+    }
+
+    function compareAlphabetical(a, b) {
+        if (a.name.toLowerCase() < b.name.toLowerCase()) return 1
+        else if (a.name.toLowerCase() > b.name.toLowerCase()) return -1
+        else return 0
     }
 
     barchart.draw = function (backgroundInteractions, entityInteractions) {
