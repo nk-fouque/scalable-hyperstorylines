@@ -368,12 +368,17 @@ def get_source_query(edge, username=None):
     return query
 
 
-def get_barchart_query(dim):
+def get_barchart_query(dim, limit, i=0):
+    offset = i * limit
     select = select_variable('var', dim)
-    query = f"""SELECT DISTINCT (COUNT(DISTINCT ?n) as ?countn) ?var ?varLabel
+    query = f"""
+    SELECT ?countn ?var ?varLabel
     WHERE {{
-    {select}
-    }}
+        SELECT DISTINCT (COUNT(DISTINCT ?n) as ?countn) ?var ?varLabel
+        WHERE {{
+        {select}
+        }} ORDER BY ?var 
+    }} LIMIT {limit} OFFSET {offset}
     """
     return query
 
@@ -451,11 +456,24 @@ def get_source_data(edge, dataset=None, username=None):
     return ret
 
 
-def get_barchart_data(dim, dataset=None, username=None):
-    query = get_barchart_query(dim)
+def get_barchart_data_offset(dim, limit, i=0, dataset=None, username=None):
+    query = get_barchart_query(dim, limit, i)
     print(query)
     ret = query_endpoint_base(query, dataset, username)
     return ret
+
+
+def get_barchart_data(dim, limit=5000, dataset=None, username=None):
+    i = 0
+    data_rdf = get_barchart_data_offset(dim, limit, i, dataset, username)
+    leng = len(data_rdf['results']['bindings'])
+    while leng == limit:
+        i += 1
+        add_data_rdf = get_barchart_data_offset(dim, limit, i, dataset, username)
+        leng = len(add_data_rdf['results']['bindings'])
+        data_rdf['results']['bindings'] += add_data_rdf['results']['bindings']
+
+    return data_rdf
 
 
 def get_barchart_entity_data(base_type, entity, dataset=None, username=None):

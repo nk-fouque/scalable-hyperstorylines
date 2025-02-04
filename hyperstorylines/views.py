@@ -184,7 +184,7 @@ def get_barchart(request):
                             status=http.HTTPStatus.BAD_REQUEST)
 
     try:
-        data_rdf = get_barchart_data(dim, dataset, username)
+        data_rdf = get_barchart_data(dim, dataset=dataset, username=username)
         data = build_barchart(data_rdf, base_type, dim, dataset, username)
         return HttpResponse(json.dumps(data), content_type='application/json')
     except URLError as e:
