@@ -87,6 +87,10 @@ export default function search() {
             .attr('class', 'btn btn-secondary')
             .attr('data-bs-dismiss', 'modal')
             .html('Close')
+
+        $('#searchModal').on('shown.bs.modal', () => {
+            $('#searchInput').focus()
+        })
         addListeners()
     }
 
@@ -178,68 +182,84 @@ export default function search() {
         })
     }
 
+    function loadingSearch() {
+        d3.select('#searchModal').style('cursor', 'progress')
+    }
+
+    function readySearch() {
+        d3.select('#searchModal').style('cursor', null)
+    }
+
     //Run Search
     function runSearch(input, strings) {
         _last_search = input
         if (input !== '') {
-            const url = getSearchEntitiesUrl(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), input, strings)
-            d3.json(url).then((jsonData) => {
-                if (_last_search !== input) return // In case the request answer comes too late and another search has been sent since, ignore new results
-                d3.select('#searchResults').select('table').selectAll('*').remove()
-                d3.select('#results-header').remove()
-                d3.select('#trackKeyword').remove()
-                const head_row = d3.select('#searchResults')
-                    .select('table')
-                    .append('thead')
-                    .append('tr')
-                    .attr('id', 'results-header')
-                head_row.append('th').attr('scope', 'col').html('Name')
-                head_row.append('th').attr('scope', 'col').html('Type')
-                head_row.append('th').attr('scope', 'col').html('Relationships')
+            setTimeout(() => {
+                // Wait for a timeout delay and check the box hasn't changed
+                // This means we only send a search query to the server once the user has paused their typing
+                if (_last_search !== input) return
+                loadingSearch()
+                const url = getSearchEntitiesUrl(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), input, strings)
+                d3.json(url).then((jsonData) => {
+                    // Check again in case the request answer comes too late and another search has been sent since, ignore new results
+                    if (_last_search !== input) return
+                    readySearch()
+                    d3.select('#searchResults').select('table').selectAll('*').remove()
+                    d3.select('#results-header').remove()
+                    d3.select('#trackKeyword').remove()
+                    const head_row = d3.select('#searchResults')
+                        .select('table')
+                        .append('thead')
+                        .append('tr')
+                        .attr('id', 'results-header')
+                    head_row.append('th').attr('scope', 'col').html('Name')
+                    head_row.append('th').attr('scope', 'col').html('Type')
+                    head_row.append('th').attr('scope', 'col').html('Relationships')
 
-                d3.select('#searchResults')
-                    .select('table')
-                    .append('tbody')
-                    .selectAll('tr')
-                    .data(jsonData)
-                    .enter()
-                    .append('tr')
-                    .attr('class', 'search-entity-result')
+                    d3.select('#searchResults')
+                        .select('table')
+                        .append('tbody')
+                        .selectAll('tr')
+                        .data(jsonData)
+                        .enter()
+                        .append('tr')
+                        .attr('class', 'search-entity-result')
 
-                const res_rows = d3.selectAll('.search-entity-result')
-                    .attr('id', d => 'result_' + validCssSelector(d.id))
-                    .attr('data-bs-dismiss', 'modal')
-                    .style('cursor', 'pointer')
-                    .on('click', (event, d) => {
-                        _hsl.filter(d)
-                    })
-                res_rows.append('th')
-                    .attr('scope', 'row')
-                    .html(d => d.name)
-                res_rows.append('td').html(d => d.type)
-                res_rows.append('td').html(d => d.count)
+                    const res_rows = d3.selectAll('.search-entity-result')
+                        .attr('id', d => 'result_' + validCssSelector(d.id))
+                        .attr('data-bs-dismiss', 'modal')
+                        .style('cursor', 'pointer')
+                        .on('click', (event, d) => {
+                            _hsl.filter(d)
+                        })
+                    res_rows.append('th')
+                        .attr('scope', 'row')
+                        .html(d => d.name)
+                    res_rows.append('td').html(d => d.type)
+                    res_rows.append('td').html(d => d.count)
 
-                const track_kw = d3.select('.modal-body')
-                    .append('table')
-                    .attr('class', 'table table-hover')
-                    .attr('id', 'trackKeyword')
-                    .append('tbody')
-                    .append('tr')
-                    .style('cursor', 'pointer')
-                    .attr('data-bs-dismiss', 'modal')
-                    .on('click', () => {
-                        _hsl.searchRelationshipsByTerm(input)
-                    })
+                    const track_kw = d3.select('.modal-body')
+                        .append('table')
+                        .attr('class', 'table table-hover')
+                        .attr('id', 'trackKeyword')
+                        .append('tbody')
+                        .append('tr')
+                        .style('cursor', 'pointer')
+                        .attr('data-bs-dismiss', 'modal')
+                        .on('click', () => {
+                            _hsl.searchRelationshipsByTerm(input)
+                        })
 
-                track_kw.append('th')
-                    .attr('scope', 'row')
-                    .html('Track keyword : "' + input + '"')
-                track_kw.append('td')
-                track_kw.append('td')
+                    track_kw.append('th')
+                        .attr('scope', 'row')
+                        .html('Track keyword : "' + input + '"')
+                    track_kw.append('td')
+                    track_kw.append('td')
 
-                d3.select('#searchResults')
-                    .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#searchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
-            })
+                    d3.select('#searchResults')
+                        .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#searchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
+                })
+            }, 400)
         } else {
             d3.selectAll('.search-entity-result').remove()
             d3.select('#results-header').remove()
