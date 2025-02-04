@@ -172,6 +172,14 @@ export default function storylinesSplitPanel() {
         return panel
     }
 
+    panel.getScrollPosition = function () {
+        return _scrollbars.getScrollPosition()
+    }
+
+    panel.moveToPositions = function (positions) {
+        return _scrollbars.moveToPositions(positions)
+    }
+
     panel.scrollIntoView = function (entity) {
         const div = d3
             .select('.' + _divId)

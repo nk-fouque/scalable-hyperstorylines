@@ -190,6 +190,7 @@ export default function hsl() {
     }
 
     hsl.animatedTransition = function () {
+        const scrollPositions = hsl.getScrollPosition()
         const query = getScenesQuery(
             hsl.session(),
             _data.dataset(),
@@ -215,11 +216,13 @@ export default function hsl() {
                     if (oldNarrative.scenes().length === 0) {
                         _view.updateSizeNarrative(newNarrative)
                         hsl.draw()
+                        hsl.moveToPositions(scrollPositions)
                     } else {
                         oldNarrative.translateAll(newNarrative)
                         Promise.all(hsl.update(oldNarrative)).then(() => {
                             _view.updateSizeNarrative(newNarrative)
                             hsl.draw()
+                            hsl.moveToPositions(scrollPositions)
                         })
                     }
                 }, 200)
@@ -227,6 +230,7 @@ export default function hsl() {
     }
 
     hsl.quickAnimatedTransition = function () {
+        const scrollPositions = hsl.getScrollPosition()
         const newScenes = _lastData.scenes
         const entitiesDict = hsl.constructScenes(_lastData)
         _data.updateEntitiesDict(entitiesDict)
@@ -240,14 +244,24 @@ export default function hsl() {
             if (oldNarrative.scenes().length === 0) {
                 _view.updateSizeNarrative(newNarrative)
                 hsl.draw()
+                hsl.moveToPositions(scrollPositions)
             } else {
                 oldNarrative.translateAll(newNarrative)
                 Promise.all(hsl.update(oldNarrative)).then(() => {
                     _view.updateSizeNarrative(newNarrative)
                     hsl.draw()
+                    hsl.moveToPositions(scrollPositions)
                 })
             }
         }, 200)
+    }
+
+    hsl.getScrollPosition = function () {
+        return _view.getScrollPosition()
+    }
+
+    hsl.moveToPositions = function (positions) {
+        return _view.moveToPositions(positions)
     }
 
     //////////////////////////////////////////////////////////////////////////////

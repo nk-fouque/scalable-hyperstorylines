@@ -169,6 +169,20 @@ export default function scrollbars() {
         _vertical.reset()
     }
 
+    scrollbars.getScrollPosition = function () {
+        var currentX = _horizontal.scaleContainer(parseFloat(d3.select('#svgHorizontalScrollbar').select('.slider').attr('x')))
+        var currentY = _vertical.scaleContainer(parseFloat(d3.select('#svgVerticalScrollbar').select('.slider').attr('y')))
+        return [currentX, currentY]
+    }
+
+    scrollbars.moveToPositions = function (positions) {
+        const moveX = positions[0]
+        const moveY = positions[1]
+
+        _horizontal.move(moveX, true)
+        _vertical.move(moveY, true)
+    }
+
     scrollbars.scrollIntoView = function (element) {
         _vertical.scrollIntoView(element)
     }

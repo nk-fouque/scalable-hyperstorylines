@@ -219,6 +219,14 @@ export default function splitView() {
         _panels.geometries.forEach(c => c.scrollIntoView(entity, _panels.storylines))
     }
 
+    view.getScrollPosition = function () {
+        return _panels.storylines[0].getScrollPosition()
+    }
+
+    view.moveToPositions = function (positions) {
+        _panels.storylines.forEach(c => c.moveToPositions(positions))
+    }
+
     view.updateSelected = function (data, selections) {
         _panels.storylines.forEach(c => {
             c.updateSelected(data, selections)
