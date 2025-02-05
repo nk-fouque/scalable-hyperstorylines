@@ -125,7 +125,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 'name': x_name,
                 'type': dim_x,
                 'related_edges': set(),
-                'aggregated_nodes_ids': [],
+                'aggregated_nodes_ids': set(),
                 'first_appearance': x_name,
                 'related_nodes': {
                     'term': set(),
