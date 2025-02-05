@@ -189,7 +189,7 @@ export default function hsl() {
         hsl.addAllAggrFilteredEntitiesBoxes()
     }
 
-    hsl.animatedTransition = function () {
+    hsl.animatedTransition = function (callback) {
         const scrollPositions = hsl.getScrollPosition()
         const query = getScenesQuery(
             hsl.session(),
@@ -217,6 +217,7 @@ export default function hsl() {
                     _view.updateSizeNarrative(newNarrative)
                     hsl.draw()
                     hsl.moveToPositions(scrollPositions)
+                    if (callback !== undefined) callback()
                 }
 
                 setTimeout(function () {
@@ -268,6 +269,12 @@ export default function hsl() {
 
     hsl.moveToPositions = function (positions) {
         return _view.moveToPositions(positions)
+    }
+
+    hsl.moveToEntity = function (eId) {
+        const entity = _data.getOriginalNode(eId)
+        const positions = [entity.introduction.x, entity.introduction.y]
+        return hsl.moveToPositions(positions)
     }
 
     //////////////////////////////////////////////////////////////////////////////

@@ -191,8 +191,11 @@ export default function userKnowledge() {
                 postBackend(query[0], query[1])
                     .then(jsonData => {
                         ready()
+                        const createdGroup = Object.keys(jsonData.groups).find(key => jsonData.groups[key] === group)
                         _userGroupsMap = jsonData.groups_map
-                        _hsl.animatedTransition()
+                        _hsl.animatedTransition(() => {
+                            _hsl.moveToEntity(createdGroup)
+                        })
                     })
             })
         knowledge.showModal()
@@ -216,7 +219,6 @@ export default function userKnowledge() {
             .on('click', () => {
                 const group = d3.select('#user-knowledge-input').property('value')
                 const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id))
-                loading()
                 entities.forEach(d => {
                     _hsl.selectEdit(d, true)
                 }) // Deselect all entities that are going to be grouped, without updating right now
@@ -224,8 +226,10 @@ export default function userKnowledge() {
                 postBackend(query[0], query[1])
                     .then(jsonData => {
                         knowledge.setManualGroups(jsonData.groups, jsonData.groups_map)
-                        ready()
-                        _hsl.animatedTransition()
+                        const createdGroup = Object.keys(jsonData.groups).find(key => jsonData.groups[key] === group)
+                        _hsl.animatedTransition(() => {
+                            _hsl.moveToEntity(createdGroup)
+                        })
                     })
             })
         knowledge.showModal()
