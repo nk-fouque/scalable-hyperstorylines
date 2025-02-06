@@ -126,7 +126,7 @@ def main(output_file):
     params = {
         "q": "collCode_s:INRIA2",
         "wt": "xml-tei",
-        "rows": "5000",
+        "rows": "1000",
         "sort": "docid asc",
         "fq": "publicationDateY_i:[2013 TO 2024]",
     }
@@ -139,8 +139,12 @@ def main(output_file):
         params['cursorMark'] = last_cursor
         request = requests.get(url, params=params)
 
-        soup = BeautifulSoup(request.text, features="xml")
-        current_cursor = soup.find('TEI')['next']
+        try:
+            soup = BeautifulSoup(request.text, features="xml")
+            current_cursor = soup.find('TEI')['next']
+        except Exception as e:
+            print(e)
+            print(request.text)
 
         print('Structures')
         structures = soup.find('back').find('listOrg', attrs={'type': 'structures'})
