@@ -120,7 +120,9 @@ export default function details() {
 
     function addDetails(div, jsonData, allNames, contextMenu) {
         const pubDiv = div.append('div')
-        pubDiv.append('h4').html(jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label)
+        if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
+            pubDiv.append('h4').html(jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label)
+        }
         const allActive = Object.values(_hsl.getActiveDimensions())
 
         const priorListDiv = pubDiv.append('dl')
