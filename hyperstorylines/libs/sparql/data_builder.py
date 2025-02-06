@@ -179,10 +179,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
 
         # CREATE NODE IN Y DIM
         if binding['y']['type'] == 'uri':
-            if binding['yLabel']['value'] != '':
+            y_name = binding['y']['value']
+            if 'yLabel' in binding:
                 y_name = binding['yLabel']['value']
-            else:
-                y_name = binding['y']['value']
             y_id = create_id_uri(binding['y']['value'])
         elif binding['y']['type'] == 'typed-literal':
             y_name = binding['y']['value']
