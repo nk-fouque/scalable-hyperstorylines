@@ -127,8 +127,9 @@ export default function details() {
 
         const priorListDiv = pubDiv.append('dl')
         const priorityDim = {
-            'http://www.w3.org/2000/01/rdf-schema#label': "Label",
-            "http://www.w3.org/1999/02/22-rdf-syntax-ns#type": "Type"
+            'http://www.w3.org/2000/01/rdf-schema#label': 'Label',
+            'http://www.w3.org/1999/02/22-rdf-syntax-ns#type': 'Type',
+            'http://www.w3.org/2004/02/skos/core#altLabel': 'Alternative Label'
         }
         const dimListDiv = pubDiv.append('dl')
         const baseListDiv = pubDiv.append('dl')
