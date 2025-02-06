@@ -251,11 +251,11 @@ def main(output_file):
 
                 edition = paper.find('editionStmt').find('edition', type='current')
                 date_submit = edition.find('date', type='whenSubmitted').text
-                property_date(g, paper_uri, 'dateSubmitted', date_submit)
+                # property_date(g, paper_uri, 'dateSubmitted', date_submit)
                 paper_publication = date_submit
                 date_prod = edition.find('date', type='whenProduced')
                 if date_prod is not None:
-                    property_date(g, paper_uri, 'dateProduced', date_prod.text)
+                    # property_date(g, paper_uri, 'dateProduced', date_prod.text)
                     paper_publication = date_prod.text
 
                 for abstract in paper.findAll('abstract'):
