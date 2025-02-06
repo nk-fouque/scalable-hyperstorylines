@@ -20,6 +20,8 @@ import sidebar from "./ui/sidebar.js";
 import splitView from "./vis/interface/split-view.js";
 import search from "./ui/search.js";
 import options from "./session/options.js";
+import searchInPage from "./ui/search-in-page.js";
+import {left} from "./vis/style/constants.js";
 
 export default function hsl() {
     var _data
@@ -30,6 +32,7 @@ export default function hsl() {
     var _scenesInteractions
     var _sidebar
     var _search
+    var _searchInPage
     var _options
 
     var _lastData
@@ -47,6 +50,7 @@ export default function hsl() {
         _uiSelectors = uiSelectors().hsl(hsl).createContainers()
         _options = options().hsl(hsl)
         _search = search().hsl(hsl, _uiSelectors)
+        _searchInPage = searchInPage().hsl(hsl, _uiSelectors)
         _view = splitView()
         _options.askLogin()
         loading()
@@ -69,6 +73,7 @@ export default function hsl() {
     hsl.data = function (dataset, dimensions) {
         _data = data().init(dataset, dimensions, hsl.session())
         _search.data(_data)
+        _searchInPage.data(_data)
         return hsl
     }
 
@@ -273,7 +278,7 @@ export default function hsl() {
 
     hsl.moveToEntity = function (eId) {
         const entity = _data.getOriginalNode(eId)
-        const positions = [entity.introduction.x, entity.introduction.y]
+        const positions = [entity.introduction.x - left(), entity.introduction.y]
         return hsl.moveToPositions(positions)
     }
 

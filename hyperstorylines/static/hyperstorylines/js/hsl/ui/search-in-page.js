@@ -1,0 +1,111 @@
+import {alertWarning} from "./errors.js";
+
+export default function searchInPage() {
+    var search = {}
+
+    var _hsl
+    var _uiSelectors
+    var _data
+
+    var _shown
+    var _lastSearch
+    var _matchedEntities
+    var _cursor
+    var _lastMatch
+
+    // Setup
+    search.hsl = function (hsl, uiSelectors) {
+        _hsl = hsl
+        _uiSelectors = uiSelectors
+        _shown = false
+        createContainers()
+        return search
+    }
+
+    search.data = function (data) {
+        _data = data
+        search.reset()
+    }
+
+    search.reset = function () {
+        _lastSearch = undefined
+        _matchedEntities = []
+        _cursor = 0
+        _lastMatch = undefined
+    }
+
+    function createContainers() {
+        const div = d3.select('#searchByTerm-panel')
+
+        div.append('input')
+            .attr('id', 'searchInPageInput')
+            .style('display', 'none')
+            .style('margin-left', '0.5rem')
+
+        addListeners()
+    }
+
+    function show() {
+        d3.select('#searchInPageInput')
+            .style('display', 'inline-block')
+        _shown = true
+        document.getElementById('searchInPageInput').focus()
+        search.reset()
+    }
+
+    function hide() {
+        d3.select('#searchInPageInput')
+            .style('display', 'none')
+        _shown = false
+    }
+
+    function addListeners() {
+        window.addEventListener('keydown', e => {
+            // check if ctrl (or cmd on osx) + shift + F is pressed
+            if ((e.ctrlKey || e.metaKey) && e.code === 'KeyF') {
+                e.preventDefault()
+                if (!_shown) {
+                    show()
+                } else {
+                    hide()
+                }
+            }
+        })
+
+        d3.select('#searchInPageInput')
+            .on('keydown', (event) => {
+                if (event.code === 'Enter') {
+                    event.preventDefault()
+                    searchName(event.target.value)
+                }
+                if (event.code === 'Escape') {
+                    event.preventDefault()
+                    hide()
+                }
+            })
+    }
+
+    function searchName(name) {
+        if (name === _lastSearch) {
+            _cursor++
+            if (_cursor >= _matchedEntities.length) _cursor = 0
+            if (_lastMatch !== undefined) _hsl.select(_lastMatch)
+        } else {
+            const entitiesDict = _data.entitiesDictionary()
+            const entities = Object.values(entitiesDict).filter(e => e.type === _uiSelectors.getSingleActiveDimension('y').uri)
+            _matchedEntities = entities.filter(e => e.name.toLowerCase().includes(name.toLowerCase()))
+            _cursor = 0
+        }
+        if (_matchedEntities.length === 0) {
+            alertWarning('No results for "' + name + '"')
+        } else {
+            _lastMatch = _matchedEntities[_cursor]
+            _hsl.select(_matchedEntities[_cursor])
+            _hsl.moveToEntity(_matchedEntities[_cursor].id)
+        }
+        _lastSearch = name
+    }
+
+    return search
+
+}
