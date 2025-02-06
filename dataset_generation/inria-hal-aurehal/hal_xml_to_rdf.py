@@ -120,7 +120,8 @@ def main(output_file):
     STRUCT_DATES = dict()
     PROJECTS = set()
 
-    IDPREDS = set()
+    IDPROPERTIES = set()
+    FULL_TEXT_PROPERTIES = {'title', 'abstract', 'label'}
 
     url = "https://api.archives-ouvertes.fr/search/"
     params = {
@@ -234,6 +235,9 @@ def main(output_file):
                         prop = 'id' + name_id['type'].title()
                         property_string(g, proj_id, prop, name_id.text)
 
+                    for desc in project.findAll('desc'):
+                        property_string(g, proj_id, 'description', desc.text)
+
                     PROJECTS.add(proj_id)
 
         print('Papers')
@@ -257,9 +261,9 @@ def main(output_file):
                 for abstract in paper.findAll('abstract'):
                     abstract_s = abstract.get_text()
                     try:
-                        property_node(g, paper_uri, 'abstract_s', Literal(abstract_s, lang=abstract['xml:lang']))
+                        property_node(g, paper_uri, 'abstract', Literal(abstract_s, lang=abstract['xml:lang']))
                     except ValueError:
-                        property_string(g, paper_uri, 'abstract_s', abstract_s)
+                        property_string(g, paper_uri, 'abstract', abstract_s)
 
                 for note in paper.find('notesStmt').findAll('note'):
                     property_string(g, paper_uri, 'note' + note['type'].title(), note.text)
@@ -297,7 +301,7 @@ def main(output_file):
 
                     for idno in author.findAll('idno'):
                         id_pred = snake_case(idno['type'] + idno.get('notation', ''))
-                        IDPREDS.add(id_pred)
+                        IDPROPERTIES.add(id_pred)
                         property_string(g, auth_id, id_pred, idno.text)
 
                     for affiliation in author.findAll('affiliation') + author.findAll('orgName'):
@@ -527,7 +531,12 @@ def main(output_file):
     property_node(g, SKOS.narrower, RDFS.subPropertyOf, SKOS.narrowerTransitive)
     property_node(g, SKOS.narrowerTransitive, RDF.type, OWL.TransitiveProperty)
 
-    for id_pred in IDPREDS:
+    property_node(g, 'FullTextProperty', RDF.type, RDFS.Class)
+    property_node(g, 'FullTextProperty', RDFS.subClassOf, RDF.Property)
+    for fulltext in FULL_TEXT_PROPERTIES:
+        property_node(g, fulltext, RDF.type, 'FullTextProperty')
+
+    for id_pred in IDPROPERTIES:
         property_node(g, id_pred, RDFS.subPropertyOf, 'id')
 
     print('Saving...')
