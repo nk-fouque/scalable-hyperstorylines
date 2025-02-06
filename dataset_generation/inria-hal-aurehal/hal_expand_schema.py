@@ -42,7 +42,11 @@ def keyword_split(g_out, kw, team_uri, keywords):
             if i > 1:
                 prev_level = 'inriaTeamKeyword_' + '_'.join(kw_levels_split[:i - 1])
                 property_node(g_out, level, SKOS.broader, prev_level)
+            else:
+                property_node(g_out, level, SKOS.topConceptOf, scheme)
 
+            if i == len(kw_levels_split):
+                property_string(g_out, level, RDFS.label, kw_label)
         keywords.add(kw_id)
 
 
@@ -359,10 +363,9 @@ def main(input_file, output_file, output_inference):
     g_out = Graph()
     prefixes(g_out)
 
-    # handle_conference_title(g, g_out)
+    handle_conference_title(g, g_out)
     handle_doc_keywords(g, g_out)
     handle_team_info(g, g_out)
-
 
     with open(output_file, 'w') as f:
         f.write(g_out.serialize(format='turtle'))
