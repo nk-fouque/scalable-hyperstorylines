@@ -50,7 +50,7 @@ export default function xAxis() {
         const div = d3.select('.' + _divId)
         div
             .selectAll('#hsl-legend-x-svg')
-            .attr('width', chartWidth + 17)
+            .attr('width', '100%')
             .attr('height', _height)
         div
             .selectAll('#hsl-legend-x-extra-svg')
