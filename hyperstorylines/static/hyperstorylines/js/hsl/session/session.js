@@ -1,6 +1,6 @@
 import {getLoginUrl} from "../url-utils.js";
 import userKnowledge from "./user-knowledge.js";
-import {alertError} from "../ui/errors.js";
+import {alertError, alertInfo} from "../ui/errors.js";
 
 export default function session() {
     var _hsl
@@ -53,6 +53,8 @@ export default function session() {
             const username = d3.select('#usernameInput').property('value')
             session.setSession(username)
             login(username).then(json => {
+                if (json.status === 'created') alertInfo("Creating session")
+                if (json.status === 'existing') alertInfo("Reloading session")
                 console.debug(json)
                 session.hideModal()
                 _hsl.changeUser(json)
