@@ -200,7 +200,7 @@ def select_variable(var, dim, dim_type=None, no_label=False):
     query = dim_iri(dim)
     if dim_type in ['class']:
         query_part = f"""?n [] ?{var}. ?{var} a {query}."""
-    elif dim_type in ['literal', 'date', 'property_skos']:
+    elif dim_type in ['literal', 'date', 'property_skos', 'property']:
         query_part = f"""?n {query} ?{var}."""
     else:
         query_part = f"""
@@ -208,7 +208,7 @@ def select_variable(var, dim, dim_type=None, no_label=False):
         UNION
         {{ ?n {query} ?{var}. }}"""
 
-    if not no_label:
+    if not no_label and dim_type not in ['date', 'literal']:
         query_part += f"""
         OPTIONAL {{ ?{var} rdfs:label ?{var}Label.}}
         """
