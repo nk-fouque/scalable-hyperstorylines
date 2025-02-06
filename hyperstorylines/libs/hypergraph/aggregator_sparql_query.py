@@ -45,10 +45,6 @@ class HypergraphAggregatorSPARQL:
             aggr = self.aggregator.get_aggregation_query()
         else:
             aggr = ''
-        if self.filter is not None:
-            filter = f"FILTER (?{self.target_var} = {iri_or_literal(self.filter)})"
-        else:
-            filter = ''
         if self.optional:
             select = self.get_aggregation_line(self.target_var, **kwargs)
             label = self.get_label_line(self.target_var)
@@ -65,7 +61,6 @@ class HypergraphAggregatorSPARQL:
             label = self.get_label_line()
             query = f"""
             {select}
-            {filter}
             {label}
             {aggr}
             """
@@ -101,24 +96,32 @@ class HypergraphAggregatorSPARQL:
 
     def get_aggregation_line_time(self, **kwargs):
         if self.uri == 'aggr_day':
-            return f"""BIND( CONCAT( STR(YEAR(?{self.var})), "-", IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})) , "-",  IF( STRLEN(STR(DAY(?{self.var}))) < 2, "0",""), STR(DAY(?{self.var})) ) AS ?{self.target_var})."""
-        if self.uri == 'aggr_month':
-            return f"""BIND( CONCAT( STR(YEAR(?{self.var})), "-",  IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})) ) AS ?{self.target_var})."""
-        if self.uri == 'aggr_year':
-            return f"""BIND( CONCAT( STR(YEAR(?{self.var})) ) AS ?{self.target_var})."""
-        if self.uri == 'aggr_year_relative':
-            return f"""BIND( CONCAT( IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})), "-",  IF( STRLEN(STR(DAY(?{self.var}))) < 2, "0",""), STR(DAY(?{self.var})) ) AS ?{self.target_var})."""
+            query_part = f"""BIND( CONCAT( STR(YEAR(?{self.var})), "-", IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})) , "-",  IF( STRLEN(STR(DAY(?{self.var}))) < 2, "0",""), STR(DAY(?{self.var})) ) AS ?{self.target_var})."""
+        elif self.uri == 'aggr_month':
+            query_part = f"""BIND( CONCAT( STR(YEAR(?{self.var})), "-",  IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})) ) AS ?{self.target_var})."""
+        elif self.uri == 'aggr_year':
+            query_part = f"""BIND( CONCAT( STR(YEAR(?{self.var})) ) AS ?{self.target_var})."""
+        elif self.uri == 'aggr_year_relative':
+            query_part = f"""BIND( CONCAT( IF( STRLEN(STR(MONTH(?{self.var}))) < 2, "0",""), STR(MONTH(?{self.var})), "-",  IF( STRLEN(STR(DAY(?{self.var}))) < 2, "0",""), STR(DAY(?{self.var})) ) AS ?{self.target_var})."""
         else:
-            return f"""BIND ("" AS {self.target_var})."""
+            query_part = f"""BIND ("" AS {self.target_var})."""
+        if self.filter is not None:
+            query_part += f"""FILTER (?{self.target_var} = {iri_or_literal(self.filter)})"""
+        return query_part
 
     def get_aggregation_line_timed_property(self, target_var, **kwargs):
+        if self.filter is not None:
+            target = iri_or_literal(self.filter)
+        else:
+            target = f"?{target_var}"
+
         x_select = kwargs.get('x_select', '')
-        return f"""
+        query_part = f"""
         {x_select}
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
         ?{self.var}_statement rdf:predicate <{self.uri}>.
-        ?{self.var}_statement rdf:object ?{target_var}.
+        ?{self.var}_statement rdf:object {target}.
         OPTIONAL {{
         ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
         }}
@@ -128,34 +131,57 @@ class HypergraphAggregatorSPARQL:
         }}
         FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
         """
+        return query_part
 
     def get_aggregation_line_property(self, target_var, **kwargs):
-        return f"""?{self.var} <{self.uri}> ?{target_var}."""
+        if self.filter is not None:
+            target = iri_or_literal(self.filter)
+        else:
+            target = f"?{target_var}"
+
+        return f"""?{self.var} <{self.uri}> {target}."""
 
     def get_aggregation_line_property_skos(self, target_var, **kwargs):
-        return f"""?{self.var} <{self.uri}> ?{target_var}. ?n a skos:Concept."""
+        if self.filter is not None:
+            target = iri_or_literal(self.filter)
+        else:
+            target = f"?{target_var}"
+
+        return f"""?{self.var} <{self.uri}> {target}. ?n a skos:Concept."""
 
     def get_aggregation_line_skos_concept(self, target_var, **kwargs):
-        depth = int(self.uri.split('_depth_')[-1])
-        query_part = f"""
-        ?{self.var} skos:inScheme ?scheme.
-        ?{self.var}TopConcept skos:topConceptOf ?scheme.
-        {{
-        ?{self.var} skos:broader{{0, {depth}}}  ?{self.var}TopConcept.
-        BIND (?{self.var} AS ?{target_var})
-        }} UNION {{
-        ?{self.var} skos:broader+ ?{target_var}.
-        ?{target_var} skos:broader{{{depth}}} ?{self.var}TopConcept.
-        }}"""
+        if self.filter is not None:
+            query_part = f"""
+            ?{self.var} skos:broader* {iri_or_literal(self.filter)}.
+            """
+        else:
+            depth = int(self.uri.split('_depth_')[-1])
+            query_part = f"""
+            ?{self.var} skos:inScheme ?scheme.
+            ?{self.var}TopConcept skos:inScheme ?scheme.
+            ?{self.var}TopConcept skos:topConceptOf ?scheme.
+            {{
+            ?{self.var} skos:broader{{0, {depth}}}  ?{self.var}TopConcept.
+            BIND (?{self.var} AS ?{target_var})
+            }} UNION {{
+            FILTER NOT EXISTS {{?{self.var} skos:topConceptOf ?scheme.}}
+            ?{self.var} skos:broader+ ?{target_var}.
+            ?{target_var} skos:broader{{{depth}}} ?{self.var}TopConcept.
+            }}"""
         return query_part
 
     def get_aggregation_line_timed_class(self, target_var, **kwargs):
+        if self.filter is not None:
+            target = iri_or_literal(self.filter)
+        else:
+            target = f"?{target_var}"
+
         x_select = kwargs.get('x_select', '')
         return f"""
         {x_select}
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
-        ?{self.var}_statement rdf:object ?{target_var}. ?{target_var} a <{self.uri}>.
+        ?{self.var}_statement rdf:object {target}. {target} a <{self.uri}>.
         OPTIONAL {{
         ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
         }}
@@ -167,12 +193,23 @@ class HypergraphAggregatorSPARQL:
         """
 
     def get_aggregation_line_class(self, target_var, **kwargs):
-        return f"""?{self.var} [] ?{target_var}. ?{target_var} a <{self.uri}>."""
+        if self.filter is not None:
+            target = iri_or_literal(self.filter)
+        else:
+            target = f"?{target_var}"
+
+        return f"""?{self.var} [] ?{target}. ?{target} a <{self.uri}>."""
 
     def get_label_line_literal(self, target_var):
-        return f"BIND (?{target_var} AS ?{target_var}Label)."
+        if self.filter is not None:
+            return ""
+        else:
+            return f"BIND (?{target_var} AS ?{target_var}Label)."
 
     def get_label_line_uri(self, target_var):
-        return f"""
-        OPTIONAL {{ ?{target_var} rdfs:label ?{target_var}Label.}}
-        """
+        if self.filter is not None:
+            return ""
+        else:
+            return f"""
+            OPTIONAL {{ ?{target_var} rdfs:label ?{target_var}Label.}}
+            """

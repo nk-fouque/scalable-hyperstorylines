@@ -172,7 +172,7 @@ def max_skos_depth(prior_line, dataset, username=None):
     query = f"""PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
     SELECT ?scheme (MAX (?step) AS ?max_dist) WHERE {{  
         {prior_line}
-        FILTER EXISTS {{?n skos:broader ?oOpt.}}
+        FILTER EXISTS {{?n skos:broader [].}}
         FILTER NOT EXISTS {{?n skos:topConceptOf ?scheme.}}
         ?n skos:inScheme ?scheme.
         ?o skos:inScheme ?scheme.
@@ -429,7 +429,7 @@ def get_all_relationships_entity_query(base_type, entity_selector):
     query = f"""SELECT DISTINCT ?n
     WHERE {{
     ?n a <{base_type}>.
-    {entity_selector}.
+    {entity_selector}
     }}
     """
     return query
