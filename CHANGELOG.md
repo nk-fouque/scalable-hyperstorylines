@@ -1,5 +1,41 @@
 # Changelog
 
+<a name="0.8.7"></a>
+
+## 0.8.7 (2025-02-06)
+
+### Added
+
+- 🔊 Log session startup status [5daff5c]
+- 🔊 Allow info alerts [301ece1]
+- ✨ Search in page [c9da3f8]
+- ✨ Move to created group just after creation [24a6776]
+- ✨ Keep position after transition animation [c52d671]
+- 🔊 Error 500 sends more information about the error [3276ba0]
+- ✨ Alphabetical order available for barchart [acf7ef7]
+
+### Changed
+
+- ⚡ Improved skos query [6c03cde]
+- ♻️ Avoid code duplication in animations [f534850]
+- 💄 Change new manual group default name dynamically [46a8607]
+- ⚡ Staggered the search request to avoid spamming the server [b227d94]
+- 💄 Focus area on login modal open [7d2cad6]
+
+### Fixed
+
+- 🐛 Fixed query for missing labels [940af81]
+- 🐛 Fixed details for missing labels [25001d1]
+- 🐛 Fixed searched term [0989bd5]
+- 🐛 Fixed aggregation to dates in dimension otehr than X [76a690e]
+- 🐛 Fixed adding to an existing manual group [f214a56]
+- 🐛 Fixed barchart query [7712fc8]
+- 🐛 Fixed missing aggregation options in property dimension [78c0d5b]
+
+### Miscellaneous
+
+- 🩹 Barchart complete with pagination [61a17a6]
+
 <a name="0.8.6"></a>
 
 ## 0.8.6 (2025-02-03)
