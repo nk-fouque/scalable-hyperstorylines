@@ -2,6 +2,7 @@ import http
 import traceback
 from urllib.error import URLError
 
+from SPARQLWrapper.SPARQLExceptions import EndPointInternalError
 from django.http import HttpResponse
 
 from .index import Index
@@ -43,6 +44,15 @@ def get_available_datasets(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         if 'Errno 111' in str(e):
@@ -66,6 +76,15 @@ def get_base_types(request):
         except URLError as e:
             return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                                 status=http.HTTPStatus.NOT_FOUND)
+        except EndPointInternalError as e:
+            print(type(e), e)
+            if "Virtuoso 42000 Error" in str(e):
+                return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                    content_type='application/json',
+                                    status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+            else:
+                return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                    status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
         except Exception as e:
             print(type(e), e)
             return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
@@ -104,6 +123,15 @@ def get_dimensions(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
@@ -142,6 +170,15 @@ def get_dimensions_after_agg(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
@@ -169,6 +206,15 @@ def get_source(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
@@ -196,6 +242,15 @@ def get_barchart(request):
         print(type(e), e)
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
@@ -230,6 +285,15 @@ def get_search_entity(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
@@ -265,6 +329,15 @@ def get_entity_relationships(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
@@ -292,6 +365,15 @@ def get_scenes(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -321,6 +403,15 @@ def get_nested_scenes(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -344,6 +435,15 @@ def login(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -378,6 +478,15 @@ def set_current_dataset(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -412,6 +521,15 @@ def set_current_base_type(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -447,6 +565,15 @@ def add_group_same_as(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -487,6 +614,15 @@ def add_group_manual(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -524,6 +660,15 @@ def delete_manual_groups(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
@@ -557,6 +702,15 @@ def reset_manual_groups(request):
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
     except Exception as e:
         print(type(e), e)
         traceback.print_exc()
