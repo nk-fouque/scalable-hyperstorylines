@@ -172,8 +172,11 @@ def max_skos_depth(prior_line, dataset, username=None):
     query = f"""PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
     SELECT ?scheme (MAX (?step) AS ?max_dist) WHERE {{  
         {prior_line}
-        ?n skos:broader ?oOpt.
+        FILTER EXISTS {{?n skos:broader ?oOpt.}}
+        FILTER NOT EXISTS {{?n skos:topConceptOf ?scheme.}}
         ?n skos:inScheme ?scheme.
+        ?o skos:inScheme ?scheme.
+        ?o skos:topConceptOf ?scheme.
         {{
         SELECT *
         WHERE 
@@ -186,11 +189,8 @@ def max_skos_depth(prior_line, dataset, username=None):
                  t_out(?o),
                  t_no_cycles,
                  T_shortest_only,
-                 t_step (?n) as ?link,
-                 t_step ('path_id') as ?path,
                  t_step ('step_no') as ?step,
                  t_direction 3) .
-        ?o skos:topConceptOf ?scheme.
     }}"""
     ret = query_endpoint_base(query, dataset, username)
     return ret
