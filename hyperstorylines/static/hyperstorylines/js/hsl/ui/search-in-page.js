@@ -76,7 +76,7 @@ export default function searchInPage() {
             .on('keydown', (event) => {
                 if (event.code === 'Enter') {
                     event.preventDefault()
-                    searchName(event.target.value)
+                    searchName(event.target.value, event.shiftKey)
                 }
                 if (event.code === 'Escape') {
                     event.preventDefault()
@@ -85,10 +85,12 @@ export default function searchInPage() {
             })
     }
 
-    function searchName(name) {
+    function searchName(name, back) {
         if (name === _lastSearch) {
-            _cursor++
+            if (back) _cursor--
+            else _cursor++
             if (_cursor >= _matchedEntities.length) _cursor = 0
+            else if (_cursor < 0) _cursor = _matchedEntities.length - 1
             if (_lastMatch !== undefined) _hsl.select(_lastMatch)
         } else {
             const entitiesDict = _data.entitiesDictionary()
