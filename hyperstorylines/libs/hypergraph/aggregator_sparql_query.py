@@ -198,7 +198,7 @@ class HypergraphAggregatorSPARQL:
         else:
             target = f"?{target_var}"
 
-        return f"""?{self.var} [] ?{target}. ?{target} a <{self.uri}>."""
+        return f"""?{self.var} [] {target}. {target} a <{self.uri}>."""
 
     def get_label_line_literal(self, target_var):
         if self.filter is not None:
