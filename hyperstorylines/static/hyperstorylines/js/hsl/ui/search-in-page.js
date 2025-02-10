@@ -38,25 +38,47 @@ export default function searchInPage() {
 
     function createContainers() {
         const div = d3.select('#searchByTerm-panel')
+            .append('div')
+            .attr('class', 'input-group input-group-sm')
+            .attr('id', 'searchInPageInputGroup')
+            .style('display', 'none')
 
         div.append('input')
             .attr('id', 'searchInPageInput')
-            .style('display', 'none')
-            .style('margin-left', '0.5rem')
+            .attr('class', 'form-control')
+            .attr('type', 'text')
+
+        div.append('button')
+            .attr('id', 'searchInPagePrev')
+            .attr('class', 'btn btn-outline-secondary')
+            .attr('type', 'button')
+            .html('▲')
+
+        div.append('button')
+            .attr('id', 'searchInPageNext')
+            .attr('class', 'btn btn-outline-secondary')
+            .attr('type', 'button')
+            .html('▼')
+
+        div.append('button')
+            .attr('id', 'searchInPageClose')
+            .attr('class', 'btn btn-outline-secondary')
+            .attr('type', 'button')
+            .html('X')
 
         addListeners()
     }
 
     function show() {
-        d3.select('#searchInPageInput')
-            .style('display', 'inline-block')
+        d3.select('#searchInPageInputGroup')
+            .style('display', null)
         _shown = true
         document.getElementById('searchInPageInput').focus()
         search.reset()
     }
 
     function hide() {
-        d3.select('#searchInPageInput')
+        d3.select('#searchInPageInputGroup')
             .style('display', 'none')
         _shown = false
         deselect(_lastMatch)
@@ -85,6 +107,21 @@ export default function searchInPage() {
                     event.preventDefault()
                     hide()
                 }
+            })
+
+        d3.select('#searchInPagePrev')
+            .on('click', () => {
+                searchName(d3.select('#searchInPageInput').property('value'), true)
+            })
+
+        d3.select('#searchInPageNext')
+            .on('click', () => {
+                searchName(d3.select('#searchInPageInput').property('value'), false)
+            })
+
+        d3.select('#searchInPageClose')
+            .on('click', () => {
+                hide()
             })
     }
 
