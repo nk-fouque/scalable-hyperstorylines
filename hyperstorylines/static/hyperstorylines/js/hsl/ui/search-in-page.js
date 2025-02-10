@@ -1,4 +1,6 @@
 import {alertWarning} from "./errors.js";
+import {validCssSelector} from "../hsl-utils.js";
+import {termColor} from "../vis/style/constants.js";
 
 export default function searchInPage() {
     var search = {}
@@ -57,6 +59,7 @@ export default function searchInPage() {
         d3.select('#searchInPageInput')
             .style('display', 'none')
         _shown = false
+        deselect(_lastMatch)
     }
 
     function addListeners() {
@@ -91,7 +94,7 @@ export default function searchInPage() {
             else _cursor++
             if (_cursor >= _matchedEntities.length) _cursor = 0
             else if (_cursor < 0) _cursor = _matchedEntities.length - 1
-            if (_lastMatch !== undefined) _hsl.select(_lastMatch)
+            if (_lastMatch !== undefined) deselect(_lastMatch)
         } else {
             const entitiesDict = _data.entitiesDictionary()
             const entities = Object.values(entitiesDict).filter(e => e.type === _uiSelectors.getSingleActiveDimension('y').uri)
@@ -102,10 +105,32 @@ export default function searchInPage() {
             alertWarning('No results for "' + name + '"')
         } else {
             _lastMatch = _matchedEntities[_cursor]
-            _hsl.select(_matchedEntities[_cursor])
+            select(_matchedEntities[_cursor], name)
             _hsl.moveToEntity(_matchedEntities[_cursor].id)
         }
         _lastSearch = name
+    }
+
+    function select(entity, term) {
+        const div = d3.selectAll('#intro_' + validCssSelector(entity.id))
+            .select('text')
+        div.html('')
+        const substrIdx = entity.name.toLowerCase().indexOf(term.toLowerCase())
+        div.append('tspan')
+            .html(entity.name.slice(0, substrIdx))
+        div.append('tspan')
+            .html(entity.name.slice(substrIdx, substrIdx + term.length))
+            .style('fill', termColor())
+            .style('font-weight', 'bold')
+        div.append('tspan')
+            .html(entity.name.slice(substrIdx + term.length))
+    }
+
+    function deselect(entity) {
+        const div = d3.selectAll('#intro_' + validCssSelector(entity.id))
+            .select('text')
+        div.selectAll('*').remove()
+        div.html(entity.name)
     }
 
     return search
