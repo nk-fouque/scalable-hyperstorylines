@@ -26,7 +26,7 @@ export default function session() {
 
         const sessionModal = div.append('div')
             .attr('id', 'sessionModal')
-            .attr('class', 'modal fade')
+            .attr('class', 'modal modal-lg fade')
             .append('div').attr('class', 'modal-dialog')
             .append('div').attr('class', 'modal-content')
             .style('max-height', 'calc(100vh - 2 * var(--bs-modal-margin))')

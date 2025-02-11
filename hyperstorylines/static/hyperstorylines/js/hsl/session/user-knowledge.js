@@ -35,7 +35,7 @@ export default function userKnowledge() {
 
         const knowledgeModal = div.append('div')
             .attr('id', 'user-knowledge-modal')
-            .attr('class', 'modal fade')
+            .attr('class', 'modal modal-lg fade')
             .attr('data-bs-backdrop', 'static')
             .attr('data-bs-keyboard', false)
             .append('div').attr('class', 'modal-dialog')

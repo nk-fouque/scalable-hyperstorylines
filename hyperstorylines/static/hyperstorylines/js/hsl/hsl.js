@@ -81,7 +81,7 @@ export default function hsl() {
         const main = d3.select('.hsl-container')
         const selectors = main
             .append('div')
-            .attr('class', 'hsl-selectors')
+            .attr('class', 'hsl-selectors hsl-fixed')
             .attr('id', 'dimension-select')
         const dims = ['x', 'y', 'z', 'timeline']
         dims.forEach((d) => {
