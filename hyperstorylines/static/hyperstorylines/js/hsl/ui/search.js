@@ -138,7 +138,7 @@ export default function search() {
             .html('Also search in text labels')
 
         div.append('div')
-            .attr('id', id + 'searchResults')
+            .attr('id', id + 'SearchResults')
             .style('overflow', 'scroll')
             .append('table')
             .attr('class', 'table table-hover')
@@ -324,8 +324,8 @@ export default function search() {
                     track_kw.append('td')
                     track_kw.append('td')
 
-                    d3.select('#searchResults')
-                        .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#SearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
+                    d3.select('#' + id + 'SearchResults')
+                        .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#' + id + 'SearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
                 })
             }, 400)
         } else {
