@@ -280,7 +280,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
 
         # CREATE EDGE
         if edge_id not in edges:
-            if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
+            if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 5:
                 # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                 continue
             edges[edge_id] = {
@@ -301,7 +301,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             aggr_edge_id = 'aggr_' + x_id
             # CREATE EDGE
             if aggr_edge_id not in edges:
-                if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 10:
+                if len(visible_nodes) > display_limit or len(visible_edges) > display_limit * 5:
                     # LIMIT THE NUMBER OF SCENES. CONTINUE TO FINISH PROCESSING ALL EDGES ALREADY PRESENT
                     continue
                 edges[aggr_edge_id] = {
@@ -384,10 +384,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         opt_nodes = []  # STORE NODES OF OPTIONAL DIMENSION TO LINK LATER
         if 'z' in binding:
             if binding['z']['type'] == 'uri':
-                if binding['zLabel']['value'] != '':
+                z_name = binding['z']['value']
+                if 'zLabel' in binding:
                     z_name = binding['zLabel']['value']
-                else:
-                    z_name = binding['z']['value']
                 z_id = create_id_uri(binding['z']['value'])
             elif binding['z']['type'] == 'typed-literal':
                 z_name = binding['z']['value']
