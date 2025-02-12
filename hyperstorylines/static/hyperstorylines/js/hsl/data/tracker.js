@@ -1,0 +1,118 @@
+export default function trackerManager(state) {
+    var tracker = {}
+
+    var _trackedEntities
+    var _trackedAggrEntities
+    var _trackedManualGroups
+
+    // GENERAL METHODS
+    tracker.init = function () {
+        _trackedEntities = {}
+        _trackedAggrEntities = {}
+        _trackedManualGroups = {}
+        return tracker
+    }
+
+
+    // Tracking entities
+    tracker.trackEntity = function (data, entity) {
+        if (entity.id in _trackedEntities) {
+            entity.isTracked = false
+            delete _trackedEntities[entity.id]
+        } else {
+            entity.isTracked = true
+            _trackedEntities[entity.id] = entity
+        }
+    }
+
+    tracker.trackAggrEntity = function (data, entity, dimension) {
+        if (entity.id in _trackedAggrEntities) {
+            entity.isTracked = false
+            delete entity.trackerAggregator
+            delete _trackedAggrEntities[entity.id]
+        } else {
+            entity.isTracked = true
+            dimension.optional = false
+            entity.trackerAggregator = dimension
+            _trackedAggrEntities[entity.id] = entity
+        }
+    }
+
+    tracker.getTrackerAggregator = function (entityId) {
+        if (_trackedAggrEntities[entityId]) return _trackedAggrEntities[entityId].trackerAggregator
+    }
+
+    tracker.trackManualGroup = function (data, entity) {
+        if (entity.id in _trackedManualGroups) {
+            entity.isTracked = false
+            delete _trackedManualGroups[entity.id]
+        } else {
+            entity.isTracked = true
+            _trackedManualGroups[entity.id] = entity
+        }
+    }
+
+    tracker.trackedEntities = function () {
+        return _trackedEntities
+    }
+
+    tracker.trackedAggrEntities = function () {
+        return _trackedAggrEntities
+    }
+
+    tracker.removeTrackedEntity = function (entityId) {
+        console.log(_trackedEntities)
+        console.log(entityId)
+        delete _trackedEntities[entityId]
+        delete _trackedAggrEntities[entityId]
+        console.log(_trackedEntities)
+    }
+
+    // GETTERS
+    tracker.isEntityTracked = function (entity) {
+        return entity.isTracked || _trackedEntities[entity.id] !== undefined || entity.aggregated_nodes.some(n => filter.isEntityTracked(n))
+    }
+
+    tracker.allTrackedEntitiesIds = function () {
+        var res = []
+        for (let entityId in _trackedEntities) {
+            res.push(entityId)
+        }
+        return res
+    }
+
+    tracker.allTrackedAggrEntitiesIds = function () {
+        var res = []
+        for (let entityId in _trackedAggrEntities) {
+            res.push(entityId)
+        }
+        return res
+    }
+
+    tracker.serializeTrackedEntitiesAggr = function () {
+        var res = []
+        for (let entityId in _trackedAggrEntities) {
+            const aggregator = _trackedAggrEntities[entityId].trackerAggregator
+            var aggr = aggregator
+            while (aggr.aggr) {
+                aggr = aggr.aggr
+                aggr.optional = false
+            }
+            aggr.tracked = entityId
+
+            res.push({
+                aggregator
+            })
+        }
+        return res
+    }
+
+    tracker.serialize = function () {
+        return {
+            entities: tracker.allTrackedEntitiesIds(),
+            aggrEntities: tracker.serializeTrackedEntitiesAggr(),
+        }
+    }
+
+    return tracker
+}

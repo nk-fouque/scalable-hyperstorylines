@@ -24,7 +24,7 @@ export async function postBackend(url, body) {
 }
 
 // MAIN QUERIES NEEDING A POST
-export function getScenesQuery(session, dataset, selections, serializedFilter) {
+export function getScenesQuery(session, dataset, selections, serializedFilter, serializedTracker) {
     var url = '/hyperstorylines/get_scenes/'
 
     var body = {
@@ -33,6 +33,7 @@ export function getScenesQuery(session, dataset, selections, serializedFilter) {
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: serializedFilter,
+        tracked: serializedTracker,
         userKnowledge: session.userKnowledge().serialize(),
         options: {}
     }
@@ -40,7 +41,7 @@ export function getScenesQuery(session, dataset, selections, serializedFilter) {
     return [url, body]
 }
 
-export function getNestedScenesQuery(scene, session, dataset, selections, serializedFilter) {
+export function getNestedScenesQuery(scene, session, dataset, selections, serializedFilter, serializedTracker) {
     var url = '/hyperstorylines/get_nested_scenes/'
 
     var body = {
@@ -49,6 +50,7 @@ export function getNestedScenesQuery(scene, session, dataset, selections, serial
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: serializedFilter,
+        tracked: serializedTracker,
         userKnowledge: session.userKnowledge().serialize(),
         options: {}
     }

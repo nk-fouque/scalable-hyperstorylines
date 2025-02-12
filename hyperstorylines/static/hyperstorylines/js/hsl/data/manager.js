@@ -14,6 +14,7 @@ import {
     isUniteEgoGroups,
     isUniteSingletonGroups
 } from "../session/options.js";
+import trackerManager from "./tracker.js";
 
 export default function data() {
     var data = {}
@@ -38,6 +39,9 @@ export default function data() {
     // FILTER
     var _filter
 
+    // TRACKER
+    var _tracker
+
     // GEO INFO
     var _geometry
 
@@ -54,6 +58,7 @@ export default function data() {
         _activeDataset = dataset
         _dimensions = dimensions
         _filter = filterManager().init()
+        _tracker = trackerManager().init()
         _selection = selectionManager().init()
         _selectionEditing = selectionEditingManager().init()
         _coloring = colorManager().init()
@@ -442,8 +447,8 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     // SEARCH BY TERM RELATIONSHIPS
     /////////////////////////////////////////////////////////////////////////////
-    data.searchRelationshipsByTerm = function (text) {
-        return _filter.searchRelationshipsByTerm(text)
+    data.filterRelationshipsByTerm = function (text) {
+        return _filter.filterRelationshipsByTerm(text)
     }
 
     data.removeTermForRelationships = function (text) {
@@ -464,6 +469,38 @@ export default function data() {
             }
         }
         return r
+    }
+
+    /////////////////////////////////////////////////////////////////////////////
+    // TRACKING
+    /////////////////////////////////////////////////////////////////////////////
+    data.trackEntity = function (entity) {
+        return _tracker.trackEntity(data, entity)
+    }
+
+    data.trackAggrEntity = function (entity, dimension) {
+        return _tracker.trackAggrEntity(data, entity, dimension)
+    }
+
+    data.getTrackerAggregator = function (entityId) {
+        return _tracker.getTrackerAggregator(entityId)
+    }
+
+    data.trackManualGroup = function (entity) {
+        return _tracker.trackManualGroup(data, entity)
+    }
+
+    data.removeTrackedEntity = function (entityId) {
+        return _tracker.removeTrackedEntity(entityId)
+    }
+
+    // GETTERS
+    data.isEntityTracked = function (entity) {
+        return _tracker.isEntityTracked(entity)
+    }
+
+    data.serializeTracker = function () {
+        return _tracker.serialize()
     }
 
     /////////////////////////////////////////////////////////////////////////////

@@ -264,6 +264,21 @@ def filter_term_sources(term):
     return query_part
 
 
+def track_entity(entity):
+    query = iri_or_literal(entity)
+    if (query.startswith('<')):
+        type = f'BIND ("uri" AS ?trackedType)'
+    else:
+        type = ''
+    query_part = f"""
+    ?n [] {query}. 
+    BIND ({query} AS ?tracked).
+    {type}
+    OPTIONAL {{ {query} rdfs:label ?trackedLabel }}
+    """
+    return query_part
+
+
 def get_edges_query_generator(scenes_generator):
     x_select = scenes_generator.dim_x.get_select_query(no_aggr=True, no_label=True)
 
@@ -291,6 +306,19 @@ def get_edges_query_generator(scenes_generator):
     if len(filters) > 1:
         filters_queries = '{' + filters_queries + '}'
 
+    # Create a line querying for specific entity in any dimension
+    tracked = [track_entity(entity) for entity in scenes_generator.tracked_entities]
+
+    # tracked += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
+    #             scenes_generator.tracked_aggr_entities]
+
+    tracked_queries = "} UNION {".join(tracked)
+    if len(tracked) > 0:
+        if len(tracked) > 1:
+            tracked_queries = '{' + tracked_queries + '}'
+        tracked_queries = 'OPTIONAL {' + tracked_queries + '}'
+
+
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
     SELECT * WHERE {{
@@ -302,6 +330,7 @@ def get_edges_query_generator(scenes_generator):
             {scenes_generator.dim_y.get_select_query(x_select=x_select)}
             {scenes_generator.dim_z.get_select_query()}
             {select_optional}
+            {tracked_queries}
         }} ORDER BY ?x
     }}"""
     return query
@@ -336,6 +365,19 @@ def get_nested_query_generator(scenes_generator):
 
     values_n = ' '.join([iri_or_literal(uri) for uri in scenes_generator.nested_scenes])
 
+    # Create a line querying for specific entity in any dimension
+    tracked = [track_entity(entity) for entity in scenes_generator.tracked_entities]
+
+    # tracked += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
+    #             scenes_generator.tracked_aggr_entities]
+
+    tracked_queries = "} UNION {".join(tracked)
+    if len(tracked) > 0:
+        if len(tracked) > 1:
+            tracked_queries = '{' + tracked_queries + '}'
+        tracked_queries = 'OPTIONAL {' + tracked_queries + '}'
+
+
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
     SELECT * WHERE {{
@@ -348,6 +390,7 @@ def get_nested_query_generator(scenes_generator):
             {scenes_generator.dim_y.get_select_query(x_select=x_select)}
             {scenes_generator.dim_z.get_select_query()}
             {select_optional}
+            {tracked_queries}
         }} ORDER BY ?x
     }}"""
     return query

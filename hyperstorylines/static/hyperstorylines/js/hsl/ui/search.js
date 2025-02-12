@@ -4,6 +4,7 @@ import {
     getSearchEntitiesUrl,
     postBackend
 } from "../url-utils.js";
+import {defaultHighlightColor, termColor} from "../vis/style/constants.js";
 
 export default function search() {
     var search = {}
@@ -28,19 +29,6 @@ export default function search() {
 
     function createContainers() {
         const div = d3.select('#searchByTerm-panel')
-        div.append('button')
-            .attr('type', 'button')
-            .attr('class', 'btn btn-secondary')
-            .attr('data-bs-toggle', 'modal')
-            .attr('data-bs-target', '#searchModal')
-            .html('Search')
-
-        div.append('button')
-            .attr('type', 'button')
-            .attr('class', 'btn btn-secondary')
-            .attr('id', 'clearAllSearchsMainButton')
-            .html('Clear All Search')
-            .on('click', () => _hsl.clearAllSearchs())
 
         const content = div.append('div')
             .attr('id', 'searchModal')
@@ -62,24 +50,23 @@ export default function search() {
 
         const body = content.append('div')
             .attr('class', 'modal-body')
-
-        body.append('input').attr('id', 'searchInput')
-            .attr('type', 'search')
-            .attr('placeholder', 'Search...')
-        body.append('input')
-            .attr('type', 'checkbox')
-            .attr('class', 'form-check-input')
-            .attr('id', 'searchStringsCheck')
-            .attr('name', 'searchStringsCheck')
-        body.append('label')
-            .attr('class', 'form-check-label')
-            .attr('for', 'searchStringsCheck')
-            .html('Also search in text labels')
+        body.append('ul')
+            .attr('class', 'nav nav-tabs')
+            .attr('id', 'searchTab')
+            .attr('role', 'tablist')
         body.append('div')
-            .attr('id', 'searchResults')
-            .style('overflow', 'scroll')
-            .append('table')
-            .attr('class', 'table table-hover')
+            .attr('class', 'tab-content')
+            .attr('id', 'searchTabContent')
+
+        const filterTab = createTab('filterSearch', 'Filter', 'Search & Filter', true)
+        createSearchMenu(filterTab, 'filter', (d) => {
+            _hsl.filter(d)
+        })
+
+        const trackTab = createTab('trackSearch', 'Track', 'Track Entities')
+        createSearchMenu(trackTab, 'track', (d) => {
+            _hsl.track(d)
+        })
 
         const footer = content.append('div').attr('class', 'modal-footer')
         footer.append('button')
@@ -88,27 +75,105 @@ export default function search() {
             .attr('data-bs-dismiss', 'modal')
             .html('Close')
 
-        $('#searchModal').on('shown.bs.modal', () => {
-            $('#searchInput').focus()
-        })
-        addListeners()
+        div.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('id', 'clearAllSearchsMainButton')
+            .html('Clear All Search')
+            .on('click', () => _hsl.clearAllSearchs())
     }
 
-    function addListeners() {
-        d3.select('#searchInput')
-            .on('input', (event) => {
-                runSearch(event.target.value, d3.select('#searchStringsCheck').property('checked'))
+    function createTab(id, text, btnText, default_tab = false) {
+        d3.select('#searchByTerm-panel')
+            .append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .on('click', () => {
+                search.open(id)
             })
-        d3.select('#searchStringsCheck')
+            .html(btnText)
+
+        d3.select('#searchTab')
+            .append('li')
+            .attr('class', 'nav-item')
+            .attr('role', 'presentation')
+            .append('button')
+            .attr('class', 'nav-link' + (default_tab ? ' active' : ''))
+            .attr('id', id + '-tab')
+            .attr('data-bs-toggle', 'tab')
+            .attr('data-bs-target', '#' + id)
+            .attr('type', 'button')
+            .attr('role', 'tab')
+            .html(text)
+
+        const tab = d3.select('#searchTabContent')
+            .append('div')
+            .attr('class', 'tab-pane fade' + (default_tab ? ' show active' : ''))
+            .attr('id', id)
+            .attr('role', 'tabpanel')
+
+        return tab
+    }
+
+    function createSearchMenu(div, id, searchFunc) {
+        div.append('input')
+            .attr('id', id + 'SearchInput')
+            .attr('type', 'search')
+            .attr('placeholder', 'Search...')
             .on('input', (event) => {
-                runSearch(d3.select('#searchInput').property('value'), event.target.checked)
+                runSearch(id, searchFunc)
             })
+        div.append('input')
+            .attr('type', 'checkbox')
+            .attr('class', 'form-check-input')
+            .attr('id', id + 'SearchStringsCheck')
+            .attr('name', id + 'SearchStringsCheck')
+            .on('input', (event) => {
+                runSearch(id, searchFunc)
+            })
+
+        div.append('label')
+            .attr('class', 'form-check-label')
+            .attr('for', id + 'SearchStringsCheck')
+            .html('Also search in text labels')
+
+        div.append('div')
+            .attr('id', id + 'searchResults')
+            .style('overflow', 'scroll')
+            .append('table')
+            .attr('class', 'table table-hover')
+    }
+
+    // Modal Control
+    search.open = function (tab) {
+        bootstrap.Modal.getOrCreateInstance('#searchModal').show()
+        if (tab !== undefined) {
+            search.selectTab(tab)
+        }
+    }
+
+    search.close = function () {
+        bootstrap.Modal.getOrCreateInstance('#searchModal').hide()
+    }
+
+    search.selectTab = function (tab) {
+        d3.select('#searchTab').selectAll('.nav-link').classed('active', false)
+        d3.select('#searchTab').select('#' + tab + '-tab').classed('active', true)
+        d3.select('#searchTabContent').selectAll('.tab-pane').classed('active', false)
+        d3.select('#searchTabContent').selectAll('.tab-pane').classed('show', false)
+        d3.select('#searchTabContent').select('#' + tab).classed('active', true)
+        d3.select('#searchTabContent').select('#' + tab).classed('show', true)
     }
 
     //Search boxes
     search.addEntitySearchBox = function (entity) {
         search.addSearchedTermBox(entity.name, entity.id, 'entity')
-        search.updateStatsEntity(entity)
+        search.updateStatsEntity(entity, 'entity')
+    }
+
+    search.addEntityTrackBox = function (entity) {
+        search.addSearchedTermBox(entity.name, entity.id, 'entity_track')
+        search.updateStatsEntity(entity, 'entity_track')
     }
 
     search.addSearchedTermBox = function (text, uri, type) {
@@ -124,10 +189,10 @@ export default function search() {
                 .style('padding', '3px')
                 .style('margin', '3px')
                 .style('background-color', () => {
-                    if (type === 'term_relationship') {
-                        return '#d94801'
+                    if (type === 'term_relationship' || type === 'entity_track') {
+                        return termColor()
                     } else {
-                        return '#3182bd'
+                        return defaultHighlightColor()
                     }
                 })
                 .style('display', 'inline-block')
@@ -155,7 +220,7 @@ export default function search() {
         }
     }
 
-    search.updateStatsEntity = function (entity) {
+    search.updateStatsEntity = function (entity, type) {
         const stats = {}
         if (entity.aggr) {
             stats[entity.type] = entity.aggregated_nodes.length
@@ -176,12 +241,13 @@ export default function search() {
             }
 
             d3.select('#searchbyTermContainer')
-                .select('#search-kw-' + validCssSelector(entity.id) + '_entity')
+                .select('#search-kw-' + validCssSelector(entity.id) + '_' + type)
                 .select('.search-stats')
                 .html(entity.name + ' (' + statsString.substring(2) + ')')
         })
     }
 
+    //Run Search
     function loadingSearch() {
         d3.select('#searchModal').style('cursor', 'progress')
     }
@@ -190,8 +256,10 @@ export default function search() {
         d3.select('#searchModal').style('cursor', null)
     }
 
-    //Run Search
-    function runSearch(input, strings) {
+    function runSearch(id, searchFunc) {
+        const input = d3.select('#' + id + 'SearchInput').property('value')
+        const strings = d3.select('#' + id + 'SearchStringsCheck').property('checked')
+
         _last_search = input
         if (input !== '') {
             setTimeout(() => {
@@ -204,19 +272,19 @@ export default function search() {
                     // Check again in case the request answer comes too late and another search has been sent since, ignore new results
                     if (_last_search !== input) return
                     readySearch()
-                    d3.select('#searchResults').select('table').selectAll('*').remove()
-                    d3.select('#results-header').remove()
-                    d3.select('#trackKeyword').remove()
-                    const head_row = d3.select('#searchResults')
+                    d3.select('#' + id + 'SearchResults').select('table').selectAll('*').remove()
+                    d3.select('#' + id + 'Results-header').remove()
+                    d3.select('#' + id + 'TrackKeyword').remove()
+                    const head_row = d3.select('#' + id + 'SearchResults')
                         .select('table')
                         .append('thead')
                         .append('tr')
-                        .attr('id', 'results-header')
+                        .attr('id', id + 'Results-header')
                     head_row.append('th').attr('scope', 'col').html('Name')
                     head_row.append('th').attr('scope', 'col').html('Type')
                     head_row.append('th').attr('scope', 'col').html('Relationships')
 
-                    d3.select('#searchResults')
+                    d3.select('#' + id + 'SearchResults')
                         .select('table')
                         .append('tbody')
                         .selectAll('tr')
@@ -226,11 +294,11 @@ export default function search() {
                         .attr('class', 'search-entity-result')
 
                     const res_rows = d3.selectAll('.search-entity-result')
-                        .attr('id', d => 'result_' + validCssSelector(d.id))
+                        .attr('id', d => id + 'result_' + validCssSelector(d.id))
                         .attr('data-bs-dismiss', 'modal')
                         .style('cursor', 'pointer')
                         .on('click', (event, d) => {
-                            _hsl.filter(d)
+                            searchFunc(d)
                         })
                     res_rows.append('th')
                         .attr('scope', 'row')
@@ -238,32 +306,32 @@ export default function search() {
                     res_rows.append('td').html(d => d.type)
                     res_rows.append('td').html(d => d.count)
 
-                    const track_kw = d3.select('.modal-body')
+                    const track_kw = d3.select('#' + id + 'Search')
                         .append('table')
                         .attr('class', 'table table-hover')
-                        .attr('id', 'trackKeyword')
+                        .attr('id', id + 'trackKeyword')
                         .append('tbody')
                         .append('tr')
                         .style('cursor', 'pointer')
                         .attr('data-bs-dismiss', 'modal')
                         .on('click', () => {
-                            _hsl.searchRelationshipsByTerm(input)
+                            searchFunc(input)
                         })
 
                     track_kw.append('th')
                         .attr('scope', 'row')
-                        .html('Track keyword : "' + input + '"')
+                        .html('Find "' + input + '" in full texts')
                     track_kw.append('td')
                     track_kw.append('td')
 
                     d3.select('#searchResults')
-                        .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#searchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
+                        .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#SearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
                 })
             }, 400)
         } else {
             d3.selectAll('.search-entity-result').remove()
-            d3.select('#results-header').remove()
-            d3.select('#trackKeyword').remove()
+            d3.select('#' + id + 'Results-header').remove()
+            d3.select('#' + id + 'TrackKeyword').remove()
         }
     }
 

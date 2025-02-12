@@ -118,7 +118,7 @@ export default function filterManager() {
     }
 
     // SEARCH RELATIONSHIPS BY TERM
-    filter.searchRelationshipsByTerm = function (text) {
+    filter.filterRelationshipsByTerm = function (text) {
         _filterActive = true
         text = text.toLowerCase()
         if (_searchedTermsForRelationships.indexOf(text) < 0) _searchedTermsForRelationships.push(text)

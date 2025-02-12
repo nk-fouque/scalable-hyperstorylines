@@ -252,7 +252,7 @@ export default function yAxis() {
                 const isSelected = data.isEntitySelected(d.character)
                 const isProxySelected = data.isEntityProxySelected(d.character)
                 const isSelectedEditing = data.isEntitySelectedEditing(d.character)
-                const isTerm = (d.character.isTerm)
+                const isTerm = d.character.isTerm || d.character.isTracked
                 return style.getTextColor(isSelected, isTerm, isProxySelected, isSelectedEditing)
             })
             .style('font-weight', d => {

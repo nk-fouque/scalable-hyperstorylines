@@ -239,7 +239,7 @@ export default function lines() {
             })
             .style('stroke', (d) => {
                 const isSelected = data.isEntitySelected(d.character)
-                const isTerm = (d.character.isTerm)
+                const isTerm = (d.character.isTerm || d.character.isTracked)
                 const hasColor = data.isAppearanceColored(d.target)
                 var wiggle = false
                 if (d.source.scene && d.target.scene) {
@@ -249,7 +249,7 @@ export default function lines() {
             })
             .style('stroke-width', (d) => {
                 const isSelected = data.isEntitySelected(d.character)
-                const isTerm = (d.character.isTerm)
+                const isTerm = (d.character.isTerm || d.character.isTracked)
                 const hasColor = data.isAppearanceColored(d.target)
                 const aggrSize = data.getAggrSize(d.character)
                 return style.getLineStrokeWidth(isSelected, isTerm, hasColor, aggrSize, maxSize)

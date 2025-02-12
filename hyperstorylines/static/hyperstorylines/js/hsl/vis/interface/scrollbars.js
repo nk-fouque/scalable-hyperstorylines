@@ -143,10 +143,9 @@ export default function scrollbars() {
             .select('#hsl-legend-y-g')
             .selectAll('.intro')
             .each(d => {
-                if (d.character.isFiltered || d.character.isTerm) {
+                if (d.character.isFiltered || d.character.isTerm || d.character.isTracked) {
                     var isTerm = false
-                    if (d.character !== undefined && d.character.isTerm)
-                        isTerm = true
+                    if (d.character.isTerm || d.character.isTracked) isTerm = true
                     const color = style.getFilterRectColor(isTerm)
                     _vertical.addFilterRect(d.y, color)
                     _horizontal.addFilterRect(d.x, color)

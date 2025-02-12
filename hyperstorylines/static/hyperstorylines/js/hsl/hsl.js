@@ -153,7 +153,8 @@ export default function hsl() {
             hsl.session(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
-            _data.serializeFilter()
+            _data.serializeFilter(),
+            _data.serializeTracker()
         )
         loading()
         postBackend(query[0], query[1])
@@ -200,7 +201,8 @@ export default function hsl() {
             hsl.session(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
-            _data.serializeFilter()
+            _data.serializeFilter(),
+            _data.serializeTracker()
         )
         postBackend(query[0], query[1])
             .then(function (fdata) {
@@ -410,10 +412,14 @@ export default function hsl() {
                 return
             }
         } else {
-            if (entity.aggr) {
-                hsl.filterByAggrEntity(entity, dim)
-            } else {
-                hsl.filterByEntity(entity)
+            if (typeof entity === 'object') {
+                if (entity.aggr) {
+                    hsl.filterByAggrEntity(entity, dim)
+                } else {
+                    hsl.filterByEntity(entity)
+                }
+            } else if (typeof entity === 'string') {
+                hsl.filterRelationshipsByTerm(entity)
             }
         }
         hsl.animatedTransition()
@@ -455,15 +461,18 @@ export default function hsl() {
     }
 
     // SEARCH BY KEYWORDS
-    hsl.searchRelationshipsByTerm = function (text) {
+    hsl.filterRelationshipsByTerm = function (text) {
         if (text !== '') {
-            _data.searchRelationshipsByTerm(text)
+            _data.filterRelationshipsByTerm(text)
             hsl.animatedTransition()
         }
     }
 
     // SEARCH HISTORY
     hsl.removeSearchedTerm = function (text, entityId, type) {
+        console.log(text)
+        console.log(entityId)
+        console.log(type)
         var text_clean
         if (type === 'term_relationship') {
             _data.removeTermForRelationships(text)
@@ -473,6 +482,9 @@ export default function hsl() {
             text_clean = validCssSelector(text)
         } else if (type === 'entity') {
             _data.removeFilteredEntity(entityId)
+            text_clean = validCssSelector(entityId)
+        } else if (type === 'entity_track') {
+            _data.removeTrackedEntity(entityId)
             text_clean = validCssSelector(entityId)
         } else {
             // THERE IS AN ERROR IF THERE IS SOMETHING ELSE
@@ -485,6 +497,51 @@ export default function hsl() {
         _data.resetFilterAndSearch()
         d3.select('#searchByTermContainer').selectAll('*').remove()
         hsl.animatedTransition()
+    }
+
+    // TRACKER
+    hsl.track = function (entity, dim) {
+        if (entity === undefined) {
+            return
+        } else {
+            if (typeof entity === 'object') {
+                if (entity.aggr) {
+                    hsl.trackAggrEntity(entity, dim)
+                } else {
+                    hsl.trackEntity(entity)
+                }
+            } else if (typeof entity === 'string') {
+                return
+            }
+        }
+        hsl.animatedTransition()
+    }
+
+    hsl.trackEntity = function (entity) {
+        _data.trackEntity(entity)
+        if (hsl.isEntityTracked(entity)) {
+            _search.addEntityTrackBox(entity)
+        } else {
+            hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
+        }
+    }
+
+    hsl.trackAggrEntity = function (entity, dim) {
+        if (entity.user_knowledge) {
+            _data.trackManualGroup(entity)
+        } else {
+            var dim_serialized
+            if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
+            else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')
+            else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
+            _data.trackAggrEntity(entity, dim_serialized)
+        }
+        if (hsl.isEntityTracked(entity)) {
+            _search.addEntityTrackBox(entity)
+        } else {
+            hsl.removeSearchedTerm(entity.name, entity.id, 'entity_track')
+        }
+
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -501,7 +558,8 @@ export default function hsl() {
                 hsl.session(),
                 _data.dataset(),
                 selections,
-                _data.serializeFilter()
+                _data.serializeFilter(),
+                _data.serializeTracker()
             )
             postBackend(query[0], query[1])
                 .then(function (fdata) {
@@ -744,6 +802,10 @@ export default function hsl() {
 
     hsl.isEntityFiltered = function (entity) {
         return _data.isEntityFiltered(entity)
+    }
+
+    hsl.isEntityTracked = function (entity) {
+        return _data.isEntityTracked(entity)
     }
 
     hsl.getActiveDimensions = function () {

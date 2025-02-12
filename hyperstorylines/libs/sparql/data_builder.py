@@ -538,6 +538,43 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             nodes[extra_node_term_id]['related_nodes'][dim_x].add(x_id)
             nodes[extra_node_term_id]['related_nodes'][dim_y].add(y_id)
 
+        if 'tracked' in binding:
+            if binding.get('trackedType', {'value': ''})['value'] == 'uri':
+                tracked_name = binding['tracked']['value']
+                if 'trackedLabel' in binding:
+                    tracked_name = binding['trackedLabel']['value']
+                tracked_id = create_id_uri(binding['tracked']['value'])
+            elif binding['tracked']['type'] == 'typed-literal':
+                tracked_name = binding['tracked']['value']
+                tracked_id = 'literal_' + create_id_literal(binding['tracked']['value'], binding['tracked']['datatype'])
+            else:
+                tracked_name = binding['tracked']['value']
+                tracked_id = 'literal_' + create_id_literal(binding['tracked']['value'])
+            if tracked_id not in nodes:
+                nodes[tracked_id] = {
+                    'id': tracked_id,
+                    'name': tracked_name,
+                    'type': 'term',
+                    'related_edges': set(),
+                    'aggregated_nodes_ids': [],
+                    'first_appearance': x_name,
+                    'related_nodes': {
+                        'term': set(),
+                        dim_x: set(),
+                        dim_y: set(),
+                        dim_z: set()
+                    },
+                    'isTracked': True,
+                }
+                for dim_opt in optional_dims:
+                    nodes[tracked_id]['related_nodes'][dim_opt] = set()
+            edges[edge_id]['nodes_ids'].add(tracked_id)
+            edges[edge_id]['node_types_ids']['term'].add(tracked_id)
+            nodes[tracked_id]['related_edges'].add(edge_id)
+
+            nodes[tracked_id]['related_nodes'][dim_x].add(x_id)
+            nodes[tracked_id]['related_nodes'][dim_y].add(y_id)
+
     # Relink nodes to nodes of the same dimension linked by the same edge
     for node in nodes.values():
         for edge_id in node['related_edges']:

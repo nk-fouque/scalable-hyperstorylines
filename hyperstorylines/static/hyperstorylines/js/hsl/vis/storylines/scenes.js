@@ -219,7 +219,7 @@ export default function scenes() {
                     return style.getSceneCircleStrokeColor()
                 } else {
                     const isSelected = data.isEntitySelected(d.character)
-                    const isTerm = (d.character.node_type === 'term')
+                    const isTerm = d.character.isTerm || d.character.isTracked
                     return style.getSceneCircleFillColor(isSelected, isTerm)
                 }
 

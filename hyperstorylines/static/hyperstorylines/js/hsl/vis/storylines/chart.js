@@ -166,7 +166,7 @@ export default function chart() {
             .select('text')
             .style('color', (d) => {
                 const isSelected = data.isEntitySelected(d)
-                const isTerm = (d.isTerm)
+                const isTerm = (d.isTerm || d.isTracked)
                 const isProxySelected = data.isEntityProxySelected(d)
                 return style.getTextColor(isSelected, isTerm, isProxySelected)
             })

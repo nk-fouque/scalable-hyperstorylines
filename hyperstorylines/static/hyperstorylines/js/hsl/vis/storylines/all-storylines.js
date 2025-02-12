@@ -20,7 +20,7 @@ function updateSelectedStorylinesLabel(data, selections) {
         .select('text')
         .style('color', (d) => {
             const isSelected = data.isEntitySelected(d)
-            const isTerm = (d.isTerm)
+            const isTerm = (d.isTerm || d.isTracked)
             const isProxySelected = data.isEntityProxySelected(d)
             return style.getTextColor(isSelected, isTerm, isProxySelected)
         })
@@ -54,7 +54,7 @@ function updateSelectedLines(data, selections) {
         })
         .style('stroke', (d) => {
             const isSelected = data.isEntitySelected(d.character)
-            const isTerm = (d.character.isTerm)
+            const isTerm = (d.character.isTerm || d.character.isTracked)
             const hasColor = data.isAppearanceColored(d.target)
             var wiggle = false
             if (d.source.scene && d.target.scene) {
@@ -64,7 +64,7 @@ function updateSelectedLines(data, selections) {
         })
         .style('stroke-width', (d) => {
             const isSelected = data.isEntitySelected(d.character)
-            const isTerm = (d.character.isTerm)
+            const isTerm = (d.character.isTerm || d.character.isTracked)
             const hasColor = data.isAppearanceColored(d.target)
             const aggrSize = data.getAggrSize(d.character)
             return style.getLineStrokeWidth(isSelected, isTerm, hasColor, aggrSize, maxSize)
@@ -92,7 +92,7 @@ function updateSelectedYAxis(data, selections) {
             const isSelected = data.isEntitySelected(d.character)
             const isSelectedEditing = data.isEntitySelectedEditing(d.character)
             const isProxySelected = data.isEntityProxySelected(d.character)
-            const isTerm = (d.character.isTerm)
+            const isTerm = (d.character.isTerm || d.character.isTracked)
             return style.getTextColor(isSelected, isTerm, isProxySelected, isSelectedEditing)
         })
         .style('font-weight', d => {
@@ -237,7 +237,8 @@ function updateSelectedScenes(data, selections) {
         })
         .style('stroke', (d) => {
             const isSelected = data.isEntitySelected(d.character)
-            return style.getSceneCircleFillColor(isSelected, d.isTerm)
+            const isTerm = d.isTerm || d.isTracked
+            return style.getSceneCircleFillColor(isSelected, isTerm)
         })
         .style('fill', (d) => {
 
@@ -246,7 +247,7 @@ function updateSelectedScenes(data, selections) {
                 return style.getSceneCircleStrokeColor()
             } else {
                 const isSelected = data.isEntitySelected(d.character)
-                const isTerm = (d.character.node_type === 'term')
+                const isTerm = d.isTerm || d.isTracked
                 return style.getSceneCircleFillColor(isSelected, isTerm)
             }
 
