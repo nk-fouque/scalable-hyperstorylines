@@ -1,5 +1,41 @@
 # Changelog
 
+<a name="0.8.8"></a>
+
+## 0.8.8 (2025-02-12)
+
+### Added
+
+- ✨ Adding non-filtering entities as &quot;tracked entities&quot; [7553c13]
+- ✨ Search in page backwards with shift+enter [89c937e]
+
+### Changed
+
+- ♻️ Fixed z optional name computed differently [986699e]
+- 💄 Added buttons to control search in page [aef9000]
+- 💄 Changed search in page from selection to simple partial highlight [e12c271]
+- 💄 Show alternative label on top of details [7b06f21]
+- ⚡ Changed filters to a specific implementation depending on aggregation type [5ab8180]
+- 🍱 Fixed inria team keywords [4fa9acf]
+- 🍱 Removed superfluous dates [713845d]
+- 🍱 Reintroduced full text properties [d6e085e]
+- ⚡ Reduced load of dataset generation script [8a8a506]
+- ⚡ Removed useless label OPTIONAL clause [4e48e63]
+
+### Removed
+
+- 🔥 Removed unused axes file [4b403e6]
+
+### Fixed
+
+- 🐛 Fixed search results overflow [8563171]
+- 🐛 Fix class aggregation [e2b8524]
+- 🐛 Fixed legend-x disappearing [087491e]
+
+### Miscellaneous
+
+- 🥅 Catch Virtuoso error 42000 [19db701]
+
 <a name="0.8.7"></a>
 
 ## 0.8.7 (2025-02-06)
