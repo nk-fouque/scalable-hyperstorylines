@@ -190,7 +190,9 @@ export default function details() {
             .append('dl')
 
         for (let e of entity.aggregated_nodes) {
-            listDiv.append('li').html(e.name)
+            listDiv.append('li')
+                .attr('class', () => _hsl.isEntityFiltered(e) ? 'highlightEntity' : '')
+                .html(e.name)
         }
     }
 
