@@ -142,6 +142,7 @@ export default function splitView() {
             .selectAll('#hsl-scene-svg')
             .style('background-color', '#f7f7f7')
             .on('click', (event) => backgroundInteractions.click(event))
+            .on('wheel', (event) => backgroundInteractions.wheel(event))
         _panels.storylines.forEach(c => {
             c.draw(narrative, entityInteractions, backgroundInteractions, scenesInteractions, geometry)
         })
