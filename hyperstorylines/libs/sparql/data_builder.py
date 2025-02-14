@@ -104,7 +104,6 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
     for binding in result_data['results']['bindings']:
         edge_id = create_id_uri(binding['n']['value'])
         aggr_edge = False
-        group_chain = set()
 
         # PROCESS IDS OF NODES AND ADD NON EXISTING TO DICT
         if binding['x']['type'] == 'uri':
@@ -178,6 +177,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             x_id = x_aggr_id
 
         # CREATE NODE IN Y DIM
+        group_chain = set()
         if binding['y']['type'] == 'uri':
             y_name = binding['y']['value']
             if 'yLabel' in binding:
@@ -383,6 +383,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         # SAME FOR OPTIONAL DIMENSIONS
         opt_nodes = []  # STORE NODES OF OPTIONAL DIMENSION TO LINK LATER
         if 'z' in binding:
+            group_chain = set()
             if binding['z']['type'] == 'uri':
                 z_name = binding['z']['value']
                 if 'zLabel' in binding:
@@ -448,6 +449,34 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 nodes[z_aggr_id]['aggregated_nodes_ids'].add(z_id)
                 # Make it so that everything that should be linked to Z in the future is linked to the aggregated node instead
                 z_id = z_aggr_id
+            while z_id in manual_groups_map and z_id not in group_chain:
+                group_chain.add(z_id)
+                z_user_knowledge_id = manual_groups_map[z_id]
+                z_user_knowledge_name = manual_groups[z_user_knowledge_id]
+                if z_user_knowledge_id not in nodes:
+                    nodes[z_user_knowledge_id] = {
+                        'id': z_user_knowledge_id,
+                        'name': '🔗' + z_user_knowledge_name,
+                        'type': dim_z,
+                        'aggr': True,
+                        'user_knowledge': True,
+                        'related_edges': set(),
+                        'aggregated_nodes_ids': set(),
+                        'first_appearance': x_name,
+                        'related_nodes': {
+                            'term': set(),
+                            dim_x: set(),
+                            dim_y: set(),
+                            dim_z: set()
+                        }
+                    }
+                    for dim_opt in optional_dims:
+                        nodes[z_user_knowledge_id]['related_nodes'][dim_opt] = set()
+                # Add current node to aggregation's list of aggregated_nodes
+                nodes[z_user_knowledge_id]['aggregated_nodes_ids'].add(z_id)
+                # Make it so that everything that should be linked to Z in the future is linked to the aggregated node instead
+                z_id = z_user_knowledge_id
+                group_chain.add(z_id)
             edges[edge_id]['nodes_ids'].add(z_id)
             edges[edge_id]['node_types_ids'][dim_z].add(z_id)
             nodes[z_id]['related_edges'].add(edge_id)
@@ -538,6 +567,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             nodes[extra_node_term_id]['related_nodes'][dim_y].add(y_id)
 
         if 'tracked' in binding:
+            group_chain = set()
             if binding.get('trackedType', {'value': ''})['value'] == 'uri':
                 tracked_name = binding['tracked']['value']
                 if 'trackedLabel' in binding:
@@ -567,6 +597,35 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 }
                 for dim_opt in optional_dims:
                     nodes[tracked_id]['related_nodes'][dim_opt] = set()
+            while tracked_id in manual_groups_map and tracked_id not in group_chain:
+                group_chain.add(tracked_id)
+                tracked_user_knowledge_id = manual_groups_map[tracked_id]
+                tracked_user_knowledge_name = manual_groups[tracked_user_knowledge_id]
+                if tracked_user_knowledge_id not in nodes:
+                    nodes[tracked_user_knowledge_id] = {
+                        'id': tracked_user_knowledge_id,
+                        'name': '🔗' + tracked_user_knowledge_name,
+                        'type': 'term',
+                        'aggr': True,
+                        'user_knowledge': True,
+                        'isTracked': True,
+                        'related_edges': set(),
+                        'aggregated_nodes_ids': set(),
+                        'first_appearance': x_name,
+                        'related_nodes': {
+                            'term': set(),
+                            dim_x: set(),
+                            dim_y: set(),
+                            dim_z: set()
+                        }
+                    }
+                    for dim_opt in optional_dims:
+                        nodes[tracked_user_knowledge_id]['related_nodes'][dim_opt] = set()
+                # Add current node to aggregation's list of aggregated_nodes
+                nodes[tracked_user_knowledge_id]['aggregated_nodes_ids'].add(tracked_id)
+                # Make it so that everything that should be linked to Tracked in the future is linked to the aggregated node instead
+                tracked_id = tracked_user_knowledge_id
+                group_chain.add(tracked_id)
             edges[edge_id]['nodes_ids'].add(tracked_id)
             edges[edge_id]['node_types_ids']['term'].add(tracked_id)
             nodes[tracked_id]['related_edges'].add(edge_id)
