@@ -290,7 +290,7 @@ def get_edges_query_generator(scenes_generator):
     # Create a line querying for specific entity in any dimension
     filters = [filter_entity(entity) for entity in scenes_generator.filtered_entities]
 
-    filters += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
+    filters += [aggr_filter.get_select_query(x_select=x_select, no_label=True) for aggr_filter in
                 scenes_generator.filtered_aggr_entities]
 
     # Create a line querying for term in the properties that lead to strings
@@ -319,8 +319,8 @@ def get_edges_query_generator(scenes_generator):
         SELECT DISTINCT *
         WHERE {{
             ?n a {dim_iri(scenes_generator.base_type)}.
-            {filters_queries}
             {scenes_generator.dim_x.get_select_query()}
+            {filters_queries}
             {scenes_generator.dim_y.get_select_query(x_select=x_select)}
             {scenes_generator.dim_z.get_select_query(x_select=x_select)}
             {select_optional}
@@ -341,7 +341,7 @@ def get_nested_query_generator(scenes_generator):
     # Create a line querying for specific entity in any dimension
     filters = [filter_entity(entity) for entity in scenes_generator.filtered_entities]
 
-    filters += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
+    filters += [aggr_filter.get_select_query(x_select=x_select, no_label=True) for aggr_filter in
                 scenes_generator.filtered_aggr_entities]
 
     # Create a line querying for term in the properties that lead to strings
@@ -356,8 +356,8 @@ def get_nested_query_generator(scenes_generator):
     # Create a line querying for specific entity in any dimension
     tracked = [track_entity(entity) for entity in scenes_generator.tracked_entities]
 
-    # tracked += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
-    #             scenes_generator.tracked_aggr_entities]
+    tracked += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
+                scenes_generator.tracked_aggr_entities]
 
     tracked_queries = "} UNION {".join(tracked)
     if len(tracked) > 0:
@@ -373,8 +373,8 @@ def get_nested_query_generator(scenes_generator):
         WHERE {{
             VALUES ?n {{ {values_n} }}
             ?n a {dim_iri(scenes_generator.base_type)}.
-            {filters_queries}
             {scenes_generator.dim_x.get_select_query()}
+            {filters_queries}
             {scenes_generator.dim_y.get_select_query(x_select=x_select)}
             {scenes_generator.dim_z.get_select_query(x_select=x_select)}
             {select_optional}
