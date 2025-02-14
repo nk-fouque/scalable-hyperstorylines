@@ -560,15 +560,12 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 }
                 for dim_opt in optional_dims:
                     nodes[extra_node_term_id]['related_nodes'][dim_opt] = set()
-            if nodes[extra_node_term_id]['type'] == 'term':  # Do not add if it's also in a different dimension
-                edges[edge_id]['nodes_ids'].add(extra_node_term_id)
-                edges[edge_id]['node_types_ids']['term'].add(extra_node_term_id)
-                nodes[extra_node_term_id]['related_edges'].add(edge_id)
+            edges[edge_id]['nodes_ids'].add(extra_node_term_id)
+            edges[edge_id]['node_types_ids']['term'].add(extra_node_term_id)
+            nodes[extra_node_term_id]['related_edges'].add(edge_id)
 
-                nodes[extra_node_term_id]['related_nodes'][dim_x].add(x_id)
-                nodes[extra_node_term_id]['related_nodes'][dim_y].add(y_id)
-            else:
-                nodes[extra_node_term_id]['isTerm'] = True
+            nodes[extra_node_term_id]['related_nodes'][dim_x].add(x_id)
+            nodes[extra_node_term_id]['related_nodes'][dim_y].add(y_id)
 
         if 'tracked' in binding:
             group_chain = set()
@@ -630,12 +627,14 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 # Make it so that everything that should be linked to Tracked in the future is linked to the aggregated node instead
                 tracked_id = tracked_user_knowledge_id
                 group_chain.add(tracked_id)
-            edges[edge_id]['nodes_ids'].add(tracked_id)
-            edges[edge_id]['node_types_ids']['term'].add(tracked_id)
-            nodes[tracked_id]['related_edges'].add(edge_id)
+            if nodes[tracked_id]['type'] != dim_y:  # Do not add if it's also in Y different dimension
+                edges[edge_id]['nodes_ids'].add(tracked_id)
+                edges[edge_id]['node_types_ids']['term'].add(tracked_id)
+                nodes[tracked_id]['related_edges'].add(edge_id)
 
-            nodes[tracked_id]['related_nodes'][dim_x].add(x_id)
-            nodes[tracked_id]['related_nodes'][dim_y].add(y_id)
+                nodes[tracked_id]['related_nodes'][dim_x].add(x_id)
+                nodes[tracked_id]['related_nodes'][dim_y].add(y_id)
+            nodes[tracked_id]['isTracked'] = True  # Re-add tracked boolean in case it's in another dim
 
     # Relink nodes to nodes of the same dimension linked by the same edge
     for node in nodes.values():
@@ -650,16 +649,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         node['original_edges_ids'] = node['related_edges']
         node['aggregated_nodes_ids'] = list(node['aggregated_nodes_ids'])
         for dim in node['related_nodes']:
-            if dim != 'term':
-                node['related_nodes']['term'] = node['related_nodes']['term'].difference(node['related_nodes'][dim])
-        for dim in node['related_nodes']:
             node['related_nodes'][dim] = list(node['related_nodes'][dim])
     for edge in edges.values():
         edge['nodes_ids'] = list(edge['nodes_ids'])
         edge['original_edges_ids'] = list(edge['original_edges_ids'])
-        for dim in edge['node_types_ids']:
-            if dim != 'term':
-                edge['node_types_ids']['term'] = edge['node_types_ids']['term'].difference(edge['node_types_ids'][dim])
+        edge['node_types_ids']['term'] = edge['node_types_ids']['term'].difference(edge['node_types_ids'][dim_y])
         for dim in edge['node_types_ids']:
             edge['node_types_ids'][dim] = list(edge['node_types_ids'][dim])
     for dim_a in matrix:
