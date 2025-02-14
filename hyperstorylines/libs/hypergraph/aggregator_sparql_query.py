@@ -1,5 +1,3 @@
-from requests.packages import target
-
 from hyperstorylines.libs.sparql.query_manager import iri_or_literal
 
 
@@ -50,9 +48,13 @@ class HypergraphAggregatorSPARQL:
         if self.optional:
             select = self.get_aggregation_line(self.target_var, **kwargs)
             label = self.get_label_line(self.target_var)
+            if select != "":
+                bound = f"FILTER (BOUND(?{self.var}))"
+            else:
+                bound = ""
             query = f"""
             OPTIONAL {{ 
-                    FILTER (BOUND(?{self.var}))
+                    {bound}
                     {select} 
                     {label}
                     {aggr}
@@ -62,8 +64,12 @@ class HypergraphAggregatorSPARQL:
         else:
             select = self.get_aggregation_line()
             label = self.get_label_line()
+            if select != "":
+                bound = f"FILTER (BOUND(?{self.var}))"
+            else:
+                bound = ""
             query = f"""
-            FILTER (BOUND(?{self.var}))
+            {bound}
             {select}
             {label}
             {aggr}

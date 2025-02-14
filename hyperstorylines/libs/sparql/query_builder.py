@@ -224,7 +224,7 @@ def filter_entity(entity):
     # {{ ?n [] {query} }}
     # """
     query_part = f"""
-    {{ ?n [] {query} }}
+    ?n [] {query}.
     """
     return query_part
 

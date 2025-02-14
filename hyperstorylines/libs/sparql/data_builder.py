@@ -47,9 +47,12 @@ def create_id_uri(uri):
     return uri
 
 
-def create_id_literal(literal, datatype=''):
+def create_id_literal(literal, datatype='', lang=''):
     if datatype == '':
-        return quote_plus('"' + unidecode(literal) + '"')
+        if lang == '':
+            return quote_plus('"' + unidecode(literal) + '"')
+        else:
+            return quote_plus('"' + unidecode(literal) + '"@' + lang)
     else:
         return quote_plus(
             '"' + unidecode(literal) + '"^^' + datatype.replace("http://www.w3.org/2001/XMLSchema#", 'xsd:'))
@@ -112,12 +115,10 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             else:
                 x_name = binding['x']['value']
             x_id = create_id_uri(binding['x']['value'])
-        elif binding['x']['type'] == 'typed-literal':
-            x_name = binding['x']['value']
-            x_id = 'literal_' + create_id_literal(binding['x']['value'], binding['x']['datatype'])
         else:
             x_name = binding['x']['value']
-            x_id = 'literal_' + create_id_literal(binding['x']['value'])
+            x_id = 'literal_' + create_id_literal(binding['x']['value'], binding['x'].get('datatype', ''),
+                                                  binding['x'].get('xml:lang', ''))
         if x_id not in nodes:
             nodes[x_id] = {
                 'id': x_id,
@@ -144,13 +145,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 else:
                     x_aggr_name = binding['x_aggr']['value']
                 x_aggr_id = binding['x_aggr']['value']
-            elif binding['x_aggr']['type'] == 'typed-literal':
-                x_aggr_name = binding['x_aggr']['value']
-                x_aggr_id = 'literal_' + create_id_literal(binding['x_aggr']['value'],
-                                                                binding['x_aggr']['datatype'])
             else:
                 x_aggr_name = binding['x_aggr']['value']
-                x_aggr_id = 'literal_' + create_id_literal(binding['x_aggr']['value'])
+                x_aggr_id = 'literal_' + create_id_literal(binding['x_aggr']['value'],
+                                                           binding['x_aggr'].get('datatype', ''),
+                                                           binding['x_aggr'].get('xml:lang', ''))
 
             # Add aggregation node if not already created
             if x_aggr_id not in nodes:
@@ -183,12 +182,10 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             if 'yLabel' in binding:
                 y_name = binding['yLabel']['value']
             y_id = create_id_uri(binding['y']['value'])
-        elif binding['y']['type'] == 'typed-literal':
-            y_name = binding['y']['value']
-            y_id = 'literal_' + create_id_literal(binding['y']['value'], binding['y']['datatype'])
         else:
             y_name = binding['y']['value']
-            y_id = 'literal_' + create_id_literal(binding['y']['value'])
+            y_id = 'literal_' + create_id_literal(binding['y']['value'], binding['y'].get('datatype', ''),
+                                                  binding['y'].get('xml:lang', ''))
         if y_id not in nodes:
             nodes[y_id] = {
                 'id': y_id,
@@ -216,12 +213,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 else:
                     y_aggr_name = binding['y_aggr']['value']
                 y_aggr_id = create_id_uri(binding['y_aggr']['value'])
-            elif binding['y_aggr']['type'] == 'typed-literal':
-                y_aggr_name = binding['y_aggr']['value']
-                y_aggr_id = 'literal_' + create_id_literal(binding['y_aggr']['value'], binding['y_aggr']['datatype'])
             else:
                 y_aggr_name = binding['y_aggr']['value']
-                y_aggr_id = 'literal_' + create_id_literal(binding['y_aggr']['value'])
+                y_aggr_id = 'literal_' + create_id_literal(binding['y_aggr']['value'],
+                                                           binding['y_aggr'].get('datatype', ''),
+                                                           binding['y_aggr'].get('xml:lang', ''))
             if y_aggr_id != y_id:
                 # Add aggregation node if not already created
                 if y_aggr_id not in nodes:
@@ -332,12 +328,10 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     else:
                         y_color_name = binding['y_color']['value']
                     y_color_id = create_id_uri(binding['y_color']['value'])
-                elif binding['y_color']['type'] == 'typed-literal':
-                    y_color_name = binding['y_color']['value']
-                    y_color_id = create_id_literal(binding['y_color']['value'], binding['y_color']['datatype'])
                 else:
                     y_color_name = binding['y_color']['value']
-                    y_color_id = create_id_literal(binding['y_color']['value'])
+                    y_color_id = create_id_literal(binding['y_color']['value'], binding['y_color'].get('datatype', ''),
+                                                   binding['y_color'].get('xml:lang', ''))
                 # Add aggregation node if not already created
                 if y_color_id not in colors:
                     colors[y_color_id] = {
@@ -391,12 +385,10 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 if 'zLabel' in binding:
                     z_name = binding['zLabel']['value']
                 z_id = create_id_uri(binding['z']['value'])
-            elif binding['z']['type'] == 'typed-literal':
-                z_name = binding['z']['value']
-                z_id = 'literal_' + create_id_literal(binding['z']['value'], binding['z']['datatype'])
             else:
                 z_name = binding['z']['value']
-                z_id = 'literal_' + create_id_literal(binding['z']['value'])
+                z_id = 'literal_' + create_id_literal(binding['z']['value'], binding['z'].get('datatype', ''),
+                                                      binding['z'].get('xml:lang', ''))
             if z_id not in nodes:
                 nodes[z_id] = {
                     'id': z_id,
@@ -420,13 +412,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     if 'z_aggrLabel' in binding:
                         z_aggr_name = binding['z_aggrLabel']['value']
                     z_aggr_id = create_id_uri(binding['z_aggr']['value'])
-                elif binding['z_aggr']['type'] == 'typed-literal':
-                    z_aggr_name = binding['z_aggr']['value']
-                    z_aggr_id = 'literal_' + create_id_literal(binding['z_aggr']['value'],
-                                                                    binding['z_aggr']['datatype'])
                 else:
                     z_aggr_name = binding['z_aggr']['value']
-                    z_aggr_id = 'literal_' + create_id_literal(binding['z_aggr']['value'])
+                    z_aggr_id = 'literal_' + create_id_literal(binding['z_aggr']['value'],
+                                                               binding['z_aggr'].get('datatype', ''),
+                                                               binding['z_aggr'].get('xml:lang', ''))
                 # Add aggregation node if not already created
                 if z_aggr_id not in nodes:
                     nodes[z_aggr_id] = {
@@ -498,12 +488,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     else:
                         opt_name = binding[dim_var]['value']
                     opt_id = create_id_uri(binding[dim_var]['value'])
-                elif binding[dim_var]['type'] == 'typed-literal':
-                    opt_name = binding[dim_var]['value']
-                    opt_id = 'literal_' + create_id_literal(binding[dim_var]['value'], binding[dim_var]['datatype'])
                 else:
                     opt_name = binding[dim_var]['value']
-                    opt_id = 'literal_' + create_id_literal(binding[dim_var]['value'])
+                    opt_id = 'literal_' + create_id_literal(binding[dim_var]['value'],
+                                                            binding[dim_var].get('datatype', ''),
+                                                            binding[dim_var].get('xml:lang', ''))
 
                 if opt_id not in nodes:
                     nodes[opt_id] = {
@@ -574,12 +563,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 if 'trackedLabel' in binding:
                     tracked_name = binding['trackedLabel']['value']
                 tracked_id = create_id_uri(binding['tracked']['value'])
-            elif binding['tracked']['type'] == 'typed-literal':
-                tracked_name = binding['tracked']['value']
-                tracked_id = 'literal_' + create_id_literal(binding['tracked']['value'], binding['tracked']['datatype'])
             else:
                 tracked_name = binding['tracked']['value']
-                tracked_id = 'literal_' + create_id_literal(binding['tracked']['value'])
+                tracked_id = 'literal_' + create_id_literal(binding['tracked']['value'],
+                                                            binding['tracked'].get('datatype', ''),
+                                                            binding['tracked'].get('xml:lang', ''))
             if tracked_id not in nodes:
                 nodes[tracked_id] = {
                     'id': tracked_id,
@@ -729,12 +717,14 @@ def build_barchart(data, base_type, dim, dataset_name, username):
             i = create_id_uri(binding['var']['value'])
             all_edges = get_barchart_entity_data(base_type, '<' + binding['var']['value'] + '>', dataset_name, username)
         elif binding['var']['type'] == 'typed-literal':
-            i = 'literal_' + create_id_literal(binding['var']['value'], binding['var']['datatype'])
+            i = 'literal_' + create_id_literal(binding['var']['value'], binding['var'].get('datatype', ''),
+                                               binding['var'].get('xml:lang', ''))
             all_edges = get_barchart_entity_data(base_type,
                                                  '"' + quote_plus(binding['var']['value']) + '"^^<' + binding['var'][
                                                      'datatype'] + '>', dataset_name, username)
         else:
-            i = 'literal_' + create_id_literal(binding['var']['value'])
+            i = 'literal_' + create_id_literal(binding['var']['value'], binding['var'].get('datatype', ''),
+                                               binding['var'].get('xml:lang', ''))
             all_edges = get_barchart_entity_data(base_type, '"' + binding['var']['value'] + '"', dataset_name, username)
 
         edges = set()

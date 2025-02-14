@@ -49,7 +49,7 @@ def class_member(g, member, class_name, label=None):
 
 
 def property_string(g, s, p, o):
-    property_node(g, s, p, Literal(o.strip(), datatype=XSD.string))
+    property_node(g, s, p, Literal(o.strip()))
 
 
 def property_date(g, s, p, o):
@@ -247,7 +247,7 @@ def main(output_file):
                 pub = paper.find('publicationStmt')
                 paper_id = pub.find('idno', type='halId').text
                 paper_uri = URIRef(pub.find('idno', type='halUri').text)
-                label = Literal(paper_id, datatype=XSD.string)
+                label = Literal(paper_id)
 
                 edition = paper.find('editionStmt').find('edition', type='current')
                 date_submit = edition.find('date', type='whenSubmitted').text
@@ -516,13 +516,13 @@ def main(output_file):
     print('Setting labels')
     for auth_id in PEOPLE_NAMES:
         property_string(g, auth_id, RDFS.label, PEOPLE_NAMES[auth_id])
-        g.remove((iri(g, auth_id), SKOS.altLabel, Literal(PEOPLE_NAMES[auth_id], datatype=XSD.string)))
+        g.remove((iri(g, auth_id), SKOS.altLabel, Literal(PEOPLE_NAMES[auth_id])))
     for publisher_id in PUBLISHER_NAMES:
         property_string(g, publisher_id, RDFS.label, PUBLISHER_NAMES[publisher_id])
-        g.remove((iri(g, publisher_id), SKOS.altLabel, Literal(PUBLISHER_NAMES[publisher_id], datatype=XSD.string)))
+        g.remove((iri(g, publisher_id), SKOS.altLabel, Literal(PUBLISHER_NAMES[publisher_id])))
     for meet_id in MEET_NAMES:
         property_string(g, meet_id, RDFS.label, MEET_NAMES[meet_id])
-        g.remove((iri(g, meet_id), SKOS.altLabel, Literal(MEET_NAMES[meet_id], datatype=XSD.string)))
+        g.remove((iri(g, meet_id), SKOS.altLabel, Literal(MEET_NAMES[meet_id])))
 
     classes(g, CLASSES)
 

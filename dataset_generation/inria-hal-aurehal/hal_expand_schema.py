@@ -216,7 +216,7 @@ def handle_team_info(g_in, g_out):
 
         aff_id = f'aff_{person}_hdr'
 
-        property_timed(g_out, person_uri, 'hdr', Literal('Yes', datatype=XSD.string), aff_id, hdr_start, None)
+        property_timed(g_out, person_uri, 'hdr', Literal('Yes'), aff_id, hdr_start, None)
 
 
 def valid_conf_title(conf_title):
