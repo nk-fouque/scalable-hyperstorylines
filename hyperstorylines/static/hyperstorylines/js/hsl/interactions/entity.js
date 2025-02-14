@@ -107,7 +107,19 @@ export default function entityInteractions() {
                     }
                 },
                 action: function () {
-                    _hsl.filter(entity)
+                    _hsl.filter(entity, dim)
+                }
+            },
+            {
+                title: function () {
+                    if (_hsl.isEntityTracked(entity)) {
+                        return 'Stop Tracking'
+                    } else {
+                        return 'Track Entity'
+                    }
+                },
+                action: function () {
+                    _hsl.track(entity, dim)
                 }
             },
             {
