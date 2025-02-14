@@ -1,3 +1,5 @@
+from requests.packages import target
+
 from hyperstorylines.libs.sparql.query_manager import iri_or_literal
 
 
@@ -61,6 +63,7 @@ class HypergraphAggregatorSPARQL:
             select = self.get_aggregation_line()
             label = self.get_label_line()
             query = f"""
+            FILTER (BOUND(?{self.var}))
             {select}
             {label}
             {aggr}
@@ -205,12 +208,14 @@ class HypergraphAggregatorSPARQL:
         if self.filter is not None:
             return ""
         else:
-            return f"BIND (?{target_var} AS ?{target_var}Label)."
+            # return f"BIND (?{target_var} AS ?{target_var}Label)."
+            return ""
 
     def get_label_line_uri(self, target_var):
         if self.filter is not None:
-            return ""
+            target = iri_or_literal(self.filter)
         else:
-            return f"""
-            OPTIONAL {{ ?{target_var} rdfs:label ?{target_var}Label.}}
-            """
+            target = f"?{target_var}"
+        return f"""
+        OPTIONAL {{ {target} rdfs:label ?{target_var}Label.}}
+        """

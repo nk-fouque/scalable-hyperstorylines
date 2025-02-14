@@ -39,9 +39,10 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
 
             self.tracked_entities = config['tracked'].get('entities', [])
             self.tracked_aggr_entities = []
-            for i, tracked_aggr_entity in enumerate(config['filtered'].get('aggrEntities', [])):
+            for i, tracked_aggr_entity in enumerate(config['tracked'].get('aggrEntities', [])):
                 tracked_aggregator = tracked_aggr_entity['aggregator']
-                tracked_selector = HypergraphDimensionSPARQL(f't{i}', tracked_aggregator, optional=True)
+                tracked_selector = HypergraphDimensionSPARQL(f't{i}', tracked_aggregator, optional=True,
+                                                             aggr_var='tracked')
                 self.tracked_aggr_entities.append(tracked_selector)
 
             self.manual_groups = config['userKnowledge']['manualGroups']

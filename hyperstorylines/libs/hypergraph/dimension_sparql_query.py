@@ -3,7 +3,7 @@ from hyperstorylines.libs.sparql.query_builder import select_variable
 
 
 class HypergraphDimensionSPARQL:
-    def __init__(self, var, levels, optional=False, aggr_suffix='_aggr', user_knowledge=False):
+    def __init__(self, var, levels, optional=False, aggr_suffix='_aggr', user_knowledge=False, aggr_var=None):
         self.var = var
 
         self.uri = levels['uri']
@@ -13,8 +13,9 @@ class HypergraphDimensionSPARQL:
         self.to_ = levels.get('to', None)
         self.optional = levels.get('optional', False) or optional
         aggr = levels.get('aggr', None)
+        if aggr_var is None: aggr_var = var + aggr_suffix
         if aggr is not None:
-            self.aggregator = HypergraphAggregatorSPARQL(var, var + aggr_suffix, aggr, user_knowledge=user_knowledge)
+            self.aggregator = HypergraphAggregatorSPARQL(var, aggr_var, aggr, user_knowledge=user_knowledge)
         else:
             aggr = levels.get('color', None)
             self.aggregator = HypergraphAggregatorSPARQL(var, var + '_color', aggr)

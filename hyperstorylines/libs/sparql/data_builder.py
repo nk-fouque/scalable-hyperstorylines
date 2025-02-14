@@ -569,7 +569,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
 
         if 'tracked' in binding:
             group_chain = set()
-            if binding.get('trackedType', {'value': ''})['value'] == 'uri':
+            if binding.get('trackedType', {'value': ''})['value'] == 'uri' or 'trackedLabel' in binding:
                 tracked_name = binding['tracked']['value']
                 if 'trackedLabel' in binding:
                     tracked_name = binding['trackedLabel']['value']

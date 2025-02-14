@@ -303,8 +303,8 @@ def get_edges_query_generator(scenes_generator):
     # Create a line querying for specific entity in any dimension
     tracked = [track_entity(entity) for entity in scenes_generator.tracked_entities]
 
-    # tracked += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
-    #             scenes_generator.tracked_aggr_entities]
+    tracked += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
+                scenes_generator.tracked_aggr_entities]
 
     tracked_queries = "} UNION {".join(tracked)
     if len(tracked) > 0:

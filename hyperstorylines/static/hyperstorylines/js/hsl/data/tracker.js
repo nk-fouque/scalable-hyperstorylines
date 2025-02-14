@@ -98,7 +98,7 @@ export default function trackerManager(state) {
                 aggr = aggr.aggr
                 aggr.optional = false
             }
-            aggr.tracked = entityId
+            aggr.filtered = entityId
 
             res.push({
                 aggregator
