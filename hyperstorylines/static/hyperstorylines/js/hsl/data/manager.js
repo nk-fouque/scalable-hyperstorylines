@@ -151,13 +151,6 @@ export default function data() {
         // 1) INITIALIZE THE STATS DICTS
         const termsStats = {}
         termsStats['relationships'] = {}
-        termsStats['entities'] = {}
-        const termsEntities = data.searchedTermsForEntities()
-        termsEntities.forEach(term => {
-            termsStats['entities'][term] = {}
-            termsStats['entities'][term]['all_relationships'] = []
-            termsStats['entities'][term]['visible_relationships'] = []
-        })
 
 
         // 2) MAKE A PASS OVER THE NODES DICTIONATY TO
@@ -170,17 +163,6 @@ export default function data() {
                 termsStats['relationships'][node.name]['all_relationships'] = node.related_edges.length
                 termsStats['relationships'][node.name]['visible_relationships'] = 0
             }
-            termsEntities.forEach(term => {
-                const name = node.name.toLowerCase()
-                if (!node.isTerm && name.includes(term)) {
-                    if (!(node.type in termsStats['entities'][term])) {
-                        termsStats['entities'][term][node.type] = 0
-                    }
-                    termsStats['entities'][term][node.type] += 1
-                    _searchedEntities.push(node.id)
-                    termsStats['entities'][term]['all_relationships'] = termsStats['entities'][term]['all_relationships'].concat(node['original_edges_ids'])
-                }
-            })
         }
 
 
@@ -198,21 +180,9 @@ export default function data() {
                     if (node.isTerm && node['name'] in termsStats['relationships']) {
                         termsStats['relationships'][node['name']]['visible_relationships'] += 1
                     }
-                    const name = node['name'].toLowerCase()
-                    termsEntities.forEach(term => {
-                        if (!node.isTerm && name.includes(term)) {
-                            termsStats['entities'][term]['visible_relationships'].push(e.edge.id)
-                        }
-                    })
                 }
             })
         })
-        for (let term in termsStats['entities']) {
-            termsStats['entities'][term]['visible_relationships'] = Array.from(new Set(termsStats['entities'][term]['visible_relationships']))
-            termsStats['entities'][term]['visible_relationships'] = termsStats['entities'][term]['visible_relationships'].length
-            termsStats['entities'][term]['all_relationships'] = Array.from(new Set(termsStats['entities'][term]['all_relationships']))
-            termsStats['entities'][term]['all_relationships'] = termsStats['entities'][term]['all_relationships'].length
-        }
 
         _visibleEntities = Array.from(new Set(_visibleEntities))
         _searchedEntities = Array.from(new Set(_searchedEntities))
@@ -427,21 +397,6 @@ export default function data() {
 
     data.removeFilteredEntity = function (entityId) {
         return _filter.removeFilteredEntity(entityId)
-    }
-    /////////////////////////////////////////////////////////////////////////////
-    // SEARCH BY TERM ENTITIES
-    /////////////////////////////////////////////////////////////////////////////
-    data.searchEntitiesByTerm = function (text) {
-        return _filter.searchEntitiesByTerm(text)
-    }
-
-    data.removeTermForEntities = function (text) {
-        _filter.removeTermForEntities(text)
-        return data
-    }
-
-    data.searchedTermsForEntities = function () {
-        return _filter.searchedTermsForEntities()
     }
 
     /////////////////////////////////////////////////////////////////////////////

@@ -5,7 +5,6 @@ export default function filterManager() {
     var _filteredAggrEntities
     var _filteredManualGroups
     var _searchedTermsForRelationships
-    var _searchedTermsForEntities
 
     // GENERAL METHODS
     filter.init = function () {
@@ -14,7 +13,6 @@ export default function filterManager() {
         _filteredAggrEntities = {}
         _filteredManualGroups = {}
         _searchedTermsForRelationships = []
-        _searchedTermsForEntities = []
         return filter
     }
 
@@ -26,12 +24,11 @@ export default function filterManager() {
         _filteredEntities = {}
         _filteredAggrEntities = {}
         _searchedTermsForRelationships = []
-        _searchedTermsForEntities = []
         _filterActive = false
     }
 
     filter.updateFilterActive = function () {
-        _filterActive = Object.keys(_filteredEntities).length > 0 || Object.keys(_filteredAggrEntities).length > 0 || _searchedTermsForRelationships.length > 0 || _searchedTermsForEntities.length > 0;
+        _filterActive = Object.keys(_filteredEntities).length > 0 || Object.keys(_filteredAggrEntities).length > 0 || _searchedTermsForRelationships.length > 0;
     }
 
     filter.isEntityFiltered = function (entity) {
@@ -93,30 +90,6 @@ export default function filterManager() {
         filter.updateFilterActive()
     }
 
-    // SEARCH ENTITIES BY TEXT
-    filter.searchEntitiesByTerm = function (text) {
-        _filterActive = true
-        text = text.toLowerCase()
-        const index = _searchedTermsForEntities.indexOf(text)
-        if (index >= 0) return
-        _searchedTermsForEntities.push(text)
-    }
-
-    filter.removeTermForEntities = function (text) {
-        if (text === '') {
-            return
-        }
-        const index = _searchedTermsForEntities.indexOf(text)
-        if (index >= 0) {
-            _searchedTermsForEntities.splice(index, 1)
-        }
-        filter.updateFilterActive()
-    }
-
-    filter.searchedTermsForEntities = function () {
-        return _searchedTermsForEntities
-    }
-
     // SEARCH RELATIONSHIPS BY TERM
     filter.filterRelationshipsByTerm = function (text) {
         _filterActive = true
@@ -174,25 +147,10 @@ export default function filterManager() {
         return res
     }
 
-    filter.serializeTermsForEntities = function () {
-        var terms = ''
-        if (_searchedTermsForEntities.length > 0) {
-            for (let i in _searchedTermsForEntities) {
-                const entityTerm = _searchedTermsForEntities[i]
-                terms += entityTerm
-                if (i < _searchedTermsForEntities.length - 1) {
-                    terms += '&'
-                }
-            }
-        }
-        return terms
-    }
-
     filter.serialize = function () {
         return {
             entities: filter.allFilteredEntitiesIds(),
             aggrEntities: filter.serializeFilteredEntitiesAggr(),
-            termsForEntities: filter.searchedTermsForEntities(),
             termsForRelationships: filter.searchedTermsForRelationships()
 
         }

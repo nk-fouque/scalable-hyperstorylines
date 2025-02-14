@@ -293,12 +293,6 @@ def get_edges_query_generator(scenes_generator):
     filters += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
                 scenes_generator.filtered_aggr_entities]
 
-    # Create a line querying for term in the label of entities in any dimension
-    terms_entities_query = parse_keywords(scenes_generator.terms_for_entities)
-    # print(terms_entities_query)
-    if len(terms_entities_query) > 0:
-        filters += [generate_search_in_entities(terms_entities_query, 0)]
-
     # Create a line querying for term in the properties that lead to strings
     filters += [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]
 
@@ -349,12 +343,6 @@ def get_nested_query_generator(scenes_generator):
 
     filters += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
                 scenes_generator.filtered_aggr_entities]
-
-    # Create a line querying for term in the label of entities in any dimension
-    terms_entities_query = parse_keywords(scenes_generator.terms_for_entities)
-    # print(terms_entities_query)
-    if len(terms_entities_query) > 0:
-        filters += [generate_search_in_entities(terms_entities_query, 0)]
 
     # Create a line querying for term in the properties that lead to strings
     filters += [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]

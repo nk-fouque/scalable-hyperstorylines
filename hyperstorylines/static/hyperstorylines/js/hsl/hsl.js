@@ -189,7 +189,6 @@ export default function hsl() {
     }
 
     hsl.updateFilterAndSearchBoxes = function (termsStats) {
-        hsl.addAllSearchedEntitiesTermBoxes(termsStats['entities'])
         hsl.addAllSearchedRelationshipsTermBoxes(termsStats['relationships'])
         hsl.addAllFilteredEntitiesBoxes()
         hsl.addAllAggrFilteredEntitiesBoxes()
@@ -448,15 +447,6 @@ export default function hsl() {
             _search.addEntitySearchBox(entity)
         } else {
             hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
-        }
-    }
-
-    // SEARCH ENTITY BY TERM
-    /**@deprecated From 0.7.3 search entities is done from the search.js module*/
-    hsl.searchEntitiesByTerm = function (text) {
-        if (text !== '') {
-            _data.searchEntitiesByTerm(text)
-            hsl.animatedTransition()
         }
     }
 
