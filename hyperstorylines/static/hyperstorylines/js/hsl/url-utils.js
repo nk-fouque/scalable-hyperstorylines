@@ -15,7 +15,7 @@ export async function postBackend(url, body) {
 
     if (!response.ok) {
         await response.text().then(text => {
-            const message = `An error has occured: ${response.status} ${response.statusText} - ${text}`;
+            const message = `${url} - An error has occured: ${response.status} ${response.statusText} - ${text}`;
             throw new Error(message);
         })
     }
