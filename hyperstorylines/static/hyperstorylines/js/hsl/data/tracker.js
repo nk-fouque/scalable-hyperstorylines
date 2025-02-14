@@ -70,7 +70,7 @@ export default function trackerManager(state) {
 
     // GETTERS
     tracker.isEntityTracked = function (entity) {
-        return entity.isTracked || _trackedEntities[entity.id] !== undefined || entity.aggregated_nodes.some(n => filter.isEntityTracked(n))
+        return entity.isTracked || _trackedEntities[entity.id] !== undefined || entity.aggregated_nodes.some(n => tracker.isEntityTracked(n))
     }
 
     tracker.allTrackedEntitiesIds = function () {
