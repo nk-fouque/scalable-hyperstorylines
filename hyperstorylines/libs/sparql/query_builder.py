@@ -468,28 +468,28 @@ def get_all_relationships_entity_query(base_type, entity_selector):
 
 def get_edges_generator(scenes_generator):
     query = get_edges_query_generator(scenes_generator)
-    print(query)
+    # print(query)
     ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username)
     return ret
 
 
 def get_nested_generator(scenes_generator):
     query = get_nested_query_generator(scenes_generator)
-    print(query)
+    # print(query)
     ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username)
     return ret
 
 
 def get_source_data(edge, dataset=None, username=None):
     query = get_source_query(edge, username)
-    print(query)
+    # print(query)
     ret = query_endpoint_base(query, dataset, username)
     return ret
 
 
 def get_barchart_data_offset(dim, limit, i=0, dataset=None, username=None):
     query = get_barchart_query(dim, limit, i)
-    print(query)
+    # print(query)
     ret = query_endpoint_base(query, dataset, username)
     return ret
 
