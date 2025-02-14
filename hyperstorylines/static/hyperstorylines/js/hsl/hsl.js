@@ -22,6 +22,7 @@ import search from "./ui/search.js";
 import options from "./session/options.js";
 import searchInPage from "./ui/search-in-page.js";
 import {left} from "./vis/style/constants.js";
+import {alertError} from "./ui/errors.js";
 
 export default function hsl() {
     var _data
@@ -176,6 +177,9 @@ export default function hsl() {
                 hsl.draw()
                 ready()
             })
+            .catch((err) => {
+                alertError(err)
+            })
     }
 
     hsl.update = function (narrative) {
@@ -236,6 +240,9 @@ export default function hsl() {
                         })
                     }
                 }, 200)
+            })
+            .catch((err) => {
+                alertError(err)
             })
     }
 
