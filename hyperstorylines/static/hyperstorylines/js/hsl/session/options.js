@@ -1,4 +1,5 @@
 import session from "./session.js";
+import {ready} from "../hsl-utils.js";
 import * as sceneStyle from '../vis/style/scenes.js'
 
 export default function options() {
@@ -130,6 +131,9 @@ export default function options() {
 
         createButton('#devOptions', 'refreshButton', 'Refresh Visualization', () => {
             _hsl.animatedTransition()
+        })
+        createButton('#devOptions', 'readyButton', 'Unstuck', () => {
+            ready()
         })
     }
 
