@@ -216,6 +216,12 @@ export function addInnerElements(
                 entityInteractions.click(event, 'chart', d.keyEntityZ, 'zDimInnerLine')
             }
         })
+        .on('contextmenu', (event, d) => {
+            if (!isXDimAggr) {
+                const entityMenu = entityInteractions.contextMenu('nested', d.keyEntityZ, 'zDimInnerName', d.keyEntityZ.name)
+                d3.contextMenu(entityMenu)(event)
+            }
+        })
 
     sceneG
         .selectAll('circle')
@@ -328,6 +334,10 @@ export function addInnerXAxis(
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.keyEntityZ, 'zDim', d.label),
         )
+        .on('contextmenu', (event, d) => {
+            const entityMenu = entityInteractions.contextMenu('nested', d.keyEntityZ, 'zDimInnerName', d.keyEntityZ.name)
+            d3.contextMenu(entityMenu)(event)
+        })
 }
 
 function computeValues(nestedScenes) {
