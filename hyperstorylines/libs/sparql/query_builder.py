@@ -266,14 +266,14 @@ def filter_term_sources(term):
 
 def track_entity(entity):
     query = iri_or_literal(entity)
-    if (query.startswith('<')):
-        type = f'BIND ("uri" AS ?trackedType)'
+    if query.startswith('<'):
+        typ = f'BIND ("uri" AS ?trackedType)'
     else:
-        type = ''
+        typ = ''
     query_part = f"""
     ?n [] {query}. 
     BIND ({query} AS ?tracked).
-    {type}
+    {typ}
     OPTIONAL {{ {query} rdfs:label ?trackedLabel }}
     """
     return query_part
