@@ -38,15 +38,19 @@ class HypergraphDimensionSPARQL:
         else:
             aggr = self.aggregator.get_aggregation_query(**kwargs)
 
-        query = f"""
-        {select}
-        {date_query}
-        {aggr}
-        """
         if self.optional:
-            return f"OPTIONAL {{ {query} }}"
+            return f"""
+            OPTIONAL {{
+            {select}
+            }}
+            {aggr}
+            """
         else:
-            return query
+            return f"""
+            {select}
+            {date_query}
+            {aggr}
+            """
 
     def select_variable(self, **kwargs):
         return select_variable(self.var, self.uri, self.type, kwargs.get('no_label', False))

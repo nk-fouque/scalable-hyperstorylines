@@ -328,7 +328,7 @@ def get_edges_query_generator(scenes_generator):
             {filters_queries}
             {scenes_generator.dim_x.get_select_query()}
             {scenes_generator.dim_y.get_select_query(x_select=x_select)}
-            {scenes_generator.dim_z.get_select_query()}
+            {scenes_generator.dim_z.get_select_query(x_select=x_select)}
             {select_optional}
             {tracked_queries}
         }} ORDER BY ?x
@@ -388,7 +388,7 @@ def get_nested_query_generator(scenes_generator):
             {filters_queries}
             {scenes_generator.dim_x.get_select_query()}
             {scenes_generator.dim_y.get_select_query(x_select=x_select)}
-            {scenes_generator.dim_z.get_select_query()}
+            {scenes_generator.dim_z.get_select_query(x_select=x_select)}
             {select_optional}
             {tracked_queries}
         }} ORDER BY ?x

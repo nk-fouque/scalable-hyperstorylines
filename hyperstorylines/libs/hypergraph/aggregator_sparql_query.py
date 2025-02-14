@@ -50,6 +50,7 @@ class HypergraphAggregatorSPARQL:
             label = self.get_label_line(self.target_var)
             query = f"""
             OPTIONAL {{ 
+                    FILTER (BOUND(?{self.var}))
                     {select} 
                     {label}
                     {aggr}

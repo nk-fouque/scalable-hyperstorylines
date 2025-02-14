@@ -414,10 +414,9 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     nodes[z_id]['related_nodes'][dim_opt] = set()
             if 'z_aggr' in binding:
                 if binding['z_aggr']['type'] == 'uri':
+                    z_aggr_name = binding['z']['value']
                     if 'z_aggrLabel' in binding:
                         z_aggr_name = binding['z_aggrLabel']['value']
-                    else:
-                        z_aggr_name = binding['z_aggr']['value']
                     z_aggr_id = create_id_uri(binding['z_aggr']['value'])
                 elif binding['z_aggr']['type'] == 'typed-literal':
                     z_aggr_name = binding['z_aggr']['value']
