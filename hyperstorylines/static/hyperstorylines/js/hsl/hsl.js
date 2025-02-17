@@ -433,7 +433,7 @@ export default function hsl() {
 
     hsl.filterByEntity = function (entity) {
         _data.filterByEntity(entity)
-        if (hsl.isEntityFiltered(entity)) {
+        if (hsl.isEntityDirectlyFiltered(entity)) {
             _search.addEntitySearchBox(entity)
         } else {
             hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
@@ -450,7 +450,7 @@ export default function hsl() {
             else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
             _data.filterByAggrEntity(entity, dim_serialized)
         }
-        if (hsl.isEntityFiltered(entity)) {
+        if (hsl.isEntityDirectlyFiltered(entity)) {
             _search.addEntitySearchBox(entity)
         } else {
             hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
@@ -799,6 +799,10 @@ export default function hsl() {
 
     hsl.isEntityFiltered = function (entity) {
         return _data.isEntityFiltered(entity)
+    }
+
+    hsl.isEntityDirectlyFiltered = function (entity) {
+        return _data.isEntityDirectlyFiltered(entity)
     }
 
     hsl.isEntityTracked = function (entity) {

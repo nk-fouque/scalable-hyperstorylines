@@ -348,6 +348,10 @@ export default function data() {
         return _filter.isEntityFiltered(entity)
     }
 
+    data.isEntityDirectlyFiltered = function (entity) {
+        return _filter.isEntityDirectlyFiltered(entity)
+    }
+
     /////////////////////////////////////////////////////////////////////////////
     // FILTERING
     /////////////////////////////////////////////////////////////////////////////

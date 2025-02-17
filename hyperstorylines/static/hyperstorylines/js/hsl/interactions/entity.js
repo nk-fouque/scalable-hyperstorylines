@@ -100,7 +100,7 @@ export default function entityInteractions() {
             },
             {
                 title: function () {
-                    if (_hsl.isEntityFiltered(entity)) {
+                    if (_hsl.isEntityDirectlyFiltered(entity)) {
                         return 'Remove From Filter'
                     } else {
                         return 'Add to Filter'

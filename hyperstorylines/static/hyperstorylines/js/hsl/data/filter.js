@@ -33,7 +33,12 @@ export default function filterManager() {
 
     filter.isEntityFiltered = function (entity) {
         if (!_filterActive) return false
-        return entity.isFiltered || _filteredEntities[entity.id] !== undefined || entity.aggregated_nodes.some(n => filter.isEntityFiltered(n))
+        return filter.isEntityDirectlyFiltered(entity) || entity.aggregated_nodes.some(n => filter.isEntityFiltered(n))
+    }
+
+    filter.isEntityDirectlyFiltered = function (entity) {
+        if (!_filterActive) return false
+        return entity.isFiltered || _filteredEntities[entity.id] !== undefined
     }
 
     // FILTER BY CLICKING
