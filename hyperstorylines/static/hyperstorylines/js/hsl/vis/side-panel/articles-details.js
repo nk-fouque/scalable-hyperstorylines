@@ -118,6 +118,16 @@ export default function details() {
 
     }
 
+    function sortDetails(a, b) {
+        if (a.start === undefined) return -1
+        else if (b.start === undefined) return 1
+        else if (a.start > b.start) return 1
+        else if (a.start < b.start) return -1
+        else if (a.end > b.end) return 1
+        else if (a.end < b.end) return -1
+        else return 0
+    }
+
     function addDetails(div, jsonData, allNames, contextMenu) {
         const pubDiv = div.append('div')
         if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
@@ -151,13 +161,21 @@ export default function details() {
                     .on('click', (event) => contextMenu(dim, label, event))
             }
 
-            for (let obj of jsonData.objects[dim]) {
+            for (let obj of jsonData.objects[dim].sort(sortDetails)) {
+                var objLabel = ''
+                if (obj.start) objLabel += obj.start
+                if (obj.start || obj.end) objLabel += ' - '
+                if (obj.end) objLabel += obj.end
+                if (obj.start || obj.end) objLabel += ' : '
+                objLabel += obj.label
+
                 listDiv.append('dd')
                     .attr('class', () => {
                         if (allNames.indexOf(obj.label) >= 0) return 'highlightEntity'
                         else return ''
                     })
-                    .html(obj.label)
+                    .attr('uri', obj.uri)
+                    .html(objLabel)
             }
         }
     }

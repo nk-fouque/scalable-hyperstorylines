@@ -14,7 +14,7 @@ from hyperstorylines.libs.sparql.data_builder import build_dimensions_default, b
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data, list_dimensions_uri_properties, list_base_types, \
     get_search_entity_data, get_all_relationships, get_search_literal_data, list_dimensions_skos_concepts, \
-    get_default_entity_selector
+    get_default_entity_selector, get_source_statements_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
 from .libs.hypergraph.dimension_sparql_query import HypergraphDimensionSPARQL
@@ -200,8 +200,9 @@ def get_source(request):
     if name.startswith('aggr_'):
         name = name[5:]
     try:
-        data_rdf = get_source_data(name, dataset, username)
-        data = build_source(data_rdf)
+        source_data = get_source_data(name, dataset, username)
+        source_statements = get_source_statements_data(name, dataset, username)
+        data = build_source(source_data, source_statements)
         return HttpResponse(json.dumps(data), content_type='application/json')
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',

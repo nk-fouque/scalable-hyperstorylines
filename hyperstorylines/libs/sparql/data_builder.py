@@ -694,16 +694,45 @@ def build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims):
     return data
 
 
-def build_source(data):
+def build_source(data, data_statements):
     properties = {}
     objects = {}
+
+    bindings = data_statements['results']['bindings']
+    for binding in bindings:
+        if binding['p']['value'] not in properties:
+            properties[binding['p']['value']] = short_name(binding['pLabel']['value'])
+            objects[binding['p']['value']] = []
+
+        o_name = binding['oLabel']['value']
+        if binding['o']['type'] == 'uri':
+            o_id = create_id_uri(binding['o']['value'])
+        else:
+            o_id = 'literal_' + create_id_literal(binding['o']['value'], binding['o'].get('datatype', ''),
+                                                  binding['o'].get('xml:lang', ''))
+        obj = {'uri': o_id, 'label': o_name}
+        if 'start' in binding:
+            if binding['start']['value'] != '':
+                obj['start'] = binding['start']['value']
+        if 'end' in binding:
+            if binding['end']['value'] != '':
+                obj['end'] = binding['end']['value']
+        objects[binding['p']['value']].append(obj)
 
     bindings = data['results']['bindings']
     for binding in bindings:
         if binding['p']['value'] not in properties:
             properties[binding['p']['value']] = short_name(binding['pLabel']['value'])
             objects[binding['p']['value']] = []
-        objects[binding['p']['value']].append({'uri': binding['o']['value'], 'label': binding['oLabel']['value']})
+
+        o_name = binding['oLabel']['value']
+        if binding['o']['type'] == 'uri':
+            o_id = create_id_uri(binding['o']['value'])
+        else:
+            o_id = 'literal_' + create_id_literal(binding['o']['value'], binding['o'].get('datatype', ''),
+                                                  binding['o'].get('xml:lang', ''))
+        obj = {'uri': o_id, 'label': o_name}
+        objects[binding['p']['value']].append(obj)
     return {'properties': properties, 'objects': objects}
 
 

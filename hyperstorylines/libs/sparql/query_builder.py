@@ -312,7 +312,6 @@ def get_edges_query_generator(scenes_generator):
             tracked_queries = '{' + tracked_queries + '}'
         tracked_queries = 'OPTIONAL {' + tracked_queries + '}'
 
-
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
     SELECT * WHERE {{
@@ -365,7 +364,6 @@ def get_nested_query_generator(scenes_generator):
             tracked_queries = '{' + tracked_queries + '}'
         tracked_queries = 'OPTIONAL {' + tracked_queries + '}'
 
-
     # ASSEMBLING ALL QUERY PARTS IN ORDER
     query = f"""
     SELECT * WHERE {{
@@ -394,6 +392,26 @@ def get_source_query(edge, username=None):
     BIND (COALESCE(?pLabelOp, ?p) AS ?pLabel)
     OPTIONAL {{ ?o rdfs:label ?oLabelOp.}}
     BIND (COALESCE(?oLabelOp, ?o) AS ?oLabel)
+    }}
+    """
+    return query
+
+
+def get_source_statements_query(edge, username=None):
+    query = f"""
+    SELECT DISTINCT ?p ?pLabel ?o ?oLabel ?start ?end
+    WHERE {{
+    VALUES ?n {{ {iri_or_literal(edge)} }}
+    ?stmt a rdf:Statement.
+    ?stmt rdf:subject ?n.
+    ?stmt rdf:predicate ?p.
+    OPTIONAL {{ ?p rdfs:label ?pLabelOp.}}
+    BIND (COALESCE(?pLabelOp, ?p) AS ?pLabel)
+    ?stmt rdf:object ?o.
+    OPTIONAL {{ ?o rdfs:label ?oLabelOp.}}
+    BIND (COALESCE(?oLabelOp, ?o) AS ?oLabel)
+    OPTIONAL {{ ?stmt <http://hyperstorylines.com/func/rdf#propertyStart> ?start. }}
+    OPTIONAL {{ ?stmt <http://hyperstorylines.com/func/rdf#propertyEnd> ?end. }}
     }}
     """
     return query
@@ -482,6 +500,13 @@ def get_nested_generator(scenes_generator):
 
 def get_source_data(edge, dataset=None, username=None):
     query = get_source_query(edge, username)
+    # print(query)
+    ret = query_endpoint_base(query, dataset, username)
+    return ret
+
+
+def get_source_statements_data(edge, dataset=None, username=None):
+    query = get_source_statements_query(edge, username)
     # print(query)
     ret = query_endpoint_base(query, dataset, username)
     return ret
