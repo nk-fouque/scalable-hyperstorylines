@@ -133,7 +133,7 @@ export default function details() {
         if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
             pubDiv.append('h4').html(jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label)
         }
-        const allActive = Object.values(_hsl.getActiveDimensions())
+        const allActive = Object.values(_hsl.getActiveDimensions()).map(dim => dim.uri)
 
         const priorListDiv = pubDiv.append('dl')
         const priorityDim = {
