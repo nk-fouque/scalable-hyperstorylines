@@ -219,9 +219,7 @@ export default function details() {
     }
 
     function entityPropertyContextMenu(propertyUri, label, event) {
-        const contextMenu = {}
-
-        return d3.contextMenu(contextMenu)(event)
+        return _hsl.propertyAggregationMenu(propertyUri, label, event)
     }
 
     return details

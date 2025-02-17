@@ -90,6 +90,36 @@ export default function uiSelectors() {
         return d3.contextMenu(contextMenu)(event)
     }
 
+    uiSelectors.propertyAggregationMenu = function (propertyUri, label, event) {
+        const dims = {'x': _xDimension, 'y': _yDimension, 'z': _zDimension}
+        const contextMenu = [{title: 'Use as aggregation'}]
+
+        for (let d in dims) {
+            const availableAggs = dims[d].getAvailableAggregations()
+            for (let aggDim in availableAggs[availableAggs.length - 1]) {
+                if (aggDim === propertyUri) {
+                    contextMenu.push(
+                        {
+                            title: 'Aggregate ' + dims[d].getActiveName() + ' (' + d + ') by ' + label,
+                            action: () => {
+                                dims[d].addAggregation(availableAggs[availableAggs.length - 1][aggDim])
+                            }
+                        })
+                    if (dims[d].getColorable()) {
+                        contextMenu.push(
+                            {
+                                title: 'Color ' + dims[d].getActiveName() + ' (' + d + ') by ' + label,
+                                action: () => {
+                                    dims[d].changeColor(availableAggs[availableAggs.length - 1][aggDim])
+                                }
+                            })
+                    }
+                }
+            }
+        }
+        return d3.contextMenu(contextMenu)(event)
+    }
+
     // GETTERS
     uiSelectors.getAllSelections = function () {
         const r = {}

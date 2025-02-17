@@ -430,6 +430,10 @@ export default function dimensionSelect() {
     }
 
     // GETTERS
+    selector.getColorable = function () {
+        return _color
+    }
+
     selector.getActive = function () {
         return _available[_active]
     }
@@ -466,6 +470,10 @@ export default function dimensionSelect() {
                 x.aggregator_type
             }).join('>')
         }
+    }
+
+    selector.getAvailableAggregations = function () {
+        return _availableAggs
     }
 
     selector.getColor = function () {
@@ -575,6 +583,10 @@ export default function dimensionSelect() {
         updateActive()
     }
 
+    selector.addAggregation = function (agg) {
+        changeAggregation(_activeAggs.length - 1, agg)
+    }
+
     function changeAggregation(dimIndex, agg) {
         agg.dimIndex = dimIndex
         _activeAggs.splice(dimIndex)
@@ -600,10 +612,14 @@ export default function dimensionSelect() {
         const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
             .then((jsonData) => {
-                _availableColors = jsonData.aggregations
+                _availableColors = _availableAggs[dimIndex]
             })
         updateActive()
         _hsl.changeAggregation()
+    }
+
+    selector.changeColor = function (agg) {
+        changeColor(agg)
     }
 
     function changeColor(agg) {

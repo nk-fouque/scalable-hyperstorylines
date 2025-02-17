@@ -331,6 +331,10 @@ export default function hsl() {
         return _uiSelectors.propertyDimensionMenu(propertyUri, label, event)
     }
 
+    hsl.propertyAggregationMenu = function (propertyUri, label, event) {
+        return _uiSelectors.propertyAggregationMenu(propertyUri, label, event)
+    }
+
     //////////////////////////////////////////////////////////////////////////////
     // REACT TO SELECTION
     //////////////////////////////////////////////////////////////////////////////
