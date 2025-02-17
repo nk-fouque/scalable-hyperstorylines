@@ -62,8 +62,8 @@ class HypergraphAggregatorSPARQL:
             """
             return query
         else:
-            select = self.get_aggregation_line()
-            label = self.get_label_line()
+            select = self.get_aggregation_line(self.target_var, **kwargs)
+            label = self.get_label_line(self.target_var)
             if select != "":
                 bound = f"FILTER (BOUND(?{self.var}))"
             else:
