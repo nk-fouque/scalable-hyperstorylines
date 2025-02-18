@@ -512,7 +512,7 @@ export default function dimensionSelect() {
         if (_optional) {
             result['optional'] = true
         }
-        if (_available[_active].type === 'time') {
+        if (_available[_active].type === 'date') {
             const minDate = getMinDate()
             if (minDate !== '') {
                 result['from'] = minDate
