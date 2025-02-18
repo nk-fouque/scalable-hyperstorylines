@@ -16,7 +16,7 @@ var _dotColor = '#525252'
 var _sceneRectangleColor = 'grey'
 var _highlightColor = '#4292c6'
 var _proxyHighlightColor = '#86b8da'
-var _termColor = '#d94801'
+var _termColor = '#cf4c0b'
 var _glyphColor = '#d9d9d9'
 var _sceneScrollLineColor = '#bdbdbd'
 

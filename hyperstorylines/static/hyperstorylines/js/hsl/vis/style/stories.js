@@ -23,7 +23,7 @@ function localStrokeWidthMax(strokeWidth, maxStrokeWidth, maxSize) {
 
 export function getLineStrokeWidth(isSelected, isTerm, hasColor, size, maxSize) {
     var strokeWidth, maxStrokeWidth
-    if (isSelected || isTerm) {
+    if (isSelected) {
         strokeWidth = selectedStrokeWidth()
         maxStrokeWidth = selectedStrokeWidthMax()
     } else {
@@ -87,7 +87,7 @@ export function getGlyphColor(isIncluded, isSelected, hasColor, isProxySelected)
 
 // LINES
 export function getLineColor(isSelected, isTerm, hasColor, wiggle) {
-    if (isTerm) return termColor()
+    if (isTerm) hasColor = termColor()
     if (hasColor) {
         if (isSelected) return selectedColor(hasColor)
         return hasColor
@@ -151,9 +151,10 @@ export function getSceneCircleOpacity(isSelectionActive, isSelected, isRelatedSe
 
 // TEXT
 export function getTextColor(isSelected, isTerm, isProxySelected, isSelectedEditing) {
-    if (isTerm) return termColor()
-    if (isSelected || isSelectedEditing) return selectedColor()
-    if (isProxySelected) return proxySelectedColor()
+    var hasColor
+    if (isTerm) hasColor = termColor()
+    if (isSelected || isSelectedEditing) return selectedColor(hasColor)
+    if (isProxySelected) return proxySelectedColor(hasColor)
     return '#000'
 }
 
