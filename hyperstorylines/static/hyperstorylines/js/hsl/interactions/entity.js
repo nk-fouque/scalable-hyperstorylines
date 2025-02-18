@@ -85,6 +85,7 @@ export default function entityInteractions() {
 
     interaction.contextMenu = function (source, entity, dim, toCopy) {
         const entityMenu = [
+            {title: () => entity.name},
             {
                 title: function () {
                     if (_hsl.isEntitySelected(entity)) {

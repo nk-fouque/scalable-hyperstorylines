@@ -829,5 +829,13 @@ export default function hsl() {
         return hsl.session().userKnowledge()
     }
 
+    hsl.getEntityInteractions = function () {
+        return _entityInteractions
+    }
+
+    hsl.getOriginalNode = function (id) {
+        return _data.getOriginalNode(id)
+    }
+
     return hsl
 }

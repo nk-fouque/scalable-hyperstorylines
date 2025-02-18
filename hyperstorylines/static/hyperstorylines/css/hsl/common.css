@@ -64,6 +64,11 @@ div.tooltip {
     color: #cf4c0b
 }
 
+.detailLink {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .slider {
     fill: #737373;
     opacity: 0.4;

@@ -138,6 +138,7 @@ export default function sidebar() {
 
     sidebar.updateSelected = function (data) {
         _barchart.updateSelected(data)
+        _details.updateSelected(data)
     }
 
     sidebar.getBarchartDim = function () {

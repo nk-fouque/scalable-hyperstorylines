@@ -1,5 +1,6 @@
 import {validCssSelector} from "../../hsl-utils.js";
 import {getSourceURL} from "../../url-utils.js";
+import * as style from "../style/stories.js";
 
 export default function details() {
     var details = {}
@@ -27,7 +28,7 @@ export default function details() {
             // UGLY HACK< IS THERE SOMETHING WRONG WITH THE GENERATION OF THE GRAPH?
             showedEdges[e] = true
 
-            sceneDiv
+            const accordionButton = sceneDiv
                 .append('h2')
                 .attr('class', 'accordion-header')
                 .append('button')
@@ -53,7 +54,11 @@ export default function details() {
             }
             const url = getSourceURL(username, dataset, e)
             d3.json(url).then(function (jsonData) {
-                addDetails(edgeDiv, jsonData, allNames, edgePropertyContextMenu)
+                if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
+                    const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label
+                    accordionButton.html('EDGE : ' + label)
+                }
+                addDetails(edgeDiv, jsonData, allNames, edgePropertyContextMenu, entityContextMenu)
             })
         })
     }
@@ -68,15 +73,15 @@ export default function details() {
 
     details.addEntity = function (_data, entity) {
         if (entity.id.startsWith('literal_')) return
-        const e = entity.id
+        const e = entity.name ? entity.name : entity.id
         const entityDiv = d3.select('#details-accordion')
             .append('div')
             .attr('class', 'accordion-item entity-details')
-            .attr('id', 'entity_' + validCssSelector(e))
+            .attr('id', 'entity_' + validCssSelector(entity.id))
         const datasetName = _data.dataset()
         const username = _hsl.session().getActive()
 
-        entityDiv
+        const accordionButton = entityDiv
             .append('h2')
             .attr('class', 'accordion-header')
             .append('button')
@@ -98,9 +103,16 @@ export default function details() {
             .append('div')
             .attr('class', 'accordion-body')
 
-        const url = getSourceURL(username, datasetName, e)
+        const url = getSourceURL(username, datasetName, entity.id)
         d3.json(url).then(function (jsonData) {
-            addDetails(edgeDiv, jsonData, [], entityPropertyContextMenu)
+            if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
+                const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label
+                accordionButton.html(() => {
+                    if (entity.aggregated_nodes.length > 0) return 'AGGREGATION : ' + label
+                    else return 'ENTITY : ' + label
+                })
+            }
+            addDetails(edgeDiv, jsonData, [], entityPropertyContextMenu, entityContextMenu)
         })
 
         if (entity.aggregated_nodes.length > 0) {
@@ -118,6 +130,27 @@ export default function details() {
 
     }
 
+    details.updateSelected = function (data) {
+        d3.selectAll('.detailLink')
+            .style('font-weight', d => {
+                const originalNode = data.getOriginalNode(d.uri)
+                if (originalNode === undefined) return null
+                const isSelected = data.isEntitySelected(originalNode)
+                const isProxySelected = data.isEntityProxySelected(originalNode)
+                const isSelectedEditing = data.isEntitySelectedEditing(originalNode)
+                return style.getTextFontWeight(isSelected, isProxySelected, isSelectedEditing)
+            })
+            .style('color', d => {
+                const originalNode = data.getOriginalNode(d.uri)
+                if (originalNode === undefined) return null
+                const isSelected = data.isEntitySelected(originalNode)
+                const isProxySelected = data.isEntityProxySelected(originalNode)
+                const isSelectedEditing = data.isEntitySelectedEditing(originalNode)
+                const isTerm = originalNode.isTerm || originalNode.isTracked
+                return style.getTextColor(isSelected, isTerm, isProxySelected, isSelectedEditing)
+            })
+    }
+
     function sortDetails(a, b) {
         if (a.start === undefined) return -1
         else if (b.start === undefined) return 1
@@ -128,55 +161,71 @@ export default function details() {
         else return 0
     }
 
-    function addDetails(div, jsonData, allNames, contextMenu) {
-        const pubDiv = div.append('div')
+    function addDetails(div, jsonData, allNames, propertyContextMenu, entityContextMenu) {
         if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
-            pubDiv.append('h4').html(jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label)
+            div.append('h4').html(jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label)
         }
         const allActive = Object.values(_hsl.getActiveDimensions()).map(dim => dim.uri)
 
-        const priorListDiv = pubDiv.append('dl')
+        const priorListDiv = div.append('dl')
         const priorityDim = {
             'http://www.w3.org/2000/01/rdf-schema#label': 'Label',
             'http://www.w3.org/1999/02/22-rdf-syntax-ns#type': 'Type',
             'http://www.w3.org/2004/02/skos/core#altLabel': 'Alternative Label'
         }
-        const dimListDiv = pubDiv.append('dl')
-        const baseListDiv = pubDiv.append('dl')
+        const dimListDiv = div.append('dl')
+        const baseListDiv = div.append('dl')
         for (let dim in jsonData.properties) {
             const label = jsonData.properties[dim]
 
             var listDiv = baseListDiv
-            var itemDiv
+            var propDiv
             if (priorityDim[dim] !== undefined) {
                 listDiv = priorListDiv
-                itemDiv = listDiv.append('dt').append('a').html(priorityDim[dim])
+                propDiv = listDiv.append('details')
+                propDiv.append('summary').style('font-weight', 'bold').html(priorityDim[dim])
             } else {
                 if (allActive.indexOf(dim) >= 0) listDiv = dimListDiv
-                itemDiv = listDiv.append('dt').append('a').html(label)
-                itemDiv
+                propDiv = listDiv.append('details')
+                const propHead = propDiv.append('summary')
+                propHead
                     .append('button')
                     .attr('class', 'btn btn-outline-secondary property-interaction-button')
                     .html('▸')
-                    .on('click', (event) => contextMenu(dim, label, event))
+                    .on('click', (event) => propertyContextMenu(dim, label, event))
+                propHead.append('a').style('font-weight', 'bold').html(label)
             }
 
-            for (let obj of jsonData.objects[dim].sort(sortDetails)) {
-                var objLabel = ''
-                if (obj.start) objLabel += obj.start
-                if (obj.start || obj.end) objLabel += ' - '
-                if (obj.end) objLabel += obj.end
-                if (obj.start || obj.end) objLabel += ' : '
-                objLabel += obj.label
-
-                listDiv.append('dd')
-                    .attr('class', () => {
-                        if (allNames.indexOf(obj.label) >= 0) return 'highlightEntity'
-                        else return ''
-                    })
-                    .attr('uri', obj.uri)
-                    .html(objLabel)
-            }
+            propDiv
+                .selectAll('p')
+                .data(jsonData.objects[dim].sort(sortDetails))
+                .enter()
+                .append('p')
+                .attr('class', (d) => {
+                    var cls = ''
+                    // if (allNames.indexOf(obj.label) >= 0) cls += 'highlightEntity '
+                    if (!d.uri.startsWith('literal_')) cls += 'detailLink'
+                    return cls
+                })
+                .attr('uri', d => d.uri)
+                .on('click', (event, d) => {
+                    if (d.uri.startsWith('literal_')) return
+                    const originalNode = _hsl.getOriginalNode(d.uri)
+                    if (originalNode !== undefined) _hsl.select(originalNode)
+                })
+                .on('contextmenu', (event, d) => {
+                    if (d.uri.startsWith('literal_')) return
+                    else return entityContextMenu(d.uri, d.label, dim, event)
+                })
+                .html((d) => {
+                    var objLabel = ''
+                    if (d.start) objLabel += d.start
+                    if (d.start || d.end) objLabel += ' - '
+                    if (d.end) objLabel += d.end
+                    if (d.start || d.end) objLabel += ' : '
+                    objLabel += d.label
+                    return objLabel
+                })
         }
     }
 
@@ -220,6 +269,20 @@ export default function details() {
 
     function entityPropertyContextMenu(propertyUri, label, event) {
         return _hsl.propertyAggregationMenu(propertyUri, label, event)
+    }
+
+    function entityContextMenu(entityUri, entityLabel, propertyUri, event) {
+        var originalNode = _hsl.getOriginalNode(entityUri)
+        if (originalNode === undefined) {
+            originalNode = {
+                id: entityUri,
+                name: entityLabel,
+                type: propertyUri,
+                aggregated_nodes: [],
+            }
+        }
+        const contextMenu = _hsl.getEntityInteractions().contextMenu('details', originalNode)
+        return d3.contextMenu(contextMenu)(event)
     }
 
     return details
