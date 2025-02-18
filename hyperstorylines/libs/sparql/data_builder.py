@@ -367,6 +367,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         # Link Y (aggregated or not) node to edge
         edges[edge_id]['nodes_ids'].add(y_id)
         edges[edge_id]['node_types_ids'][dim_y].add(y_id)
+        # edges[edge_id]['node_types_ids']['term'].remove(y_id)
         nodes[y_id]['related_edges'].add(edge_id)
         # Add reference in matrix
         matrix[dim_y][dim_x].add(edge_id)
@@ -616,7 +617,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 # Make it so that everything that should be linked to Tracked in the future is linked to the aggregated node instead
                 tracked_id = tracked_user_knowledge_id
                 group_chain.add(tracked_id)
-            if nodes[tracked_id]['type'] != dim_y:  # Do not add if it's also in Y different dimension
+            if tracked_id not in edges[edge_id]['node_types_ids'][
+                dim_y]:  # Do not add if it's also in Y dimension and not aggregated
                 edges[edge_id]['nodes_ids'].add(tracked_id)
                 edges[edge_id]['node_types_ids']['term'].add(tracked_id)
                 nodes[tracked_id]['related_edges'].add(edge_id)
