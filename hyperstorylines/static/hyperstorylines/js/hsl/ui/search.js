@@ -176,6 +176,11 @@ export default function search() {
         search.updateStatsEntity(entity, 'entity_track')
     }
 
+    search.addTermTrackBox = function (text) {
+        search.addSearchedTermBox(text, undefined, 'term_track')
+        search.updateStatsEntity(text, 'term_track')
+    }
+
     search.addSearchedTermBox = function (text, uri, type) {
         const clean_text = (uri === undefined) ? validCssSelector(text) : validCssSelector(uri)
         // Don't add a new box if there is already one
@@ -189,7 +194,7 @@ export default function search() {
                 .style('padding', '3px')
                 .style('margin', '3px')
                 .style('background-color', () => {
-                    if (type === 'term_relationship' || type === 'entity_track') {
+                    if (type === 'entity_track' || type === 'term_track') {
                         return termColor()
                     } else {
                         return defaultHighlightColor()

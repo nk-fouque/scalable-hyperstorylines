@@ -4,12 +4,14 @@ export default function trackerManager(state) {
     var _trackedEntities
     var _trackedAggrEntities
     var _trackedManualGroups
+    var _trackedTerms
 
     // GENERAL METHODS
     tracker.init = function () {
         _trackedEntities = {}
         _trackedAggrEntities = {}
         _trackedManualGroups = {}
+        _trackedTerms = []
         return tracker
     }
 
@@ -66,6 +68,30 @@ export default function trackerManager(state) {
         delete _trackedManualGroups[entityId]
     }
 
+    // Tracking Entities BY TERM
+    tracker.trackTerm = function (text) {
+        text = text.toLowerCase()
+        if (_trackedTerms.indexOf(text) < 0) _trackedTerms.push(text)
+    }
+
+    tracker.removeTrackedTerm = function (text) {
+        if (text === '') {
+            return
+        }
+        const index = _trackedTerms.indexOf(text)
+        if (index >= 0) {
+            _trackedTerms.splice(index, 1)
+        }
+    }
+
+    tracker.isTermTracked = function (term) {
+        return _trackedTerms.indexOf(term) > -1
+    }
+
+    tracker.trackedTerms = function () {
+        return _trackedTerms
+    }
+
     // GETTERS
     tracker.isEntityTracked = function (entity) {
         return entity.isTracked || _trackedEntities[entity.id] !== undefined || _trackedManualGroups[entity.id] !== undefined || entity.aggregated_nodes.some(n => tracker.isEntityTracked(n))
@@ -117,7 +143,8 @@ export default function trackerManager(state) {
         return {
             entities: tracker.allTrackedEntitiesIds(),
             aggrEntities: tracker.serializeTrackedEntitiesAggr(),
-            manualGroups: tracker.allTrackedManualGroupsIds()
+            manualGroups: tracker.allTrackedManualGroupsIds(),
+            terms: tracker.trackedTerms()
         }
     }
 

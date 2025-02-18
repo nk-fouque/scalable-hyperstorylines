@@ -487,6 +487,9 @@ export default function hsl() {
         } else if (type === 'entity_track') {
             _data.removeTrackedEntity(entityId)
             text_clean = validCssSelector(entityId)
+        } else if (type === 'term_track') {
+            _data.removeTrackedTerm(text)
+            text_clean = validCssSelector(text)
         } else {
             // THERE IS AN ERROR IF THERE IS SOMETHING ELSE
         }
@@ -512,7 +515,7 @@ export default function hsl() {
                     hsl.trackEntity(entity)
                 }
             } else if (typeof entity === 'string') {
-                return
+                hsl.trackTerm(entity)
             }
         }
         hsl.animatedTransition()
@@ -542,7 +545,11 @@ export default function hsl() {
         } else {
             hsl.removeSearchedTerm(entity.name, entity.id, 'entity_track')
         }
+    }
 
+    hsl.trackTerm = function (text) {
+        _data.trackTerm(text)
+        _search.addTermTrackBox(text)
     }
 
     //////////////////////////////////////////////////////////////////////////////
@@ -811,6 +818,10 @@ export default function hsl() {
 
     hsl.isEntityTracked = function (entity) {
         return _data.isEntityTracked(entity)
+    }
+
+    hsl.isTermTracked = function (entity) {
+        return _data.isTermTracked(entity)
     }
 
     hsl.getActiveDimensions = function () {

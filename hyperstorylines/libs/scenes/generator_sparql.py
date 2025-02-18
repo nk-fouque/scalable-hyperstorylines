@@ -45,6 +45,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
                 tracked_selector = HypergraphDimensionSPARQL(f't{i}', tracked_aggregator, optional=True,
                                                              aggr_var='tracked')
                 self.tracked_aggr_entities.append(tracked_selector)
+            self.tracked_terms = config['tracked'].get('terms', [])
 
             self.manual_groups = config['userKnowledge']['manualGroups']
             self.manual_groups_map = config['userKnowledge']['manualGroupsMap']

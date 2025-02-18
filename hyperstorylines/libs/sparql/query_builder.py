@@ -6,7 +6,7 @@ from .query_manager import query_endpoint_smart, dim_iri, iri_or_literal, query_
 EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class",
               "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
               "http://www.w3.org/2004/02/skos/core#Concept"]
-FULL_TEXT_PROPERTY = "http://example.com/test#FullTextProperty"
+FULL_TEXT_PROPERTY = "http://hyperstorylines.com/hal/rdf#FullTextProperty"
 
 CLASS_MANUAL_GROUP = 'http://hyperstorylines.com/func/UserKnowledgeGroup'
 PROP_MANUAL_GROUP = 'http://hyperstorylines.com/func/userKnowledgeGroup'
@@ -269,7 +269,7 @@ def filter_term_sources(term):
     {{?n ?p ?s. 
     ?p a <{FULL_TEXT_PROPERTY}>.
     BIND ("{str.lower(term)}" AS ?term). 
-    FILTER (DATATYPE(?s) = xsd:string && CONTAINS(LCASE(STR(?s)), ?term))}}
+    FILTER (CONTAINS(LCASE(STR(?s)), ?term))}}
     """
     return query_part
 
@@ -295,6 +295,17 @@ def track_manual_group(query, index):
     BIND (<{query}> AS ?tracked).
     OPTIONAL {{ <{query}> rdfs:label ?trackedLabel. }}
     BIND ("uri" AS ?trackedType).
+    """
+    return query_part
+
+
+def track_term(term):
+    query_part = f"""
+    ?n ?p_t ?s_t. 
+    BIND ("{str.lower(term)}" AS ?tracked). 
+    ?p_t a <{FULL_TEXT_PROPERTY}>.
+    FILTER ( CONTAINS(LCASE(STR(?s_t)), "{str.lower(term)}"))
+    BIND ("term" AS ?trackedType).
     """
     return query_part
 
@@ -329,6 +340,8 @@ def get_edges_query_generator(scenes_generator):
                 scenes_generator.tracked_aggr_entities]
 
     tracked += [track_manual_group(group, i) for i, group in enumerate(scenes_generator.tracked_manual_groups)]
+
+    tracked += [track_term(term) for term in scenes_generator.tracked_terms]
 
     tracked_queries = "} UNION {".join(tracked)
     if len(tracked) > 0:

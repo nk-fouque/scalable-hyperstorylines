@@ -453,9 +453,25 @@ export default function data() {
         return _tracker.removeTrackedEntity(entityId)
     }
 
+    data.trackTerm = function (text) {
+        return _tracker.trackTerm(text)
+    }
+
+    data.removeTrackedTerm = function (text) {
+        return _tracker.removeTrackedTerm(text)
+    }
+
     // GETTERS
     data.isEntityTracked = function (entity) {
         return _tracker.isEntityTracked(entity)
+    }
+
+    data.trackedTerms = function () {
+        return _tracker.trackedTerms()
+    }
+
+    data.isTermTracked = function (entity) {
+        return _tracker.isTermTracked(entity)
     }
 
     data.serializeTracker = function () {
