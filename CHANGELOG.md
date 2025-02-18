@@ -1,5 +1,57 @@
 # Changelog
 
+<a name="0.8.9"></a>
+
+## 0.8.9 (2025-02-18)
+
+### Added
+
+- ✨ Interactions for entities in aggregation details [f6f09a5]
+- ✨ Enable tracking terms [7c5ec05]
+- ✨ Enable tracking manual groups [b79f0f2]
+- 🔊 Restored loading on animated transition [1bd38d8]
+- ✨ Enabled filtering by manual group [ba4e987]
+- ✨ Tracked entities can&#x27;t be outliers [7dad4b7]
+- ✨ Aligned style and interactions of details with the rest of the vis [79bab4c]
+- ✨ Added aggregation from details panel [1220e39]
+- ✨ Details show timed properties [598ff5e]
+- ✨ Track from context menu [17b1fbb]
+- ✨ Track groups [558763c]
+- 🔊 Alert errors on most important queries [7fa01a7]
+- ✨ Enabled right-click on z axis [490c30b]
+- 🔊 Log faulty query [e3c475b]
+- ✨ Manual groups in Z and tracked [fc321d6]
+- ✨ Filtered entity highlighted in aggregation details [ff1037a]
+
+### Changed
+
+- 💄 Differentiate selected and non-selected term/tracked entity [c5d7527]
+- ♻️ Differentiated filtered state [b311c94]
+- ⚡ Improved performance of filters [850acb5]
+- 💄 Slightly stabilized the zoom [1be6338]
+- 💄 Made parts of the ui insensitive to zoom [cf85575]
+
+### Removed
+
+- 🔇 Muted some duplicate query logs [f1c9531]
+- 🔥 Removed old terms for entities [0ad5ad2]
+
+### Fixed
+
+- 🐛 Tracked entity get out of aggregation [9796983]
+- 🐛 Fixed date filter [9b90da5]
+- 🐛 Fixed filters on statements [91b403a]
+- 🐛 Fix properties on axis on top of details [52b7e0e]
+- 🐛 Fixed filtering and tracking string literals [dbf8aa2]
+- 🐛 Fixed tracker referring to filter [d431fab]
+- 🐛 Fixed tracked entity also in Z [ce8902f]
+- 🐛 Fixed duplicate appearances when tracked entity on Y axis [8d1911d]
+- 🐛 Fixed aggr temporal in Z [ed0014f]
+
+### Miscellaneous
+
+- 🧑‍💻 Added button to force the interface to stop loading [d57496b]
+
 <a name="0.8.8"></a>
 
 ## 0.8.8 (2025-02-12)
