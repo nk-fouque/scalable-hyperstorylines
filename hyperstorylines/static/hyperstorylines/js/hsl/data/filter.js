@@ -24,11 +24,12 @@ export default function filterManager() {
         _filteredEntities = {}
         _filteredAggrEntities = {}
         _searchedTermsForRelationships = []
+        _filteredManualGroups = {}
         _filterActive = false
     }
 
     filter.updateFilterActive = function () {
-        _filterActive = Object.keys(_filteredEntities).length > 0 || Object.keys(_filteredAggrEntities).length > 0 || _searchedTermsForRelationships.length > 0;
+        _filterActive = Object.keys(_filteredEntities).length > 0 || Object.keys(_filteredAggrEntities).length > 0 || Object.keys(_filteredManualGroups).length > 0 || _searchedTermsForRelationships.length > 0;
     }
 
     filter.isEntityFiltered = function (entity) {
@@ -38,7 +39,7 @@ export default function filterManager() {
 
     filter.isEntityDirectlyFiltered = function (entity) {
         if (!_filterActive) return false
-        return entity.isFiltered || _filteredEntities[entity.id] !== undefined
+        return entity.isFiltered || _filteredEntities[entity.id] !== undefined || _filteredManualGroups[entity.id] !== undefined
     }
 
     // FILTER BY CLICKING
@@ -79,6 +80,7 @@ export default function filterManager() {
             entity.isFiltered = true
             _filteredManualGroups[entity.id] = entity
         }
+        filter.updateFilterActive()
     }
 
     filter.filteredEntities = function () {
@@ -92,6 +94,7 @@ export default function filterManager() {
     filter.removeFilteredEntity = function (entityId) {
         delete _filteredEntities[entityId]
         delete _filteredAggrEntities[entityId]
+        delete _filteredManualGroups[entityId]
         filter.updateFilterActive()
     }
 
@@ -152,10 +155,19 @@ export default function filterManager() {
         return res
     }
 
+    filter.allFilteredManualGroupsIds = function () {
+        var res = []
+        for (let entityId in _filteredManualGroups) {
+            res.push(entityId)
+        }
+        return res
+    }
+
     filter.serialize = function () {
         return {
             entities: filter.allFilteredEntitiesIds(),
             aggrEntities: filter.serializeFilteredEntitiesAggr(),
+            manualGroups: filter.allFilteredManualGroupsIds(),
             termsForRelationships: filter.searchedTermsForRelationships()
 
         }

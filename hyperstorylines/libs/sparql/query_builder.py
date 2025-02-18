@@ -8,6 +8,9 @@ EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class",
               "http://www.w3.org/2004/02/skos/core#Concept"]
 FULL_TEXT_PROPERTY = "http://example.com/test#FullTextProperty"
 
+CLASS_MANUAL_GROUP = 'http://hyperstorylines.com/func/UserKnowledgeGroup'
+PROP_MANUAL_GROUP = 'http://hyperstorylines.com/func/userKnowledgeGroup'
+PROP_MASKED = 'http://hyperstorylines.com/func/masked'
 
 def valid_graphs(graphs):
     # Only keeps graphs that have "localhost" in the uri to exclude utility graphs
@@ -254,6 +257,13 @@ def filter_entity_aggr(entity_query, index):
     return query_part
 
 
+def filter_manual_group(query, index):
+    query_part = f"""
+    ?n [] ?fg_{index}. ?fg_{index} <{PROP_MANUAL_GROUP}>* <{query}>.
+    """
+    return query_part
+
+
 def filter_term_sources(term):
     query_part = f"""
     {{?n ?p ?s. 
@@ -292,6 +302,8 @@ def get_edges_query_generator(scenes_generator):
 
     filters += [aggr_filter.get_select_query(x_select=x_select, no_label=True) for aggr_filter in
                 scenes_generator.filtered_aggr_entities]
+
+    filters += [filter_manual_group(group, i) for i, group in enumerate(scenes_generator.filtered_manual_groups)]
 
     # Create a line querying for term in the properties that lead to strings
     filters += [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]
@@ -342,6 +354,8 @@ def get_nested_query_generator(scenes_generator):
 
     filters += [aggr_filter.get_select_query(x_select=x_select, no_label=True) for aggr_filter in
                 scenes_generator.filtered_aggr_entities]
+
+    filters += [filter_manual_group(group, i) for i, group in enumerate(scenes_generator.filtered_manual_groups)]
 
     # Create a line querying for term in the properties that lead to strings
     filters += [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]

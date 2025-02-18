@@ -2,10 +2,7 @@ import re
 import unicodedata
 
 from .query_manager import session_graph_iri, query_endpoint_smart, query_endpoint_base
-
-CLASS_MANUAL_GROUP = 'http://hyperstorylines.com/func/UserKnowledgeGroup'
-PROP_MANUAL_GROUP = 'http://hyperstorylines.com/func/userKnowledgeGroup'
-PROP_MASKED = 'http://hyperstorylines.com/func/masked'
+from .query_builder import CLASS_MANUAL_GROUP, PROP_MANUAL_GROUP, PROP_MASKED
 
 
 def strip_accents(s):
