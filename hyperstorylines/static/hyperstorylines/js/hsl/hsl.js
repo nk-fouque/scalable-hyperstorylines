@@ -207,6 +207,7 @@ export default function hsl() {
             _data.serializeFilter(),
             _data.serializeTracker()
         )
+        loading()
         postBackend(query[0], query[1])
             .then(function (fdata) {
                 _uiSelectors.setGeometryData(fdata.geometry)
@@ -229,6 +230,8 @@ export default function hsl() {
                     hsl.moveToPositions(scrollPositions)
                     if (callback !== undefined) callback()
                 }
+
+                ready()
 
                 setTimeout(function () {
                     if (oldNarrative.scenes().length === 0) {
@@ -471,9 +474,6 @@ export default function hsl() {
 
     // SEARCH HISTORY
     hsl.removeSearchedTerm = function (text, entityId, type) {
-        console.log(text)
-        console.log(entityId)
-        console.log(type)
         var text_clean
         if (type === 'term_relationship') {
             _data.removeTermForRelationships(text)
