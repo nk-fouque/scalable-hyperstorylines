@@ -55,7 +55,7 @@ export default function details() {
             const url = getSourceURL(username, dataset, e)
             d3.json(url).then(function (jsonData) {
                 if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
-                    const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label
+                    const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].name
                     accordionButton.html('EDGE : ' + label)
                 }
                 addDetails(edgeDiv, jsonData, allNames, edgePropertyContextMenu, entityContextMenu)
@@ -106,7 +106,7 @@ export default function details() {
         const url = getSourceURL(username, datasetName, entity.id)
         d3.json(url).then(function (jsonData) {
             if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
-                const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label
+                const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].name
                 accordionButton.html(() => {
                     if (entity.aggregated_nodes.length > 0) return 'AGGREGATION : ' + label
                     else return 'ENTITY : ' + label
@@ -116,7 +116,7 @@ export default function details() {
         })
 
         if (entity.aggregated_nodes.length > 0) {
-            addAggregationDetails(edgeDiv, entity)
+            addAggregationDetails(edgeDiv, entity, entityContextMenu)
         }
     }
 
@@ -133,7 +133,7 @@ export default function details() {
     details.updateSelected = function (data) {
         d3.selectAll('.detailLink')
             .style('font-weight', d => {
-                const originalNode = data.getOriginalNode(d.uri)
+                const originalNode = data.getOriginalNode(d.id)
                 if (originalNode === undefined) return null
                 const isSelected = data.isEntitySelected(originalNode)
                 const isProxySelected = data.isEntityProxySelected(originalNode)
@@ -141,7 +141,7 @@ export default function details() {
                 return style.getTextFontWeight(isSelected, isProxySelected, isSelectedEditing)
             })
             .style('color', d => {
-                const originalNode = data.getOriginalNode(d.uri)
+                const originalNode = data.getOriginalNode(d.id)
                 if (originalNode === undefined) return null
                 const isSelected = data.isEntitySelected(originalNode)
                 const isProxySelected = data.isEntityProxySelected(originalNode)
@@ -163,9 +163,9 @@ export default function details() {
 
     function addDetails(div, jsonData, allNames, propertyContextMenu, entityContextMenu) {
         if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
-            div.append('h4').html(jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].label)
+            div.append('h4').html(jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].name)
         }
-        const allActive = Object.values(_hsl.getActiveDimensions()).map(dim => dim.uri)
+        const allActive = Object.values(_hsl.getActiveDimensions()).map(dim => dim.id)
 
         const priorListDiv = div.append('dl')
         const priorityDim = {
@@ -203,19 +203,19 @@ export default function details() {
                 .append('p')
                 .attr('class', (d) => {
                     var cls = ''
-                    // if (allNames.indexOf(obj.label) >= 0) cls += 'highlightEntity '
-                    if (!d.uri.startsWith('literal_')) cls += 'detailLink'
+                    // if (allNames.indexOf(obj.name) >= 0) cls += 'highlightEntity '
+                    if (!d.id.startsWith('literal_')) cls += 'detailLink'
                     return cls
                 })
-                .attr('uri', d => d.uri)
+                .attr('uri', d => d.id)
                 .on('click', (event, d) => {
-                    if (d.uri.startsWith('literal_')) return
-                    const originalNode = _hsl.getOriginalNode(d.uri)
+                    if (d.id.startsWith('literal_')) return
+                    const originalNode = _hsl.getOriginalNode(d.id)
                     if (originalNode !== undefined) _hsl.select(originalNode)
                 })
                 .on('contextmenu', (event, d) => {
-                    if (d.uri.startsWith('literal_')) return
-                    else return entityContextMenu(d.uri, d.label, dim, event)
+                    if (d.id.startsWith('literal_')) return
+                    else return entityContextMenu(d.id, d.name, dim, event)
                 })
                 .html((d) => {
                     var objLabel = ''
@@ -223,13 +223,13 @@ export default function details() {
                     if (d.start || d.end) objLabel += ' - '
                     if (d.end) objLabel += d.end
                     if (d.start || d.end) objLabel += ' : '
-                    objLabel += d.label
+                    objLabel += d.name
                     return objLabel
                 })
         }
     }
 
-    function addAggregationDetails(div, entity) {
+    function addAggregationDetails(div, entity, entityContextMenu) {
         const desc = "<strong>Aggregation : " + entity.aggregated_nodes.length + " </strong>"
 
         const accDiv = div
@@ -256,11 +256,18 @@ export default function details() {
             .attr('class', 'accordion-body')
             .append('dl')
 
-        for (let e of entity.aggregated_nodes) {
-            listDiv.append('li')
-                .attr('class', () => _hsl.isEntityFiltered(e) ? 'highlightEntity' : '')
-                .html(e.name)
-        }
+        listDiv.selectAll('li')
+            .data(entity.aggregated_nodes)
+            .enter()
+            .append('li')
+            .attr('class', 'detailLink')
+            .on('click', (event, d) => {
+                _hsl.select(d)
+            })
+            .on('contextmenu', (event, d) => {
+                entityContextMenu(d.id, d.name, d.type, event)
+            })
+            .html(d => d.name)
     }
 
     function edgePropertyContextMenu(propertyUri, label, event) {

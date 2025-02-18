@@ -713,7 +713,7 @@ def build_source(data, data_statements):
         else:
             o_id = 'literal_' + create_id_literal(binding['o']['value'], binding['o'].get('datatype', ''),
                                                   binding['o'].get('xml:lang', ''))
-        obj = {'uri': o_id, 'label': o_name}
+        obj = {'id': o_id, 'name': o_name}
         if 'start' in binding:
             if binding['start']['value'] != '':
                 obj['start'] = binding['start']['value']
@@ -734,7 +734,7 @@ def build_source(data, data_statements):
         else:
             o_id = 'literal_' + create_id_literal(binding['o']['value'], binding['o'].get('datatype', ''),
                                                   binding['o'].get('xml:lang', ''))
-        obj = {'uri': o_id, 'label': o_name}
+        obj = {'id': o_id, 'name': o_name}
         objects[binding['p']['value']].append(obj)
     return {'properties': properties, 'objects': objects}
 
