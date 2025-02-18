@@ -49,7 +49,16 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
             self.manual_groups = config['userKnowledge']['manualGroups']
             self.manual_groups_map = config['userKnowledge']['manualGroupsMap']
             self.hidden_entities = config['userKnowledge']['hiddenEntities']
-            print(self.manual_groups_map)
+
+            # Hack to get all groups and their nested groups because transitive queries will not work here
+            tracked_manual_groups = set(config['tracked'].get('manualGroups', []))
+            l = 0
+            while l != len(tracked_manual_groups):
+                l = len(tracked_manual_groups)
+                for g in self.manual_groups_map:
+                    if self.manual_groups_map[g] in tracked_manual_groups:
+                        tracked_manual_groups.add(g)
+            self.tracked_manual_groups = tracked_manual_groups
 
             self.display_limit = config['options'].get('edgesLimit', 200)
 

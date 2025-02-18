@@ -61,16 +61,14 @@ export default function trackerManager(state) {
     }
 
     tracker.removeTrackedEntity = function (entityId) {
-        console.log(_trackedEntities)
-        console.log(entityId)
         delete _trackedEntities[entityId]
         delete _trackedAggrEntities[entityId]
-        console.log(_trackedEntities)
+        delete _trackedManualGroups[entityId]
     }
 
     // GETTERS
     tracker.isEntityTracked = function (entity) {
-        return entity.isTracked || _trackedEntities[entity.id] !== undefined || entity.aggregated_nodes.some(n => tracker.isEntityTracked(n))
+        return entity.isTracked || _trackedEntities[entity.id] !== undefined || _trackedManualGroups[entity.id] !== undefined || entity.aggregated_nodes.some(n => tracker.isEntityTracked(n))
     }
 
     tracker.allTrackedEntitiesIds = function () {
@@ -107,10 +105,19 @@ export default function trackerManager(state) {
         return res
     }
 
+    tracker.allTrackedManualGroupsIds = function () {
+        var res = []
+        for (let entityId in _trackedManualGroups) {
+            res.push(entityId)
+        }
+        return res
+    }
+
     tracker.serialize = function () {
         return {
             entities: tracker.allTrackedEntitiesIds(),
             aggrEntities: tracker.serializeTrackedEntitiesAggr(),
+            manualGroups: tracker.allTrackedManualGroupsIds()
         }
     }
 

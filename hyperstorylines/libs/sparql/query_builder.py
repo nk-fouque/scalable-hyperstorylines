@@ -284,7 +284,17 @@ def track_entity(entity):
     ?n [] {query}. 
     BIND ({query} AS ?tracked).
     {typ}
-    OPTIONAL {{ {query} rdfs:label ?trackedLabel }}
+    OPTIONAL {{ {query} rdfs:label ?trackedLabel. }}
+    """
+    return query_part
+
+
+def track_manual_group(query, index):
+    query_part = f"""
+    ?n [] ?tg_{index}. ?tg_{index} <{PROP_MANUAL_GROUP}> <{query}>.
+    BIND (<{query}> AS ?tracked).
+    OPTIONAL {{ <{query}> rdfs:label ?trackedLabel. }}
+    BIND ("uri" AS ?trackedType).
     """
     return query_part
 
@@ -317,6 +327,8 @@ def get_edges_query_generator(scenes_generator):
 
     tracked += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
                 scenes_generator.tracked_aggr_entities]
+
+    tracked += [track_manual_group(group, i) for i, group in enumerate(scenes_generator.tracked_manual_groups)]
 
     tracked_queries = "} UNION {".join(tracked)
     if len(tracked) > 0:
@@ -371,6 +383,8 @@ def get_nested_query_generator(scenes_generator):
 
     tracked += [aggr_filter.get_select_query(x_select=x_select) for aggr_filter in
                 scenes_generator.tracked_aggr_entities]
+
+    tracked += [track_manual_group(group, i) for i, group in enumerate(scenes_generator.tracked_manual_groups)]
 
     tracked_queries = "} UNION {".join(tracked)
     if len(tracked) > 0:
