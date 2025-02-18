@@ -939,7 +939,7 @@ d3.narrative = function () {
             });
         }
         appearances.forEach(a => {
-            if (a.character.appearances.length <= 1 && !outliersShown) {
+            if (a.character.appearances.length <= 1 && !outliersShown && !a.character.isTracked && !a.character.isTerm) {
                 a.character.outlier = true
             }
         })
