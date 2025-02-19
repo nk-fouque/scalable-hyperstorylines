@@ -13,22 +13,23 @@ export default function dimensionSelect() {
     var _active
     var _optional
 
-    var _order
+    var _orderable
     var _activeOrder
 
-    var _layoutOrder
+    var _layoutOrderable
     var _activeLayoutOrder
 
-    var _aggr_optional
+    var _aggrOptional
     var _availableAggs = []
     var _activeAggs = []
 
-    var _color
+    var _colorable
     var _availableColors = []
     var _activeColors
 
     var selector = {}
 
+    // INIT
     selector.hsl = function (hsl, dimName) {
         _hsl = hsl
         _available = {}
@@ -38,32 +39,31 @@ export default function dimensionSelect() {
         return selector
     }
 
-    selector.setOrderable = function (order) {
-        _order = order
-        return selector
-    }
-
     selector.setOptional = function (optional) {
         _optional = optional
         return selector
     }
 
+    selector.setOrderable = function (order) {
+        _orderable = order
+        return selector
+    }
+
+    selector.setOrderableLayout = function (orderable) {
+        _layoutOrderable = orderable
+        return selector
+    }
+
     selector.setAggrOptional = function (optional) {
-        _aggr_optional = optional
+        _aggrOptional = optional
         return selector
     }
 
     selector.setColorable = function (color) {
-        _color = color
+        _colorable = color
         return selector
     }
 
-    selector.setOrderableLayout = function (layout) {
-        _layoutOrder = layout
-        return selector
-    }
-
-    // INITIALIZATION
     function createContainers() {
         const bgMain = d3.select('.hsl-' + _dimName + 'selector').append('div').attr('class', 'btn-group')
         const bg = bgMain.append('div').attr('class', 'btn-group')
@@ -121,193 +121,6 @@ export default function dimensionSelect() {
                 const dimensionMenu = contextMenu(event.target, 0)
                 d3.contextMenu(dimensionMenu)(event)
             })
-    }
-
-    function updateActive() {
-        clear()
-        d3.select('#' + _dimName + 'DimSelects').select('#' + validCssSelector(_active)).classed('active', true)
-        var innerHTML = _dimName + ' Axis : ' + selector.getActiveName()
-        if (_activeOrder) {
-            innerHTML += " ordered by " + _activeOrder
-        }
-        if (_activeLayoutOrder) {
-            innerHTML += _activeLayoutOrder.name
-        }
-        d3.select('#' + _dimName + 'DimSelects_label').node().innerHTML = innerHTML
-        d3.select('#' + _dimName + 'DimSelects_label').attr('uri', _active).attr('name', selector.getActiveName())
-
-        for (let agg of _activeAggs) {
-            createContainerAggregation(agg)
-        }
-        if (_activeColors !== undefined) {
-            createContainerColor(_activeColors)
-        }
-    }
-
-    function clear() {
-        d3.select('#' + _dimName + 'DimSelects').selectAll('*').classed('disabled', false)
-        d3.select('#' + _dimName + 'DimSelects').selectAll('*').classed('active', false)
-        d3.select('.hsl-' + _dimName + 'selector').selectAll('.aggr-drop').remove()
-        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'AggrSelects').remove()
-        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'ColorSelects_label').remove()
-        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'ColorSelects').remove()
-    }
-
-    function contextMenu(target, targetIndex) {
-        const menu = [{
-            title: target.name,
-        }]
-        if (_order) {
-            const orderMenu = {
-                title: "Order by",
-                children: [
-                    {
-                        title: 'None',
-                        action: function () {
-                            _activeOrder = undefined
-                            updateActive()
-                            _hsl.changeOrder()
-                        },
-                        disabled: _activeOrder === undefined
-                    },
-                    {
-                        title: 'Chronological order',
-                        action: function () {
-                            _activeOrder = 'time'
-                            updateActive()
-                            _hsl.changeOrder()
-                        },
-                        disabled: _activeOrder === 'time'
-                    },
-                    {
-                        title: 'Alphabetical order',
-                        action: function () {
-                            _activeOrder = 'abc'
-                            updateActive()
-                            _hsl.changeOrder()
-                        },
-                        disabled: _activeOrder === 'abc'
-                    }
-                ]
-            }
-            menu.push(orderMenu)
-        }
-        if (_layoutOrder) {
-            const orderLayoutMenu = {
-                title: "Order Layout by",
-                children: [
-                    {
-                        title: 'None',
-                        action: function () {
-                            _activeLayoutOrder = undefined
-                            updateActive()
-                            _hsl.changeLayout()
-                        },
-                        disabled: _activeLayoutOrder === undefined
-                    },
-                    {
-                        title: 'Arbitrary',
-                        action: function () {
-                            _activeLayoutOrder = {
-                                name: ' in an arbitrary order ',
-                                sortFunc: function (groupA, groupB) {
-                                    return Math.max(...groupA.characters.map(c => c.aggregated_nodes.length)) - Math.max(...groupB.characters.map(c => c.aggregated_nodes.length))
-                                },
-                                sortMode: 'maxTop'
-                            }
-                            updateActive()
-                            _hsl.changeLayout()
-                        }
-                    }
-                ]
-            }
-            if (_activeAggs.length > 0) {
-                orderLayoutMenu.children.push(
-                    {
-                        title: 'Size of group',
-                        action: function () {
-                            _activeLayoutOrder = {
-                                name: ' centered around biggest aggregation ',
-                                sortFunc: function (groupA, groupB) {
-                                    return Math.max(...groupA.map(g => Math.max(...g.characters.map(c => c.aggregated_nodes.length)))) - Math.max(...groupB.map(g => Math.max(...g.characters.map(c => c.aggregated_nodes.length))))
-                                },
-                                sortMode: 'maxExterior'
-                            }
-                            updateActive()
-                            _hsl.changeLayout()
-                        }
-                    }
-                )
-            }
-            menu.push(orderLayoutMenu)
-        }
-        const aggs = []
-        const availableAggs = _availableAggs[targetIndex]
-        for (let agg_level in availableAggs) {
-            const agg = availableAggs[agg_level]
-            aggs.push({
-                title: agg.name,
-                action: function () {
-                    changeAggregation(targetIndex, agg)
-                },
-                disabled: _activeAggs.indexOf(agg) > -1
-            })
-        }
-        var aggregationMenu
-        if (aggs.length > 0) {
-            aggregationMenu = {
-                title: "Aggregate by",
-                children: aggs
-            }
-        } else {
-            aggregationMenu = {
-                title: "Aggregate by",
-                action: function () {
-                },
-                disabled: true
-            }
-        }
-        menu.push(aggregationMenu)
-        if (_color && targetIndex === _activeAggs.length) {
-            const colors = []
-            const availableColors = _availableColors
-            for (let agg_level in availableColors) {
-                const color = availableColors[agg_level]
-                colors.push({
-                    title: color.name,
-                    action: function () {
-                        changeColor(color)
-                    },
-                    disabled: _activeColors === color
-                })
-            }
-            var colorsMenu
-            if (colors.length > 0) {
-                colorsMenu = {
-                    title: "Color by",
-                    children: colors
-                }
-            } else {
-                colorsMenu = {
-                    title: "Color by",
-                    action: function () {
-                    },
-                    disabled: true
-                }
-            }
-            menu.push(colorsMenu)
-        }
-        if (_available[_active].type === 'date') {
-            var filterMenu = {
-                title: "Filter dates",
-                action: function () {
-                    _hsl.options().open('dateOptions')
-                }
-            }
-            menu.push(filterMenu)
-        }
-
-        return menu
     }
 
     function createContainerAggregation(agg) {
@@ -429,9 +242,197 @@ export default function dimensionSelect() {
         }
     }
 
+    // UTILS
+    function updateActive() {
+        clear()
+        d3.select('#' + _dimName + 'DimSelects').select('#' + validCssSelector(_active)).classed('active', true)
+        var innerHTML = _dimName + ' Axis : ' + selector.getActiveName()
+        if (_activeOrder) {
+            innerHTML += " ordered by " + _activeOrder
+        }
+        if (_activeLayoutOrder) {
+            innerHTML += _activeLayoutOrder.name
+        }
+        d3.select('#' + _dimName + 'DimSelects_label').node().innerHTML = innerHTML
+        d3.select('#' + _dimName + 'DimSelects_label').attr('uri', _active).attr('name', selector.getActiveName())
+
+        for (let agg of _activeAggs) {
+            createContainerAggregation(agg)
+        }
+        if (_activeColors !== undefined) {
+            createContainerColor(_activeColors)
+        }
+    }
+
+    function clear() {
+        d3.select('#' + _dimName + 'DimSelects').selectAll('*').classed('disabled', false)
+        d3.select('#' + _dimName + 'DimSelects').selectAll('*').classed('active', false)
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('.aggr-drop').remove()
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'AggrSelects').remove()
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'ColorSelects_label').remove()
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'ColorSelects').remove()
+    }
+
+    function contextMenu(target, targetIndex) {
+        const menu = [{
+            title: target.name,
+        }]
+        if (_orderable) {
+            const orderMenu = {
+                title: "Order by",
+                children: [
+                    {
+                        title: 'None',
+                        action: function () {
+                            _activeOrder = undefined
+                            updateActive()
+                            _hsl.changeOrder()
+                        },
+                        disabled: _activeOrder === undefined
+                    },
+                    {
+                        title: 'Chronological order',
+                        action: function () {
+                            _activeOrder = 'time'
+                            updateActive()
+                            _hsl.changeOrder()
+                        },
+                        disabled: _activeOrder === 'time'
+                    },
+                    {
+                        title: 'Alphabetical order',
+                        action: function () {
+                            _activeOrder = 'abc'
+                            updateActive()
+                            _hsl.changeOrder()
+                        },
+                        disabled: _activeOrder === 'abc'
+                    }
+                ]
+            }
+            menu.push(orderMenu)
+        }
+        if (_layoutOrderable) {
+            const orderLayoutMenu = {
+                title: "Order Layout by",
+                children: [
+                    {
+                        title: 'None',
+                        action: function () {
+                            _activeLayoutOrder = undefined
+                            updateActive()
+                            _hsl.changeLayout()
+                        },
+                        disabled: _activeLayoutOrder === undefined
+                    },
+                    {
+                        title: 'Arbitrary',
+                        action: function () {
+                            _activeLayoutOrder = {
+                                name: ' in an arbitrary order ',
+                                sortFunc: function (groupA, groupB) {
+                                    return Math.max(...groupA.characters.map(c => c.aggregated_nodes.length)) - Math.max(...groupB.characters.map(c => c.aggregated_nodes.length))
+                                },
+                                sortMode: 'maxTop'
+                            }
+                            updateActive()
+                            _hsl.changeLayout()
+                        }
+                    }
+                ]
+            }
+            if (_activeAggs.length > 0) {
+                orderLayoutMenu.children.push(
+                    {
+                        title: 'Size of group',
+                        action: function () {
+                            _activeLayoutOrder = {
+                                name: ' centered around biggest aggregation ',
+                                sortFunc: function (groupA, groupB) {
+                                    return Math.max(...groupA.map(g => Math.max(...g.characters.map(c => c.aggregated_nodes.length)))) - Math.max(...groupB.map(g => Math.max(...g.characters.map(c => c.aggregated_nodes.length))))
+                                },
+                                sortMode: 'maxExterior'
+                            }
+                            updateActive()
+                            _hsl.changeLayout()
+                        }
+                    }
+                )
+            }
+            menu.push(orderLayoutMenu)
+        }
+        const aggs = []
+        const availableAggs = _availableAggs[targetIndex]
+        for (let agg_level in availableAggs) {
+            const agg = availableAggs[agg_level]
+            aggs.push({
+                title: agg.name,
+                action: function () {
+                    changeAggregation(targetIndex, agg)
+                },
+                disabled: _activeAggs.indexOf(agg) > -1
+            })
+        }
+        var aggregationMenu
+        if (aggs.length > 0) {
+            aggregationMenu = {
+                title: "Aggregate by",
+                children: aggs
+            }
+        } else {
+            aggregationMenu = {
+                title: "Aggregate by",
+                action: function () {
+                },
+                disabled: true
+            }
+        }
+        menu.push(aggregationMenu)
+        if (_colorable && targetIndex === _activeAggs.length) {
+            const colors = []
+            const availableColors = _availableColors
+            for (let agg_level in availableColors) {
+                const color = availableColors[agg_level]
+                colors.push({
+                    title: color.name,
+                    action: function () {
+                        changeColor(color)
+                    },
+                    disabled: _activeColors === color
+                })
+            }
+            var colorsMenu
+            if (colors.length > 0) {
+                colorsMenu = {
+                    title: "Color by",
+                    children: colors
+                }
+            } else {
+                colorsMenu = {
+                    title: "Color by",
+                    action: function () {
+                    },
+                    disabled: true
+                }
+            }
+            menu.push(colorsMenu)
+        }
+        if (_available[_active].type === 'date') {
+            var filterMenu = {
+                title: "Filter dates",
+                action: function () {
+                    _hsl.options().open('dateOptions')
+                }
+            }
+            menu.push(filterMenu)
+        }
+
+        return menu
+    }
+
     // GETTERS
     selector.getColorable = function () {
-        return _color
+        return _colorable
     }
 
     selector.getActive = function () {
@@ -452,6 +453,14 @@ export default function dimensionSelect() {
 
     selector.getSingleType = function (dimURI) {
         return _available[dimURI].type
+    }
+
+    selector.getOrder = function () {
+        return _activeOrder
+    }
+
+    selector.getLayoutMode = function () {
+        return _activeLayoutOrder
     }
 
     selector.getAggregations = function () {
@@ -492,19 +501,11 @@ export default function dimensionSelect() {
         }
     }
 
-    selector.getOrder = function () {
-        return _activeOrder
-    }
-
-    selector.getLayoutMode = function () {
-        return _activeLayoutOrder
-    }
-
     selector.getSerialized = function () {
         const result = {}
         result['uri'] = _active
         result['type'] = _available[_active].type
-        if (_order) {
+        if (_orderable) {
             if (_activeOrder !== undefined) {
                 result['order'] = _activeOrder
             }
@@ -525,7 +526,7 @@ export default function dimensionSelect() {
         if (_activeAggs.length > 0) {
             result['aggr'] = serializeAgg(_activeAggs)
         } else {
-            if (_color) {
+            if (_colorable) {
                 if (_activeColors !== undefined) {
                     result['color'] = {
                         uri: _activeColors.entity_type,
@@ -544,8 +545,8 @@ export default function dimensionSelect() {
                 uri: aggs[0].entity_type,
                 type: aggs[0].aggregator_type,
             }
-            if (_aggr_optional !== undefined) {
-                result['optional'] = _aggr_optional
+            if (_aggrOptional !== undefined) {
+                result['optional'] = _aggrOptional
             }
             if (aggs.length > 1) {
                 result['aggr'] = serializeAgg(aggs.slice(1))
@@ -632,10 +633,6 @@ export default function dimensionSelect() {
         _activeColors = undefined
         updateActive()
         _hsl.changeColor()
-    }
-
-    function get_active_dim_as_agg() {
-        return [{entity_type: _active, aggregator_type: selector.getActiveType()}]
     }
 
     return selector
