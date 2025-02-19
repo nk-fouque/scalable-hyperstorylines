@@ -609,12 +609,14 @@ export default function dimensionSelect() {
     function removeAggregation(dimIndex) {
         _activeAggs.splice(dimIndex)
         _availableAggs.splice(dimIndex + 1)
+        _availableColors = _availableAggs[dimIndex]
 
-        const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
-        postBackend(query[0], query[1])
-            .then((jsonData) => {
-                _availableColors = _availableAggs[dimIndex]
-            })
+        // Will be useful if one day we set different things in different aggregations
+        // const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
+        // postBackend(query[0], query[1])
+        //     .then((jsonData) => {
+        //         _availableColors = jsonData.aggregations
+        //     })
         updateActive()
         _hsl.changeAggregation()
     }
