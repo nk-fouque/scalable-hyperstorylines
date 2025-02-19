@@ -164,6 +164,7 @@ export default function searchInPage() {
     }
 
     function deselect(entity) {
+        if (entity === undefined) return
         const div = d3.selectAll('#intro_' + validCssSelector(entity.id))
             .select('text')
         div.selectAll('*').remove()
