@@ -134,10 +134,10 @@ export default function searchInEntities() {
 
     function sortResults(a, b) {
         var diff
-        diff = a.count_ent - b.count_ent
+        diff = b.count_ent - a.count_ent
         if (diff !== 0) return diff
 
-        diff = a.count_rel - b.count_rel
+        diff = b.count_rel - a.count_rel
         if (diff !== 0) return diff
 
         if (a.name < b.name) return -1
