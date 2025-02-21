@@ -1,5 +1,22 @@
 # Changelog
 
+<a name="0.9.0"></a>
+
+## 0.9.0 (2025-02-21)
+
+### Added
+
+- ✨ Filter on the axis [52ffa29]
+
+### Changed
+
+- ⚡ Removed superfluous query when removing aggregation level [d07222a]
+- 🎨 Tidy up dimension selector code [3a25a74]
+
+### Fixed
+
+- 🐛 Fixed error if search in page before init [cbc754a]
+
 <a name="0.8.9"></a>
 
 ## 0.8.9 (2025-02-18)
