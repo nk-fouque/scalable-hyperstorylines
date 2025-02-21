@@ -592,6 +592,7 @@ export default function dimensionSelect() {
             }
             if (filters[0] !== undefined) if (filters[0].length > 0) {
                 result['property_filters'] = filters[0]
+                result['optional'] = false
             }
             if (aggs.length > 1) {
                 result['aggr'] = serializeAgg(aggs.slice(1), filters.slice(1))
