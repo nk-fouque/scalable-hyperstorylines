@@ -26,7 +26,7 @@ export default function uiSelectors() {
 
     uiSelectors.show = function () {
         _xDimension = dimensionSelect().hsl(_hsl, 'x').setOrderable(true).setAggrOptional(false)
-        _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true)
+        _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true).setFilterable(true)
         _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true).setOptional(true)
         _displays = displays().init(uiSelectors)
         return uiSelectors
@@ -279,6 +279,24 @@ export default function uiSelectors() {
 
     uiSelectors.changeChartMode = function () {
         _hsl.changeChartMode()
+    }
+
+    uiSelectors.filterAxisByProperty = function (axis, property, index, value) {
+        var dimension = {
+            'x': _xDimension,
+            'y': _yDimension,
+            'z': _zDimension
+        }
+        dimension[axis].filterByProperty(property, index, value)
+    }
+
+    uiSelectors.removeFilterAxisByProperty = function (axis, property, index, value) {
+        var dimension = {
+            'x': _xDimension,
+            'y': _yDimension,
+            'z': _zDimension
+        }
+        dimension[axis].removeFilterByProperty(property, index, value)
     }
 
     uiSelectors.reset = function () {

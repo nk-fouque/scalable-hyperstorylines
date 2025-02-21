@@ -10,11 +10,11 @@ import json
 from django.templatetags.static import static
 from hyperstorylines.libs.scenes.geometry import get_geometry
 from hyperstorylines.libs.sparql.data_builder import build_dimensions_default, build_source, build_barchart, \
-    build_base_types, build_search_entities, build_all_edges
+    build_base_types, build_search_entities, build_all_edges, build_search_entities_features
 from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data, list_dimensions_uri_properties, list_base_types, \
     get_search_entity_data, get_all_relationships, get_search_literal_data, list_dimensions_skos_concepts, \
-    get_default_entity_selector, get_source_statements_data
+    get_default_entity_selector, get_source_statements_data, get_search_entity_feature_data
 from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
 from .libs.hypergraph.dimension_sparql_query import HypergraphDimensionSPARQL
@@ -299,6 +299,48 @@ def get_search_entity(request):
         print(type(e), e)
         return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
                             status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+
+
+def get_search_entities_feature(request):
+    if request.method != 'POST':
+        return HttpResponse('Not POST Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
+
+    body_unicode = request.body.decode('utf-8')
+    body = json.loads(body_unicode)
+
+    try:
+        username = body.get('username', None)
+        dataset = body['dataset']
+        base_type = body['baseType']
+        entity_dim = body['entityDim']
+
+    except (ValueError, KeyError) as e:
+        return HttpResponse('Missing non-optional parameter : {}'.format(e), content_type='application/json',
+                            status=http.HTTPStatus.BAD_REQUEST)
+
+    try:
+
+        dim_selector = HypergraphDimensionSPARQL('entity', entity_dim, aggr_var='value').get_select_query(no_label=True)
+        data_rdf = get_search_entity_feature_data(base_type, dim_selector, dataset, username)
+        data = build_search_entities_features(data_rdf)
+        return HttpResponse(json.dumps(data), content_type='application/json')
+    except URLError as e:
+        return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
+                            status=http.HTTPStatus.NOT_FOUND)
+    except EndPointInternalError as e:
+        print(type(e), e)
+        if "Virtuoso 42000 Error" in str(e):
+            return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
+                                content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        else:
+            return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
+                                status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+    except Exception as e:
+        print(type(e), e)
+        return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
+                            status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+
 
 
 def get_entity_relationships(request):

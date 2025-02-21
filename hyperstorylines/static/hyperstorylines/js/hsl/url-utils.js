@@ -183,6 +183,19 @@ export function getEntityRelationshipsQuery(username, dataset, base, input, dim)
     return [url, body]
 }
 
+export function getSearchEntitiesFeatureQuery(username, dataset, base, dim) {
+    var url = '/hyperstorylines/get_search_entities_feature/'
+
+    var body = {
+        username: username,
+        dataset: dataset.uri,
+        baseType: base,
+        entityDim: dim,
+    }
+
+    return [url, body]
+}
+
 // GET QUERIES
 export function getBarchartDataURL(username, dataset, dim, baseType) {
     var url = '/hyperstorylines/get_barchart_data/?dataset=' + dataset.uri + '&type=' + encodeURIComponent(baseType) + '&dim=' + encodeURIComponent(dim) + '&username=' + encodeURIComponent(username)

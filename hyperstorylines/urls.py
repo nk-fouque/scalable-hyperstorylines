@@ -20,6 +20,7 @@ urlpatterns = (
             path('get_nested_scenes/', views.get_nested_scenes, name='get_nested_scenes'),
             path('get_barchart_data/', views.get_barchart, name='get_barchart'),
             path('get_search_entity/', views.get_search_entity, name='get_search_entity'),
+            path('get_search_entities_feature/', views.get_search_entities_feature, name='get_search_entities_feature'),
             path('get_entity_relationships/', views.get_entity_relationships, name='get_entity_relationships'),
             path('login/', views.login, name='login'),
             path('set_current_dataset/', views.set_current_dataset, name='set_current_dataset'),

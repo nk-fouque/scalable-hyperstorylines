@@ -792,6 +792,31 @@ def build_search_entities(data):
     return res
 
 
+def build_search_entities_features(data):
+    bindings = data['results']['bindings']
+    res = []
+
+    for binding in bindings:
+        val_name = binding['value']['value']
+        if binding['value']['type'] == 'uri':
+            val_id = create_id_uri(binding['value']['value'])
+            if 'valueLabel' in binding:
+                val_name = binding['valueLabel']['value']
+        else:
+            val_id = 'literal_' + create_id_literal(binding['value']['value'], binding['value'].get('datatype', ''),
+                                                    binding['value'].get('xml:lang', ''))
+        res.append({
+            'id': val_id,
+            'name': val_name,
+            'count_rel': binding['countn']['value'],
+            'count_ent': binding['counte']['value'],
+            'related_edges': [],
+            'original_edges_ids': []
+        })
+
+    return res
+
+
 def build_all_edges(data):
     edges = set()
     for edge_binding in data['results']['bindings']:

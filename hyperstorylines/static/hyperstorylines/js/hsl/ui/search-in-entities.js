@@ -1,0 +1,231 @@
+import {getSearchEntitiesFeatureQuery, postBackend} from "../url-utils.js";
+import {validCssSelector} from "../hsl-utils.js";
+import {defaultHighlightColor} from "../vis/style/constants.js";
+
+export default function searchInEntities() {
+    var _hsl
+    var _data
+    var _uiSelectors
+
+    var _dynSearchAxis
+    var _dynSearchDimIndex
+    var _dynSearchProperty
+
+    var _searchResults
+    var _last_search
+
+    var search = {}
+
+
+    // Setup
+    search.hsl = function (hsl, uiSelectors) {
+        _hsl = hsl
+        _uiSelectors = uiSelectors
+        createContainers()
+        return search
+    }
+
+    search.data = function (data) {
+        _data = data
+    }
+
+    function createContainers() {
+        const div = d3.select('#searchByTerm-panel')
+
+        const content = div.append('div')
+            .attr('id', 'dynamicSearchModal')
+            .attr('class', 'modal modal-lg fade')
+            .append('div').attr('class', 'modal-dialog')
+            .append('div').attr('class', 'modal-content')
+            .style('max-height', 'calc(100vh - 2 * var(--bs-modal-margin))')
+            .style('overflow', 'hidden')
+
+        const header = content.append('div').attr('class', 'modal-header')
+        header.append('h5')
+            .attr('class', 'modal-title')
+            .html("Filter Entities by")
+        header.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn-close')
+            .attr('data-bs-dismiss', 'modal')
+            .attr('aria-label', 'Close')
+
+        const body = content.append('div')
+            .attr('class', 'modal-body')
+
+        body.append('input')
+            .attr('id', 'filterByFeatureSearchInput')
+            .attr('type', 'search')
+            .attr('placeholder', 'Search...')
+            .on('input', (event) => {
+                filterResults(event.target.value)
+            })
+
+        body.append('div')
+            .attr('id', 'filterByFeatureSearchResults')
+            .style('overflow', 'scroll')
+            .append('table')
+            .attr('class', 'table table-hover')
+
+        content.append('div')
+            .attr('class', 'modal-footer')
+            .append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('data-bs-dismiss', 'modal')
+            .html('Close')
+    }
+
+    search.open = function (axis, dimension, aggregation, targetIndex) {
+        var i = 0
+        dimension.color = undefined
+        dimension.property_filters = undefined
+        dimension.optional = false
+        aggregation.optional = false
+        var agg = dimension
+        while (i < targetIndex) {
+            agg = agg.aggr
+            agg.optional = false
+            i++
+        }
+        agg.aggr = aggregation
+
+        _dynSearchAxis = axis
+        _dynSearchDimIndex = targetIndex
+        _dynSearchProperty = aggregation
+
+        runSearch(dimension)
+        d3.select('#dynamicSearchModal')
+            .select('h5')
+            .html("Filter Entities on " + axis + " axis by : " + aggregation.name)
+
+        bootstrap.Modal.getOrCreateInstance('#dynamicSearchModal').show()
+    }
+
+    function runSearch(dimension) {
+        d3.select('#filterByFeatureSearchResults').select('table').selectAll('*').remove()
+        d3.select('#filterByFeatureResults-header').remove()
+        loadingSearch()
+        const query = getSearchEntitiesFeatureQuery(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), dimension)
+        postBackend(query[0], query[1])
+            .then((jsonData) => {
+                _searchResults = jsonData
+                readySearch()
+
+                const head_row = d3.select('#filterByFeatureSearchResults')
+                    .select('table')
+                    .append('thead')
+                    .append('tr')
+                    .attr('id', 'filterByFeatureResults-header')
+                head_row.append('th').attr('scope', 'col').html('Name')
+                head_row.append('th').attr('scope', 'col').html('Entities')
+                head_row.append('th').attr('scope', 'col').html('Relationships')
+
+                d3.select('#filterByFeatureSearchResults')
+                    .select('table')
+                    .append('tbody')
+
+                filterResults()
+            })
+    }
+
+    function sortResults(a, b) {
+        var diff
+        diff = a.count_ent - b.count_ent
+        if (diff !== 0) return diff
+
+        diff = a.count_rel - b.count_rel
+        if (diff !== 0) return diff
+
+        if (a.name < b.name) return -1
+        else return 1
+    }
+
+    function filterResults() {
+        const input = d3.select('#filterByFeatureSearchInput').property('value')
+
+        _last_search = input
+        d3.select('#filterByFeatureSearchResults').selectAll('.search-entity-result').remove()
+        d3.select('#filterByFeatureSearchResults')
+            .select('tbody')
+            .selectAll('tr')
+            .data(_searchResults.filter(aRes => aRes.name.toLowerCase().includes(input.toLowerCase())).sort(sortResults))
+            .enter()
+            .append('tr')
+            .attr('class', 'search-entity-result')
+
+        const res_rows = d3.selectAll('.search-entity-result')
+            .attr('id', d => 'filterByFeatureresult_' + validCssSelector(d.id))
+            .attr('data-bs-dismiss', 'modal')
+            .style('cursor', 'pointer')
+            .on('click', (event, d) => {
+                search.filterAxisByProperty(d)
+            })
+        res_rows.append('th')
+            .attr('scope', 'row')
+            .html(d => d.name)
+        res_rows.append('td').html(d => d.count_ent)
+        res_rows.append('td').html(d => d.count_rel)
+
+        d3.select('#filterByFeatureSearchResults')
+            .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#filterByFeatureSearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
+
+    }
+
+    search.filterAxisByProperty = function (value) {
+        search.addSearchedTermBox(value.name, value.id, 'property_filter', _dynSearchAxis, _dynSearchProperty, _dynSearchDimIndex, value)
+        _uiSelectors.filterAxisByProperty(_dynSearchAxis, _dynSearchProperty, _dynSearchDimIndex, value)
+        _hsl.animatedTransition()
+    }
+
+    // SEARCH BOXES
+    search.addSearchedTermBox = function (text, uri, type, axis, property, index, value) {
+        const clean_text = (uri === undefined) ? validCssSelector(text) : validCssSelector(uri)
+        // Don't add a new box if there is already one
+        var box = d3.select('#searchbyTermContainer')
+            .select('#search-kw-' + clean_text + '_' + validCssSelector(type))
+        if (box.empty()) {
+            box = d3
+                .select('#searchByTermContainer')
+                .append('div')
+                .attr('id', 'search-kw-' + clean_text + '_' + validCssSelector(type))
+                .style('padding', '3px')
+                .style('margin', '3px')
+                .style('background-color', defaultHighlightColor())
+                .style('display', 'inline-block')
+                .style('color', '#fff')
+
+            box
+                .append('div')
+                .style('float', 'right')
+                .style('display', 'inline-block')
+                .style('margin-left', '3px')
+                .append('a')
+                .attr('class', 'close-x')
+                .on('click', () => {
+                    _uiSelectors.removeFilterAxisByProperty(axis, property, index, value)
+                    box.remove()
+                    _hsl.animatedTransition()
+                })
+                .style('color', '#fff')
+                .html('x')
+
+            box
+                .append('div')
+                .attr('class', 'search-stats')
+                .style('display', 'inline-block')
+                .html(axis + ' - ' + property.name + ' : ' + text)
+        }
+    }
+
+    // UTILS
+    function loadingSearch() {
+        d3.select('#dynamicSearchModal').style('cursor', 'progress')
+    }
+
+    function readySearch() {
+        d3.select('#dynamicSearchModal').style('cursor', null)
+    }
+
+    return search
+}

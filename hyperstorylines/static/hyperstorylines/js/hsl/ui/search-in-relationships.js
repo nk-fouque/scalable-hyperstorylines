@@ -6,7 +6,7 @@ import {
 } from "../url-utils.js";
 import {defaultHighlightColor, termColor} from "../vis/style/constants.js";
 
-export default function search() {
+export default function searchInRelationships() {
     var search = {}
 
     var _hsl

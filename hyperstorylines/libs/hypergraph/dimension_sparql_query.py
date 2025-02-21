@@ -12,6 +12,12 @@ class HypergraphDimensionSPARQL:
         self.from_ = levels.get('from', None)
         self.to_ = levels.get('to', None)
         self.optional = levels.get('optional', False) or optional
+
+        self.property_filters = []
+        for i, filt in enumerate(levels.get('property_filters', [])):
+            aggregator = HypergraphAggregatorSPARQL(var, var + '_f_' + str(i), filt)
+            self.property_filters.append(aggregator)
+
         aggr = levels.get('aggr', None)
         if aggr_var is None: aggr_var = var + aggr_suffix
         if aggr is not None:
@@ -34,6 +40,11 @@ class HypergraphDimensionSPARQL:
             if date_query_filter != '':
                 date_query = f'FILTER ({date_query_filter}).'
 
+        property_filters = [f.get_aggregation_query(**kwargs) for f in self.property_filters]
+        filters_queries = "} UNION {".join(property_filters)
+        if len(property_filters) > 1:
+            filters_queries = '{' + filters_queries + '}'
+
         if kwargs.get('no_aggr', False):
             aggr = ''
         else:
@@ -43,6 +54,7 @@ class HypergraphDimensionSPARQL:
             return f"""
             OPTIONAL {{
             {select}
+            {filters_queries}
             }}
             {aggr}
             """
@@ -50,6 +62,7 @@ class HypergraphDimensionSPARQL:
             return f"""
             {select}
             {date_query}
+            {filters_queries}
             {aggr}
             """
 

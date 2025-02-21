@@ -27,6 +27,10 @@ export default function dimensionSelect() {
     var _availableColors = []
     var _activeColors
 
+    var _filterable
+    var _availableFilters = []
+    var _activeFilters = []
+
     var selector = {}
 
     // INIT
@@ -61,6 +65,11 @@ export default function dimensionSelect() {
 
     selector.setColorable = function (color) {
         _colorable = color
+        return selector
+    }
+
+    selector.setFilterable = function (filterable) {
+        _filterable = filterable
         return selector
     }
 
@@ -417,6 +426,36 @@ export default function dimensionSelect() {
             }
             menu.push(colorsMenu)
         }
+        if (_filterable) {
+            const filt = []
+            const availableFilt = _availableFilters[targetIndex]
+            for (let agg_level in availableFilt) {
+                const agg = availableFilt[agg_level]
+                filt.push({
+                    title: agg.name,
+                    action: function () {
+                        const property = serializeAgg([agg], [])
+                        property.name = agg.name
+                        _hsl.openDynSearch(_dimName, selector.getSerialized(), property, targetIndex)
+                    }
+                })
+            }
+            var filtMenu
+            if (filt.length > 0) {
+                filtMenu = {
+                    title: "Filter by",
+                    children: filt
+                }
+            } else {
+                filtMenu = {
+                    title: "Filter by",
+                    action: function () {
+                    },
+                    disabled: true
+                }
+            }
+            menu.push(filtMenu)
+        }
         if (_available[_active].type === 'date') {
             var filterMenu = {
                 title: "Filter dates",
@@ -523,8 +562,11 @@ export default function dimensionSelect() {
                 result['to'] = maxDate
             }
         }
+        if (_activeFilters[0].length > 0) {
+            result['property_filters'] = _activeFilters[0]
+        }
         if (_activeAggs.length > 0) {
-            result['aggr'] = serializeAgg(_activeAggs)
+            result['aggr'] = serializeAgg(_activeAggs, _activeFilters.slice(1))
         } else {
             if (_colorable) {
                 if (_activeColors !== undefined) {
@@ -538,7 +580,7 @@ export default function dimensionSelect() {
         return result
     }
 
-    function serializeAgg(aggs) {
+    function serializeAgg(aggs, filters) {
         var result
         if (aggs.length > 0) {
             result = {
@@ -548,8 +590,11 @@ export default function dimensionSelect() {
             if (_aggrOptional !== undefined) {
                 result['optional'] = _aggrOptional
             }
+            if (filters[0] !== undefined) if (filters[0].length > 0) {
+                result['property_filters'] = filters[0]
+            }
             if (aggs.length > 1) {
-                result['aggr'] = serializeAgg(aggs.slice(1))
+                result['aggr'] = serializeAgg(aggs.slice(1), filters.slice(1))
             } else {
                 if (_activeColors !== undefined) {
                     result['color'] = {
@@ -574,12 +619,15 @@ export default function dimensionSelect() {
         _activeAggs = []
         _availableColors = []
         _activeColors = undefined
+        _availableFilters = []
+        _activeFilters = [[]]
 
         const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 _availableAggs.push(jsonData.aggregations)
                 _availableColors = jsonData.aggregations
+                _availableFilters.push(jsonData.aggregations)
             })
         updateActive()
     }
@@ -595,12 +643,16 @@ export default function dimensionSelect() {
         _availableAggs.splice(dimIndex + 1)
         _availableColors = []
         _activeColors = undefined
+        _availableAggs.splice(dimIndex + 1)
+        _activeFilters.splice(dimIndex + 1)
 
         const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 _availableAggs.push(jsonData.aggregations)
                 _availableColors = jsonData.aggregations
+                _availableFilters.push(jsonData.aggregations)
+                _activeFilters.push([])
             })
         updateActive()
         _hsl.changeAggregation()
@@ -610,6 +662,8 @@ export default function dimensionSelect() {
         _activeAggs.splice(dimIndex)
         _availableAggs.splice(dimIndex + 1)
         _availableColors = _availableAggs[dimIndex]
+        _availableFilters.splice(dimIndex + 1)
+        _activeFilters.splice(dimIndex + 1)
 
         // Will be useful if one day we set different things in different aggregations
         // const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
@@ -635,6 +689,15 @@ export default function dimensionSelect() {
         _activeColors = undefined
         updateActive()
         _hsl.changeColor()
+    }
+
+    selector.filterByProperty = function (property, index, value) {
+        property.filtered = value.id
+        _activeFilters[index].push(property)
+    }
+
+    selector.removeFilterByProperty = function (property, index, value) {
+        _activeFilters[index] = _activeFilters[index].filter(f => f.uri !== property.uri || f.filtered !== property.filtered)
     }
 
     return selector

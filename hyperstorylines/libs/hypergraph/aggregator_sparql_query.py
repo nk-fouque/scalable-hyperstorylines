@@ -9,6 +9,8 @@ class HypergraphAggregatorSPARQL:
         self.final_var = final_var
         self.aggregator = None
 
+        self.property_filters = []
+
         if levels is None:
             self.uri = ''
             self.type = ''
@@ -34,6 +36,10 @@ class HypergraphAggregatorSPARQL:
                     self.aggregator = HypergraphAggregatorSPARQL(final_var, initial_var + '_color', color,
                                                                  initial_var=initial_var, optional=optional)
 
+            for i, filt in enumerate(levels.get('property_filters', [])):
+                aggregator = HypergraphAggregatorSPARQL(self.target_var, self.target_var + '_f_' + str(i), filt)
+                self.property_filters.append(aggregator)
+
     def get_aggregation_dim_string(self):
         if self.aggregator is None:
             return self.uri
@@ -41,6 +47,11 @@ class HypergraphAggregatorSPARQL:
             return self.uri + '>' + self.aggregator.get_aggregation_dim_string()
 
     def get_aggregation_query(self, **kwargs):
+        property_filters = [f.get_aggregation_query(**kwargs) for f in self.property_filters]
+        filters_queries = "} UNION {".join(property_filters)
+        if len(property_filters) > 1:
+            filters_queries = '{' + filters_queries + '}'
+
         if self.aggregator is not None:
             aggr = self.aggregator.get_aggregation_query()
         else:
@@ -57,6 +68,7 @@ class HypergraphAggregatorSPARQL:
                     {bound}
                     {select} 
                     {label}
+                    {filters_queries}
                     {aggr}
                 }}
             """
@@ -72,6 +84,7 @@ class HypergraphAggregatorSPARQL:
             {bound}
             {select}
             {label}
+            {filters_queries}
             {aggr}
             """
             return query
@@ -125,21 +138,28 @@ class HypergraphAggregatorSPARQL:
         else:
             target = f"?{target_var}"
 
-        x_select = kwargs.get('x_select', '')
+        x_select = kwargs.get('x_select', "")
+        if x_select != "":
+            x_filter = f"""
+            {x_select}
+            OPTIONAL {{
+            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
+            }}
+            FILTER (!BOUND(?{self.var}_start) || ?{self.var}_start < ?x)
+            OPTIONAL {{ 
+            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
+            }}
+            FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
+            """
+        else:
+            x_filter = ""
+
         query_part = f"""
-        {x_select}
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
         ?{self.var}_statement rdf:predicate <{self.uri}>.
         ?{self.var}_statement rdf:object {target}.
-        OPTIONAL {{
-        ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
-        }}
-        FILTER (!BOUND(?{self.var}_start) || ?{self.var}_start < ?x)
-        OPTIONAL {{ 
-        ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
-        }}
-        FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
+        {x_filter}
         """
         return query_part
 
@@ -186,20 +206,27 @@ class HypergraphAggregatorSPARQL:
         else:
             target = f"?{target_var}"
 
-        x_select = kwargs.get('x_select', '')
+        x_select = kwargs.get('x_select', "")
+        if x_select != "":
+            x_filter = f"""
+            {x_select}
+            OPTIONAL {{
+            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
+            }}
+            FILTER (!BOUND(?{self.var}_start) || ?{self.var}_start < ?x)
+            OPTIONAL {{ 
+            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
+            }}
+            FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
+            """
+        else:
+            x_filter = ""
+
         return f"""
-        {x_select}
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
         ?{self.var}_statement rdf:object {target}. {target} a <{self.uri}>.
-        OPTIONAL {{
-        ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
-        }}
-        FILTER (!BOUND(?{self.var}_start) || ?{self.var}_start < ?x)
-        OPTIONAL {{ 
-        ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
-        }}
-        FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
+        {x_filter}
         """
 
     def get_aggregation_line_class(self, target_var, **kwargs):

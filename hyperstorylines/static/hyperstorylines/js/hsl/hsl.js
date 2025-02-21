@@ -18,11 +18,12 @@ import scenesInteractions from './interactions/scenes.js'
 import {getChartDimensions} from "./vis/style/layout.js";
 import sidebar from "./ui/sidebar.js";
 import splitView from "./vis/interface/split-view.js";
-import search from "./ui/search.js";
+import searchInRelationships from "./ui/search-in-relationships.js";
 import options from "./session/options.js";
 import searchInPage from "./ui/search-in-page.js";
 import {left} from "./vis/style/constants.js";
 import {alertError} from "./ui/errors.js";
+import searchInEntities from "./ui/search-in-entities.js";
 
 export default function hsl() {
     var _data
@@ -33,6 +34,7 @@ export default function hsl() {
     var _scenesInteractions
     var _sidebar
     var _search
+    var _searchInEntities
     var _searchInPage
     var _options
 
@@ -50,7 +52,8 @@ export default function hsl() {
         _scenesInteractions = scenesInteractions().hsl(hsl)
         _uiSelectors = uiSelectors().hsl(hsl).createContainers()
         _options = options().hsl(hsl)
-        _search = search().hsl(hsl, _uiSelectors)
+        _search = searchInRelationships().hsl(hsl, _uiSelectors)
+        _searchInEntities = searchInEntities().hsl(hsl, _uiSelectors)
         _searchInPage = searchInPage().hsl(hsl, _uiSelectors)
         _view = splitView()
         _options.askLogin()
@@ -74,6 +77,7 @@ export default function hsl() {
     hsl.data = function (dataset, dimensions) {
         _data = data().init(dataset, dimensions, hsl.session())
         _search.data(_data)
+        _searchInEntities.data(_data)
         _searchInPage.data(_data)
         return hsl
     }
@@ -550,6 +554,13 @@ export default function hsl() {
     hsl.trackTerm = function (text) {
         _data.trackTerm(text)
         _search.addTermTrackBox(text)
+    }
+
+    //////////////////////////////////////////////////////////////////////////////
+    // FILTERING ON AXES
+    //////////////////////////////////////////////////////////////////////////////
+    hsl.openDynSearch = function (axis, dimension, aggregation, targetIndex) {
+        return _searchInEntities.open(axis, dimension, aggregation, targetIndex)
     }
 
     //////////////////////////////////////////////////////////////////////////////

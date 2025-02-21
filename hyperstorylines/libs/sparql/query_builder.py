@@ -12,6 +12,7 @@ CLASS_MANUAL_GROUP = 'http://hyperstorylines.com/func/UserKnowledgeGroup'
 PROP_MANUAL_GROUP = 'http://hyperstorylines.com/func/userKnowledgeGroup'
 PROP_MASKED = 'http://hyperstorylines.com/func/masked'
 
+
 def valid_graphs(graphs):
     # Only keeps graphs that have "localhost" in the uri to exclude utility graphs
     # TODO Need a better way to filter correct graphs
@@ -511,6 +512,17 @@ def get_search_literal_query(base_type, search):
     return query
 
 
+def get_search_entity_feature_query(base_type, dim_select):
+    print(dim_select)
+    query = f"""SELECT DISTINCT ?value ?valueLabel ?type (COUNT(DISTINCT ?n) as ?countn) (COUNT(DISTINCT ?entity) as ?counte) 
+    WHERE {{
+    ?n a <{base_type}>.
+    {dim_select}
+    }}
+    """
+    return query
+
+
 def get_default_entity_selector(entity):
     return f"?n [] {iri_or_literal(entity)}"
 
@@ -589,6 +601,13 @@ def get_search_entity_data(base_type, entity, dataset=None, username=None):
 
 def get_search_literal_data(base_type, entity, dataset=None, username=None):
     query = get_search_literal_query(base_type, entity)
+    # print(query)
+    ret = query_endpoint_base(query, dataset, username)
+    return ret
+
+
+def get_search_entity_feature_data(base_type, dim, dataset=None, username=None):
+    query = get_search_entity_feature_query(base_type, dim)
     # print(query)
     ret = query_endpoint_base(query, dataset, username)
     return ret
