@@ -544,6 +544,7 @@ export default function dimensionSelect() {
         const result = {}
         result['uri'] = _active
         result['type'] = _available[_active].type
+        result['name'] = _available[_active].name
         if (_orderable) {
             if (_activeOrder !== undefined) {
                 result['order'] = _activeOrder
@@ -586,6 +587,7 @@ export default function dimensionSelect() {
             result = {
                 uri: aggs[0].entity_type,
                 type: aggs[0].aggregator_type,
+                name: aggs[0].name
             }
             if (_aggrOptional !== undefined) {
                 result['optional'] = _aggrOptional

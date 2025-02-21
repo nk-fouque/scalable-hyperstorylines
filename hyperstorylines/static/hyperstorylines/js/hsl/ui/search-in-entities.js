@@ -9,6 +9,7 @@ export default function searchInEntities() {
 
     var _dynSearchAxis
     var _dynSearchDimIndex
+    var _dynSearchName
     var _dynSearchProperty
 
     var _searchResults
@@ -77,6 +78,7 @@ export default function searchInEntities() {
     }
 
     search.open = function (axis, dimension, aggregation, targetIndex) {
+        _dynSearchName = dimension.name
         var i = 0
         dimension.color = undefined
         dimension.property_filters = undefined
@@ -86,6 +88,7 @@ export default function searchInEntities() {
         while (i < targetIndex) {
             agg = agg.aggr
             agg.optional = false
+            _dynSearchName += " - " + agg.name
             i++
         }
         agg.aggr = aggregation
@@ -97,7 +100,7 @@ export default function searchInEntities() {
         runSearch(dimension)
         d3.select('#dynamicSearchModal')
             .select('h5')
-            .html("Filter Entities on " + axis + " axis by : " + aggregation.name)
+            .html("Filter " + _dynSearchName + " Entities on " + axis + " axis by : " + aggregation.name)
 
         bootstrap.Modal.getOrCreateInstance('#dynamicSearchModal').show()
     }
@@ -173,13 +176,13 @@ export default function searchInEntities() {
     }
 
     search.filterAxisByProperty = function (value) {
-        search.addSearchedTermBox(value.name, value.id, 'property_filter', _dynSearchAxis, _dynSearchProperty, _dynSearchDimIndex, value)
+        search.addSearchedTermBox(value.name, value.id, 'property_filter', _dynSearchAxis, _dynSearchName, _dynSearchProperty, _dynSearchDimIndex, value)
         _uiSelectors.filterAxisByProperty(_dynSearchAxis, _dynSearchProperty, _dynSearchDimIndex, value)
         _hsl.animatedTransition()
     }
 
     // SEARCH BOXES
-    search.addSearchedTermBox = function (text, uri, type, axis, property, index, value) {
+    search.addSearchedTermBox = function (text, uri, type, axis, dimension, property, index, value) {
         const clean_text = (uri === undefined) ? validCssSelector(text) : validCssSelector(uri)
         // Don't add a new box if there is already one
         var box = d3.select('#searchbyTermContainer')
@@ -214,7 +217,7 @@ export default function searchInEntities() {
                 .append('div')
                 .attr('class', 'search-stats')
                 .style('display', 'inline-block')
-                .html(axis + ' - ' + property.name + ' : ' + text)
+                .html(axis + ' : ' + dimension + ' - ' + property.name + ' = ' + text)
         }
     }
 
