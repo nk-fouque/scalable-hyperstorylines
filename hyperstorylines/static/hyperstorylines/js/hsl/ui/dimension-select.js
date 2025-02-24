@@ -624,6 +624,7 @@ export default function dimensionSelect() {
         _activeColors = undefined
         _availableFilters = []
         _activeFilters = [[]]
+        _hsl.removeAllFilterByPropertyBoxes(_dimName)
 
         const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
@@ -647,6 +648,11 @@ export default function dimensionSelect() {
         _availableColors = []
         _activeColors = undefined
         _availableAggs.splice(dimIndex + 1)
+        if (_activeFilters.length > dimIndex + 1) {
+            _activeFilters[dimIndex + 1].forEach(filter => {
+                _hsl.removeFilterByPropertyBox(filter, _dimName)
+            })
+        }
         _activeFilters.splice(dimIndex + 1)
 
         const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
@@ -666,6 +672,11 @@ export default function dimensionSelect() {
         _availableAggs.splice(dimIndex + 1)
         _availableColors = _availableAggs[dimIndex]
         _availableFilters.splice(dimIndex + 1)
+        if (_activeFilters.length > dimIndex + 1) {
+            _activeFilters[dimIndex + 1].forEach(filter => {
+                _hsl.removeFilterByPropertyBox(filter, _dimName)
+            })
+        }
         _activeFilters.splice(dimIndex + 1)
 
         // Will be useful if one day we set different things in different aggregations

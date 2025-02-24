@@ -176,7 +176,7 @@ export default function searchInEntities() {
     }
 
     search.filterAxisByProperty = function (value) {
-        search.addSearchedTermBox(value.name, value.id, 'property_filter', _dynSearchAxis, _dynSearchName, _dynSearchProperty, _dynSearchDimIndex, value)
+        search.addSearchedTermBox(value.name, value.id, 'property_filter_' + _dynSearchAxis, _dynSearchAxis, _dynSearchName, _dynSearchProperty, _dynSearchDimIndex, value)
         _uiSelectors.filterAxisByProperty(_dynSearchAxis, _dynSearchProperty, _dynSearchDimIndex, value)
         _hsl.animatedTransition()
     }

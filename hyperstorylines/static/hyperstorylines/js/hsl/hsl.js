@@ -563,6 +563,21 @@ export default function hsl() {
         return _searchInEntities.open(axis, dimension, aggregation, targetIndex)
     }
 
+    hsl.removeFilterByPropertyBox = function (value, axis) {
+        var agg = value
+        while (agg.aggr) {
+            agg = agg.aggr
+        }
+        var text_clean = validCssSelector(agg.filtered)
+        d3.select('#search-kw-' + text_clean + '_property_filter_' + axis).remove()
+    }
+
+    hsl.removeAllFilterByPropertyBoxes = function (axis) {
+        d3.select('#searchbyTermContainer')
+            .selectAll('div[id$="_property_filter_' + axis + '"]')
+            .remove()
+    }
+
     //////////////////////////////////////////////////////////////////////////////
     // NESTED SCENES
     //////////////////////////////////////////////////////////////////////////////
