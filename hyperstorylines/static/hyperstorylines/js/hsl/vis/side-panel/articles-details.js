@@ -286,6 +286,7 @@ export default function details() {
                 name: entityLabel,
                 type: propertyUri,
                 aggregated_nodes: [],
+                aggregated_nodes_ids: [],
             }
         }
         const contextMenu = _hsl.getEntityInteractions().contextMenu('details', originalNode)
