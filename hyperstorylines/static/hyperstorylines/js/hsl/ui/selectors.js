@@ -76,7 +76,7 @@ export default function uiSelectors() {
 
     uiSelectors.propertyDimensionMenu = function (propertyUri, label, event) {
         const dims = {'x': _xDimension, 'y': _yDimension, 'z': _zDimension}
-        const contextMenu = [{title: 'Use as Dimension'}]
+        const contextMenu = [{title: 'Use ' + label + ' as Dimension'}]
         for (let d of _allDims[propertyUri].available) {
             contextMenu.push(
                 {

@@ -191,7 +191,7 @@ export default function details() {
                 propHead
                     .append('button')
                     .attr('class', 'btn btn-outline-secondary property-interaction-button')
-                    .html('▸')
+                    .html('≡')
                     .on('click', (event) => propertyContextMenu(dim, label, event))
                 propHead.append('a').style('font-weight', 'bold').html(label)
             }
