@@ -52,6 +52,7 @@ def keyword_split(g_out, kw, team_uri, keywords):
 
 def team_affiliations(g_in, g_out, start_year, end_year, team_label, team_uri, PERSON_FIRST_HDR):
     TEAM_YEARS = dict()
+    CATEGORIES = dict()
 
     property_start = URIRef('http://hyperstorylines.com/func/rdf#propertyStart')
     property_end = URIRef('http://hyperstorylines.com/func/rdf#propertyEnd')
@@ -127,6 +128,14 @@ def team_affiliations(g_in, g_out, start_year, end_year, team_label, team_uri, P
                         else:
                             PERSON_FIRST_HDR[person_uri] = min(year, PERSON_FIRST_HDR[person_uri])
 
+                    category = TEAM_YEARS[year][person_name]['category']
+                    if category is not None:
+                        if person_uri not in CATEGORIES:
+                            CATEGORIES[person_uri] = dict()
+                        if category not in CATEGORIES[person_uri]:
+                            CATEGORIES[person_uri][category] = set()
+                        CATEGORIES[person_uri][category].add(year)
+
         if min_year > max_year:
             min_year = start_year
             max_year = end_year
@@ -136,6 +145,25 @@ def team_affiliations(g_in, g_out, start_year, end_year, team_label, team_uri, P
 
         g_out.add((aff_uri, property_start, Literal(aff_start, datatype=XSD.date)))
         g_out.add((aff_uri, property_end, Literal(aff_end, datatype=XSD.date)))
+
+    for person_uri in CATEGORIES:
+        for category in CATEGORIES[person_uri]:
+            while len(CATEGORIES[person_uri][category]) > 0:
+                min_year = min(CATEGORIES[person_uri][category])
+                max_year = min_year
+                CATEGORIES[person_uri][category].remove(min_year)
+                while max_year + 1 in CATEGORIES[person_uri][category]:
+                    CATEGORIES[person_uri][category].remove(max_year + 1)
+                    max_year += 1
+
+                cat_stmt_id = 'cat_' + person_uri.split('#')[-1] + '_' + str(min_year) + '_' + str(
+                    max_year) + '_' + snake_case(category)
+                cat_stmt_uri = iri(g_out, cat_stmt_id)
+                cat_start = str(min_year) + '-01-01'
+                cat_end = str(max_year) + '-12-31'
+                cat_id = 'cat_' + snake_case(category)
+                class_member(g_out, cat_id, 'CategoryPro', category)
+                property_timed(g_out, URIRef(person_uri), 'categoryPro', cat_id, cat_stmt_uri, cat_start, cat_end)
 
 
 def handle_team_info(g_in, g_out):
