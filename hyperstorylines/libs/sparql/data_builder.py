@@ -1,18 +1,18 @@
 import re
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, unquote_plus
 from unidecode import unidecode
 
 from hyperstorylines.libs.sparql.query_builder import get_barchart_entity_data
 
 
 def short_name(iri):
-    return re.split(r'[#/]+', iri)[-1]
+    return unquote_plus(re.split(r'[#/]+', iri)[-1])
 
 
 def build_base_types(types):
     result = {}
     for typ in types:
-        result[typ] = {'uri': typ, 'name': short_name(typ)}
+        result[typ[0]] = {'uri': typ[0], 'name': short_name(typ[1])}
     return result
 
 
@@ -20,25 +20,27 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, 
     result = {}
     default = True
     for dim in sorted(dim_nodes):
-        result[dim] = {'available': ['y', 'z'], 'default': 'y' if default else '',
-                       'uri': dim, 'name': short_name(dim), 'type': 'class'}
+        result[dim[0]] = {'available': ['y', 'z'], 'default': 'y' if default else '',
+                          'uri': dim[0], 'name': short_name(dim[1]), 'type': 'class'}
         default = False
     default = True
+    for dim in sorted(dims_skos_concepts):
+        result[dim[0]] = {'available': ['y', 'z'], 'default': 'z' if default else '',
+                          'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property_skos'}
+        default = False
     for dim in sorted(dim_literals):
-        result[dim] = {'available': ['y', 'z'], 'default': 'z' if default else '',
-                       'uri': dim, 'name': short_name(dim), 'type': 'literal'}
+        result[dim[0]] = {'available': ['y', 'z'], 'default': 'z' if default else '',
+                          'uri': dim[0], 'name': short_name(dim[1]), 'type': 'literal'}
         default = False
     default = True
     for dim in sorted(dim_time):
-        result[dim] = {'available': ['x', 'z'], 'default': 'x' if default else '',
-                       'uri': dim, 'name': short_name(dim), 'type': 'date'}
+        result[dim[0]] = {'available': ['x', 'z'], 'default': 'x' if default else '',
+                          'uri': dim[0], 'name': short_name(dim[1]), 'type': 'date'}
         default = False
     for dim in sorted(dims_redundant):
-        result[dim] = {'available': ['y', 'z'], 'default': '',
-                       'uri': dim, 'name': short_name(dim), 'type': 'property'}
-    for dim in sorted(dims_skos_concepts):
-        result[dim] = {'available': ['y', 'z'], 'default': '',
-                       'uri': dim, 'name': short_name(dim), 'type': 'property_skos'}
+        if dim[0] not in result:
+            result[dim[0]] = {'available': ['y', 'z'], 'default': '',
+                              'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property'}
     return result
 
 

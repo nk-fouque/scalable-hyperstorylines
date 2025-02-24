@@ -59,22 +59,24 @@ def get_levels_class(dataset_name, prior_line=None, username=None):
 
     properties = list_aggr_to_property(prior_line, dataset_name, username)
     for prop in properties:
-        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
+        aggregations[prop[0]] = {'entity_type': prop[0], 'name': short_name(prop[1]), 'aggregator_type': 'property'}
     properties = list_aggr_to_literal(prior_line, dataset_name, username)
     for prop in properties:
-        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
+        aggregations[prop[0]] = {'entity_type': prop[0], 'name': short_name(prop[1]), 'aggregator_type': 'property'}
     properties = list_aggr_to_property_statement(prior_line, dataset_name, username)
     for prop in properties:
-        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property_statement'}
+        aggregations[prop[0]] = {'entity_type': prop[0], 'name': short_name(prop[1]),
+                                 'aggregator_type': 'property_statement'}
     properties = list_aggr_to_literal_statement(prior_line, dataset_name, username)
     for prop in properties:
-        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property_statement'}
+        aggregations[prop[0]] = {'entity_type': prop[0], 'name': short_name(prop[1]),
+                                 'aggregator_type': 'property_statement'}
     classes = list_aggr_to_class(prior_line, dataset_name, username)
     for cls in classes:
-        aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class'}
+        aggregations[cls[0]] = {'entity_type': cls[0], 'name': short_name(cls[1]), 'aggregator_type': 'class'}
     class_statements = list_aggr_to_class_statement(prior_line, dataset_name, username)
     for cls in class_statements:
-        aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class_statement'}
+        aggregations[cls[0]] = {'entity_type': cls[0], 'name': short_name(cls[1]), 'aggregator_type': 'class_statement'}
 
     return aggregations
 
@@ -84,22 +86,24 @@ def get_levels_property(dataset_name, prior_line=None, username=None):
 
     properties = list_aggr_to_property(prior_line, dataset_name, username)
     for prop in properties:
-        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
+        aggregations[prop[0]] = {'entity_type': prop[0], 'name': short_name(prop[1]), 'aggregator_type': 'property'}
     properties = list_aggr_to_literal(prior_line, dataset_name, username)
     for prop in properties:
-        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property'}
+        aggregations[prop[0]] = {'entity_type': prop[0], 'name': short_name(prop[1]), 'aggregator_type': 'property'}
     properties = list_aggr_to_property_statement(prior_line, dataset_name, username)
     for prop in properties:
-        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property_statement'}
+        aggregations[prop[0]] = {'entity_type': prop[0], 'name': short_name(prop[1]),
+                                 'aggregator_type': 'property_statement'}
     properties = list_aggr_to_literal_statement(prior_line, dataset_name, username)
     for prop in properties:
-        aggregations[prop] = {'entity_type': prop, 'name': short_name(prop), 'aggregator_type': 'property_statement'}
+        aggregations[prop[0]] = {'entity_type': prop[0], 'name': short_name(prop[1]),
+                                 'aggregator_type': 'property_statement'}
     classes = list_aggr_to_class(prior_line, dataset_name, username)
     for cls in classes:
-        aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class'}
+        aggregations[cls[0]] = {'entity_type': cls[0], 'name': short_name(cls[1]), 'aggregator_type': 'class'}
     class_statements = list_aggr_to_class_statement(prior_line, dataset_name, username)
     for cls in class_statements:
-        aggregations[cls] = {'entity_type': cls, 'name': short_name(cls), 'aggregator_type': 'class_statement'}
+        aggregations[cls[0]] = {'entity_type': cls[0], 'name': short_name(cls[1]), 'aggregator_type': 'class_statement'}
 
     return aggregations
 

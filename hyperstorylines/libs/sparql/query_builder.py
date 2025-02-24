@@ -27,74 +27,82 @@ def list_graphs(username=None):
 
 
 def list_base_types(dataset, username=None):
-    query = f"SELECT DISTINCT ?c WHERE {{?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a ?c. FILTER (?c != rdf:Statement) }} ORDER BY DESC(COUNT(DISTINCT ?s))"
+    query = f"SELECT DISTINCT ?c ?cLabel WHERE {{?s [] ?d. FILTER (datatype(?d) = xsd:date). ?s a ?c. FILTER (?c != rdf:Statement). OPTIONAL {{ ?c rdfs:label ?cLabel }} }} ORDER BY DESC(COUNT(DISTINCT ?s))"
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    dims = [(binding['c'].value, binding.get('cLabel', binding['c']).value) for binding in ret.bindings if
+            binding['c'].value not in EXCEPTIONS]
     return dims
 
 
 def list_time_dimensions(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?d. FILTER (datatype(?d) = xsd:date)}}"
+    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?d. FILTER (datatype(?d) = xsd:date). OPTIONAL {{ ?p rdfs:label ?pLabel }} }}"
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    dims = [(binding['p'].value, binding.get('pLabel', binding['p']).value) for binding in ret.bindings if
+            binding['p'].value not in EXCEPTIONS]
     return dims
 
 
 def list_dimensions_classes(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?c WHERE {{?s a {t}. ?s [] ?o. ?o a ?c}}"""
+    query = f"""SELECT DISTINCT ?c WHERE {{?s a {t}. ?s [] ?o. ?o a ?c. OPTIONAL {{ ?c rdfs:label ?cLabel }} }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    dims = [(binding['c'].value, binding.get('cLabel', binding['c']).value) for binding in ret.bindings if
+            binding['c'].value not in EXCEPTIONS]
     return dims
 
 
 def list_dimensions_statements_classes(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?c WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?o. ?o a ?c}}"""
+    query = f"""SELECT DISTINCT ?c WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?o. ?o a ?c. OPTIONAL {{ ?c rdfs:label ?cLabel }} }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    dims = [(binding['c'].value, binding.get('cLabel', binding['c']).value) for binding in ret.bindings if
+            binding['c'].value not in EXCEPTIONS]
     return dims
 
 
 def list_dimensions_skos_concepts(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. ?l a <http://www.w3.org/2004/02/skos/core#Concept>}}"
+    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. ?l a <http://www.w3.org/2004/02/skos/core#Concept>. OPTIONAL {{ ?p rdfs:label ?pLabel }} }}"
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    dims = [(binding['p'].value, binding.get('pLabel', binding['p']).value) for binding in ret.bindings if
+            binding['p'].value not in EXCEPTIONS]
     return dims
 
 
 def list_dimensions_uri_properties(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isURI(?l))}}"
+    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isURI(?l)). OPTIONAL {{ ?p rdfs:label ?pLabel }} }}"
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    dims = [(binding['p'].value, binding.get('pLabel', binding['p']).value) for binding in ret.bindings if
+            binding['p'].value not in EXCEPTIONS]
     return dims
 
 
 def list_dimensions_statements_properties(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?p WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?l. FILTER (isURI(?l)). ?stmt rdf:predicate ?p.}}"""
+    query = f"""SELECT DISTINCT ?p WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?l. FILTER (isURI(?l)). ?stmt rdf:predicate ?p. OPTIONAL {{ ?p rdfs:label ?pLabel }} }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    dims = [(binding['p'].value, binding.get('pLabel', binding['p']).value) for binding in ret.bindings if
+            binding['p'].value not in EXCEPTIONS]
     return dims
 
 
 def list_dimensions_literal(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isLiteral(?l))}}"
+    query = f"SELECT DISTINCT ?p WHERE {{?s a {t}. ?s ?p ?l. FILTER (isLiteral(?l)). OPTIONAL {{ ?p rdfs:label ?pLabel }} }}"
     ret = query_endpoint_smart(query, dataset, username)
-
-    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    dims = [(binding['p'].value, binding.get('pLabel', binding['p']).value) for binding in ret.bindings if
+            binding['p'].value not in EXCEPTIONS]
     return dims
 
 
 def list_dimensions_statements_literal(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?p WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?l. FILTER (isLiteral(?l)). ?stmt rdf:predicate ?p.}}"""
+    query = f"""SELECT DISTINCT ?p WHERE {{?s a {t}. ?stmt a rdf:Statement. ?stmt rdf:subject ?s. ?stmt rdf:object ?l. FILTER (isLiteral(?l)). ?stmt rdf:predicate ?p. OPTIONAL {{ ?p rdfs:label ?pLabel }} }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('p') if r.value not in EXCEPTIONS]
+    dims = [(binding['p'].value, binding.get('pLabel', binding['p']).value) for binding in ret.bindings if
+            binding['p'].value not in EXCEPTIONS]
     return dims
 
 
@@ -102,10 +110,12 @@ def list_aggr_to_property(prior_line, dataset, username=None):
     query = f"""SELECT DISTINCT ?d WHERE {{  
     {prior_line}
     ?n ?d ?o.
-    FILTER (!isLiteral(?o))
+    FILTER (!isLiteral(?o)).
+    OPTIONAL {{ ?d rdfs:label ?dLabel }}
     }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
+    dims = [(binding['d'].value, binding.get('dLabel', binding['d']).value) for binding in ret.bindings if
+            binding['d'].value not in EXCEPTIONS]
     return dims
 
 
@@ -117,9 +127,11 @@ def list_aggr_to_property_statement(prior_line, dataset, username=None):
     ?stmt rdf:object ?o. 
     FILTER (!isLiteral(?o)). 
     ?stmt rdf:predicate ?d.
+    OPTIONAL {{ ?d rdfs:label ?dLabel }}
     }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
+    dims = [(binding['d'].value, binding.get('dLabel', binding['d']).value) for binding in ret.bindings if
+            binding['d'].value not in EXCEPTIONS]
     return dims
 
 
@@ -128,9 +140,11 @@ def list_aggr_to_class(prior_line, dataset, username=None):
     {prior_line}
     ?n [] ?o.
     ?o a ?c.
+    OPTIONAL {{ ?c rdfs:label ?cLabel }}
     }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    dims = [(binding['c'].value, binding.get('cLabel', binding['c']).value) for binding in ret.bindings if
+            binding['c'].value not in EXCEPTIONS]
     return dims
 
 
@@ -141,9 +155,11 @@ def list_aggr_to_class_statement(prior_line, dataset, username=None):
     ?stmt rdf:subject ?n. 
     ?stmt rdf:object ?o. 
     ?o a ?c.
+    OPTIONAL {{ ?c rdfs:label ?cLabel }}
     }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('c') if r.value not in EXCEPTIONS]
+    dims = [(binding['c'].value, binding.get('cLabel', binding['c']).value) for binding in ret.bindings if
+            binding['c'].value not in EXCEPTIONS]
     return dims
 
 
@@ -151,10 +167,12 @@ def list_aggr_to_literal(prior_line, dataset, username=None):
     query = f"""SELECT DISTINCT ?d WHERE {{  
     {prior_line}
     ?n ?d ?l.
-    FILTER (isLiteral(?l))
+    FILTER (isLiteral(?l)).
+    OPTIONAL {{ ?d rdfs:label ?dLabel }}
     }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
+    dims = [(binding['d'].value, binding.get('dLabel', binding['d']).value) for binding in ret.bindings if
+            binding['d'].value not in EXCEPTIONS]
     return dims
 
 
@@ -166,9 +184,11 @@ def list_aggr_to_literal_statement(prior_line, dataset, username=None):
     ?stmt rdf:object ?o. 
     FILTER (isLiteral(?o)). 
     ?stmt rdf:predicate ?d.
+    OPTIONAL {{ ?d rdfs:label ?dLabel }}
     }}"""
     ret = query_endpoint_smart(query, dataset, username)
-    dims = [r.value for r in ret.getValues('d') if r.value not in EXCEPTIONS]
+    dims = [(binding['d'].value, binding.get('dLabel', binding['d']).value) for binding in ret.bindings if
+            binding['d'].value not in EXCEPTIONS]
     return dims
 
 
