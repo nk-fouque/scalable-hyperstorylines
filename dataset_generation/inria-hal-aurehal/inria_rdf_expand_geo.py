@@ -4,15 +4,11 @@ import json
 import os
 import re
 import traceback
-
-from tqdm import tqdm
-import sys
-from unittest.mock import patch
-from contextlib import contextmanager
+from urllib.parse import quote_plus
 
 import requests
-from urllib.parse import quote_plus
-from rdflib import Graph, Literal, RDF, RDFS, URIRef, XSD
+from rdflib import Graph, Literal, RDFS, URIRef
+from tqdm import tqdm
 
 from hal_xml_to_rdf import prefixes, iri
 

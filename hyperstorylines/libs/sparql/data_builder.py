@@ -1,5 +1,6 @@
 import re
 from urllib.parse import quote_plus, unquote_plus
+
 from unidecode import unidecode
 
 from hyperstorylines.libs.sparql.query_builder import get_barchart_entity_data

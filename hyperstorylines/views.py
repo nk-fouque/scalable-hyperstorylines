@@ -1,4 +1,5 @@
 import http
+import json
 import traceback
 from urllib.error import URLError
 
@@ -6,18 +7,16 @@ from SPARQLWrapper.SPARQLExceptions import EndPointInternalError
 from django.http import HttpResponse
 
 from .index import Index
-import json
-from django.templatetags.static import static
-from hyperstorylines.libs.scenes.geometry import get_geometry
-from hyperstorylines.libs.sparql.data_builder import build_dimensions_default, build_source, build_barchart, \
+from .libs.scenes.geometry import get_geometry
+from .libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
+from .libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
+from .libs.hypergraph.dimension_sparql_query import HypergraphDimensionSPARQL
+from .libs.sparql.data_builder import build_dimensions_default, build_source, build_barchart, \
     build_base_types, build_search_entities, build_all_edges, build_search_entities_features
-from hyperstorylines.libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
+from .libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data, list_dimensions_uri_properties, list_base_types, \
     get_search_entity_data, get_all_relationships, get_search_literal_data, list_dimensions_skos_concepts, \
     get_default_entity_selector, get_source_statements_data, get_search_entity_feature_data
-from hyperstorylines.libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
-from hyperstorylines.libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
-from .libs.hypergraph.dimension_sparql_query import HypergraphDimensionSPARQL
 from .libs.sparql.session_management import check_exist_graph, change_dataset, valid_username, get_session, \
     change_base_type
 from .libs.sparql.user_knowledge import insert_same_as, insert_new_group, clear_manual_groups, get_manual_groups, \
@@ -340,7 +339,6 @@ def get_search_entities_feature(request):
         print(type(e), e)
         return HttpResponse(str(e).split('\n', 1)[0], content_type='application/json',
                             status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
-
 
 
 def get_entity_relationships(request):

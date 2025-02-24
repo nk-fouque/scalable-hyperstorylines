@@ -1,6 +1,7 @@
 import os
-from SPARQLWrapper import SPARQLWrapper, SPARQLWrapper2, JSON
 from urllib.parse import unquote_plus, unquote
+
+from SPARQLWrapper import SPARQLWrapper, SPARQLWrapper2, JSON
 
 SPARQL_ENDPOINT = 'http://' + os.environ.get('VIRTUOSO_ENDPOINT') + ':' + os.environ.get(
     'VIRTUOSO_HTTP_PORT') + '/sparql/'

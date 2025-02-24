@@ -5,7 +5,7 @@ import re
 import jellyfish
 import requests
 from bs4 import BeautifulSoup, Doctype
-from rdflib import Graph, URIRef, Literal, XSD, RDFS, OWL, SKOS, RDF
+from rdflib import Graph, URIRef, Literal, XSD, RDFS, SKOS, RDF
 from tqdm import tqdm
 
 from hal_xml_to_rdf import prefixes, iri, class_member, snake_case, property_node, property_string, property_timed

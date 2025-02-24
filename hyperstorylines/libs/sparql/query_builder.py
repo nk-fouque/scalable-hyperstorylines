@@ -1,6 +1,5 @@
 import re
 
-from .query_keyword_parser import parse_keywords, generate_search_in_entities
 from .query_manager import query_endpoint_smart, dim_iri, iri_or_literal, query_endpoint_base
 
 EXCEPTIONS = ["http://www.w3.org/2000/01/rdf-schema#Class",

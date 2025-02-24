@@ -1,16 +1,14 @@
 import argparse
 import re
 import unicodedata
+from urllib.parse import quote_plus
 
 import requests
 from bs4 import BeautifulSoup
-
 from rdflib import Graph, Literal, RDF, RDFS, URIRef, SKOS, OWL
 from rdflib.namespace import Namespace, NamespaceManager, XSD
 from rdflib.term import Identifier
 from rdflib.util import from_n3
-from urllib.parse import quote_plus
-
 
 PREFIXES = {
     '': 'http://hyperstorylines.com/hal/rdf#',

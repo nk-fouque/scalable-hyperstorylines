@@ -1,6 +1,6 @@
 from .aggregator_sparql_query import HypergraphAggregatorSPARQL
 from ..sparql.data_builder import short_name
-from ..sparql.query_builder import iri_or_literal, list_aggr_to_property, list_aggr_to_class, list_aggr_to_literal, \
+from ..sparql.query_builder import list_aggr_to_property, list_aggr_to_class, list_aggr_to_literal, \
     list_aggr_to_class_statement, list_aggr_to_literal_statement, list_aggr_to_property_statement, max_skos_depth
 
 

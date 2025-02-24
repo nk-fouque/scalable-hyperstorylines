@@ -1,5 +1,6 @@
 import environ
 import pyodbc
+
 from .query_manager import query_endpoint_smart, session_graph_iri
 from .user_knowledge import get_manual_groups
 

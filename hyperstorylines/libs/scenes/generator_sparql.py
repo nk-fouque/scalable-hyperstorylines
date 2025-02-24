@@ -4,10 +4,8 @@ import locale
 
 from hyperstorylines.libs.hypergraph.dimension_sparql_query import HypergraphDimensionSPARQL
 from hyperstorylines.libs.scenes.generator_abstract import ScenesGeneratorAbstract
-from hyperstorylines.libs.sparql.query_builder import list_dimensions_literal, list_dimensions_classes, \
-    list_time_dimensions, list_dimensions_uri_properties, get_edges_generator, get_nested_generator, \
-    list_dimensions_skos_concepts
-from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_dimensions_default, build_nested_empty
+from hyperstorylines.libs.sparql.data_builder import build_nodes_edges, build_nested_empty
+from hyperstorylines.libs.sparql.query_builder import get_edges_generator, get_nested_generator
 
 
 class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):

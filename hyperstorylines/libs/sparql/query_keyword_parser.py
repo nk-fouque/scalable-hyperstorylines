@@ -1,8 +1,6 @@
-from sly import Lexer, Parser
-import readline
-import atexit
 import os
-import json
+
+from sly import Lexer, Parser
 
 # COLOR = '\x1b[1;31m' # red
 COLOR = '\x1b[1;32m'  # green
