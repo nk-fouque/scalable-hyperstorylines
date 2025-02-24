@@ -51,6 +51,7 @@ export default function session() {
 
         function submit() {
             const username = d3.select('#usernameInput').property('value')
+            d3.select('#usernameInput').attr('disabled', true)
             session.setSession(username)
             login(username).then(json => {
                 if (json.status === 'created') alertInfo("Creating session")
@@ -61,6 +62,8 @@ export default function session() {
             }).catch(error => {
                 console.debug('Login Error')
                 alertError(error)
+            }).finally(() => {
+                d3.select('#usernameInput').attr('disabled', null)
             })
         }
 
