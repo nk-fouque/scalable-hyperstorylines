@@ -614,7 +614,9 @@ export default function data() {
     }
 
     data.getAggrSize = function (entity) {
-        return _userKnowledge.getAggrSize(entity)
+        var originalNode = data.getOriginalNode(entity.id)
+        if (originalNode === undefined) originalNode = entity
+        return _userKnowledge.getAggrSize(originalNode)
     }
 
 

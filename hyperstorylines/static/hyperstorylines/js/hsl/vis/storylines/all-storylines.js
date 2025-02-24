@@ -42,7 +42,7 @@ function updateSelectedLines(data, selections) {
     const isSelectionActive = data.isSelectionActive()
     const maxSize = data.getMaxAggrSize()
     const maxWiggle = getMaxWiggle()
-    div.selectAll('.link')
+    div.selectAll('.link, .link-inner')
         .style('opacity', (d) => {
             const isSelected = data.isEntitySelected(d.character)
             const isRelatedSelected = data.isEntityRelatedSelected(d.character)
