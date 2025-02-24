@@ -38,6 +38,7 @@ def prefixes(g):
 def classes(g, classes):
     for cls in classes:
         g.add((iri(g, cls), RDF.type, RDFS.Class))
+        g.add((iri(g, cls), RDFS.label, Literal(cls)))
 
 
 def class_member(g, member, class_name, label=None):
@@ -63,6 +64,8 @@ def property_date(g, s, p, o):
 def property_node(g, s, p, o):
     if (s == ''): return
     g.add((iri(g, s), iri(g, p), iri(g, o)))
+    if isinstance(p, str):
+        g.add((iri(g, p), RDFS.label, Literal(p)))
 
 
 def property_timed(g, subject, predicate, obj, statement_id, start=None, end=None):
