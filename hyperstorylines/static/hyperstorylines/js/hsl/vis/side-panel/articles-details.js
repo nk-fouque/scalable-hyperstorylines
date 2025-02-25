@@ -92,8 +92,10 @@ export default function details() {
             .attr('aria-expanded', 'false')
             .attr('aria-controls', "collapse" + validCssSelector(e))
             .html(() => {
-                if (entity.aggregated_nodes.length > 0) return 'AGGREGATION : ' + e
-                else return 'ENTITY : ' + e
+                if (entity.aggregated_nodes.length > 0) {
+                    if (entity.user_knowledge) return 'MANUAL AGGREGATION : 🔗 ' + e
+                    else return 'AGGREGATION : ' + e
+                } else return 'ENTITY : ' + e
             })
 
         const edgeDiv = entityDiv
@@ -108,8 +110,10 @@ export default function details() {
             if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
                 const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].name
                 accordionButton.html(() => {
-                    if (entity.aggregated_nodes.length > 0) return 'AGGREGATION : ' + label
-                    else return 'ENTITY : ' + label
+                    if (entity.aggregated_nodes.length > 0) {
+                        if (entity.user_knowledge) return 'MANUAL AGGREGATION : 🔗 ' + label
+                        else return 'AGGREGATION : ' + label
+                    } else return 'ENTITY : ' + label
                 })
             }
             addDetails(edgeDiv, jsonData, [], entityPropertyContextMenu, entityContextMenu)
