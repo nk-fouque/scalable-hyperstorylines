@@ -1,5 +1,33 @@
 # Changelog
 
+<a name="0.9.1"></a>
+
+## 0.9.1 (2025-02-24)
+
+### Added
+
+- ✨ Read labels for classes and properties if they have some [a1019d4]
+- ✨ Filter boxes for filters on axis [38051f0]
+
+### Changed
+
+- 🚨 Clean imports [64d19ac]
+- 🚸 Lock session input to avoid duplicate submission [c74fdde]
+- 💄 More explicit button for menu in details&#x27; properties [a10e755]
+- 🍱 Get professional category as a timed property for INRIA people [2be39b0]
+- 🍱 Generate data with class and property labels [96fd6b8]
+- 💄 Search in entities results - Most used values on top [13ab785]
+- 💄 Clearer name in property filter box [c3c8c43]
+
+### Fixed
+
+- 🐛 Fix details context menu [c5b768a]
+- 🐛 Fixed filter on aggregation treated as optional [b5ad6b7]
+
+### Miscellaneous
+
+- 🩹 Fix link width in nested scenes (clipping issues still present) [3a10378]
+
 <a name="0.9.0"></a>
 
 ## 0.9.0 (2025-02-21)
