@@ -17,6 +17,7 @@ export default function baseType() {
         const container = d3
             .select('.toolbar')
             .append('div')
+            .attr('id', 'base-type-panel')
             .attr('class', 'base-type-panel')
             .append('div').attr('class', 'btn-group')
 

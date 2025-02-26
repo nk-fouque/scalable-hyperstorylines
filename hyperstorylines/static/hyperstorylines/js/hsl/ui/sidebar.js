@@ -48,7 +48,7 @@ export default function sidebar() {
         document.getElementById("main-container").style.marginLeft = "250px";
         document.getElementById("hsl-legend-color").style.marginLeft = "250px";
         document.getElementById("sidebar-panel").style.visibility = "hidden";
-        document.getElementById("searchByTerm-panel").style.marginLeft = "-120px"
+        document.getElementById("base-type-panel").style.marginLeft = "-120px"
         var w = Number(document.getElementById("svgHorizontalScrollbar").getAttribute("width")) - 250
         document.getElementById("svgHorizontalScrollbar").setAttribute("width", w)
         sidebar.draw()
@@ -59,7 +59,7 @@ export default function sidebar() {
         document.getElementById("main-container").style.marginLeft = "0";
         document.getElementById("hsl-legend-color").style.marginLeft = "0";
         document.getElementById("sidebar-panel").style.visibility = "visible";
-        document.getElementById("searchByTerm-panel").style.marginLeft = "0px"
+        document.getElementById("base-type-panel").style.marginLeft = "0px"
         var w = Number(document.getElementById("svgHorizontalScrollbar").getAttribute("width")) + 250
         document.getElementById("svgHorizontalScrollbar").setAttribute("width", w)
     }

@@ -781,7 +781,7 @@ export default function hsl() {
     }
 
     hsl.changeBaseType = function (dataset, typename, uri) {
-        d3.select('#base-type-selector-label').node().innerHTML = typename
+        d3.select('#base-type-selector-label').node().innerHTML = 'Relationship type : ' + typename
         const query = postCurrentBaseType(hsl.session().getActive(), uri)
         loading()
         postBackend(query[0], query[1])
