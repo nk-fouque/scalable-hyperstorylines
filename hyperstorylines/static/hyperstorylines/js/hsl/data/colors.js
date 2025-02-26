@@ -82,9 +82,13 @@ export default function colorManager() {
         return 'rgb(' + r + ',' + g + ',' + b + ')';
     }
 
+    function defaultPalette() {
+        return d3.schemeCategory10.slice(2).concat(d3.schemeDark2).concat(d3.schemeCategory10.slice(0, 1))
+    }
+
     coloring.createPalette = function (size) {
-        if (size <= 10) {
-            return d3.schemeCategory10
+        if (size <= defaultPalette().length) {
+            return defaultPalette()
         } else {
             let result = Array(size)
             for (let i of result.keys()) {
