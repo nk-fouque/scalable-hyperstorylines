@@ -121,8 +121,8 @@ export default function searchInEntities() {
                     .append('tr')
                     .attr('id', 'filterByFeatureResults-header')
                 head_row.append('th').attr('scope', 'col').html('Name')
-                head_row.append('th').attr('scope', 'col').html('Entities')
-                head_row.append('th').attr('scope', 'col').html('Relationships')
+                head_row.append('th').attr('scope', 'col').html(dimension.name + '(s)')
+                head_row.append('th').attr('scope', 'col').html(_uiSelectors.getBaseTypeName() + '(s)')
 
                 d3.select('#filterByFeatureSearchResults')
                     .select('table')

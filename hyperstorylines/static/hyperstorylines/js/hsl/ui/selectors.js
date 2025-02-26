@@ -136,6 +136,10 @@ export default function uiSelectors() {
         return _base.getActive()
     }
 
+    uiSelectors.getBaseTypeName = function () {
+        return _base.getActiveName()
+    }
+
     uiSelectors.getAllDimensions = function () {
         return _allDims
     }

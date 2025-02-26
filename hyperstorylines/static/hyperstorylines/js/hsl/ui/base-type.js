@@ -38,6 +38,7 @@ export default function baseType() {
 
     selector.types = function (dataset, data, defaultType) {
         selector.reset()
+        _available = data
         var def
         for (let typeName in data) {
             const type = data[typeName]
@@ -59,6 +60,10 @@ export default function baseType() {
 
     selector.getActive = function () {
         return _active
+    }
+
+    selector.getActiveName = function () {
+        return _available[_active].name
     }
 
     selector.reset = function () {

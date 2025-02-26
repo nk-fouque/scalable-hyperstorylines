@@ -1,9 +1,5 @@
 import {validCssSelector} from "../hsl-utils.js";
-import {
-    getEntityRelationshipsQuery,
-    getSearchEntitiesUrl,
-    postBackend
-} from "../url-utils.js";
+import {getEntityRelationshipsQuery, getSearchEntitiesUrl, postBackend} from "../url-utils.js";
 import {defaultHighlightColor, termColor} from "../vis/style/constants.js";
 
 export default function searchInRelationships() {
@@ -287,7 +283,7 @@ export default function searchInRelationships() {
                         .attr('id', id + 'Results-header')
                     head_row.append('th').attr('scope', 'col').html('Name')
                     head_row.append('th').attr('scope', 'col').html('Type')
-                    head_row.append('th').attr('scope', 'col').html('Relationships')
+                    head_row.append('th').attr('scope', 'col').html(_uiSelectors.getBaseTypeName() + '(s)')
 
                     d3.select('#' + id + 'SearchResults')
                         .select('table')
