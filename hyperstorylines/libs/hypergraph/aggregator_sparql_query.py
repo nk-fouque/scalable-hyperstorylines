@@ -134,9 +134,9 @@ class HypergraphAggregatorSPARQL:
 
     def get_aggregation_line_timed_property(self, target_var, **kwargs):
         if self.filter is not None:
-            target = iri_or_literal(self.filter)
+            filter_value = f"VALUES ?{target_var} {{ {iri_or_literal(self.filter)} }}."
         else:
-            target = f"?{target_var}"
+            filter_value = ""
 
         x_select = kwargs.get('x_select', "")
         if x_select != "":
@@ -158,31 +158,33 @@ class HypergraphAggregatorSPARQL:
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
         ?{self.var}_statement rdf:predicate <{self.uri}>.
-        ?{self.var}_statement rdf:object {target}.
+        {filter_value}
+        ?{self.var}_statement rdf:object ?{target_var}.
         {x_filter}
         """
         return query_part
 
     def get_aggregation_line_property(self, target_var, **kwargs):
         if self.filter is not None:
-            target = iri_or_literal(self.filter)
+            filter_value = f"VALUES ?{target_var} {{ {iri_or_literal(self.filter)} }}."
         else:
-            target = f"?{target_var}"
+            filter_value = ""
 
-        return f"""?{self.var} <{self.uri}> {target}."""
+        return f"""{filter_value} ?{self.var} <{self.uri}> ?{target_var}."""
 
     def get_aggregation_line_property_skos(self, target_var, **kwargs):
         if self.filter is not None:
-            target = iri_or_literal(self.filter)
+            filter_value = f"VALUES ?{target_var} {{ {iri_or_literal(self.filter)} }}."
         else:
-            target = f"?{target_var}"
+            filter_value = ""
 
-        return f"""?{self.var} <{self.uri}> {target}. ?n a skos:Concept."""
+        return f"""{filter_value} ?{self.var} <{self.uri}> ?{target_var}. ?n a skos:Concept."""
 
     def get_aggregation_line_skos_concept(self, target_var, **kwargs):
         if self.filter is not None:
             query_part = f"""
             ?{self.var} skos:broader* {iri_or_literal(self.filter)}.
+            BIND ( {iri_or_literal(self.filter)} AS ?{target_var} ).
             """
         else:
             depth = int(self.uri.split('_depth_')[-1])
@@ -202,9 +204,9 @@ class HypergraphAggregatorSPARQL:
 
     def get_aggregation_line_timed_class(self, target_var, **kwargs):
         if self.filter is not None:
-            target = iri_or_literal(self.filter)
+            filter_value = f"VALUES ?{target_var} {{ {iri_or_literal(self.filter)} }}."
         else:
-            target = f"?{target_var}"
+            filter_value = ""
 
         x_select = kwargs.get('x_select', "")
         if x_select != "":
@@ -225,17 +227,18 @@ class HypergraphAggregatorSPARQL:
         return f"""
         ?{self.var}_statement a rdf:Statement.
         ?{self.var}_statement rdf:subject ?{self.var}.
-        ?{self.var}_statement rdf:object {target}. {target} a <{self.uri}>.
+        {filter_value}
+        ?{self.var}_statement rdf:object ?{target_var}. ?{target_var} a <{self.uri}>.
         {x_filter}
         """
 
     def get_aggregation_line_class(self, target_var, **kwargs):
         if self.filter is not None:
-            target = iri_or_literal(self.filter)
+            filter_value = f"VALUES ?{target_var} {{ {iri_or_literal(self.filter)} }}."
         else:
-            target = f"?{target_var}"
+            filter_value = ""
 
-        return f"""?{self.var} [] {target}. {target} a <{self.uri}>."""
+        return f"""{filter_value} ?{self.var} [] ?{target_var}. ?{target_var} a <{self.uri}>."""
 
     def get_label_line_literal(self, target_var):
         if self.filter is not None:
@@ -245,10 +248,6 @@ class HypergraphAggregatorSPARQL:
             return ""
 
     def get_label_line_uri(self, target_var):
-        if self.filter is not None:
-            target = iri_or_literal(self.filter)
-        else:
-            target = f"?{target_var}"
         return f"""
-        OPTIONAL {{ {target} rdfs:label ?{target_var}Label.}}
+        OPTIONAL {{ ?{target_var} rdfs:label ?{target_var}Label.}}
         """
