@@ -67,7 +67,11 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
     def get_scenes(self):
 
         # 1) LOAD THE DATA FROM DATABASE
-        query_result = get_edges_generator(self)
+        query_result, count_result = get_edges_generator(self)
+
+        # 1.5) SAVE THE COUNT INFORMATION
+        self.count_info = {i: count_result['results']['bindings'][0][i]['value'] for i in
+                           count_result['results']['bindings'][0]}
 
         # 2) COMPUTE HYPERGRAPH
         data = build_nodes_edges(query_result, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
@@ -88,6 +92,9 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
         return self._compute_scenes(self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
                                     self.dim_x.aggregator.uri, self.dim_y.aggregator.uri, self.dim_z.aggregator.uri,
                                     self.dim_x.order, self.dim_y.order, self.dim_z.order)
+
+    def get_count_info(self):
+        return self.count_info
 
     def compute_relationship_matrix(self):
         ori_matrix = self.aggr_hyp['relations_matrix']
@@ -267,7 +274,10 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
 
     def get_scenes(self):
         # 1) LOAD THE DATA FROM DATABASE
-        query_result = get_nested_generator(self)
+        query_result, count_result = get_nested_generator(self)
+
+        # 1.5) SAVE THE COUNT INFORMATION
+        self.count_info = {i: count_result['bindings'][i]['value'] for i in count_result['bindings']}
 
         # Unsure why I needed that at some point, keep comments just in case
         # dim_time = list_time_dimensions(self.base_type, self.dataset, self.username)

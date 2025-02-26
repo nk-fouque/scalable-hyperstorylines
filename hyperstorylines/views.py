@@ -7,10 +7,9 @@ from SPARQLWrapper.SPARQLExceptions import EndPointInternalError
 from django.http import HttpResponse
 
 from .index import Index
-from .libs.scenes.geometry import get_geometry
-from .libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from .libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
 from .libs.hypergraph.dimension_sparql_query import HypergraphDimensionSPARQL
+from .libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
 from .libs.sparql.data_builder import build_dimensions_default, build_source, build_barchart, \
     build_base_types, build_search_entities, build_all_edges, build_search_entities_features
 from .libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
@@ -399,9 +398,11 @@ def get_scenes(request):
                                 status=http.HTTPStatus.BAD_REQUEST)
 
         scenes, nodes_dict, color_aggr = scenes_generator.get_scenes()
+        count_info = scenes_generator.get_count_info()
         # geometry = get_geometry(name)
         return HttpResponse(
-            json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': [], 'color_aggr': color_aggr}),
+            json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'color_aggr': color_aggr,
+                        'geometry': [], 'count_info': count_info}),
             content_type='application/json')
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',

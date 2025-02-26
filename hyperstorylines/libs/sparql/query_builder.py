@@ -370,8 +370,7 @@ def get_edges_query_generator(scenes_generator):
         tracked_queries = 'OPTIONAL {' + tracked_queries + '}'
 
     # ASSEMBLING ALL QUERY PARTS IN ORDER
-    query = f"""
-    SELECT * WHERE {{
+    main_query = f"""
         SELECT DISTINCT *
         WHERE {{
             ?n a {dim_iri(scenes_generator.base_type)}.
@@ -382,8 +381,19 @@ def get_edges_query_generator(scenes_generator):
             {select_optional}
             {tracked_queries}
         }} ORDER BY ?x
+    """
+
+    query = f"""
+    SELECT * WHERE {{
+        {main_query}
     }}"""
-    return query
+
+    query_count = f"""
+    SELECT COUNT(DISTINCT ?n) AS ?countn COUNT(DISTINCT ?y) AS ?county MIN(?x) AS ?minx MAX(?x) AS ?maxx WHERE {{
+        {main_query}
+    }}"""
+
+    return query, query_count
 
 
 def get_nested_query_generator(scenes_generator):
@@ -426,8 +436,7 @@ def get_nested_query_generator(scenes_generator):
         tracked_queries = 'OPTIONAL {' + tracked_queries + '}'
 
     # ASSEMBLING ALL QUERY PARTS IN ORDER
-    query = f"""
-    SELECT * WHERE {{
+    main_query = f"""
         SELECT DISTINCT *
         WHERE {{
             VALUES ?n {{ {values_n} }}
@@ -439,8 +448,19 @@ def get_nested_query_generator(scenes_generator):
             {select_optional}
             {tracked_queries}
         }} ORDER BY ?x
+    """
+
+    query = f"""
+    SELECT * WHERE {{
+        {main_query}
     }}"""
-    return query
+
+    query_count = f"""
+    SELECT COUNT(DISTINCT ?n) AS ?countn COUNT(DISTINCT ?y) AS ?county MIN(?x) AS ?minx MAX(?x) AS ?maxx WHERE {{
+        {main_query}
+    }}"""
+
+    return query, query_count
 
 
 def get_source_query(edge, username=None):
@@ -557,10 +577,11 @@ def get_all_relationships_entity_query(base_type, entity_selector):
 
 
 def get_edges_generator(scenes_generator):
-    query = get_edges_query_generator(scenes_generator)
+    query, query_count = get_edges_query_generator(scenes_generator)
     # print(query)
     ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username)
-    return ret
+    ret_count = query_endpoint_base(query_count, scenes_generator.dataset, scenes_generator.username)
+    return ret, ret_count
 
 
 def get_nested_generator(scenes_generator):
