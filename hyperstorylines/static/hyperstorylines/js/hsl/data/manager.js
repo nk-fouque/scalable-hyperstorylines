@@ -333,6 +333,7 @@ export default function data() {
     /////////////////////////////////////////////////////////////////////////////
     data.resetFilterAndSearch = function () {
         _filter.resetFilterAndSearch()
+        _tracker.resetTracker()
     }
 
     data.filteredAndSearchedEntities = function () {

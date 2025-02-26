@@ -92,6 +92,13 @@ export default function trackerManager(state) {
         return _trackedTerms
     }
 
+    tracker.resetTracker = function () {
+        _trackedEntities = {}
+        _trackedAggrEntities = {}
+        _trackedManualGroups = {}
+        _trackedTerms = []
+    }
+
     // GETTERS
     tracker.isEntityTracked = function (entity) {
         return entity.isTracked || _trackedEntities[entity.id] !== undefined || _trackedManualGroups[entity.id] !== undefined || entity.aggregated_nodes.some(n => tracker.isEntityTracked(n))
