@@ -579,15 +579,15 @@ def get_all_relationships_entity_query(base_type, entity_selector):
 def get_edges_generator(scenes_generator):
     query, query_count = get_edges_query_generator(scenes_generator)
     # print(query)
-    ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username)
-    ret_count = query_endpoint_base(query_count, scenes_generator.dataset, scenes_generator.username)
+    ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username, method='POST')
+    ret_count = query_endpoint_base(query_count, scenes_generator.dataset, scenes_generator.username, method='POST')
     return ret, ret_count
 
 
 def get_nested_generator(scenes_generator):
     query = get_nested_query_generator(scenes_generator)
     # print(query)
-    ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username)
+    ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username, method='POST')
     return ret
 
 
