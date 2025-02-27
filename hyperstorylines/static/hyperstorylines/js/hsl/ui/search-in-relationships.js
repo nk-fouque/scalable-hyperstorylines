@@ -74,21 +74,20 @@ export default function searchInRelationships() {
         div.append('button')
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary')
-            .attr('id', 'clearAllSearchsMainButton')
-            .html('Clear All Search')
-            .on('click', () => _hsl.clearAllSearchs())
+            .on('click', () => {
+                search.open()
+            })
+            .html('Search Entities (Filter / Track)')
+
+        // div.append('button')
+        //     .attr('type', 'button')
+        //     .attr('class', 'btn btn-secondary')
+        //     .attr('id', 'clearAllSearchsMainButton')
+        //     .html('Clear All Search')
+        //     .on('click', () => _hsl.clearAllSearchs())
     }
 
     function createTab(id, text, btnText, default_tab = false) {
-        d3.select('#searchByTerm-panel')
-            .append('button')
-            .attr('type', 'button')
-            .attr('class', 'btn btn-secondary')
-            .on('click', () => {
-                search.open(id)
-            })
-            .html(btnText)
-
         d3.select('#searchTab')
             .append('li')
             .attr('class', 'nav-item')
