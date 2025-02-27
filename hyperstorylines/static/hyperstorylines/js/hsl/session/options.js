@@ -1,6 +1,7 @@
 import session from "./session.js";
 import {ready} from "../hsl-utils.js";
 import * as sceneStyle from '../vis/style/scenes.js'
+import {helpText} from "../ui/help.js";
 
 export default function options() {
     var options = {}
@@ -117,7 +118,7 @@ export default function options() {
         createCheckbox('#devOptions', 'anchorOutliersTopCheck', 'Outliers on top of relationship')
         createDivider('#devOptions')
         createSlider('#devOptions', 'egoWeightSlider', 'Egocentric Weight :', 1, 10, 3)
-        createCheckbox('#devOptions', 'uniteEgoGroupsCheck', 'Unite Groups Around Ego', true)
+        createCheckbox('#devOptions', 'uniteEgoGroupsCheck', 'Unite Groups Around Ego', false)
         createDivider('#devOptions')
         createCheckbox('#devOptions', 'uniteSingletonGroupsCheck', 'Unite all singleton scenes in the same group', true)
         createCheckbox('#devOptions', 'posLastSceneCheck', 'Position scenes closer to previous scenes', true)
@@ -135,6 +136,14 @@ export default function options() {
         createButton('#devOptions', 'readyButton', 'Unstuck', () => {
             ready()
         })
+
+        createSection('gslSelectors', 'GSL')
+        d3.select('#gslSelectors')
+            .append('div')
+            .attr('class', 'hsl-timelineselector')
+
+        createSection('helpPanel', 'Help')
+        d3.select('#helpPanel').html(helpText())
     }
 
     function createSection(id, text, default_tab) {

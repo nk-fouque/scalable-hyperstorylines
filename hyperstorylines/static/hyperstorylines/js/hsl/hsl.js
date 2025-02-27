@@ -88,14 +88,14 @@ export default function hsl() {
             .append('div')
             .attr('class', 'hsl-selectors hsl-fixed')
             .attr('id', 'dimension-select')
-        const dims = ['x', 'y', 'z', 'timeline']
+        const dims = ['x', 'y', 'z']
         dims.forEach((d) => {
             selectors.append('div').attr('class', 'hsl-' + d + 'selector')
         })
-        const extraSelectors = selectors
-            .append('div')
-            .attr('class', 'hsl-extraselector')
-        addHelp(extraSelectors)
+        // const extraSelectors = selectors
+        //     .append('div')
+        //     .attr('class', 'hsl-extraselector')
+        // addHelp(extraSelectors)
 
         main.append('div').attr('class', 'hsl-split-main')
         _view.createContainers()
