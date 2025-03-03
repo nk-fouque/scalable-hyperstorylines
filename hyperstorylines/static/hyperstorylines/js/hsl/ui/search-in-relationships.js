@@ -161,9 +161,9 @@ export default function searchInRelationships() {
     }
 
     //Search boxes
-    search.addEntitySearchBox = function (entity) {
+    search.addEntitySearchBox = function (entity, dimension) {
         search.addSearchedTermBox(entity.name, entity.id, 'entity')
-        search.updateStatsEntity(entity, 'entity')
+        search.updateStatsEntity(entity, 'entity', dimension)
     }
 
     search.addEntityTrackBox = function (entity) {
@@ -212,20 +212,26 @@ export default function searchInRelationships() {
                 .style('color', '#fff')
                 .html('x')
 
-            box
+            const statsLine = box
                 .append('div')
                 .attr('class', 'search-stats')
                 .style('display', 'inline-block')
-                .html(text)
+
+            statsLine.append('text').attr('class', 'filter-name').html(text)
+            statsLine.append('text').attr('class', 'filter-open-bracket')
+            statsLine.append('text').attr('class', 'filter-aggr-content')
+            statsLine.append('text').attr('class', 'filter-rel-stats')
+            statsLine.append('text').attr('class', 'filter-close-bracket')
         }
     }
 
-    search.updateStatsEntity = function (entity, type) {
+    search.updateStatsEntity = function (entity, type, dimension) {
         const stats = {}
         if (entity.aggr) {
             stats[entity.type] = entity.aggregated_nodes.length
         } else {
-            stats[entity.type] = 1
+            if (entity.type) stats[entity.type] = 1
+            else stats[entity.filterAggregator.uri] = entity.count_ent ? entity.count_ent : '?'
         }
 
         const query = getEntityRelationshipsQuery(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), entity.id, _data.getFilterAggregator(entity.id))
@@ -234,16 +240,80 @@ export default function searchInRelationships() {
             entity.related_edges = jsonData.edges
             stats['relationships'] = _data.getNumberOfRelationships(entity) + '/' + entity.related_edges.length
 
+            var termString = _uiSelectors.getBaseTypeName() + ' : '
+            if (dimension === undefined) dimension = entity.filterAggregator
+            if (dimension !== undefined) {
+                termString += dimension.name
+                var dimLoop = dimension
+                while (dimLoop.aggr) {
+                    dimLoop = dimLoop.aggr
+                    termString += ' - ' + dimLoop.name
+                }
+            } else {
+                termString += _uiSelectors.getDimensionName(entity.type)
+            }
+            termString += ' = ' + entity.name
+
             var statsString = ''
             for (let type in stats) {
-                if (type !== 'relationships') statsString += ', ' + stats[type] + ' ' + _uiSelectors.getDimensionName(type)
-                else statsString += ', ' + stats[type] + ' relationships'
+                if (type !== 'relationships') statsString += stats[type] + ' ' + _uiSelectors.getDimensionName(type) + ', '
             }
 
-            d3.select('#searchbyTermContainer')
+            const relStats = stats['relationships'] + ' ' + _uiSelectors.getBaseTypeName() + '(s)'
+
+            const box = d3.select('#searchbyTermContainer')
                 .select('#search-kw-' + validCssSelector(entity.id) + '_' + type)
-                .select('.search-stats')
-                .html(entity.name + ' (' + statsString.substring(2) + ')')
+
+            const div = box.select('.search-stats')
+
+            div.select('.filter-name').html(termString)
+            div.select('.filter-open-bracket').html('(')
+            div.select('.filter-aggr-content').html(statsString)
+                .style('text-decoration', () => dimension !== undefined ? 'underline' : '')
+                .on('click', (event) => {
+                    if (dimension === undefined) return
+                    const filterContextMenu = []
+                    const activeDims = _uiSelectors.getActiveDimensions()
+                    const activeAggs = _uiSelectors.getActiveAggregations()
+
+                    for (let axis in activeDims) {
+                        var dimloop = dimension
+                        var aggloop = dimension.aggr
+                        while (aggloop.aggr) {
+                            dimloop = aggloop
+                            aggloop = aggloop.aggr
+                        }
+                        filterContextMenu.push({
+                            title: 'Show only these ' + dimloop.name + '(s) on ' + axis + ' axis',
+                            action: () => {
+                                _hsl.relationshipFilterToAxisFilter(entity, dimension, axis, 0)
+                                _hsl.filterByAggrEntity(entity, axis + 'DimFilter')
+                                _hsl.animatedTransition()
+                            },
+                            disabled: activeDims[axis].uri !== dimloop.uri
+                        })
+
+                        // Allow also for aggregation
+                        // Get dimIndex from there
+                        for (let i in activeAggs[axis]) {
+                            if (activeAggs[axis][i].entity_type === dimloop.uri) {
+                                const dimLoopC = dimloop
+                                filterContextMenu.push({
+                                    title: 'Show only these ' + dimloop.name + '(s) on ' + axis + ' axis aggregation',
+                                    action: () => {
+                                        _hsl.relationshipFilterToAxisFilter(entity, dimLoopC, axis, Number(i) + 1)
+                                        _hsl.filterByAggrEntity(entity, axis + 'DimFilter')
+                                        _hsl.animatedTransition()
+                                    }
+                                })
+                            }
+                        }
+                    }
+
+                    d3.contextMenu(filterContextMenu)(event)
+                })
+            div.select('.filter-rel-stats').html(relStats)
+            div.select('.filter-close-bracket').html(')')
         })
     }
 

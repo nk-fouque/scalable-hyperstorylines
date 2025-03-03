@@ -414,6 +414,7 @@ export default function hsl() {
         for (let eId in filteredAggrEntities) {
             var entity = _data.getOriginalNode(eId)
             if (entity === undefined) entity = filteredAggrEntities[eId]
+            else entity.filterAggregator = filteredAggrEntities[eId].filterAggregator
             _search.addEntitySearchBox(entity)
         }
     }
@@ -452,17 +453,17 @@ export default function hsl() {
     }
 
     hsl.filterByAggrEntity = function (entity, dim) {
+        var dim_serialized
         if (entity.user_knowledge) {
             _data.filterByManualGroup(entity)
         } else {
-            var dim_serialized
             if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
             else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')
             else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
             _data.filterByAggrEntity(entity, dim_serialized)
         }
         if (hsl.isEntityDirectlyFiltered(entity)) {
-            _search.addEntitySearchBox(entity)
+            _search.addEntitySearchBox(entity, dim_serialized)
         } else {
             hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
         }
@@ -576,6 +577,20 @@ export default function hsl() {
         d3.select('#searchbyTermContainer')
             .selectAll('div[id$="_property_filter_' + axis + '"]')
             .remove()
+    }
+
+    hsl.axisFilterToRelationshipFilter = function (filter, dim, axis, dimIndex) {
+        const res = _searchInEntities.axisFilterToRelationshipFilter(filter, dim, axis, dimIndex)
+        var entity = res[0]
+        if (_data.getOriginalNode(entity.id)) entity = _data.getOriginalNode(entity.id)
+        const dim_serialized = res[1]
+        _data.filterByAggrEntity(entity, dim_serialized)
+        _search.addEntitySearchBox(entity, dim_serialized)
+        hsl.removeFilterByPropertyBox(filter, axis)
+    }
+
+    hsl.relationshipFilterToAxisFilter = function (filter, dim, axis, dimIndex) {
+        _searchInEntities.relationshipFilterToAxisFilter(filter, dim, axis, dimIndex)
     }
 
     //////////////////////////////////////////////////////////////////////////////

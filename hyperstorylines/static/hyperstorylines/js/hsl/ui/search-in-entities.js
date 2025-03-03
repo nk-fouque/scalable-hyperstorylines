@@ -221,6 +221,38 @@ export default function searchInEntities() {
         }
     }
 
+    search.axisFilterToRelationshipFilter = function (filter, dim, axis, dimIndex) {
+        var agg = _.cloneDeep(filter)
+        while (agg.aggr) {
+            agg = agg.aggr
+        }
+        delete agg.filtered
+        var entity = agg.filtered_value
+        agg.filtered_value = undefined
+
+        var i = 0
+        var dimloop = dim
+        while (i < dimIndex) {
+            dimloop = dimloop.aggr
+            i += 1
+        }
+        dimloop.aggr = agg
+
+        return [entity, dim]
+    }
+
+    search.relationshipFilterToAxisFilter = function (filter, dimension, axis, dimIndex) {
+        var filterProperty = dimension
+        var i = -1
+        while (i < dimIndex) {
+            filterProperty = dimension.aggr
+            i += 1
+        }
+
+        search.addSearchedTermBox(filter.name, filter.id, 'property_filter_' + axis, axis, dimension.name, filterProperty, dimIndex, filter)
+        _uiSelectors.filterAxisByProperty(axis, filterProperty, dimIndex, filter)
+    }
+
     // UTILS
     function loadingSearch() {
         d3.select('#dynamicSearchModal').style('cursor', 'progress')

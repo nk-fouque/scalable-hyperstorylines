@@ -564,7 +564,8 @@ export default function dimensionSelect() {
             }
         }
         if (_activeFilters[0].length > 0) {
-            result['property_filters'] = _activeFilters[0]
+            result['property_filters'] = _.cloneDeep(_activeFilters[0])
+            result['property_filters'].forEach(f => f.filtered_value = undefined)
         }
         if (_activeAggs.length > 0) {
             result['aggr'] = serializeAgg(_activeAggs, _activeFilters.slice(1))
@@ -593,7 +594,8 @@ export default function dimensionSelect() {
                 result['optional'] = _aggrOptional
             }
             if (filters[0] !== undefined) if (filters[0].length > 0) {
-                result['property_filters'] = filters[0]
+                result['property_filters'] = _.cloneDeep(filters[0])
+                result['property_filters'].forEach(f => f.filtered_value = undefined)
                 result['optional'] = false
             }
             if (aggs.length > 1) {
@@ -617,6 +619,14 @@ export default function dimensionSelect() {
     }
 
     function changeDimension(dimUri) {
+        _activeFilters.forEach(
+            (f_arr, i) => f_arr.forEach(
+                filter => {
+                    _hsl.axisFilterToRelationshipFilter(filter, selector.getSerialized(), _dimName, i)
+                }
+            )
+        )
+
         _active = dimUri
         _availableAggs = []
         _activeAggs = []
@@ -624,7 +634,6 @@ export default function dimensionSelect() {
         _activeColors = undefined
         _availableFilters = []
         _activeFilters = [[]]
-        _hsl.removeAllFilterByPropertyBoxes(_dimName)
 
         const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
@@ -641,6 +650,16 @@ export default function dimensionSelect() {
     }
 
     function changeAggregation(dimIndex, agg) {
+        if (_activeFilters.length > dimIndex + 1) {
+            _activeFilters.slice(dimIndex + 1).forEach(
+                (f_arr, i) => f_arr.forEach(
+                    filter => {
+                        _hsl.axisFilterToRelationshipFilter(filter, selector.getSerialized(), _dimName, dimIndex + 1 + i)
+                    }
+                )
+            )
+        }
+
         agg.dimIndex = dimIndex
         _activeAggs.splice(dimIndex)
         _activeAggs.push(agg)
@@ -648,11 +667,6 @@ export default function dimensionSelect() {
         _availableColors = []
         _activeColors = undefined
         _availableAggs.splice(dimIndex + 1)
-        if (_activeFilters.length > dimIndex + 1) {
-            _activeFilters[dimIndex + 1].forEach(filter => {
-                _hsl.removeFilterByPropertyBox(filter, _dimName)
-            })
-        }
         _activeFilters.splice(dimIndex + 1)
 
         const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
@@ -668,15 +682,20 @@ export default function dimensionSelect() {
     }
 
     function removeAggregation(dimIndex) {
+        if (_activeFilters.length > dimIndex + 1) {
+            _activeFilters.slice(dimIndex + 1).forEach(
+                (f_arr, i) => f_arr.forEach(
+                    filter => {
+                        _hsl.axisFilterToRelationshipFilter(filter, selector.getSerialized(), _dimName, dimIndex + 1 + i)
+                    }
+                )
+            )
+        }
+
         _activeAggs.splice(dimIndex)
         _availableAggs.splice(dimIndex + 1)
         _availableColors = _availableAggs[dimIndex]
         _availableFilters.splice(dimIndex + 1)
-        if (_activeFilters.length > dimIndex + 1) {
-            _activeFilters[dimIndex + 1].forEach(filter => {
-                _hsl.removeFilterByPropertyBox(filter, _dimName)
-            })
-        }
         _activeFilters.splice(dimIndex + 1)
 
         // Will be useful if one day we set different things in different aggregations
@@ -707,6 +726,7 @@ export default function dimensionSelect() {
 
     selector.filterByProperty = function (property, index, value) {
         property.filtered = value.id
+        property.filtered_value = value
         _activeFilters[index].push(property)
     }
 
