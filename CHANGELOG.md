@@ -1,5 +1,33 @@
 # Changelog
 
+<a name="0.9.2"></a>
+
+## 0.9.2 (2025-03-03)
+
+### Added
+
+- ✨ Filters on the axis relax as relationship filters and can be created from them [7dc80fc]
+
+### Changed
+
+- ⚡ Fixed query size issues [3175abd]
+- 💄 Only one button for Search modal [51089f0]
+- 💄 Shelved rarely used selectors to options menu [295ae9c]
+- 🚸 Clearly using relationship type&#x27;s name instead of &quot;relationship&quot; [8d279f8]
+- 💄 Removed blue and orange in default palette and added new colors [e59936c]
+- 💄 Clearer base type selector [d594df4]
+- 💄 Avoid confusion of y and x selectors [1e80b85]
+- 💄 Manual groups denoted in details [e7e8f5c]
+
+### Fixed
+
+- 🐛 Fixed clear all search not clearing tracker correctly [7aa54aa]
+- 🐛 Fixed complex tracked entities [d0033af]
+
+### Miscellaneous
+
+- 🚧 Evaluating size of real results in backend [53dbeb3]
+
 <a name="0.9.1"></a>
 
 ## 0.9.1 (2025-02-24)
