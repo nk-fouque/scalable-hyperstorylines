@@ -277,7 +277,8 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         query_result, count_result = get_nested_generator(self)
 
         # 1.5) SAVE THE COUNT INFORMATION
-        self.count_info = {i: count_result['bindings'][i]['value'] for i in count_result['bindings']}
+        self.count_info = {i: count_result['results']['bindings'][0][i]['value'] for i in
+                           count_result['results']['bindings'][0]}
 
         # Unsure why I needed that at some point, keep comments just in case
         # dim_time = list_time_dimensions(self.base_type, self.dataset, self.username)

@@ -585,10 +585,11 @@ def get_edges_generator(scenes_generator):
 
 
 def get_nested_generator(scenes_generator):
-    query = get_nested_query_generator(scenes_generator)
+    query, query_count = get_nested_query_generator(scenes_generator)
     # print(query)
     ret = query_endpoint_base(query, scenes_generator.dataset, scenes_generator.username, method='POST')
-    return ret
+    ret_count = query_endpoint_base(query_count, scenes_generator.dataset, scenes_generator.username, method='POST')
+    return ret, ret_count
 
 
 def get_source_data(edge, dataset=None, username=None):

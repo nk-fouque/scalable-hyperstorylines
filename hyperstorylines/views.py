@@ -436,12 +436,15 @@ def get_nested_scenes(request):
             return HttpResponse('Missing non-optional parameter : {}'.format(e), content_type='application/json',
                                 status=http.HTTPStatus.BAD_REQUEST)
 
-        scenes, nodes_dict, _ = scenes_generator.get_scenes()
+        scenes, nodes_dict, color_aggr = scenes_generator.get_scenes()
+        count_info = scenes_generator.get_count_info()
         # geometry = get_geometry(name)
         # TODO: Reimplement this:
         # scenes, nodes_dict = IdsCleaner.clean(scenes, nodes_dict)
-        return HttpResponse(json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'geometry': []}),
-                            content_type='application/json')
+        return HttpResponse(
+            json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'color_aggr': color_aggr,
+                        'geometry': [], 'count_info': count_info}),
+            content_type='application/json')
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
                             status=http.HTTPStatus.NOT_FOUND)
