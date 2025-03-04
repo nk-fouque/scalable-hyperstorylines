@@ -123,6 +123,7 @@ export default function selectionManager() {
     }
 
     selection.isEntityRelatedSelected = function (node) {
+        if (node.isFake) return false
         var flag = false
         if (selection.isSelected(node.id)) return true
         if (selection.isEntityAggregatedSelected(node)) return true
@@ -136,6 +137,7 @@ export default function selectionManager() {
     }
 
     selection.isEntityProxySelected = function (node) {
+        if (node.isFake) return false
         return selection.isEntityInSelectedGroup(node.id) || selection.isEntityAggregatedSelected(node)
     }
 

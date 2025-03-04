@@ -173,6 +173,7 @@ export default function hsl() {
                 const nScenes = newScenes.length
                 const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
                 _view.size(chartDimensions[0], chartDimensions[1])
+                _data.countInfo(fdata.count_info, _uiSelectors.getBaseTypeName())
                 _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode(), _uiSelectors.getActiveLayoutMode())
                 _view.setView(_data, _uiSelectors)
                 _view.createContainers()
@@ -224,6 +225,7 @@ export default function hsl() {
                 const chartDimensions = getChartDimensions(nScenes, _uiSelectors.getSceneMode())
                 _view.size(chartDimensions[0], chartDimensions[1])
                 _data.colorAggregation(fdata)
+                _data.countInfo(fdata.count_info, _uiSelectors.getBaseTypeName())
                 const oldNarrative = _data.narrative()
                 const newNarrative = _data.updateNarrative(newScenes, _view.width(), _view.height(), _uiSelectors.getSceneMode(), _uiSelectors.getActiveLayoutMode())
                 _view.transitionFilter(_data.visibleEntities())

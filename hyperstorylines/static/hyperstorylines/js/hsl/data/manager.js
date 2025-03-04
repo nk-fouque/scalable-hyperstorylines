@@ -51,6 +51,9 @@ export default function data() {
     // USER KNOWLEDGE
     var _userKnowledge
 
+    // COUNT INFO
+    var _countInfo
+
     /////////////////////////////////////////////////////////////////////////////
     // INIT
     /////////////////////////////////////////////////////////////////////////////
@@ -286,6 +289,7 @@ export default function data() {
             .narrative()
             .init(mode)
             .scenes(newScenes)
+            .countInfo(_countInfo)
             .size([width, height])
             .sceneSize(sceneStyle.sceneSize(mode))
             .pathSpace(getPathSpace(mode))
@@ -618,6 +622,12 @@ export default function data() {
         var originalNode = data.getOriginalNode(entity.id)
         if (originalNode === undefined) originalNode = entity
         return _userKnowledge.getAggrSize(originalNode)
+    }
+
+    /// Count Info
+    data.countInfo = function (countInfo, relationshipName) {
+        _countInfo = countInfo
+        _countInfo.relationshipName = relationshipName
     }
 
 

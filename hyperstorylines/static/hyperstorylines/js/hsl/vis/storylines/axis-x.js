@@ -158,6 +158,41 @@ export default function xAxis() {
             }
             _values.push(elto)
         }
+
+        // Generate truncation indicator
+        const countInfo = narrative.countInfo()
+        const totalScenes = countInfo.countn
+        const totalEntities = countInfo.county
+        const minDate = countInfo.minx
+        const maxDate = countInfo.maxx
+        const narrativeTotalScenes = narrative.totalScenes()
+        const narrativeTotalEntities = narrative.totalEntities()
+        const narrativeMaxDate = narrative.maxDate()
+        const relName = countInfo.relationshipName
+
+        if (totalEntities > narrativeTotalEntities || totalEntities > narrativeTotalEntities || maxDate > narrativeMaxDate) {
+            var explain, axis
+            if (totalEntities > narrativeTotalEntities) {
+                explain = `the maximum number of displayed entities was reached (showing ${narrativeTotalEntities} out of ${totalEntities})`
+                axis = 'Y'
+            } else {
+                explain = `the maximum number of ${relName}(s) was reached.`
+                axis = 'X'
+            }
+
+            const tooltip = `${totalScenes} ${relName}(s) corresponding to your selection (from ${minDate} to ${maxDate}), 
+                Showing only ${narrativeTotalScenes} ${relName}(s) because ${explain} 
+                To see more, you can refine your search, set an ulterior start date, or aggregate on the ${axis} axis.`
+            _values.push({
+                label: '⚠',
+                ids: [],
+                keyEntity: {
+                    isFake: true,
+                },
+                tooltip: tooltip,
+                xpos: scenes.map(aScene => aScene.x).reduce((max, current) => Math.max(max, current), 0) + 200
+            })
+        }
     }
 
     function drawLines(backgroundInteractions, height) {
@@ -175,8 +210,9 @@ export default function xAxis() {
             })
         legendGroups
             .append('line')
-            .style('stroke-width', 5)
-            .style('stroke', '#fcfcfc')
+            .style('stroke-width', d => d.tooltip ? 10 : 5)
+            .style('stroke', d => d.tooltip ? '#fff3cd' : '#fcfcfc')
+            .style('stroke-dasharray', d => d.tooltip ? '50 10' : null)
             .attr('x1', function (d) {
                 return 0
             })
@@ -245,11 +281,12 @@ export default function xAxis() {
             .attr('transform', function () {
                 return 'rotate(-45)'
             })
-            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.label))
+            .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.tooltip ? d.tooltip : d.label))
             .on('mouseout', (event) => entityInteractions.mouseOut(event))
             .on('click', (event, d) =>
                 entityInteractions.click(event, 'chart', d.keyEntity, 'xDim', d.label),
             )
+
     }
 
     function updateLines(animationDuration) {

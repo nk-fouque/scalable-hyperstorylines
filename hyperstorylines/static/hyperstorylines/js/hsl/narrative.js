@@ -41,6 +41,7 @@ d3.narrative = function () {
     var outliers, outlierLinks, outliersShown, outliersTop
     var outliersX = 0
     var filteredCharacters = []
+    var _countInfo = {}
 
     // Dev Options
     var egoWeight = 3
@@ -508,6 +509,27 @@ d3.narrative = function () {
 
 
     };
+
+    // Hyperstorylines Stored count data
+    narrative.countInfo = function (_) {
+        if (!arguments.length) {
+            return _countInfo;
+        }
+        _countInfo = _;
+        return narrative;
+    }
+
+    narrative.totalEntities = function () {
+        return characters.length
+    }
+
+    narrative.totalScenes = function () {
+        return scenes.length;
+    }
+
+    narrative.maxDate = function () {
+        return scenes.map(s => s.date).reduce((max, current) => current > max ? current : max, '')
+    }
 
     /*narrative.createLinks = function(){
       createLinks();
