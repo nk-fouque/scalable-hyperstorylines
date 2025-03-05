@@ -560,7 +560,6 @@ d3.narrative = function () {
 
         computeSceneTiming();
         computeScenePositions();
-        computeAppearancePositions();
 
         //var len = introductions.length;
         if (!introductions || !(introductions.length > 0)) {
@@ -1588,7 +1587,7 @@ d3.narrative = function () {
     // -------------------
     //
     // Compute the position of characters within a scene.
-    function computeAppearancePositions() {
+    function computeAppearancePositions(scene) {
         function sortAppearances(a, b) {
 
             var diff = 0;
@@ -1624,45 +1623,45 @@ d3.narrative = function () {
             return characters.indexOf(a.character) - characters.indexOf(b.character);
         }
 
-        scenes.forEach(function (scene) {
-            var sortedNonAggrAppearances, sortedAggrAppearances, sortedOutliersAppearances, sortedAppearances
+        var sortedNonAggrAppearances, sortedAggrAppearances, sortedOutliersAppearances, sortedAppearances
 
-            sortedNonAggrAppearances = scene.appearances.filter(a => !a.character.aggr && !a.character.outlier)
-            sortedNonAggrAppearances.sort(sortAppearances)
+        sortedNonAggrAppearances = scene.appearances.filter(a => !a.character.aggr && !a.character.outlier)
+        sortedNonAggrAppearances.sort(sortAppearances)
 
-            sortedAggrAppearances = scene.appearances.filter(a => a.character.aggr && !a.character.outlier)
-            sortedAggrAppearances.sort(sortAppearances)
+        sortedAggrAppearances = scene.appearances.filter(a => a.character.aggr && !a.character.outlier)
+        sortedAggrAppearances.sort(sortAppearances)
 
-            sortedOutliersAppearances = scene.appearances.filter(a => a.character.outlier)
-            sortedOutliersAppearances.sort(sortAppearances)
+        sortedOutliersAppearances = scene.appearances.filter(a => a.character.outlier)
+        sortedOutliersAppearances.sort(sortAppearances)
 
-            if (aggrInMiddle) {
-                const midsection = Math.floor(sortedNonAggrAppearances.length / 2)
-                sortedAppearances = sortedNonAggrAppearances.slice(0, midsection).concat(sortedAggrAppearances).concat(sortedNonAggrAppearances.slice(midsection))
+        if (aggrInMiddle) {
+            const midsection = Math.floor(sortedNonAggrAppearances.length / 2)
+            sortedAppearances = sortedNonAggrAppearances.slice(0, midsection).concat(sortedAggrAppearances).concat(sortedNonAggrAppearances.slice(midsection))
+        } else {
+            sortedAppearances = sortedAggrAppearances.concat(sortedNonAggrAppearances)
+        }
+
+        if (outliersTop) {
+            sortedAppearances = sortedOutliersAppearances.concat(sortedAppearances)
+        } else {
+            sortedAppearances = sortedAppearances.concat(sortedOutliersAppearances)
+        }
+
+        scene.appearances = sortedAppearances
+        scene.appearances.forEach(function (appearance, i) {
+            // if (appearance.y && appearance.x) return
+            if (orientation === 'vertical') {
+                appearance.y = scenePadding[0];
+                appearance.x = characterPosition(i) + scenePadding[3];
             } else {
-                sortedAppearances = sortedAggrAppearances.concat(sortedNonAggrAppearances)
+                // changed by xt
+                /*appearance.y = getAppearancePosition(i) + scenePadding[0];*/
+                appearance.y = characterPosition(i) + scenePadding[0];
+                appearance.x = scenePadding[3];
             }
-
-            if (outliersTop) {
-                sortedAppearances = sortedOutliersAppearances.concat(sortedAppearances)
-            } else {
-                sortedAppearances = sortedAppearances.concat(sortedOutliersAppearances)
-            }
-
-            sortedAppearances.forEach(function (appearance, i) {
-                // if (appearance.y && appearance.x) return
-                if (orientation === 'vertical') {
-                    appearance.y = scenePadding[0];
-                    appearance.x = characterPosition(i) + scenePadding[3];
-                } else {
-                    // changed by xt
-                    /*appearance.y = getAppearancePosition(i) + scenePadding[0];*/
-                    appearance.y = characterPosition(i) + scenePadding[0];
-                    appearance.x = scenePadding[3];
-                }
-            });
-
         });
+
+
     }
 
     // Position scenes
@@ -1678,7 +1677,8 @@ d3.narrative = function () {
         })
         var i = 0
 
-        var lastScenePos = {}
+        var lastScenePos = {} // Position of the last scene for each character
+        var lastSceneAppPos = {} // Position of the character's appearance in their last scene
 
         scenes.forEach(function (scene) {
             var avg, appearances;
@@ -1706,7 +1706,7 @@ d3.narrative = function () {
             appearancesPosition.forEach(function (appearance, i) {
                 const charPos = lastScenePos[appearance.character.id] && posLastScene ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
                 if (posLastScene) {
-                    appearance.lastPos = charPos
+                    appearance.lastPos = lastScenePos[appearance.character.id] && posLastScene ? lastScenePos[appearance.character.id] + characterPosition(lastSceneAppPos[appearance.character.id]) : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
                 }
                 if (isEgo(appearance.character)) {
                     total += charPos * egoWeight
@@ -1716,6 +1716,7 @@ d3.narrative = function () {
                     totalweight += 1
                 }
             })
+            computeAppearancePositions(scene)
 
             avg = total / totalweight
 
@@ -1739,7 +1740,10 @@ d3.narrative = function () {
             if (orientation === 'vertical') {
                 scene.x = scene._x || Math.max(0, Math.min(size[0], avg - scene.width / 2));
                 scene.y = scene._y || Math.max(0, Math.min(size[1], scale * scene.start + labelSize[1]));
-                scene.appearances.forEach(a => lastScenePos[a.character.id] = scene.x)
+                scene.appearances.forEach(a => {
+                    lastScenePos[a.character.id] = scene.x
+                    lastSceneAppPos[a.character.id] = i
+                })
             } else {
                 if (_mode === 'default') {
                     if (!relAnchorTop) {
@@ -1751,8 +1755,9 @@ d3.narrative = function () {
                     scene.x = scene._x || Math.max(0, scale * scene.start + labelSize[0] + scenePadding[1] + scenePadding[3]);
                     scene.y = scene._y || Math.max(0, avg - scene.height / 2);
                 }
-                scene.appearances.forEach(a => {
+                scene.appearances.forEach((a, i) => {
                     lastScenePos[a.character.id] = avg
+                    lastSceneAppPos[a.character.id] = i
                 })
             }
             // ILDA
@@ -1981,7 +1986,6 @@ d3.narrative = function () {
 
         computeSceneTiming();
         computeScenePositions();
-        computeAppearancePositions();
         createIntroductionNodes();
         computeIntroductionPositions();
         createLinks();
@@ -2055,7 +2059,6 @@ d3.narrative = function () {
 
                 computeSceneTiming();
                 computeScenePositions();
-                computeAppearancePositions();
                 createIntroductionNodes();
                 computeIntroductionPositions();
                 createLinks();
@@ -2155,7 +2158,6 @@ d3.narrative = function () {
 
                 computeSceneTiming();
                 computeScenePositions();
-                computeAppearancePositions();
                 createIntroductionNodes();
                 computeIntroductionPositions();
                 createLinks();
@@ -2200,7 +2202,6 @@ d3.narrative = function () {
 
         computeSceneTiming();
         computeScenePositions();
-        computeAppearancePositions();
         createIntroductionNodes();
         computeIntroductionPositions();
         createLinks();
