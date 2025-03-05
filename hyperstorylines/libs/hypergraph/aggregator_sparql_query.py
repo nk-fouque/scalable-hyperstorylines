@@ -143,23 +143,23 @@ class HypergraphAggregatorSPARQL:
             x_filter = f"""
             {x_select}
             OPTIONAL {{
-            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
+            ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.target_var}_start
             }}
-            FILTER (!BOUND(?{self.var}_start) || ?{self.var}_start < ?x)
+            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start < ?x)
             OPTIONAL {{ 
-            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
+            ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.target_var}_end. 
             }}
-            FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
+            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end > ?x)
             """
         else:
             x_filter = ""
 
         query_part = f"""
-        ?{self.var}_statement a rdf:Statement.
-        ?{self.var}_statement rdf:subject ?{self.var}.
-        ?{self.var}_statement rdf:predicate <{self.uri}>.
+        ?{self.target_var}_statement a rdf:Statement.
+        ?{self.target_var}_statement rdf:subject ?{self.var}.
+        ?{self.target_var}_statement rdf:predicate <{self.uri}>.
         {filter_value}
-        ?{self.var}_statement rdf:object ?{target_var}.
+        ?{self.target_var}_statement rdf:object ?{target_var}.
         {x_filter}
         """
         return query_part
@@ -190,15 +190,15 @@ class HypergraphAggregatorSPARQL:
             depth = int(self.uri.split('_depth_')[-1])
             query_part = f"""
             ?{self.var} skos:inScheme ?scheme.
-            ?{self.var}TopConcept skos:inScheme ?scheme.
-            ?{self.var}TopConcept skos:topConceptOf ?scheme.
+            ?{self.target_var}TopConcept skos:inScheme ?scheme.
+            ?{self.target_var}TopConcept skos:topConceptOf ?scheme.
             {{
-            ?{self.var} skos:broader{{0, {depth}}}  ?{self.var}TopConcept.
+            ?{self.var} skos:broader{{0, {depth}}}  ?{self.target_var}TopConcept.
             BIND (?{self.var} AS ?{target_var})
             }} UNION {{
             FILTER NOT EXISTS {{?{self.var} skos:topConceptOf ?scheme.}}
             ?{self.var} skos:broader+ ?{target_var}.
-            ?{target_var} skos:broader{{{depth}}} ?{self.var}TopConcept.
+            ?{target_var} skos:broader{{{depth}}} ?{self.target_var}TopConcept.
             }}"""
         return query_part
 
@@ -213,22 +213,22 @@ class HypergraphAggregatorSPARQL:
             x_filter = f"""
             {x_select}
             OPTIONAL {{
-            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.var}_start
+            ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.target_var}_start
             }}
-            FILTER (!BOUND(?{self.var}_start) || ?{self.var}_start < ?x)
+            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start < ?x)
             OPTIONAL {{ 
-            ?{self.var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.var}_end. 
+            ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.target_var}_end. 
             }}
-            FILTER (!BOUND(?{self.var}_end) || ?{self.var}_end > ?x)
+            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end > ?x)
             """
         else:
             x_filter = ""
 
         return f"""
-        ?{self.var}_statement a rdf:Statement.
-        ?{self.var}_statement rdf:subject ?{self.var}.
+        ?{self.target_var}_statement a rdf:Statement.
+        ?{self.target_var}_statement rdf:subject ?{self.var}.
         {filter_value}
-        ?{self.var}_statement rdf:object ?{target_var}. ?{target_var} a <{self.uri}>.
+        ?{self.target_var}_statement rdf:object ?{target_var}. ?{target_var} a <{self.uri}>.
         {x_filter}
         """
 
