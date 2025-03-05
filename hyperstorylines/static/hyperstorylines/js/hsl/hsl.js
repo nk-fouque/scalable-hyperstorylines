@@ -533,7 +533,7 @@ export default function hsl() {
         if (hsl.isEntityTracked(entity)) {
             _search.addEntityTrackBox(entity)
         } else {
-            hsl.removeSearchedTerm(entity.name, entity.id, 'entity')
+            hsl.removeSearchedTerm(entity.name, entity.id, 'entity_track')
         }
     }
 
