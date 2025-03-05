@@ -72,7 +72,6 @@ export default function details() {
     }
 
     details.addEntity = function (_data, entity) {
-        if (entity.id.startsWith('literal_')) return
         const e = entity.name ? entity.name : entity.id
         const entityDiv = d3.select('#details-accordion')
             .append('div')
@@ -105,19 +104,21 @@ export default function details() {
             .append('div')
             .attr('class', 'accordion-body')
 
-        const url = getSourceURL(username, datasetName, entity.id)
-        d3.json(url).then(function (jsonData) {
-            if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
-                const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].name
-                accordionButton.html(() => {
-                    if (entity.aggregated_nodes.length > 0) {
-                        if (entity.user_knowledge) return 'MANUAL AGGREGATION : 🔗 ' + label
-                        else return 'AGGREGATION : ' + label
-                    } else return 'ENTITY : ' + label
-                })
-            }
-            addDetails(edgeDiv, jsonData, [], entityPropertyContextMenu, entityContextMenu)
-        })
+        if (!entity.id.startsWith('literal_')) {
+            const url = getSourceURL(username, datasetName, entity.id)
+            d3.json(url).then(function (jsonData) {
+                if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
+                    const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].name
+                    accordionButton.html(() => {
+                        if (entity.aggregated_nodes.length > 0) {
+                            if (entity.user_knowledge) return 'MANUAL AGGREGATION : 🔗 ' + label
+                            else return 'AGGREGATION : ' + label
+                        } else return 'ENTITY : ' + label
+                    })
+                }
+                addDetails(edgeDiv, jsonData, [], entityPropertyContextMenu, entityContextMenu)
+            })
+        }
 
         if (entity.aggregated_nodes.length > 0) {
             addAggregationDetails(edgeDiv, entity, entityContextMenu)
