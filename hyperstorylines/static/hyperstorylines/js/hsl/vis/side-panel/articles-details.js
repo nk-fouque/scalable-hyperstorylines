@@ -157,12 +157,16 @@ export default function details() {
     }
 
     function sortDetails(a, b) {
-        if (a.start === undefined) return -1
+        if (a.start === undefined && b.start === undefined) {
+            if (a.end === undefined && b.end === undefined) return 0
+            else if (a.end === undefined) return -1
+            else return 1
+        } else if (a.start === undefined) return -1
         else if (b.start === undefined) return 1
-        else if (a.start > b.start) return 1
         else if (a.start < b.start) return -1
-        else if (a.end > b.end) return 1
+        else if (a.start > b.start) return 1
         else if (a.end < b.end) return -1
+        else if (a.end > b.end) return 1
         else return 0
     }
 
@@ -223,12 +227,12 @@ export default function details() {
                     else return entityContextMenu(d.id, d.name, dim, event)
                 })
                 .html((d) => {
-                    var objLabel = ''
+                    var objLabel = d.name
+                    if (d.start || d.end) objLabel += ': ['
                     if (d.start) objLabel += d.start
-                    if (d.start || d.end) objLabel += ' - '
+                    if (d.start || d.end) objLabel += ' ~ '
                     if (d.end) objLabel += d.end
-                    if (d.start || d.end) objLabel += ' : '
-                    objLabel += d.name
+                    if (d.start || d.end) objLabel += ']'
                     return objLabel
                 })
         }
