@@ -242,6 +242,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     }
                     for dim_opt in optional_dims:
                         nodes[y_aggr_id]['related_nodes'][dim_opt] = set()
+                nodes[y_aggr_id]['aggr'] = True
                 # Add current node to aggregation's list of aggregated_nodes
                 nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
                 # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
@@ -355,6 +356,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     }
                     for dim_opt in optional_dims:
                         colors[y_color_id]['related_nodes'][dim_opt] = set()
+                colors[y_color_id]['aggr'] = True
                 # Add current node to aggregation's list of aggregated_nodes
                 colors[y_color_id]['aggregated_nodes_ids'].add(y_id)
                 colors[y_color_id]['related_appearances'].add(edge_id + '_' + y_id)
@@ -399,7 +401,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     'name': z_name,
                     'type': dim_z,
                     'related_edges': set(),
-                    'aggregated_nodes_ids': [],
+                    'aggregated_nodes_ids': set(),
                     'first_appearance': x_name,
                     'related_nodes': {
                         'term': set(),
@@ -440,6 +442,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     }
                     for dim_opt in optional_dims:
                         nodes[z_aggr_id]['related_nodes'][dim_opt] = set()
+                nodes[z_aggr_id]['aggr'] = True
                 # Add current node to aggregation's list of aggregated_nodes
                 nodes[z_aggr_id]['aggregated_nodes_ids'].add(z_id)
                 # Make it so that everything that should be linked to Z in the future is linked to the aggregated node instead
