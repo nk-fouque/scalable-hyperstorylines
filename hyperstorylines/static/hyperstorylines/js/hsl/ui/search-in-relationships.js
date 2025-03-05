@@ -284,7 +284,7 @@ export default function searchInRelationships() {
                             aggloop = aggloop.aggr
                         }
                         filterContextMenu.push({
-                            title: 'Show only these ' + dimloop.name + '(s) on ' + axis + ' axis',
+                            title: 'Restrict ' + axis + ' axis to only these ' + dimloop.name + '(s)',
                             action: () => {
                                 _hsl.relationshipFilterToAxisFilter(entity, dimension, axis, 0)
                                 _hsl.filterByAggrEntity(entity, axis + 'DimFilter')
@@ -299,7 +299,7 @@ export default function searchInRelationships() {
                             if (activeAggs[axis][i].entity_type === dimloop.uri) {
                                 const dimLoopC = dimloop
                                 filterContextMenu.push({
-                                    title: 'Show only these ' + dimloop.name + '(s) on ' + axis + ' axis aggregation',
+                                    title: 'Restrict ' + axis + ' axis to only these ' + dimloop.name + '(s) aggregations',
                                     action: () => {
                                         _hsl.relationshipFilterToAxisFilter(entity, dimLoopC, axis, Number(i) + 1)
                                         _hsl.filterByAggrEntity(entity, axis + 'DimFilter')
