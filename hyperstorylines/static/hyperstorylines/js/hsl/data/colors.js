@@ -15,15 +15,11 @@ export default function colorManager() {
     }
 
     coloring.addColor = function (entity, color) {
-        if (_coloredEntitiesManual[entity.id]) {
-            coloring.removeColor(entity)
-        }
-        // CREATE NEW ITEM IF IT DOESN'T EXIST
         _coloredEntitiesManual[entity.id] = color
     }
 
     coloring.removeColor = function (entity) {
-        if (!(_coloredEntitiesManual[entity.id] === undefined)) return
+        if (_coloredEntitiesManual[entity.id] === undefined) return
         delete _coloredEntitiesManual[entity.id]
     }
 
