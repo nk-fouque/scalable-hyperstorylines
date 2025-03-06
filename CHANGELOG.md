@@ -1,5 +1,30 @@
 # Changelog
 
+<a name="0.9.3"></a>
+
+## 0.9.3 (2025-03-06)
+
+### Added
+
+- ✨ Allow turning complex data filters into complex axis filters [4622b81]
+- ✨ Indicator when data is incomplete [d8fbfe6]
+
+### Changed
+
+- 💄 Improved untangling lines by referring to last position of the character instead of just its lats scene's
+  position [b0df4dc]
+- 💄 Cleaner timestamps in details [4d8e348]
+- ♻️ Disambiguation of variables in aggregator queries [fa52579]
+- 🚸 Clearer message on restricting filter to axis [d9851f9]
+
+### Fixed
+
+- 🐛 Fixed reset color not working [e2eeab2]
+- 🐛 Fixed tracked entities box not disappearing when using "Stop tracking" [98d1c47]
+- 🐛 Allow nodes to be flagged as aggregations later in the data builder [b24331e]
+- 🐛 Display aggregation details even for literals [1918a31]
+- 🐛 Fix count info breaking nested scenes [15b73ad]
+
 <a name="0.9.2"></a>
 
 ## 0.9.2 (2025-03-03)
