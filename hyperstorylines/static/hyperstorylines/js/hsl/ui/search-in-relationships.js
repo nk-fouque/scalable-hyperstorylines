@@ -277,35 +277,36 @@ export default function searchInRelationships() {
                     const activeAggs = _uiSelectors.getActiveAggregations()
 
                     for (let axis in activeDims) {
-                        var dimloop = dimension
-                        var aggloop = dimension.aggr
-                        while (aggloop.aggr) {
-                            dimloop = aggloop
-                            aggloop = aggloop.aggr
-                        }
                         filterContextMenu.push({
-                            title: 'Restrict ' + axis + ' axis to only these ' + dimloop.name + '(s)',
+                            title: 'Restrict ' + axis + ' axis to only these ' + dimension.name + '(s)',
                             action: () => {
                                 _hsl.relationshipFilterToAxisFilter(entity, dimension, axis, 0)
                                 _hsl.filterByAggrEntity(entity, axis + 'DimFilter')
                                 _hsl.animatedTransition()
                             },
-                            disabled: activeDims[axis].uri !== dimloop.uri
+                            disabled: activeDims[axis].uri !== dimension.uri
                         })
+
+                        var dimloop = dimension
+                        var aggloop = dimension.aggr
 
                         // Allow also for aggregation
                         // Get dimIndex from there
                         for (let i in activeAggs[axis]) {
-                            if (activeAggs[axis][i].entity_type === dimloop.uri) {
-                                const dimLoopC = dimloop
-                                filterContextMenu.push({
-                                    title: 'Restrict ' + axis + ' axis to only these ' + dimloop.name + '(s) aggregations',
-                                    action: () => {
-                                        _hsl.relationshipFilterToAxisFilter(entity, dimLoopC, axis, Number(i) + 1)
-                                        _hsl.filterByAggrEntity(entity, axis + 'DimFilter')
-                                        _hsl.animatedTransition()
-                                    }
-                                })
+                            dimloop = aggloop
+                            aggloop = aggloop.aggr
+                            if (aggloop !== undefined) {
+                                if (activeAggs[axis][i].entity_type === dimloop.uri) {
+                                    const dimLoopC = dimloop
+                                    filterContextMenu.push({
+                                        title: 'Restrict ' + axis + ' axis to only these ' + dimloop.name + '(s) aggregations',
+                                        action: () => {
+                                            _hsl.relationshipFilterToAxisFilter(entity, dimLoopC, axis, Number(i) + 1)
+                                            _hsl.filterByAggrEntity(entity, axis + 'DimFilter')
+                                            _hsl.animatedTransition()
+                                        }
+                                    })
+                                }
                             }
                         }
                     }

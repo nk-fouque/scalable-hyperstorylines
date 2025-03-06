@@ -78,7 +78,7 @@ export default function searchInEntities() {
     }
 
     search.open = function (axis, dimension, aggregation, targetIndex) {
-        _dynSearchName = dimension.name
+        _dynSearchName = dimension.name + ' - '
         var i = 0
         dimension.color = undefined
         dimension.property_filters = undefined
@@ -88,7 +88,7 @@ export default function searchInEntities() {
         while (i < targetIndex) {
             agg = agg.aggr
             agg.optional = false
-            _dynSearchName += " - " + agg.name
+            _dynSearchName += agg.name + ' - '
             i++
         }
         agg.aggr = aggregation
@@ -217,7 +217,7 @@ export default function searchInEntities() {
                 .append('div')
                 .attr('class', 'search-stats')
                 .style('display', 'inline-block')
-                .html(axis + ' : ' + dimension + ' - ' + property.name + ' = ' + text)
+                .html(axis + ' : ' + dimension + property.name + ' = ' + text)
         }
     }
 
@@ -242,14 +242,22 @@ export default function searchInEntities() {
     }
 
     search.relationshipFilterToAxisFilter = function (filter, dimension, axis, dimIndex) {
+        var dimloop = dimension
         var filterProperty = dimension
-        var i = -1
-        while (i < dimIndex) {
-            filterProperty = dimension.aggr
+        var i = 0
+        var dynSearchName = ''
+        while (dimloop.aggr) {
+            if (i >= dimIndex) {
+                dynSearchName += dimloop.name + ' - '
+            }
+            if (i <= dimIndex) {
+                filterProperty = filterProperty.aggr
+            }
+            dimloop = dimloop.aggr
             i += 1
         }
 
-        search.addSearchedTermBox(filter.name, filter.id, 'property_filter_' + axis, axis, dimension.name, filterProperty, dimIndex, filter)
+        search.addSearchedTermBox(filter.name, filter.id, 'property_filter_' + axis, axis, dynSearchName, filterProperty.aggr, dimIndex, filter)
         _uiSelectors.filterAxisByProperty(axis, filterProperty, dimIndex, filter)
     }
 

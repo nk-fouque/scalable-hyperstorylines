@@ -565,7 +565,14 @@ export default function dimensionSelect() {
         }
         if (_activeFilters[0].length > 0) {
             result['property_filters'] = _.cloneDeep(_activeFilters[0])
-            result['property_filters'].forEach(f => f.filtered_value = undefined)
+            result['property_filters'].forEach(f => {
+                var loop = f
+                while (loop.aggr) {
+                    loop.filtered_value = undefined
+                    loop = loop.aggr
+                }
+                loop.filtered_value = undefined
+            })
         }
         if (_activeAggs.length > 0) {
             result['aggr'] = serializeAgg(_activeAggs, _activeFilters.slice(1))
@@ -595,7 +602,14 @@ export default function dimensionSelect() {
             }
             if (filters[0] !== undefined) if (filters[0].length > 0) {
                 result['property_filters'] = _.cloneDeep(filters[0])
-                result['property_filters'].forEach(f => f.filtered_value = undefined)
+                result['property_filters'].forEach(f => {
+                    var loop = f
+                    while (loop.aggr) {
+                        loop.filtered_value = undefined
+                        loop = loop.aggr
+                    }
+                    loop.filtered_value = undefined
+                })
                 result['optional'] = false
             }
             if (aggs.length > 1) {
@@ -725,13 +739,25 @@ export default function dimensionSelect() {
     }
 
     selector.filterByProperty = function (property, index, value) {
-        property.filtered = value.id
-        property.filtered_value = value
+        var prop = property
+        while (prop.aggr) {
+            prop = prop.aggr
+        }
+        prop.filtered = value.id
+        prop.filtered_value = value
         _activeFilters[index].push(property)
     }
 
     selector.removeFilterByProperty = function (property, index, value) {
-        _activeFilters[index] = _activeFilters[index].filter(f => f.uri !== property.uri || f.filtered !== property.filtered)
+        _activeFilters[index] = _activeFilters[index].filter(f => {
+            var dimloop = f
+            while (dimloop.aggr) {
+                if (dimloop.uri !== property.uri && dimloop.filtered !== property.filtered) return false
+                dimloop = dimloop.aggr
+            }
+            if (dimloop.uri !== property.uri && dimloop.filtered !== property.filtered) return false
+            else return true
+        })
     }
 
     return selector
