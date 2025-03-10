@@ -183,13 +183,16 @@ export function getEntityRelationshipsQuery(username, dataset, base, input, dim)
     return [url, body]
 }
 
-export function getSearchEntitiesFeatureQuery(username, dataset, base, dim) {
+export function getSearchEntitiesFeatureQuery(username, dataset, base, timeDim, dim) {
     var url = '/hyperstorylines/get_search_entities_feature/'
+
+    timeDim.aggr = undefined
 
     var body = {
         username: username,
         dataset: dataset.uri,
         baseType: base,
+        timeDim: timeDim,
         entityDim: dim,
     }
 

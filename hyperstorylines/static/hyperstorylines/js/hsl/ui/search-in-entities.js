@@ -109,7 +109,7 @@ export default function searchInEntities() {
         d3.select('#filterByFeatureSearchResults').select('table').selectAll('*').remove()
         d3.select('#filterByFeatureResults-header').remove()
         loadingSearch()
-        const query = getSearchEntitiesFeatureQuery(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), dimension)
+        const query = getSearchEntitiesFeatureQuery(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), _uiSelectors.getSingleActiveDimension('x'), dimension)
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 _searchResults = jsonData
@@ -123,6 +123,8 @@ export default function searchInEntities() {
                 head_row.append('th').attr('scope', 'col').html('Name')
                 head_row.append('th').attr('scope', 'col').html(dimension.name + '(s)')
                 head_row.append('th').attr('scope', 'col').html(_uiSelectors.getBaseTypeName() + '(s)')
+                head_row.append('th').attr('scope', 'col').html('Min ' + _uiSelectors.getSingleActiveDimensionName('x'))
+                head_row.append('th').attr('scope', 'col').html('Max ' + _uiSelectors.getSingleActiveDimensionName('x'))
 
                 d3.select('#filterByFeatureSearchResults')
                     .select('table')
@@ -169,6 +171,8 @@ export default function searchInEntities() {
             .html(d => d.name)
         res_rows.append('td').html(d => d.count_ent)
         res_rows.append('td').html(d => d.count_rel)
+        res_rows.append('td').html(d => d.minx)
+        res_rows.append('td').html(d => d.maxx)
 
         d3.select('#filterByFeatureSearchResults')
             .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#filterByFeatureSearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')

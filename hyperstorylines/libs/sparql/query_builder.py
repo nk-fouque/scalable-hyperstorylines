@@ -551,12 +551,12 @@ def get_search_literal_query(base_type, search):
     return query
 
 
-def get_search_entity_feature_query(base_type, dim_select):
-    print(dim_select)
-    query = f"""SELECT DISTINCT ?value ?valueLabel ?type (COUNT(DISTINCT ?n) as ?countn) (COUNT(DISTINCT ?entity) as ?counte) 
+def get_search_entity_feature_query(base_type, dim_select, x_select):
+    query = f"""SELECT DISTINCT ?value ?valueLabel ?type (COUNT(DISTINCT ?n) as ?countn) (COUNT(DISTINCT ?entity) as ?counte) (MAX(?x) AS ?maxx) (MIN(?x) AS ?minx)
     WHERE {{
     ?n a <{base_type}>.
     {dim_select}
+    {x_select}
     }}
     """
     return query
@@ -647,8 +647,8 @@ def get_search_literal_data(base_type, entity, dataset=None, username=None):
     return ret
 
 
-def get_search_entity_feature_data(base_type, dim, dataset=None, username=None):
-    query = get_search_entity_feature_query(base_type, dim)
+def get_search_entity_feature_data(base_type, dim, x_select, dataset=None, username=None):
+    query = get_search_entity_feature_query(base_type, dim, x_select)
     # print(query)
     ret = query_endpoint_base(query, dataset, username)
     return ret

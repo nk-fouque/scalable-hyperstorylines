@@ -816,6 +816,8 @@ def build_search_entities_features(data):
             'name': val_name,
             'count_rel': binding['countn']['value'],
             'count_ent': binding['counte']['value'],
+            'minx': binding['minx']['value'],
+            'maxx': binding['maxx']['value'],
             'related_edges': [],
             'original_edges_ids': []
         })
