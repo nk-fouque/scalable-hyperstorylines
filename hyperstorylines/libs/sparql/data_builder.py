@@ -475,17 +475,18 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 # Make it so that everything that should be linked to Z in the future is linked to the aggregated node instead
                 z_id = z_user_knowledge_id
                 group_chain.add(z_id)
-            edges[edge_id]['nodes_ids'].add(z_id)
-            edges[edge_id]['node_types_ids'][dim_z].add(z_id)
-            nodes[z_id]['related_edges'].add(edge_id)
-            matrix[dim_z][dim_x].add(edge_id)
-            matrix[dim_z][dim_y].add(edge_id)
+            if z_id not in hidden_entities:
+                edges[edge_id]['nodes_ids'].add(z_id)
+                edges[edge_id]['node_types_ids'][dim_z].add(z_id)
+                nodes[z_id]['related_edges'].add(edge_id)
+                matrix[dim_z][dim_x].add(edge_id)
+                matrix[dim_z][dim_y].add(edge_id)
 
-            nodes[z_id]['related_nodes'][dim_x].add(x_id)
-            nodes[z_id]['related_nodes'][dim_y].add(y_id)
-            nodes[y_id]['related_nodes'][dim_z].add(z_id)
-            nodes[x_id]['related_nodes'][dim_z].add(z_id)
-            opt_nodes.append((z_id, dim_z))
+                nodes[z_id]['related_nodes'][dim_x].add(x_id)
+                nodes[z_id]['related_nodes'][dim_y].add(y_id)
+                nodes[y_id]['related_nodes'][dim_z].add(z_id)
+                nodes[x_id]['related_nodes'][dim_z].add(z_id)
+                opt_nodes.append((z_id, dim_z))
         for idx, dim_opt in enumerate(optional_dims):
             dim_var = 'dim' + str(idx)
             if dim_var in binding:
