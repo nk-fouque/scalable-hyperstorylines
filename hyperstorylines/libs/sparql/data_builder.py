@@ -631,6 +631,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
 
                 nodes[tracked_id]['related_nodes'][dim_x].add(x_id)
                 nodes[tracked_id]['related_nodes'][dim_y].add(y_id)
+                nodes[y_id]['related_nodes']['term'].add(tracked_id)
+                nodes[x_id]['related_nodes']['term'].add(tracked_id)
             nodes[tracked_id]['isTracked'] = True  # Re-add tracked boolean in case it's in another dim
 
     # Relink nodes to nodes of the same dimension linked by the same edge
