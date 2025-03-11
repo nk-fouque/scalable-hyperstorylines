@@ -45,7 +45,7 @@ export async function addExtraLinks(
         var previousExtraLink = getExtraLink(
             scene,
             anAppe,
-            false,
+            true,
             openStory,
             entityInteractions,
             narrative,
@@ -63,7 +63,7 @@ export async function addExtraLinks(
         var nextExtraLink = getExtraLink(
             scene,
             anAppe,
-            true,
+            false,
             openStory,
             entityInteractions,
             narrative,
