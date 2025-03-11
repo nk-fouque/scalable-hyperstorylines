@@ -319,8 +319,9 @@ def get_search_entities_feature(request):
 
     try:
 
-        dim_selector = HypergraphDimensionSPARQL('entity', entity_dim, aggr_var='value').get_select_query(no_label=True)
         x_select = HypergraphDimensionSPARQL('x', time_dim, aggr_var='value').get_select_query(no_label=True)
+        dim_selector = HypergraphDimensionSPARQL('entity', entity_dim, aggr_var='value').get_select_query(
+            x_select=x_select, no_label=True)
         data_rdf = get_search_entity_feature_data(base_type, dim_selector, x_select, dataset, username)
         data = build_search_entities_features(data_rdf)
         return HttpResponse(json.dumps(data), content_type='application/json')
