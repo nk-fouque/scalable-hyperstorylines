@@ -349,9 +349,12 @@ def get_edges_query_generator(scenes_generator):
     # Create a line querying for term in the properties that lead to strings
     filters += [filter_term_sources(term) for term in scenes_generator.terms_for_relationships]
 
-    filters_queries = "} UNION {".join(filters)
-    if len(filters) > 1:
-        filters_queries = '{' + filters_queries + '}'
+    if scenes_generator.filter_combination_mode == 'AND':
+        filters_queries = "\n".join(filters)
+    else:
+        filters_queries = "} UNION {".join(filters)
+        if len(filters) > 1:
+            filters_queries = '{' + filters_queries + '}'
 
     # Create a line querying for specific entity in any dimension
     tracked = [track_entity(entity) for entity in scenes_generator.tracked_entities]

@@ -24,35 +24,35 @@ export async function postBackend(url, body) {
 }
 
 // MAIN QUERIES NEEDING A POST
-export function getScenesQuery(session, dataset, selections, serializedFilter, serializedTracker) {
+export function getScenesQuery(options, dataset, selections, serializedFilter, serializedTracker) {
     var url = '/hyperstorylines/get_scenes/'
 
     var body = {
-        username: session.getActive(),
+        username: options.session().getActive(),
         dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: serializedFilter,
         tracked: serializedTracker,
-        userKnowledge: session.userKnowledge().serialize(),
-        options: {}
+        userKnowledge: options.session().userKnowledge().serialize(),
+        options: options.serialize()
     }
 
     return [url, body]
 }
 
-export function getNestedScenesQuery(scene, session, dataset, selections, serializedFilter, serializedTracker) {
+export function getNestedScenesQuery(scene, options, dataset, selections, serializedFilter, serializedTracker) {
     var url = '/hyperstorylines/get_nested_scenes/'
 
     var body = {
-        username: session.getActive(),
+        username: options.session().getActive(),
         dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: serializedFilter,
         tracked: serializedTracker,
-        userKnowledge: session.userKnowledge().serialize(),
-        options: {}
+        userKnowledge: options.session().userKnowledge().serialize(),
+        options: options.serialize()
     }
 
     const sceneToExpand = {}

@@ -51,10 +51,10 @@ export default function hsl() {
         _entityInteractions = entityInteractions().hsl(hsl)
         _scenesInteractions = scenesInteractions().hsl(hsl)
         _uiSelectors = uiSelectors().hsl(hsl).createContainers()
-        _options = options().hsl(hsl)
         _search = searchInRelationships().hsl(hsl, _uiSelectors)
         _searchInEntities = searchInEntities().hsl(hsl, _uiSelectors)
         _searchInPage = searchInPage().hsl(hsl, _uiSelectors)
+        _options = options().hsl(hsl)
         _view = splitView()
         _options.askLogin()
         loading()
@@ -155,7 +155,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.updateNarrative = function () {
         const query = getScenesQuery(
-            hsl.session(),
+            hsl.options(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.serializeFilter(),
@@ -206,7 +206,7 @@ export default function hsl() {
     hsl.animatedTransition = function (callback) {
         const scrollPositions = hsl.getScrollPosition()
         const query = getScenesQuery(
-            hsl.session(),
+            hsl.options(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.serializeFilter(),
@@ -332,6 +332,10 @@ export default function hsl() {
     }
 
     hsl.changeChartMode = function () {
+        hsl.updateNarrative()
+    }
+
+    hsl.changeOption = function () {
         hsl.updateNarrative()
     }
 
@@ -606,7 +610,7 @@ export default function hsl() {
         if (scene.isOpen) {
             const query = getNestedScenesQuery(
                 scene,
-                hsl.session(),
+                hsl.options(),
                 _data.dataset(),
                 selections,
                 _data.serializeFilter(),
@@ -669,7 +673,7 @@ export default function hsl() {
         if (scene.isOpen) {
             const query = getNestedScenesQuery(
                 scene,
-                hsl.session(),
+                hsl.options(),
                 _data.dataset(),
                 _uiSelectors.getAllSelections(),
                 _data.serializeFilter()

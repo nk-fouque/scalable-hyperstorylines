@@ -59,7 +59,9 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
                         tracked_manual_groups.add(g)
             self.tracked_manual_groups = tracked_manual_groups
 
+            # Options need to have defaults defined here
             self.display_limit = config['options'].get('edgesLimit', 200)
+            self.filter_combination_mode = config['options'].get('filterCombinationMode', 'OR')
 
         except KeyError as e:
             raise ValueError('Missing required parameter {}'.format(e))

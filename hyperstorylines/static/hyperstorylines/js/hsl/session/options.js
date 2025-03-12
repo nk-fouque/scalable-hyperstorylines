@@ -9,8 +9,11 @@ export default function options() {
     var _hsl
     var _session
 
+    var _filterCombinationMode
+
     options.hsl = function (hsl) {
         _hsl = hsl
+        defaults()
         createContainers()
         _session = session().hsl(hsl)
         return options
@@ -36,6 +39,10 @@ export default function options() {
         d3.select('#optionsTabContent').selectAll('.tab-pane').classed('show', false)
         d3.select('#optionsTabContent').select('#' + tab).classed('active', true)
         d3.select('#optionsTabContent').select('#' + tab).classed('show', true)
+    }
+
+    function defaults() {
+        _filterCombinationMode = 'OR'
     }
 
     function createContainers() {
@@ -144,6 +151,32 @@ export default function options() {
 
         createSection('helpPanel', 'Help')
         d3.select('#helpPanel').html(helpText())
+
+        const grp = d3.select('#searchByTerm-panel')
+            .append('div')
+            .attr('class', 'btn-group')
+
+        grp.append('button')
+            .attr('id', 'filterCombinationModeLabel')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary dropdown-toggle')
+            .attr('data-bs-toggle', 'dropdown')
+            .attr('aria-haspopup', 'true')
+            .attr('aria-expanded', 'false')
+            .html('Filter Combination : ' + _filterCombinationMode)
+
+        grp.append('div')
+            .attr('class', 'dropdown-menu')
+            .attr('id', 'filterCombinationModeSelects')
+            .selectAll('a')
+            .data(['OR', 'AND'])
+            .enter()
+            .append('a')
+            .attr('class', 'dropdown-item')
+            .html(d => d)
+            .on('click', (event, d) => {
+                options.changeFilterCombinationMode(d)
+            })
     }
 
     function createSection(id, text, default_tab) {
@@ -330,11 +363,29 @@ export default function options() {
             .attr('type', 'date')
     }
 
+    options.changeFilterCombinationMode = function (mode) {
+        _filterCombinationMode = mode
+        d3.select('#filterCombinationModeLabel')
+            .html('Filter Combination : ' + mode)
+        d3.select('#filterCombinationModeSelects')
+            .selectAll('a')
+            .classed('active', d => _filterCombinationMode === d)
+        _hsl.changeOption()
+    }
+
+    options.serialize = function () {
+        return {
+            filterCombinationMode: _filterCombinationMode
+        }
+    }
+
 
     return options
 }
 
-// GETTERS
+//////////
+// GETTERS FOR VISUAL OPTIONS
+//////////
 export function getMinDate() {
     return d3.select('#fromDatePicker').property('value')
 }
