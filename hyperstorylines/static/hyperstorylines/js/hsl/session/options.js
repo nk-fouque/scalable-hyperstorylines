@@ -113,7 +113,7 @@ export default function options() {
         createSection('dateOptions', 'Dates')
         createDatePicker('#dateOptions')
 
-        createSectionSide('devOptions', 'Dev Options')
+        createSectionSide('devOptions', 'Advanced Options')
         createCheckbox('#devOptions', 'forceOutlierCheck', 'Outliers always visible')
         createCheckbox('#devOptions', 'anchorOutliersTopCheck', 'Outliers on top of relationship')
         createDivider('#devOptions')
