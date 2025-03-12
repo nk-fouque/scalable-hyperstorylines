@@ -152,31 +152,8 @@ export default function options() {
         createSection('helpPanel', 'Help')
         d3.select('#helpPanel').html(helpText())
 
-        const grp = d3.select('#searchByTerm-panel')
-            .append('div')
-            .attr('class', 'btn-group')
-
-        grp.append('button')
-            .attr('id', 'filterCombinationModeLabel')
-            .attr('type', 'button')
-            .attr('class', 'btn btn-secondary dropdown-toggle')
-            .attr('data-bs-toggle', 'dropdown')
-            .attr('aria-haspopup', 'true')
-            .attr('aria-expanded', 'false')
-            .html('Filter Combination : ' + _filterCombinationMode)
-
-        grp.append('div')
-            .attr('class', 'dropdown-menu')
-            .attr('id', 'filterCombinationModeSelects')
-            .selectAll('a')
-            .data(['OR', 'AND'])
-            .enter()
-            .append('a')
-            .attr('class', 'dropdown-item')
-            .html(d => d)
-            .on('click', (event, d) => {
-                options.changeFilterCombinationMode(d)
-            })
+        _filterCombinationMode = 'OR'
+        createDropdown('#searchByTerm-panel', 'filterCombinationMode', 'Filter Combination : ', ['OR', 'AND'], _filterCombinationMode, options.changeFilterCombinationMode)
     }
 
     function createSection(id, text, default_tab) {
@@ -340,14 +317,6 @@ export default function options() {
             .append('hr')
     }
 
-    options.session = function () {
-        return _session
-    }
-
-    options.askLogin = function () {
-        return _session.askLogin()
-    }
-
     function createDatePicker(div_id) {
         const div = d3.select(div_id)
             .append('div')
@@ -363,6 +332,35 @@ export default function options() {
             .attr('type', 'date')
     }
 
+    function createDropdown(div_id, id, text, choices, default_option, onclick) {
+        const grp = d3.select(div_id)
+            .append('div')
+            .attr('class', 'btn-group')
+
+        grp.append('button')
+            .attr('id', id + 'Label')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary dropdown-toggle')
+            .attr('data-bs-toggle', 'dropdown')
+            .attr('aria-haspopup', 'true')
+            .attr('aria-expanded', 'false')
+            .html(text + default_option)
+
+        grp.append('div')
+            .attr('class', 'dropdown-menu')
+            .attr('id', id + 'Selects')
+            .selectAll('a')
+            .data(choices)
+            .enter()
+            .append('a')
+            .attr('class', 'dropdown-item')
+            .html(d => d)
+            .on('click', (event, d) => {
+                onclick(d)
+            })
+    }
+
+    //SETTERS
     options.changeFilterCombinationMode = function (mode) {
         _filterCombinationMode = mode
         d3.select('#filterCombinationModeLabel')
@@ -373,10 +371,20 @@ export default function options() {
         _hsl.changeOption()
     }
 
+    //GETTERS
+    options.session = function () {
+        return _session
+    }
+
     options.serialize = function () {
         return {
             filterCombinationMode: _filterCombinationMode
         }
+    }
+
+    // UTILS
+    options.askLogin = function () {
+        return _session.askLogin()
     }
 
 
