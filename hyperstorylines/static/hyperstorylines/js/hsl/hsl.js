@@ -75,7 +75,7 @@ export default function hsl() {
     }
 
     hsl.data = function (dataset, dimensions) {
-        _data = data().init(dataset, dimensions, hsl.session())
+        _data = data().init(dataset, dimensions, hsl.getSession())
         _search.data(_data)
         _searchInEntities.data(_data)
         _searchInPage.data(_data)
@@ -137,7 +137,7 @@ export default function hsl() {
     }
 
     hsl.drawSummary = function () {
-        const url = getBarchartDataURL(hsl.session().getActive(), _data.dataset(), _sidebar.getBarchartDim(), _uiSelectors.getBaseType())
+        const url = getBarchartDataURL(hsl.getSession().getActive(), _data.dataset(), _sidebar.getBarchartDim(), _uiSelectors.getBaseType())
         loadingSummary()
         _sidebar.clean()
         d3.json(url)
@@ -155,7 +155,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     hsl.updateNarrative = function () {
         const query = getScenesQuery(
-            hsl.options(),
+            hsl.getOptions(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.serializeFilter(),
@@ -206,7 +206,7 @@ export default function hsl() {
     hsl.animatedTransition = function (callback) {
         const scrollPositions = hsl.getScrollPosition()
         const query = getScenesQuery(
-            hsl.options(),
+            hsl.getOptions(),
             _data.dataset(),
             _uiSelectors.getAllSelections(),
             _data.serializeFilter(),
@@ -610,7 +610,7 @@ export default function hsl() {
         if (scene.isOpen) {
             const query = getNestedScenesQuery(
                 scene,
-                hsl.options(),
+                hsl.getOptions(),
                 _data.dataset(),
                 selections,
                 _data.serializeFilter(),
@@ -673,7 +673,7 @@ export default function hsl() {
         if (scene.isOpen) {
             const query = getNestedScenesQuery(
                 scene,
-                hsl.options(),
+                hsl.getOptions(),
                 _data.dataset(),
                 _uiSelectors.getAllSelections(),
                 _data.serializeFilter()
@@ -770,8 +770,8 @@ export default function hsl() {
     // DATASET SELECTOR
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeUser = function (userParams) {
-        hsl.session().setParams(userParams)
-        const url = getDatasetsAvailableURL(hsl.session().getActive())
+        hsl.getSession().setParams(userParams)
+        const url = getDatasetsAvailableURL(hsl.getSession().getActive())
         d3.json(url).then(function (data) {
             const userDataset = userParams.dataset
             const selectedDatasets = data.datasets.filter(d => d.uri === userDataset)
@@ -788,14 +788,14 @@ export default function hsl() {
 
     hsl.changeDataset = function (dataset) {
         d3.select('#dataset-selector-label').node().innerHTML = dataset.name
-        const query = postCurrentDataset(hsl.session().getActive(), dataset)
+        const query = postCurrentDataset(hsl.getSession().getActive(), dataset)
         loading()
         postBackend(query[0], query[1])
             .then((userParams) => {
-                hsl.session().setParams(userParams)
-                const url = getBaseTypesURL(hsl.session().getActive(), dataset)
+                hsl.getSession().setParams(userParams)
+                const url = getBaseTypesURL(hsl.getSession().getActive(), dataset)
                 d3.json(url).then((jsonData) => {
-                    const userBaseType = hsl.session().getParams().base_type
+                    const userBaseType = hsl.getSession().getParams().base_type
                     _uiSelectors.baseType(dataset, jsonData.types, userBaseType)
                 })
             })
@@ -803,12 +803,12 @@ export default function hsl() {
 
     hsl.changeBaseType = function (dataset, typename, uri) {
         d3.select('#base-type-selector-label').node().innerHTML = 'Relationship type : ' + typename
-        const query = postCurrentBaseType(hsl.session().getActive(), uri)
+        const query = postCurrentBaseType(hsl.getSession().getActive(), uri)
         loading()
         postBackend(query[0], query[1])
             .then((userParams) => {
-                hsl.session().setParams(userParams)
-                const url = getDimensionsURL(hsl.session().getActive(), dataset, uri)
+                hsl.getSession().setParams(userParams)
+                const url = getDimensionsURL(hsl.getSession().getActive(), dataset, uri)
                 d3.json(url).then((jsonData) => {
                     hsl.data(dataset, jsonData.dimensions).reset().show()
                 })
@@ -875,16 +875,16 @@ export default function hsl() {
         return _uiSelectors.getActiveDimensions()
     }
 
-    hsl.options = function () {
+    hsl.getOptions = function () {
         return _options
     }
 
-    hsl.session = function () {
-        return hsl.options().session()
+    hsl.getSession = function () {
+        return hsl.getOptions().getSession()
     }
 
     hsl.userKnowledge = function () {
-        return hsl.session().userKnowledge()
+        return hsl.getSession().userKnowledge()
     }
 
     hsl.getEntityInteractions = function () {

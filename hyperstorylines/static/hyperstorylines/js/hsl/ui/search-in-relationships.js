@@ -234,7 +234,7 @@ export default function searchInRelationships() {
             else stats[entity.filterAggregator.uri] = entity.count_ent ? entity.count_ent : '?'
         }
 
-        const query = getEntityRelationshipsQuery(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), entity.id, _data.getFilterAggregator(entity.id))
+        const query = getEntityRelationshipsQuery(_hsl.getSession().getActive(), _data.dataset(), _uiSelectors.getBaseType(), entity.id, _data.getFilterAggregator(entity.id))
         postBackend(query[0], query[1]).then(jsonData => {
             entity.original_edges_ids = jsonData.edges
             entity.related_edges = jsonData.edges
@@ -338,7 +338,7 @@ export default function searchInRelationships() {
                 // This means we only send a search query to the server once the user has paused their typing
                 if (_last_search !== input) return
                 loadingSearch()
-                const url = getSearchEntitiesUrl(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), input, strings)
+                const url = getSearchEntitiesUrl(_hsl.getSession().getActive(), _data.dataset(), _uiSelectors.getBaseType(), input, strings)
                 d3.json(url).then((jsonData) => {
                     // Check again in case the request answer comes too late and another search has been sent since, ignore new results
                     if (_last_search !== input) return

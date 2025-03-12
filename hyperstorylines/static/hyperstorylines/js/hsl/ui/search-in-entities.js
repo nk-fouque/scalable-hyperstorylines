@@ -109,7 +109,7 @@ export default function searchInEntities() {
         d3.select('#filterByFeatureSearchResults').select('table').selectAll('*').remove()
         d3.select('#filterByFeatureResults-header').remove()
         loadingSearch()
-        const query = getSearchEntitiesFeatureQuery(_hsl.session().getActive(), _data.dataset(), _uiSelectors.getBaseType(), _uiSelectors.getSingleActiveDimension('x'), dimension)
+        const query = getSearchEntitiesFeatureQuery(_hsl.getSession().getActive(), _data.dataset(), _uiSelectors.getBaseType(), _uiSelectors.getSingleActiveDimension('x'), dimension)
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 _searchResults = jsonData

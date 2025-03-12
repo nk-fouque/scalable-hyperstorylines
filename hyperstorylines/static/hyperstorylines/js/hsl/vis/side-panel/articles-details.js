@@ -18,7 +18,7 @@ export default function details() {
             .attr('class', 'accordion-item edge-details')
             .attr('id', 'article_' + validCssSelector(scene.id))
         const showedEdges = {}
-        const username = _hsl.session().getActive()
+        const username = _hsl.getSession().getActive()
         const dataset = _data.dataset()
         const edge = scene.edge
         edge.original_edges_ids.forEach(e => {
@@ -78,7 +78,7 @@ export default function details() {
             .attr('class', 'accordion-item entity-details')
             .attr('id', 'entity_' + validCssSelector(entity.id))
         const datasetName = _data.dataset()
-        const username = _hsl.session().getActive()
+        const username = _hsl.getSession().getActive()
 
         const accordionButton = entityDiv
             .append('h2')

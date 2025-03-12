@@ -158,7 +158,7 @@ export default function userKnowledge() {
         //
         // d3.select('#user-knowledge-confirm')
         //     .on('click', () => {
-        //         const query = postUserKnowledgeSameAs(_hsl.session().getActive(), entities.map(d => d.id))
+        //         const query = postUserKnowledgeSameAs(_hsl.getSession().getActive(), entities.map(d => d.id))
         //         loading()
         //         knowledge.hideModal()
         //         postBackend(query[0], query[1])
@@ -182,7 +182,7 @@ export default function userKnowledge() {
 
         d3.select('#user-knowledge-confirm')
             .on('click', () => {
-                const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id))
+                const query = postUserKnowledgeAddToGroup(_hsl.getSession().getActive(), group, entities.map(d => d.id))
                 loading()
                 entities.forEach(d => {
                     _hsl.selectEdit(d, true)
@@ -218,7 +218,7 @@ export default function userKnowledge() {
         d3.select('#user-knowledge-confirm')
             .on('click', () => {
                 const group = d3.select('#user-knowledge-input').property('value')
-                const query = postUserKnowledgeAddToGroup(_hsl.session().getActive(), group, entities.map(d => d.id))
+                const query = postUserKnowledgeAddToGroup(_hsl.getSession().getActive(), group, entities.map(d => d.id))
                 entities.forEach(d => {
                     _hsl.selectEdit(d, true)
                 }) // Deselect all entities that are going to be grouped, without updating right now
@@ -236,7 +236,7 @@ export default function userKnowledge() {
     }
 
     knowledge.handleDeleteManualGroup = function (group) {
-        const query = postUserKnowledgeDeleteGroup(_hsl.session().getActive(), group.id)
+        const query = postUserKnowledgeDeleteGroup(_hsl.getSession().getActive(), group.id)
         loading()
         knowledge.hideModal()
         postBackend(query[0], query[1])
@@ -272,7 +272,7 @@ export default function userKnowledge() {
     }
 
     knowledge.resetManualGroups = function () {
-        const query = postUserKnowledgeResetGroups(_hsl.session().getActive())
+        const query = postUserKnowledgeResetGroups(_hsl.getSession().getActive())
         loading()
         return postBackend(query[0], query[1]).then(() => {
             knowledge.setManualGroups({}, {})

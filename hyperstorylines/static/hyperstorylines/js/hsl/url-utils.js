@@ -28,13 +28,13 @@ export function getScenesQuery(options, dataset, selections, serializedFilter, s
     var url = '/hyperstorylines/get_scenes/'
 
     var body = {
-        username: options.session().getActive(),
+        username: options.getSession().getActive(),
         dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: serializedFilter,
         tracked: serializedTracker,
-        userKnowledge: options.session().userKnowledge().serialize(),
+        userKnowledge: options.getSession().userKnowledge().serialize(),
         options: options.serialize()
     }
 
@@ -45,13 +45,13 @@ export function getNestedScenesQuery(scene, options, dataset, selections, serial
     var url = '/hyperstorylines/get_nested_scenes/'
 
     var body = {
-        username: options.session().getActive(),
+        username: options.getSession().getActive(),
         dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
         filtered: serializedFilter,
         tracked: serializedTracker,
-        userKnowledge: options.session().userKnowledge().serialize(),
+        userKnowledge: options.getSession().userKnowledge().serialize(),
         options: options.serialize()
     }
 

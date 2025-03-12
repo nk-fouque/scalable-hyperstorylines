@@ -460,7 +460,7 @@ export default function dimensionSelect() {
             var filterMenu = {
                 title: "Filter dates",
                 action: function () {
-                    _hsl.options().open('dateOptions')
+                    _hsl.getOptions().open('dateOptions')
                 }
             }
             menu.push(filterMenu)
@@ -649,7 +649,7 @@ export default function dimensionSelect() {
         _availableFilters = []
         _activeFilters = [[]]
 
-        const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
+        const query = getDimensionsForAggrQuery(_hsl.getSession().getActive(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 _availableAggs.push(jsonData.aggregations)
@@ -683,7 +683,7 @@ export default function dimensionSelect() {
         _availableAggs.splice(dimIndex + 1)
         _activeFilters.splice(dimIndex + 1)
 
-        const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
+        const query = getDimensionsForAggrQuery(_hsl.getSession().getActive(), _datasetName, selector.getSerialized())
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 _availableAggs.push(jsonData.aggregations)
@@ -713,7 +713,7 @@ export default function dimensionSelect() {
         _activeFilters.splice(dimIndex + 1)
 
         // Will be useful if one day we set different things in different aggregations
-        // const query = getDimensionsForAggrQuery(_hsl.session().getActive(), _datasetName, selector.getSerialized())
+        // const query = getDimensionsForAggrQuery(_hsl.getSession().getActive(), _datasetName, selector.getSerialized())
         // postBackend(query[0], query[1])
         //     .then((jsonData) => {
         //         _availableColors = jsonData.aggregations

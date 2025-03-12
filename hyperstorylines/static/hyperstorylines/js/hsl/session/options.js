@@ -372,7 +372,7 @@ export default function options() {
     }
 
     //GETTERS
-    options.session = function () {
+    options.getSession = function () {
         return _session
     }
 
