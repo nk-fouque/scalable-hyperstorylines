@@ -263,7 +263,6 @@ export default function xAxis() {
     }
 
     function drawLabels(entityInteractions) {
-        console.log(_values)
         // TEXT IN THE UPPER DIV FOR X AXIS
         var legendGroupsLegend = d3
             .select('#hsl-legend-x-svg')
