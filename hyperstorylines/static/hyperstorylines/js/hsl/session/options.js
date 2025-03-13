@@ -96,7 +96,7 @@ export default function options() {
                 _hsl.animatedTransition()
             })
 
-        createButton('.modal-footer', 'refreshButton', 'Refresh Visualization', () => {
+        createButton('#optionsModal .modal-footer', 'refreshButton', 'Refresh Visualization', () => {
             _hsl.quickAnimatedTransition()
         })
 
