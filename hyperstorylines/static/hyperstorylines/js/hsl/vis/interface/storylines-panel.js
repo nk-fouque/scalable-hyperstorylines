@@ -220,6 +220,7 @@ export default function storylinesSplitPanel() {
 
     panel.drawNoData = function (backgroundInteractions) {
         _charts.forEach(c => c.drawNoData(backgroundInteractions))
+        _xAxis.drawNoData()
     }
 
     panel.resetScrollbars = function () {

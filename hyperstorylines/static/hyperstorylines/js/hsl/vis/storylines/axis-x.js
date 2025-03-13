@@ -75,6 +75,10 @@ export default function xAxis() {
         return axis
     }
 
+    axis.drawNoData = function () {
+        d3.selectAll('.xDimLegend').remove()
+    }
+
     axis.clean = function () {
         d3.select('.' + _divId).selectAll('#hsl-legend-x-g').selectAll('*').remove()
         return axis
@@ -259,6 +263,7 @@ export default function xAxis() {
     }
 
     function drawLabels(entityInteractions) {
+        console.log(_values)
         // TEXT IN THE UPPER DIV FOR X AXIS
         var legendGroupsLegend = d3
             .select('#hsl-legend-x-svg')
