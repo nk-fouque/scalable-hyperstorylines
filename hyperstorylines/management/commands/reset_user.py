@@ -98,6 +98,10 @@ def copy_dataset(username, dataset):
     sparql.setQuery(sparql_query)
     sparql.query()
 
+    with odbc_connection() as c:
+        odbc_query = f"rdfs_rule_set ('user_{username}','{inference_graph}')"
+        c.execute(odbc_query)
+
 
 class Command(BaseCommand):
     def add_arguments(self, parser):
