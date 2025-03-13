@@ -434,7 +434,7 @@ export default function searchInRelationships() {
                     track_kw.append('td')
 
                     d3.select('#' + id + 'SearchResults')
-                        .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#' + id + 'SearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
+                        .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('#searchModal .modal-header').outerHeight() + $('#searchModal .modal-footer').outerHeight() + $('#' + id + 'SearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
                 })
             }, 400)
         } else {

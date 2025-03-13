@@ -13,6 +13,7 @@ export default function searchInEntities() {
     var _dynSearchProperty
 
     var _searchResults
+    var _selected
     var _last_search
 
     var search = {}
@@ -28,6 +29,7 @@ export default function searchInEntities() {
 
     search.data = function (data) {
         _data = data
+        _selected = []
     }
 
     function createContainers() {
@@ -40,6 +42,10 @@ export default function searchInEntities() {
             .append('div').attr('class', 'modal-content')
             .style('max-height', 'calc(100vh - 2 * var(--bs-modal-margin))')
             .style('overflow', 'hidden')
+            .on('shown.bs.modal', () =>
+                d3.select('#filterByFeatureSearchResults')
+                    .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('#dynamicSearchModal .modal-header').outerHeight() + $('#dynamicSearchModal .modal-footer').outerHeight() + $('#filterByFeatureSearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
+            )
 
         const header = content.append('div').attr('class', 'modal-header')
         header.append('h5')
@@ -68,9 +74,24 @@ export default function searchInEntities() {
             .append('table')
             .attr('class', 'table table-hover')
 
-        content.append('div')
+        const footer = content.append('div')
             .attr('class', 'modal-footer')
-            .append('button')
+
+        footer.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('data-bs-dismiss', 'modal')
+            .attr('disabled', true)
+            .attr('id', 'dynamicSearchFilterButton')
+            .html('Filter selected entities')
+            .on('click', () => {
+                _selected.forEach(d => {
+                    search.filterAxisByProperty(d, true)
+                })
+                _hsl.animatedTransition()
+            })
+
+        footer.append('button')
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary')
             .attr('data-bs-dismiss', 'modal')
@@ -147,6 +168,7 @@ export default function searchInEntities() {
     }
 
     function filterResults() {
+        resetSelected()
         const input = d3.select('#filterByFeatureSearchInput').property('value')
 
         _last_search = input
@@ -161,10 +183,11 @@ export default function searchInEntities() {
 
         const res_rows = d3.selectAll('.search-entity-result')
             .attr('id', d => 'filterByFeatureresult_' + validCssSelector(d.id))
-            .attr('data-bs-dismiss', 'modal')
             .style('cursor', 'pointer')
             .on('click', (event, d) => {
-                search.filterAxisByProperty(d)
+                selectEntity(d)
+                d3.select('#filterByFeatureresult_' + validCssSelector(d.id))
+                    .classed('selected', _selected.indexOf(d) > -1)
             })
         res_rows.append('th')
             .attr('scope', 'row')
@@ -175,14 +198,37 @@ export default function searchInEntities() {
         res_rows.append('td').html(d => d.maxx)
 
         d3.select('#filterByFeatureSearchResults')
-            .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('.modal-header').outerHeight() + $('.modal-footer').outerHeight() + $('#filterByFeatureSearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
-
+            .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('#dynamicSearchModal .modal-header').outerHeight() + $('#dynamicSearchModal .modal-footer').outerHeight() + $('#filterByFeatureSearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
     }
 
-    search.filterAxisByProperty = function (value) {
-        search.addSearchedTermBox(value.name, value.id, 'property_filter_' + _dynSearchAxis, _dynSearchAxis, _dynSearchName, _dynSearchProperty, _dynSearchDimIndex, value)
-        _uiSelectors.filterAxisByProperty(_dynSearchAxis, _dynSearchProperty, _dynSearchDimIndex, value)
-        _hsl.animatedTransition()
+    search.filterAxisByProperty = function (value, silent) {
+        const property = _.cloneDeep(_dynSearchProperty)
+        search.addSearchedTermBox(value.name, value.id, 'property_filter_' + _dynSearchAxis, _dynSearchAxis, _dynSearchName, property, _dynSearchDimIndex, value)
+        _uiSelectors.filterAxisByProperty(_dynSearchAxis, property, _dynSearchDimIndex, value)
+        if (!silent) _hsl.animatedTransition()
+    }
+
+    function selectEntity(entity) {
+        if (_selected.indexOf(entity) === -1) {
+            _selected.push(entity)
+        } else {
+            _selected.splice(_selected.indexOf(entity), 1)
+        }
+        updateActive()
+    }
+
+    function resetSelected() {
+        _selected = []
+        d3.select('#dynamicSearchModal')
+            .selectAll('.selected')
+            .classed('selected', false)
+            .classed('disabled', d => _hsl.isEntityDirectlyFiltered(d))
+        updateActive()
+    }
+
+    function updateActive() {
+        d3.select('#dynamicSearchFilterButton')
+            .attr('disabled', () => _selected.length > 0 ? null : true)
     }
 
     // SEARCH BOXES

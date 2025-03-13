@@ -293,6 +293,5 @@ pre {
 
 .table-hover .disabled > * {
     color: gray;
-    cursor: not-allowed !important;
     pointer-events: none;
 }
