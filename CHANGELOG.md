@@ -1,5 +1,44 @@
 # Changelog
 
+<a name="0.9.4"></a>
+
+## 0.9.4 (2025-03-13)
+
+### Added
+
+- ✨ Bulk filter on axis too [42d5cbf]
+- ✨ Search and filter by bulk [e48e139]
+- ✨ Button to manually transition from axis filter to relationship filter [0f4471f]
+- ✨ Toggle between union and intersection of filters [4250ec3]
+- ✨ Date information when filtering on axis [e8cadfd]
+
+### Changed
+
+- ♻️ Renamed variables in get_source [50bc339]
+- ♻️ Renamed getters more explicitly [360e3f2]
+- ♻️ Made dropdown code reusable for options [f57a8de]
+- 💄 Changed Dev options to Advanced Options [627479f]
+
+### Removed
+
+- 🔇 Mute leftover log [b7e0e65]
+
+### Fixed
+
+- 🐛 Fixed refresh button in wrong modal [95c4a1e]
+- 🐛 Fixed truncature warning persisting when drawing no data [6c8bb59]
+- 🐛 Fixed entity details accordion linked to their name instead of id [252bd8c]
+- 🐛 Fixed transformation of complex axis filter to relationship filter [20b774b]
+- 🐛 Fixed reset command not setting inference set [fea31c5]
+- 🐛 Fixed dates in filter by timed property not correctly filtered [62be7fc]
+- 🐛 Fixed Hidden entities still showing when used on z axis [1c3da14]
+- 🐛 Fixed tracked entity not showing the right related entities [1153203]
+
+### Miscellaneous
+
+- 🩹 Fix attempt for links inside nested scene improperly linked to outliers [89bf164]
+- 🧑‍💻 Added commands to create and reset a user session manually [207509e]
+
 <a name="0.9.3"></a>
 
 ## 0.9.3 (2025-03-06)
