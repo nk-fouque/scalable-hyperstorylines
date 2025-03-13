@@ -230,11 +230,44 @@ export default function searchInEntities() {
                 propName = property.name
             }
 
-            box
+
+            const statsLine = box
                 .append('div')
                 .attr('class', 'search-stats')
                 .style('display', 'inline-block')
-                .html(axis + ' : ' + dimension + propName + ' = ' + text)
+
+            statsLine.append('text').attr('class', 'filter-axis').html(axis)
+            statsLine.append('text').attr('class', 'filter-semi-column').html(' : ')
+            statsLine.append('text').attr('class', 'filter-dimension').html(dimension)
+            statsLine.append('text').attr('class', 'filter-name').html(propName)
+            statsLine.append('text').attr('class', 'filter-equals').html(' = ')
+            statsLine.append('text').attr('class', 'filter-value').html(text)
+
+            box
+                .append('div')
+                .style('float', 'right')
+                .style('display', 'inline-block')
+                .style('margin-left', '3px')
+                .append('a')
+                .attr('class', 'close-x')
+                .on('click', function (event) {
+                    const filterContextMenu = [
+                        {
+                            title: 'Filter on y axis '
+                        },
+                        {
+                            title: `Apply filter to ${_uiSelectors.getBaseTypeName()}(s) instead of filtering entities on y axis`,
+                            action: () => {
+                                _hsl.axisFilterToRelationshipFilter(property, _uiSelectors.getSingleSerialized(axis), axis, index)
+                                _uiSelectors.removeFilterAxisByProperty(axis, property, index, value)
+                                _hsl.animatedTransition()
+                            }
+                        },
+                    ]
+                    d3.contextMenu(filterContextMenu)(event)
+                })
+                .style('color', '#fff')
+                .html('⎆')
         }
     }
 
