@@ -428,7 +428,7 @@ export default function hsl() {
     //////////////////////////////////////////////////////////////////////////////
     // REACT TO FILTERING  / SEARCH
     //////////////////////////////////////////////////////////////////////////////
-    hsl.filter = function (entity, dim) {
+    hsl.filter = function (entity, dim, silent) {
         if (entity === undefined) {
             if (_data.isFilterActive()) {
                 hsl.resetFilterAndSearch()
@@ -446,7 +446,7 @@ export default function hsl() {
                 hsl.filterRelationshipsByTerm(entity)
             }
         }
-        hsl.animatedTransition()
+        if (!silent) hsl.animatedTransition()
     }
 
     hsl.filterByEntity = function (entity) {
@@ -515,7 +515,7 @@ export default function hsl() {
     }
 
     // TRACKER
-    hsl.track = function (entity, dim) {
+    hsl.track = function (entity, dim, silent) {
         if (entity === undefined) {
             return
         } else {
@@ -529,7 +529,7 @@ export default function hsl() {
                 hsl.trackTerm(entity)
             }
         }
-        hsl.animatedTransition()
+        if (!silent) hsl.animatedTransition()
     }
 
     hsl.trackEntity = function (entity) {

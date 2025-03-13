@@ -10,6 +10,7 @@ export default function searchInRelationships() {
     var _data
 
     var _last_search
+    var _selected
 
     // Setup
     search.hsl = function (hsl, uiSelectors) {
@@ -21,6 +22,8 @@ export default function searchInRelationships() {
 
     search.data = function (data) {
         _data = data
+        _selected = []
+        d3.select('#openSearchButton').attr('disabled', null)
     }
 
     function createContainers() {
@@ -54,17 +57,50 @@ export default function searchInRelationships() {
             .attr('class', 'tab-content')
             .attr('id', 'searchTabContent')
 
-        const filterTab = createTab('filterSearch', 'Filter', 'Search & Filter', true)
-        createSearchMenu(filterTab, 'filter', (d) => {
-            _hsl.filter(d)
-        })
-
-        const trackTab = createTab('trackSearch', 'Track', 'Track Entities')
-        createSearchMenu(trackTab, 'track', (d) => {
-            _hsl.track(d)
-        })
+        createSearchMenu(body, 'filter')
 
         const footer = content.append('div').attr('class', 'modal-footer')
+
+        footer.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('data-bs-dismiss', 'modal')
+            .attr('disabled', true)
+            .attr('id', 'searchFilterButton')
+            .html('Add selected entities to filter')
+            .on('click', () => {
+                _selected.forEach(d => {
+                    _hsl.filter(d, undefined, true)
+                })
+                search.close()
+                _hsl.animatedTransition()
+            })
+
+        footer.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('data-bs-dismiss', 'modal')
+            .attr('disabled', true)
+            .attr('id', 'searchTrackButton')
+            .html('Track selected entities')
+            .on('click', () => {
+                _selected.forEach(d => {
+                    _hsl.track(d, undefined, true)
+                })
+                search.close()
+                _hsl.animatedTransition()
+            })
+
+        footer.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('data-bs-dismiss', 'modal')
+            .html('Clear All Search')
+            .on('click', () => {
+                _hsl.clearAllSearchs()
+                resetSelected()
+            })
+
         footer.append('button')
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary')
@@ -73,50 +109,24 @@ export default function searchInRelationships() {
 
         div.append('button')
             .attr('type', 'button')
+            .attr('id', 'openSearchButton')
             .attr('class', 'btn btn-secondary')
+            .attr('disabled', true)
             .on('click', () => {
                 search.open()
             })
             .html('Search Entities (Filter / Track)')
 
-        // div.append('button')
-        //     .attr('type', 'button')
-        //     .attr('class', 'btn btn-secondary')
-        //     .attr('id', 'clearAllSearchsMainButton')
-        //     .html('Clear All Search')
-        //     .on('click', () => _hsl.clearAllSearchs())
     }
 
-    function createTab(id, text, btnText, default_tab = false) {
-        d3.select('#searchTab')
-            .append('li')
-            .attr('class', 'nav-item')
-            .attr('role', 'presentation')
-            .append('button')
-            .attr('class', 'nav-link' + (default_tab ? ' active' : ''))
-            .attr('id', id + '-tab')
-            .attr('data-bs-toggle', 'tab')
-            .attr('data-bs-target', '#' + id)
-            .attr('type', 'button')
-            .attr('role', 'tab')
-            .html(text)
 
-        const tab = d3.select('#searchTabContent')
-            .append('div')
-            .attr('class', 'tab-pane fade' + (default_tab ? ' show active' : ''))
-            .attr('id', id)
-            .attr('role', 'tabpanel')
-
-        return tab
-    }
-
-    function createSearchMenu(div, id, searchFunc) {
+    function createSearchMenu(div, id) {
         div.append('input')
             .attr('id', id + 'SearchInput')
             .attr('type', 'search')
             .attr('placeholder', 'Search...')
             .on('input', (event) => {
-                runSearch(id, searchFunc)
+                runSearch(id)
             })
         div.append('input')
             .attr('type', 'checkbox')
@@ -124,7 +134,7 @@ export default function searchInRelationships() {
             .attr('id', id + 'SearchStringsCheck')
             .attr('name', id + 'SearchStringsCheck')
             .on('input', (event) => {
-                runSearch(id, searchFunc)
+                runSearch(id)
             })
 
         div.append('label')
@@ -139,6 +149,31 @@ export default function searchInRelationships() {
             .attr('class', 'table table-hover')
     }
 
+    function selectEntity(entity) {
+        if (_selected.indexOf(entity) === -1) {
+            _selected.push(entity)
+        } else {
+            _selected.splice(_selected.indexOf(entity), 1)
+        }
+        updateActive()
+    }
+
+    function resetSelected() {
+        _selected = []
+        d3.select('#searchModal')
+            .selectAll('.selected')
+            .classed('selected', false)
+            .classed('disabled', d => _hsl.isEntityDirectlyFiltered(d))
+        updateActive()
+    }
+
+    function updateActive() {
+        d3.select('#searchFilterButton')
+            .attr('disabled', () => _selected.length > 0 ? null : true)
+        d3.select('#searchTrackButton')
+            .attr('disabled', () => _selected.length > 0 ? null : true)
+    }
+
     // Modal Control
     search.open = function (tab) {
         bootstrap.Modal.getOrCreateInstance('#searchModal').show()
@@ -149,6 +184,7 @@ export default function searchInRelationships() {
 
     search.close = function () {
         bootstrap.Modal.getOrCreateInstance('#searchModal').hide()
+        resetSelected()
     }
 
     search.selectTab = function (tab) {
@@ -327,7 +363,7 @@ export default function searchInRelationships() {
         d3.select('#searchModal').style('cursor', null)
     }
 
-    function runSearch(id, searchFunc) {
+    function runSearch(id) {
         const input = d3.select('#' + id + 'SearchInput').property('value')
         const strings = d3.select('#' + id + 'SearchStringsCheck').property('checked')
 
@@ -366,10 +402,12 @@ export default function searchInRelationships() {
 
                     const res_rows = d3.selectAll('.search-entity-result')
                         .attr('id', d => id + 'result_' + validCssSelector(d.id))
-                        .attr('data-bs-dismiss', 'modal')
                         .style('cursor', 'pointer')
+                        .classed('disabled', (d) => _hsl.isEntityDirectlyFiltered(d))
                         .on('click', (event, d) => {
-                            searchFunc(d)
+                            selectEntity(d)
+                            d3.select('#' + id + 'result_' + validCssSelector(d.id))
+                                .classed('selected', _selected.indexOf(d) > -1)
                         })
                     res_rows.append('th')
                         .attr('scope', 'row')
@@ -386,7 +424,7 @@ export default function searchInRelationships() {
                         .style('cursor', 'pointer')
                         .attr('data-bs-dismiss', 'modal')
                         .on('click', () => {
-                            searchFunc(input)
+                            selectEntity(input)
                         })
 
                     track_kw.append('th')

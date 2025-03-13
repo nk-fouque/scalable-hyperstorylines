@@ -282,3 +282,17 @@ pre {
     font-size: .75vw;
     padding: .25vw .5vw;
 }
+
+.table-hover .selected > * {
+    background-color: rgba(66, 146, 198, 0.5) !important;
+}
+
+.table-hover .selected:hover > * {
+    background-color: rgba(66, 146, 198, 0.7);
+}
+
+.table-hover .disabled > * {
+    color: gray;
+    cursor: not-allowed !important;
+    pointer-events: none;
+}

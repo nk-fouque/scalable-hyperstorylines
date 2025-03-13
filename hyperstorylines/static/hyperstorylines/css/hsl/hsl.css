@@ -151,3 +151,7 @@ body {
 .xDimLegend {
     cursor: pointer;
 }
+
+#searchByTermContainer {
+    z-index: 1;
+}
