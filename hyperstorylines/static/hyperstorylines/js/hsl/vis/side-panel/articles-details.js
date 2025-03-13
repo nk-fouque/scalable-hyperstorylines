@@ -87,9 +87,9 @@ export default function details() {
             .attr('class', 'accordion-button collapsed')
             .attr('type', 'button')
             .attr('data-bs-toggle', 'collapse')
-            .attr('data-bs-target', "#collapse" + validCssSelector(e))
+            .attr('data-bs-target', "#collapse" + validCssSelector(entity.id))
             .attr('aria-expanded', 'false')
-            .attr('aria-controls', "collapse" + validCssSelector(e))
+            .attr('aria-controls', "collapse" + validCssSelector(entity.id))
             .html(() => {
                 if (entity.aggregated_nodes.length > 0) {
                     if (entity.user_knowledge) return 'MANUAL AGGREGATION : 🔗 ' + e
@@ -99,7 +99,7 @@ export default function details() {
 
         const edgeDiv = entityDiv
             .append('div')
-            .attr('id', "collapse" + validCssSelector(e))
+            .attr('id', "collapse" + validCssSelector(entity.id))
             .attr('class', 'accordion-collapse collapse')
             .append('div')
             .attr('class', 'accordion-body')
