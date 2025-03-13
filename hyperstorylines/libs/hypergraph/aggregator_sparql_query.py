@@ -108,7 +108,8 @@ class HypergraphAggregatorSPARQL:
         else:
             return ""
 
-    def get_label_line(self, target_var=None):
+    def get_label_line(self, target_var=None, **kwargs):
+        if kwargs.get('no_label', False): return ""
         if target_var is None: target_var = self.target_var
         if self.type in ['time', 'literal']:
             return self.get_label_line_literal(target_var)

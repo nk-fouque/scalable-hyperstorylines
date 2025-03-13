@@ -217,22 +217,36 @@ export default function searchInEntities() {
                 .style('color', '#fff')
                 .html('x')
 
+            var propName
+            if (property.aggr) {
+                propName = ''
+                var propLoop = property
+                while (propLoop.aggr) {
+                    propLoop = propLoop.aggr
+                    propName += propLoop.name
+                    if (propLoop.aggr) propName += ' - '
+                }
+            } else {
+                propName = property.name
+            }
+
             box
                 .append('div')
                 .attr('class', 'search-stats')
                 .style('display', 'inline-block')
-                .html(axis + ' : ' + dimension + property.name + ' = ' + text)
+                .html(axis + ' : ' + dimension + propName + ' = ' + text)
         }
     }
 
     search.axisFilterToRelationshipFilter = function (filter, dim, axis, dimIndex) {
         var agg = _.cloneDeep(filter)
-        while (agg.aggr) {
-            agg = agg.aggr
+        var aggloop = agg
+        while (aggloop.aggr) {
+            aggloop = aggloop.aggr
         }
-        delete agg.filtered
-        var entity = agg.filtered_value
-        agg.filtered_value = undefined
+        delete aggloop.filtered
+        var entity = aggloop.filtered_value
+        aggloop.filtered_value = undefined
 
         var i = 0
         var dimloop = dim
@@ -261,7 +275,7 @@ export default function searchInEntities() {
             i += 1
         }
 
-        search.addSearchedTermBox(filter.name, filter.id, 'property_filter_' + axis, axis, dynSearchName, filterProperty.aggr, dimIndex, filter)
+        search.addSearchedTermBox(filter.name, filter.id, 'property_filter_' + axis, axis, dynSearchName, filterProperty, dimIndex, filter)
         _uiSelectors.filterAxisByProperty(axis, filterProperty, dimIndex, filter)
     }
 

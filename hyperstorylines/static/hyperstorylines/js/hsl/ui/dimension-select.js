@@ -752,10 +752,10 @@ export default function dimensionSelect() {
         _activeFilters[index] = _activeFilters[index].filter(f => {
             var dimloop = f
             while (dimloop.aggr) {
-                if (dimloop.uri !== property.uri && dimloop.filtered !== property.filtered) return false
+                if (dimloop.uri === property.uri && dimloop.filtered === property.filtered) return false
                 dimloop = dimloop.aggr
             }
-            if (dimloop.uri !== property.uri && dimloop.filtered !== property.filtered) return false
+            if (dimloop.uri === property.uri && dimloop.filtered === property.filtered) return false
             else return true
         })
     }

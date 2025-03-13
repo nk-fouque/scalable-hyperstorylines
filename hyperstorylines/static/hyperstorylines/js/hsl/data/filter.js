@@ -143,6 +143,7 @@ export default function filterManager() {
             const aggregator = _filteredAggrEntities[entityId].filterAggregator
             var aggr = aggregator
             while (aggr.aggr) {
+                aggr.property_filters = undefined
                 aggr = aggr.aggr
                 aggr.optional = false
             }
