@@ -188,18 +188,18 @@ def get_source(request):
         return HttpResponse('Not GET Request', content_type='application/json', status=http.HTTPStatus.BAD_REQUEST)
 
     try:
-        name = request.GET['q']
+        uri = request.GET['q']
         dataset = request.GET['dataset']
         username = request.GET.get('username', None)
     except (ValueError, KeyError) as e:
         return HttpResponse('Missing non-optional parameter : {}'.format(e), content_type='application/json',
                             status=http.HTTPStatus.BAD_REQUEST)
 
-    if name.startswith('aggr_'):
-        name = name[5:]
+    if uri.startswith('aggr_'):
+        uri = uri[5:]
     try:
-        source_data = get_source_data(name, dataset, username)
-        source_statements = get_source_statements_data(name, dataset, username)
+        source_data = get_source_data(uri, dataset, username)
+        source_statements = get_source_statements_data(uri, dataset, username)
         data = build_source(source_data, source_statements)
         return HttpResponse(json.dumps(data), content_type='application/json')
     except URLError as e:
