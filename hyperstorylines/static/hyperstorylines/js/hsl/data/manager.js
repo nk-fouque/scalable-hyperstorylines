@@ -575,7 +575,8 @@ export default function data() {
             const node_agg = color_aggr[nId_agg]
             const group = []
             for (const nId of node_agg.aggregated_nodes_ids) {
-                group.push(data.getOriginalNode(nId))
+                const originalNode = data.getOriginalNode(nId)
+                if (originalNode !== undefined) group.push(originalNode)
             }
             node_agg.aggregated_nodes = group
         }

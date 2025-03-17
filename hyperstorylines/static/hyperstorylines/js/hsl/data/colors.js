@@ -102,12 +102,13 @@ export default function colorManager() {
         _coloredEntitiesAgg = {}
         _coloredAppearancesAgg = {}
         _agg_nodes = aggregations
-        const size = Object.keys(aggregations).length
+        const size = Object.keys(aggregations).filter(aKey => aggregations[aKey].aggregated_nodes.length > 0).length
         if (size > 0) {
             let palette = coloring.createPalette(size)
             let i = 0
             for (let agg_node_id in aggregations) {
                 const agg_node = aggregations[agg_node_id]
+                if (agg_node.aggregated_nodes.length === 0) continue
 
                 var color
                 color = palette[i]

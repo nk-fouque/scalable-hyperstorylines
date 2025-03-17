@@ -324,6 +324,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             edge_id = aggr_edge_id
         visible_edges.add(edge_id)
 
+        group_chain = set()
+
         if 'y_color' in binding:
             if binding['y_color']['value'] != y_id:
                 if binding['y_color']['type'] == 'uri':
@@ -356,6 +358,37 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     }
                     for dim_opt in optional_dims:
                         colors[y_color_id]['related_nodes'][dim_opt] = set()
+                while y_color_id in manual_groups_map and y_color_id not in group_chain:
+                    group_chain.add(y_color_id)
+                    y_color_user_knowledge_id = manual_groups_map[y_color_id]
+                    y_user_knowledge_color_name = manual_groups[y_color_user_knowledge_id]
+                    if y_color_user_knowledge_id not in colors:
+                        colors[y_color_user_knowledge_id] = {
+                            'id': y_color_user_knowledge_id,
+                            'name': '🔗' + y_user_knowledge_color_name,
+                            'type': dim_y,
+                            'aggr': True,
+                            'user_knowledge': True,
+                            'related_edges': set(),
+                            'aggregated_nodes_ids': set(),
+                            'first_appearance': x_name,
+                            'related_nodes': {
+                                'term': set(),
+                                dim_x: set(),
+                                dim_y: set(),
+                                dim_z: set()
+                            },
+                            'related_appearances': set()
+                        }
+                        for dim_opt in optional_dims:
+                            colors[y_color_user_knowledge_id]['related_nodes'][dim_opt] = set()
+                    # Add current node to aggregation's list of aggregated_nodes
+                    colors[y_color_user_knowledge_id]['aggregated_nodes_ids'].add(y_color_id)
+                    colors[y_color_user_knowledge_id]['aggregated_nodes_ids'].update(
+                        colors[y_color_id]['aggregated_nodes_ids'])
+                    # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
+                    y_color_id = y_color_user_knowledge_id
+                    group_chain.add(y_color_id)
                 colors[y_color_id]['aggr'] = True
                 # Add current node to aggregation's list of aggregated_nodes
                 colors[y_color_id]['aggregated_nodes_ids'].add(y_id)
