@@ -1,18 +1,22 @@
 import {
     appearanceWidth,
     defaultHighlightColor,
-    proxyHighlightColor,
     defaultOpacity,
+    defaultSceneRectStrokeWidth,
     defaultStrokeWidth,
     defaultStrokeWidthMax,
     dotColor,
+    glyphColor,
     lineColor,
+    lineOpacityModifier,
     obscureOpacity,
     obscureOpacityGlyph,
+    proxyHighlightColor,
     sceneRectangleColor,
+    selectedSceneRectStrokeWidth,
     selectedStrokeWidth,
     selectedStrokeWidthMax,
-    termColor, glyphColor, defaultSceneRectStrokeWidth, selectedSceneRectStrokeWidth, lineOpacityModifier
+    termColor
 } from "./constants.js";
 
 
