@@ -164,7 +164,6 @@ export default function hsl() {
         loading()
         postBackend(query[0], query[1])
             .then(function (fdata) {
-                console.log(fdata.hybrid)
                 _uiSelectors.setGeometryData(fdata.geometry)
                 const entitiesDict = hsl.constructScenes(fdata)
                 _data.updateEntitiesDict(entitiesDict)
@@ -217,7 +216,6 @@ export default function hsl() {
         loading()
         postBackend(query[0], query[1])
             .then(function (fdata) {
-                console.log(fdata.hybrid)
                 _uiSelectors.setGeometryData(fdata.geometry)
                 const entitiesDict = hsl.constructScenes(fdata)
                 _data.updateEntitiesDict(entitiesDict)

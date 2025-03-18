@@ -43,6 +43,7 @@ d3.narrative = function () {
     var filteredCharacters = []
     var _countInfo = {}
     var _hybridMap = {}
+    var _hybridCharacters = {}
 
     // Dev Options
     var egoWeight = 3
@@ -828,6 +829,11 @@ d3.narrative = function () {
         return narrative
     }
 
+    narrative.setHybridCharacters = function (hybridCharacters) {
+        _hybridCharacters = hybridCharacters
+        return narrative
+    }
+
     // Return the public API.
     return narrative;
 
@@ -940,6 +946,32 @@ d3.narrative = function () {
                     scenes.push(appearance.scene);
                 }
             });
+            _hybridCharacters.forEach(character => {
+                if (characters.filter(c => c.id === character.id).length === 0) {
+                    characters.push(character)
+                    character.appearances = []
+                }
+            })
+            characters.forEach(function (character) {
+                if (_hybridMap[character.id] !== undefined) {
+                    for (let characterAggId in _hybridMap[character.id]) {
+                        const characterAgg = characters.find(c => c.id === characterAggId)
+                        if (characterAgg !== undefined) {
+                            var isIn = false
+                            characterAgg.appearances.forEach(appearanceAgg => {
+                                if (_hybridMap[character.id][characterAggId][appearanceAgg.scene.edgeId] === 'enter') isIn = true
+                                if (isIn) {
+                                    character.appearances.push(appearanceAgg)
+                                }
+                                if (_hybridMap[character.id][characterAggId][appearanceAgg.scene.edgeId] === 'exit') isIn = false
+                            })
+                        }
+                    }
+                }
+                character.appearances.sort(function (a, b) {
+                    return scenes.indexOf(a.scene) - scenes.indexOf(b.scene)
+                })
+            })
         } else {
             appearances = appearances.filter(anAppe => scenes.indexOf(anAppe.scene) >= 0)
             scenes.forEach(scene => {
@@ -1781,9 +1813,9 @@ d3.narrative = function () {
     // are displayed before the first appearance of each character.
     function createIntroductionNodes() {
 
-        var appearances;
+        var introAppearances;
 
-        appearances = characters.map(function (character) {
+        introAppearances = characters.map(function (character) {
             return character.appearances[0];
         });
 
@@ -1795,13 +1827,13 @@ d3.narrative = function () {
             introductions = [];
             //ILDA
             outliers = [];
-            appearances.forEach(function (appearance) {
+            introAppearances.forEach(function (appearance, i) {
 
                 var introduction, x, y;
 
                 // Create the introduction object.
                 introduction = {
-                    character: appearance.character,
+                    character: characters[i],
                     bounds: getLabelBounds,
                 };
 
@@ -1842,9 +1874,9 @@ d3.narrative = function () {
                 introduction.width = appearance.character._width || labelSize[0];
                 introduction.height = appearance.character._height || labelSize[1];
 
-                appearance.character.introduction = introduction;
+                characters[i].introduction = introduction;
                 // Hyperstorylines
-                if (!appearance.character.outlier) {
+                if (!characters[i].outlier) {
                     introductions.push(introduction)
                 } else {
                     outliers.push(introduction)
@@ -1923,25 +1955,6 @@ d3.narrative = function () {
             // ILDA
             var i;
 
-            var characterAppearances = character.appearances.slice();
-            if (_hybridMap[character.id] !== undefined) {
-                for (let characterAggId in _hybridMap[character.id]) {
-                    const characterAgg = characters.find(c => c.id === characterAggId)
-                    if (characterAgg !== undefined) {
-                        var isIn = false
-                        characterAgg.appearances.forEach(appearanceAgg => {
-                            if (_hybridMap[character.id][characterAggId][appearanceAgg.scene.edgeId] === 'enter') isIn = true
-                            if (isIn) {
-                                characterAppearances.push(appearanceAgg)
-                            }
-                            if (_hybridMap[character.id][characterAggId][appearanceAgg.scene.edgeId] === 'exit') isIn = false
-                        })
-                    }
-                }
-            }
-            characterAppearances.sort(function (a, b) {
-                return scenes.indexOf(a.scene) - scenes.indexOf(b.scene)
-            })
 
             linkID = linkID + 1;
             // Links to intro nodes.
@@ -1958,16 +1971,16 @@ d3.narrative = function () {
             }
 
             // Standard appearance links.
-            for (i = 1; i < characterAppearances.length; i++) {
+            for (i = 1; i < character.appearances.length; i++) {
                 linkID = linkID + 1;
                 links.push({
                     linkID: linkID,
                     character: character,
-                    source: characterAppearances[i - 1],
-                    target: characterAppearances[i],
-                    hybridLink: character.appearances.indexOf(characterAppearances[i]) === -1 &&
-                        character.appearances.indexOf(characterAppearances[i - 1]) === -1 &&
-                        characterAppearances[i].character.id === characterAppearances[i - 1].character.id
+                    source: character.appearances[i - 1],
+                    target: character.appearances[i],
+                    hybridLink: character.appearances[i].character.id !== character.id &&
+                        character.appearances[i - 1].character.id !== character.id &&
+                        character.appearances[i].character.id === character.appearances[i - 1].character.id
                 });
             }
         });

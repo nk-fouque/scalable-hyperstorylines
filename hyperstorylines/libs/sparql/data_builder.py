@@ -703,7 +703,17 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
     for edge in edges.values():
         edge['nodes_ids'] = list(edge['nodes_ids'])
         edge['original_edges_ids'] = list(edge['original_edges_ids'])
-        edge['node_types_ids']['term'] = edge['node_types_ids']['term'].difference(edge['node_types_ids'][dim_y])
+        nodes_to_remove = set()
+        for n_id in edge['node_types_ids']['term']:
+            for n_y_id in edge['node_types_ids'][dim_y]:
+                loop_lock = set()
+                if n_id == n_y_id:
+                    nodes_to_remove.add(n_id)
+                    break
+                elif n_id in build_all_aggregated_nodes_ids_recursive(n_y_id, nodes, loop_lock):
+                    nodes_to_remove.add(n_id)
+                    break
+        edge['node_types_ids']['term'] = edge['node_types_ids']['term'].difference(nodes_to_remove)
         for dim in edge['node_types_ids']:
             edge['node_types_ids'][dim] = list(edge['node_types_ids'][dim])
     for dim_a in matrix:

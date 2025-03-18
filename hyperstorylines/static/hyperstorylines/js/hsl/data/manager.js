@@ -5,7 +5,8 @@ import colorManager from "./colors.js"
 import selectionEditingManager from "./selection-editing.js";
 import {
     getCurvature,
-    getEgoWeight, getPathSpace,
+    getEgoWeight,
+    getPathSpace,
     isAggrInMiddle,
     isForcedOutliers,
     isOutliersTop,
@@ -304,6 +305,7 @@ export default function data() {
             .setGroupSortMode(layoutOrder ? layoutOrder.sortMode : undefined)
             .setEgocentricCharacters(Object.keys(_filter.filteredEntities()))
             .setHybridMap(_hybrid)
+            .setHybridCharacters(data.hybridCharacters())
             .outliersX(isForcedOutliers() ? 0 : sceneStyle.outliersOffset())
             .outliersShown(isForcedOutliers())
             .outliersTop(isOutliersTop())
@@ -638,6 +640,17 @@ export default function data() {
     // Hybrid
     data.hybrid = function (hybrid) {
         _hybrid = hybrid
+    }
+
+    data.hybridCharacters = function () {
+        return Object.keys(_hybrid).map(nId => {
+            const n = _nodesDict[nId]
+            if (n !== undefined) {
+                if (n.isTracked) {
+                    return n
+                }
+            }
+        }).filter(n => n !== undefined)
     }
 
 
