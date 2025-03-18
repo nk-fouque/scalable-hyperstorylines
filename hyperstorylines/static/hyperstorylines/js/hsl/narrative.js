@@ -42,6 +42,7 @@ d3.narrative = function () {
     var outliersX = 0
     var filteredCharacters = []
     var _countInfo = {}
+    var _hybridMap = {}
 
     // Dev Options
     var egoWeight = 3
@@ -820,6 +821,11 @@ d3.narrative = function () {
 
     function isEgo(character) {
         return filteredCharacters.indexOf(character.id) >= 0 || character.aggregated_nodes_ids.some(aggCharId => filteredCharacters.indexOf(aggCharId) >= 0)
+    }
+
+    narrative.setHybridMap = function (hybridMap) {
+        _hybridMap = hybridMap
+        return narrative
     }
 
     // Return the public API.
@@ -1917,6 +1923,26 @@ d3.narrative = function () {
             // ILDA
             var i;
 
+            var characterAppearances = character.appearances.slice();
+            if (_hybridMap[character.id] !== undefined) {
+                for (let characterAggId in _hybridMap[character.id]) {
+                    const characterAgg = characters.find(c => c.id === characterAggId)
+                    if (characterAgg !== undefined) {
+                        var isIn = false
+                        characterAgg.appearances.forEach(appearanceAgg => {
+                            if (_hybridMap[character.id][characterAggId][appearanceAgg.scene.edgeId] === 'enter') isIn = true
+                            if (isIn) {
+                                characterAppearances.push(appearanceAgg)
+                            }
+                            if (_hybridMap[character.id][characterAggId][appearanceAgg.scene.edgeId] === 'exit') isIn = false
+                        })
+                    }
+                }
+            }
+            characterAppearances.sort(function (a, b) {
+                return scenes.indexOf(a.scene) - scenes.indexOf(b.scene)
+            })
+
             linkID = linkID + 1;
             // Links to intro nodes.
             var linkToIntro = {
@@ -1932,14 +1958,16 @@ d3.narrative = function () {
             }
 
             // Standard appearance links.
-            for (i = 1; i < character.appearances.length; i++) {
-
+            for (i = 1; i < characterAppearances.length; i++) {
                 linkID = linkID + 1;
                 links.push({
                     linkID: linkID,
                     character: character,
-                    source: character.appearances[i - 1],
-                    target: character.appearances[i]
+                    source: characterAppearances[i - 1],
+                    target: characterAppearances[i],
+                    hybridLink: character.appearances.indexOf(characterAppearances[i]) === -1 &&
+                        character.appearances.indexOf(characterAppearances[i - 1]) === -1 &&
+                        characterAppearances[i].character.id === characterAppearances[i - 1].character.id
                 });
             }
         });

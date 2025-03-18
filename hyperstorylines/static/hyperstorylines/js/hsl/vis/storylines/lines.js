@@ -231,10 +231,12 @@ export default function lines() {
             .style('opacity', (d) => {
                 const isSelected = data.isEntitySelected(d.character)
                 const isRelatedSelected = data.isEntityRelatedSelected(d.character)
+                const isHybrid = d.hybridLink && !d.character.isTracked
                 return style.getLineOpacity(
                     isSelectionActive,
                     isSelected,
                     isRelatedSelected,
+                    isHybrid
                 )
             })
             .style('stroke', (d) => {

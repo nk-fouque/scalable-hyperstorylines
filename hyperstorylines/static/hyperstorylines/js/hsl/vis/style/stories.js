@@ -41,12 +41,12 @@ export function getLineStrokeWidth(isSelected, isTerm, hasColor, size, maxSize) 
 }
 
 // GENERAL
-export function getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected) {
+export function getOpacity(isSelectionActive, isSelected, isRelatedSelected, isProxySelected, isHidden) {
     if (isSelectionActive) {
         if (isSelected || isRelatedSelected || isProxySelected) return defaultOpacity()
-        return obscureOpacity()
+        return isHidden ? 0 : obscureOpacity()
     } else {
-        return defaultOpacity()
+        return isHidden ? 0 : defaultOpacity()
     }
 }
 
@@ -102,8 +102,8 @@ export function getLineColor(isSelected, isTerm, hasColor, wiggle) {
     }
 }
 
-export function getLineOpacity(isSelected, isTerm, hasColor) {
-    return getOpacity(isSelected, isTerm, hasColor) * lineOpacityModifier()
+export function getLineOpacity(isSelected, isTerm, hasColor, isHybrid) {
+    return getOpacity(isSelected, isTerm, hasColor, false, isHybrid) * lineOpacityModifier()
 }
 
 // GLYPHS

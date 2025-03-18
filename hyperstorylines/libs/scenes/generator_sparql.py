@@ -89,6 +89,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
         self.aggr_hyp = copy.deepcopy(data)
         self.compute_relationship_matrix()
         self.color_aggr = data['colors']
+        self.hybrid = data['hybrid']
 
         # 4) RETURN COMPUTED NESTED SCENES
         return self._compute_scenes(self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
@@ -192,7 +193,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
 
         scenes = self._sort_scenes(scenes, order_x)
 
-        return (scenes, nodes_dict, self.color_aggr)
+        return (scenes, nodes_dict, self.color_aggr, self.hybrid)
 
     def _create_scene(self, chtrs, date, edge,
                       dim_x, dim_y, dim_z, aggr_x, aggr_y, aggr_z, order_x, order_y, order_z,
@@ -211,6 +212,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
         new_scene['edgeId'] = edge['id']
         new_scene['isOpen'] = False
         new_scene['allRelatedEntities'] = edge['nodes_ids']
+        new_scene['aggregatedCharactersIds'] = []
         # new_scene['isFake'] = False
 
         # TODO: WHEN ADDING TERM ENTITIES
@@ -308,6 +310,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         self.aggr_hyp = copy.deepcopy(data)
         self.compute_relationship_matrix()
         self.color_aggr = data['colors']
+        self.hybrid = data['hybrid']
 
         # 4) RETURN COMPUTED NESTED SCENES
         return self._compute_scenes(self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,

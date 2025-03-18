@@ -105,6 +105,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         }
         for dim_j in optional_dims:
             matrix[dim][dim_j] = set()
+    hybrid = dict()
 
     # FOR EACH SPARQL RESULT LINE
     for binding in result_data['results']['bindings']:
@@ -244,8 +245,24 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 nodes[y_aggr_id]['aggr'] = True
                 # Add current node to aggregation's list of aggregated_nodes
                 nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
+                # If the node was non aggregated before this and now is, register its "entrance"
+                # if y_id in visible_nodes: # If the node was visible as non-aggregated somewhere before
+                if y_id not in hybrid:
+                    hybrid[y_id] = dict()
+                if y_aggr_id not in hybrid[y_id]:
+                    hybrid[y_id][y_aggr_id] = dict()
+                if hybrid[y_id][y_aggr_id].get('last') != 'in':
+                    hybrid[y_id][y_aggr_id]['last'] = 'in'
+                    hybrid[y_id][y_aggr_id][edge_id] = 'enter'
+                hybrid[y_id][y_aggr_id]['last_in'] = edge_id
                 # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
                 y_id = y_aggr_id
+        else:
+            if y_id in hybrid:
+                for y_aggr_id in hybrid[y_id]:
+                    if hybrid[y_id][y_aggr_id].get('last') == 'in':
+                        hybrid[y_id][y_aggr_id][hybrid[y_id][y_aggr_id]['last_in']] = 'exit'
+                        hybrid[y_id][y_aggr_id]['last'] = 'out'
         group_chain = set()
         while y_id in manual_groups_map and y_id not in group_chain:
             group_chain.add(y_id)
@@ -671,6 +688,11 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             for n_id in edge['node_types_ids'][node['type']]:
                 node['related_nodes'][node['type']].add(n_id)
 
+    for id in hybrid:
+        for agg_id in hybrid[id]:
+            del hybrid[id][agg_id]['last']
+            del hybrid[id][agg_id]['last_in']
+
     # CONVERT SETS TO LISTS FOR JSON SERIALIZATION
     for node in nodes.values():
         node['related_edges'] = list(node['related_edges'])
@@ -699,10 +721,21 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         'nodes': nodes,
         'edges': edges,
         'relations_matrix': matrix,
-        'colors': colors
+        'colors': colors,
+        'hybrid': hybrid
     }
 
     return data
+
+
+def build_all_aggregated_nodes_ids_recursive(node_id, nodes_dict, loop_lock):
+    res = set()
+    res.add(node_id)
+    if node_id not in loop_lock:
+        loop_lock.add(node_id)
+        for agg_id in nodes_dict[node_id]['aggregated_nodes_ids']:
+            res.update(build_all_aggregated_nodes_ids_recursive(agg_id, nodes_dict, loop_lock))
+    return res
 
 
 def build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims):

@@ -54,6 +54,9 @@ export default function data() {
     // COUNT INFO
     var _countInfo
 
+    // HYBRID
+    var _hybrid
+
     /////////////////////////////////////////////////////////////////////////////
     // INIT
     /////////////////////////////////////////////////////////////////////////////
@@ -300,6 +303,7 @@ export default function data() {
             .setGroupSortCriteria(layoutOrder ? layoutOrder.sortFunc : undefined)
             .setGroupSortMode(layoutOrder ? layoutOrder.sortMode : undefined)
             .setEgocentricCharacters(Object.keys(_filter.filteredEntities()))
+            .setHybridMap(_hybrid)
             .outliersX(isForcedOutliers() ? 0 : sceneStyle.outliersOffset())
             .outliersShown(isForcedOutliers())
             .outliersTop(isOutliersTop())
@@ -629,6 +633,11 @@ export default function data() {
     data.countInfo = function (countInfo, relationshipName) {
         _countInfo = countInfo
         _countInfo.relationshipName = relationshipName
+    }
+
+    // Hybrid
+    data.hybrid = function (hybrid) {
+        _hybrid = hybrid
     }
 
 
