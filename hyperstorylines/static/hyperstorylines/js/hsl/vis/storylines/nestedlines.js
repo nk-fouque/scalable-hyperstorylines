@@ -18,24 +18,22 @@ export async function addExtraLinks(
     nestedCharacters.forEach(character => {
         var firstAppearanceInside, lastAppearanceInside
 
-        nestedScenes.filter(e => character.appearances.some(a => a.scene.id === e.id)).forEach(e => {
-            character.appearances.forEach((a) => {
-                // Get the starting points inside the open scene
-                if (firstAppearanceInside) {
-                    if (a.scene.x < firstAppearanceInside.scene.x)
-                        firstAppearanceInside = a
-                } else {
+        character.appearances.forEach((a) => {
+            // Get the starting points inside the open scene
+            if (firstAppearanceInside) {
+                if (a.scene.x < firstAppearanceInside.scene.x)
                     firstAppearanceInside = a
-                }
+            } else {
+                firstAppearanceInside = a
+            }
 
-                // Get the ending points inside the open scene
-                if (lastAppearanceInside) {
-                    if (a.scene.x > lastAppearanceInside.scene.x)
-                        lastAppearanceInside = a
-                } else {
+            // Get the ending points inside the open scene
+            if (lastAppearanceInside) {
+                if (a.scene.x > lastAppearanceInside.scene.x)
                     lastAppearanceInside = a
-                }
-            })
+            } else {
+                lastAppearanceInside = a
+            }
         })
 
         if (firstAppearanceInside) {
@@ -471,25 +469,24 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
             if (d.next) {
                 newLink.source.x = scene.x + d.source.extraX + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode) + sceneStyle.clipPathWidth(mode)
                 newLink.source.y = scene.y + d.source.extraY
+
+
                 // TODO: A TARGET WILL NEVER BE DIFFERENT THAN A SCENE. Is this
                 if (d.targetType === 'scene' && target.isOpen) {
-                    var firstAppearancesInside = undefined
-                    if (!target.nestedScenes) return
-                    target.nestedScenes.forEach((e) => {
-                        e.appearances.forEach((a) => {
-                            var cId = a.character.id
-                            if (cId === d.character.id) {
-                                if (firstAppearancesInside === undefined)
-                                    firstAppearancesInside = a
-                                if (a.scene.x < firstAppearancesInside.scene.x) {
-                                    firstAppearancesInside = a
-                                }
-                            }
-                        })
+                    var firstAppearanceInside
+                    console.log(d.character)
+
+                    d.character.appearances.forEach((a) => {
+                        // Get the starting points inside the open scene
+                        if (firstAppearanceInside) {
+                            if (a.scene.x < firstAppearanceInside.scene.x)
+                                firstAppearanceInside = a
+                        } else {
+                            firstAppearanceInside = a
+                        }
                     })
-                    newLink.target.x = target.x + firstAppearancesInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.clipPathWidth(mode)
-                    newLink.target.y =
-                        target.y + firstAppearancesInside.scene.y + firstAppearancesInside.y
+                    newLink.target.x = target.x + firstAppearanceInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.clipPathWidth(mode)
+                    newLink.target.y = target.y + firstAppearanceInside.scene.y + firstAppearanceInside.y
                 } else {
                     newLink.target.x = target.x + d.target.extraX + sceneStyle.leftPadding(mode) - 2
                     newLink.target.y = target.y + d.target.extraY
@@ -500,23 +497,21 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
                 newLink.target.y = scene.y + d.target.extraY
 
                 if (d.targetType === 'scene' && target.isOpen) {
-                    var lastAppearancesInside = undefined
-                    target.nestedScenes.forEach((e) => {
-                        e.appearances.forEach((a) => {
-                            var cId = a.character.id
-                            if (cId === d.character.id) {
-                                if (lastAppearancesInside === undefined)
-                                    lastAppearancesInside = a
-                                if (a.scene.x > lastAppearancesInside.scene.x) {
-                                    lastAppearancesInside = a
-                                }
-                            }
-                        })
+                    var lastAppearanceInside
+
+                    d.character.appearances.forEach((a) => {
+                        // Get the ending points inside the open scene
+                        if (lastAppearanceInside) {
+                            if (a.scene.x > lastAppearanceInside.scene.x)
+                                lastAppearanceInside = a
+                        } else {
+                            lastAppearanceInside = a
+                        }
                     })
                     newLink.visibility = 'hidden'
-                    newLink.source.x = target.x + lastAppearancesInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode)
+                    newLink.source.x = target.x + lastAppearanceInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode)
                     newLink.source.y =
-                        target.y + lastAppearancesInside.scene.y + lastAppearancesInside.y
+                        target.y + lastAppearanceInside.scene.y + lastAppearanceInside.y
                 } else {
                     newLink.source.x = target.x + d.source.extraX
                     if (d.targetType === 'scene') {
