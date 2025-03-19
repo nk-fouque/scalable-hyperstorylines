@@ -1,5 +1,5 @@
 import * as sceneStyle from '../style/scenes.js'
-import {getTranslateCoordinates, validCssSelector} from '../../hsl-utils.js'
+import {validCssSelector} from '../../hsl-utils.js'
 
 export async function addExtraLinks(
     scene,
@@ -9,71 +9,71 @@ export async function addExtraLinks(
     narrative,
     divId
 ) {
-    const firstAppearancesInside = {}
-    const lastAppearancesInside = {}
-
-    nestedScenes.forEach((e) => {
-        e.appearances.forEach((a) => {
-            var cId = a.character.id
-            // Get the starting points inside the open scene
-            if (cId in firstAppearancesInside) {
-                // Why does this work? Should be firstAppearancesInside[cId].scene.x?
-                if (a.scene.x < firstAppearancesInside[cId].scene.x)
-                    firstAppearancesInside[cId] = a
-            } else {
-                firstAppearancesInside[cId] = a
-            }
-
-            // Get the ending points inside the open scene
-            if (cId in lastAppearancesInside) {
-                if (a.scene.x > lastAppearancesInside[cId].scene.x)
-                    lastAppearancesInside[cId] = a
-            } else {
-                lastAppearancesInside[cId] = a
-            }
-        })
-    })
 
     var nextExtraLinks = []
     var previousExtraLinks = []
-
     var extraLinks = []
 
-    for (var index in firstAppearancesInside) {
-        var anAppe = firstAppearancesInside[index]
-        // PREVIOUS EXTRA LINKS
-        var previousExtraLink = getExtraLink(
-            scene,
-            anAppe,
-            true,
-            openStory,
-            entityInteractions,
-            narrative,
-            divId,
-        )
-        if (previousExtraLink !== undefined) {
-            previousExtraLinks.push(previousExtraLink)
-            extraLinks.push(previousExtraLink)
-        }
-    }
+    const nestedCharacters = openStory.characters()
+    nestedCharacters.forEach(character => {
+        var firstAppearanceInside, lastAppearanceInside
 
-    for (var index in lastAppearancesInside) {
-        var anAppe = lastAppearancesInside[index]
-        // PREVIOUS EXTRA LINKS
-        var nextExtraLink = getExtraLink(
-            scene,
-            anAppe,
-            false,
-            openStory,
-            entityInteractions,
-            narrative,
-            divId,
-        )
-        if (nextExtraLink !== undefined) {
-            nextExtraLinks.push(nextExtraLink)
-            extraLinks.push(nextExtraLink)
+        nestedScenes.filter(e => character.appearances.some(a => a.scene.id === e.id)).forEach(e => {
+            character.appearances.forEach((a) => {
+                // Get the starting points inside the open scene
+                if (firstAppearanceInside) {
+                    if (a.scene.x < firstAppearanceInside.scene.x)
+                        firstAppearanceInside = a
+                } else {
+                    firstAppearanceInside = a
+                }
+
+                // Get the ending points inside the open scene
+                if (lastAppearanceInside) {
+                    if (a.scene.x > lastAppearanceInside.scene.x)
+                        lastAppearanceInside = a
+                } else {
+                    lastAppearanceInside = a
+                }
+            })
+        })
+
+        if (firstAppearanceInside) {
+            // PREVIOUS EXTRA LINKS
+            var previousExtraLink = getExtraLink(
+                scene,
+                firstAppearanceInside,
+                false,
+                openStory,
+                entityInteractions,
+                narrative,
+                divId,
+                character
+            )
+            if (previousExtraLink !== undefined) {
+                previousExtraLinks.push(previousExtraLink)
+                extraLinks.push(previousExtraLink)
+            }
         }
-    }
+
+        if (lastAppearanceInside) {
+            // NEXT EXTRA LINKS
+            var nextExtraLink = getExtraLink(
+                scene,
+                lastAppearanceInside,
+                true,
+                openStory,
+                entityInteractions,
+                narrative,
+                divId,
+                character
+            )
+            if (nextExtraLink !== undefined) {
+                nextExtraLinks.push(nextExtraLink)
+                extraLinks.push(nextExtraLink)
+            }
+        }
+    })
 
     createLinkInsideOpenScene(scene, extraLinks, openStory, entityInteractions, divId)
     createLinkOutsideOpenScene(scene, extraLinks, openStory, entityInteractions, divId)
@@ -288,80 +288,50 @@ function getExtraLink(
     openStory,
     entityInteractions,
     narrative,
-    divId
+    divId,
+    character
 ) {
     const div = d3.select('.' + divId)
-    //return
-    var source = div
-        .select('#hsl-main')
-        .selectAll('#scene_' + validCssSelector(scene.id))
-        .selectAll('#sceneCircle_' + validCssSelector(anAppe.character.id))
-        .node()
-    var parentSource = source.parentNode
-    var anAppeNodeM = getTranslateCoordinates(parentSource)
-    var target
-    var nextX
 
-    // CASE IT IS PREVIOUS OR NEXT EXTRA LINK
+    var links, targetLink, target
     if (next) {
-        nextX = Number.MAX_SAFE_INTEGER
+        links = narrative.links().filter(l => l.source.scene && (l.source.scene.id === scene.id) && l.character.id === character.id)
+        targetLink = links[0]
+        // BORDER CASES: NO TARGET -> NO LINK
+        if (targetLink === undefined) return undefined
+        target = targetLink.target
     } else {
-        nextX = -Number.MAX_SAFE_INTEGER
+        links = narrative.links().filter(l => l.target.scene.id === scene.id && l.character.id === character.id)
+        targetLink = links[0]
+        // BORDER CASES: NO TARGET -> LINK TO INTRODUCTION (SHOULD ONLY HAPPEN FOR OUTLIERS)
+        if (targetLink === undefined) target = openStory.getIntroduction(character.id)
+        else target = targetLink.source
     }
 
-    // SEARCH FOR THE TARGET DOM ELEMENT TO BE LINKED TO
-    div.select('#hsl-main')
-        .selectAll('.entityDom_' + validCssSelector(anAppe.character.id))
-        .each(function () {
-            var d = d3.select(this).node()
-            var m = getTranslateCoordinates(d.parentNode)
-            var mX = m.x
-            if (next) {
-                if (mX > anAppeNodeM.x && mX < nextX) {
-                    nextX = mX
-                    target = d
-                }
-            } else {
-                if (mX < anAppeNodeM.x && mX > nextX) {
-                    nextX = mX
-                    target = d
-                }
-            }
-        })
-    // BORDER CASES: NO TARGET -> NO LINK
-    if (next) {
-        if (nextX === Number.MAX_SAFE_INTEGER) return undefined
-    } else {
-        // THERE IS ALWAYS A PREVIOUS, SHOULD NEVER REACH THIS
-        if (nextX === -Number.MAX_SAFE_INTEGER) {
-            return undefined
-        }
-    }
     // CREATE DATA FOR THE LINK
-    var targetType = target.getAttribute('typeDom')
+    var targetType = target.scene ? 'scene' : 'intro'
     var originalPathId
     var targetId
     var targetData
     if (targetType === 'scene') {
-        targetId = target.getAttribute('parentScene')
+        targetId = target.scene.id
         if (next) {
             originalPathId = 'S-scene-' + scene.id + '-char-' + anAppe.character.id
-            originalPathId += '-T-scene-' + targetId + '-char-' + anAppe.character.id
+            originalPathId += '-T-scene-' + targetId + '-char-' + target.character.id
         } else {
-            originalPathId = 'S-scene-' + targetId + '-char-' + anAppe.character.id
+            originalPathId = 'S-scene-' + targetId + '-char-' + target.character.id
             originalPathId += '-T-scene-' + scene.id + '-char-' + anAppe.character.id
         }
-        targetData = narrative.getScene(target.__data__.scene.id)
+        targetData = narrative.getScene(target.scene.id)
     } else {
-        targetId = anAppe.character.id
-        originalPathId = 'S-char-' + anAppe.character.id
+        targetId = character.id
+        originalPathId = 'S-char-' + targetId
         originalPathId += '-T-scene-' + scene.id + '-char-' + anAppe.character.id
-        const thisId = target.__data__.character.id
-        targetData = narrative.getIntroduction(thisId)
+        targetData = openStory.getIntroduction(target.character.id)
     }
 
     var newLink = {}
-    newLink.character = scene.appearances.map(a => a.character).filter(c => c.id === anAppe.character.id)[0]
+    newLink.character = character
     newLink.sceneId = scene.id
     newLink.originalPathId = originalPathId
     newLink.next = next
@@ -371,49 +341,49 @@ function getExtraLink(
     newLink.visibility = 'visible'
     newLink.source = {}
     newLink.target = {}
+    if (targetLink) newLink.hybridLink = targetLink.hybridLink
 
     if (next) {
         newLink.source.id = anAppe.scene.id
-        newLink.source.character = anAppe.character
+        newLink.source.character = character
         newLink.source.x = scene.x + anAppe.scene.x
         newLink.source.y = scene.y + anAppe.scene.y + anAppe.y
         newLink.source.extraY = +anAppe.scene.y + anAppe.y
         newLink.source.extraX = +anAppe.scene.x
 
         newLink.target.id = anAppe.scene.id
-        newLink.target.character = anAppe.character
+        newLink.target.character = character
         newLink.target.x = targetData.x
         newLink.target.y = targetData.y
         newLink.target.extraY = 0
         newLink.target.extraX = 0
-        newLink.target.test = target
         if (targetType === 'scene') {
-            newLink.target.y += target.__data__.y
-            newLink.target.extraY = target.__data__.y
+            newLink.target.y += target.y
+            newLink.target.extraY = target.y
             newLink.target.x += sceneStyle.leftPadding()
             newLink.target.sceneData = targetData
         } else {
+            // SHOULD NOT HAPPEN BECAUSE LINKS ALWAYS GO TO SCENES
             newLink.target.sceneData = anAppe.scene
         }
     } else {
         newLink.target.id = anAppe.scene.id
-        newLink.target.character = anAppe.character
+        newLink.target.character = character
         newLink.target.x = scene.x + anAppe.scene.x
         newLink.target.y = scene.y + anAppe.scene.y + anAppe.y
         newLink.target.extraY = anAppe.scene.y + anAppe.y
         newLink.target.extraX = anAppe.scene.x
-        newLink.target.test = target
 
         newLink.source.id = target.id
-        newLink.source.character = anAppe.character
+        newLink.source.character = character
         newLink.source.x = targetData.x
         newLink.source.y = targetData.y
         newLink.source.extraY = 0
         newLink.source.extraX = 0
 
         if (targetType === 'scene') {
-            newLink.source.y += target.__data__.y
-            newLink.source.extraY = target.__data__.y
+            newLink.source.y += target.y
+            newLink.source.extraY = target.y
             newLink.target.x += sceneStyle.leftPadding()
             newLink.target.sceneData = targetData
         } else {

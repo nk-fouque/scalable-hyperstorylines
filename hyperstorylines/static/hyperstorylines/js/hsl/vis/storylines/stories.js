@@ -62,8 +62,8 @@ export default function stories() {
     }
 
     // OPEN SCENCES
-    stories.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
-        return _nestedScenes.unfold(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr)
+    stories.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr, hybrid) {
+        return _nestedScenes.unfold(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr, hybrid)
     }
 
     stories.collapseScene = function (scene, animationDuration, narrative, selections) {

@@ -317,7 +317,7 @@ export default function chart() {
     }
 
     // OPEN SCENES
-    chart.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
+    chart.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr, hybrid) {
         var newScene
         var newNarrative
         if (_keyEntity !== undefined) {
@@ -331,7 +331,7 @@ export default function chart() {
             newNarrative = narrative
             newScene = scene
         }
-        const promise = _stories.expandScene(newScene, animationDuration, nestedScenes, entityInteractions, newNarrative, isXDimAggr)
+        const promise = _stories.expandScene(newScene, animationDuration, nestedScenes, entityInteractions, newNarrative, isXDimAggr, hybrid)
         scene.isOpen = newScene.isOpen
         scene.openSize = newScene.openSize
         return promise

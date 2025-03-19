@@ -304,7 +304,7 @@ export default function data() {
             .setGroupSortCriteria(layoutOrder ? layoutOrder.sortFunc : undefined)
             .setGroupSortMode(layoutOrder ? layoutOrder.sortMode : undefined)
             .setEgocentricCharacters(Object.keys(_filter.filteredEntities()))
-            .setHybridMap(_hybrid)
+            .hybridMap(_hybrid)
             .setHybridCharacters(data.hybridCharacters())
             .outliersX(isForcedOutliers() ? 0 : sceneStyle.outliersOffset())
             .outliersShown(isForcedOutliers())
@@ -639,7 +639,8 @@ export default function data() {
 
     // Hybrid
     data.hybrid = function (hybrid) {
-        _hybrid = hybrid
+        if (hybrid) _hybrid = hybrid
+        else return _hybrid
     }
 
     data.hybridCharacters = function () {

@@ -227,8 +227,8 @@ export default function storylinesSplitPanel() {
         _scrollbars.reset()
     }
 
-    panel.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
-        _charts.forEach(c => c.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr))
+    panel.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr, hybrid) {
+        _charts.forEach(c => c.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr, hybrid))
     }
 
     panel.collapseScene = function (scene, animationDuration, narrative, selections) {

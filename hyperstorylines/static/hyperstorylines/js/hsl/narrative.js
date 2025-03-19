@@ -43,7 +43,7 @@ d3.narrative = function () {
     var filteredCharacters = []
     var _countInfo = {}
     var _hybridMap = {}
-    var _hybridCharacters = {}
+    var _hybridCharacters = []
 
     // Dev Options
     var egoWeight = 3
@@ -824,8 +824,11 @@ d3.narrative = function () {
         return filteredCharacters.indexOf(character.id) >= 0 || character.aggregated_nodes_ids.some(aggCharId => filteredCharacters.indexOf(aggCharId) >= 0)
     }
 
-    narrative.setHybridMap = function (hybridMap) {
-        _hybridMap = hybridMap
+    narrative.hybridMap = function (_) {
+        if (!arguments.length) {
+            return _hybridMap;
+        }
+        _hybridMap = _;
         return narrative
     }
 
@@ -947,9 +950,13 @@ d3.narrative = function () {
                 }
             });
             _hybridCharacters.forEach(character => {
-                if (characters.filter(c => c.id === character.id).length === 0) {
-                    characters.push(character)
-                    character.appearances = []
+                var char = characters.find(c => c.id === character.id)
+                if (char === undefined) {
+                    char = character
+                    characters.push(char)
+                    char.appearances = []
+                } else {
+                    char.outlier = false
                 }
             })
             characters.forEach(function (character) {
@@ -1814,7 +1821,6 @@ d3.narrative = function () {
     function createIntroductionNodes() {
 
         var introAppearances;
-
         introAppearances = characters.map(function (character) {
             return character.appearances[0];
         });
@@ -1828,6 +1834,7 @@ d3.narrative = function () {
             //ILDA
             outliers = [];
             introAppearances.forEach(function (appearance, i) {
+                if (appearance === undefined) return
 
                 var introduction, x, y;
 

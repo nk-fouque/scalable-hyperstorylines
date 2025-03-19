@@ -32,7 +32,8 @@ export default function nestedScenes() {
         nestedScenesData,
         entityInteractions,
         narrative,
-        isXDimAggr
+        isXDimAggr,
+        hybrid
     ) {
 
         const openWidth = getOpenWidth(nestedScenesData, isXDimAggr)
@@ -55,6 +56,14 @@ export default function nestedScenes() {
                 sceneStyle.sceneWidth() / 2,
             ])
             .labelPosition('left')
+            .hybridMap(hybrid)
+            .setHybridCharacters(narrative.characters().filter(char => char.appearances.some(a => a.scene.id === scene.id)).map(char => {
+                const newChar = _.cloneDeep(char)
+                newChar.group = undefined
+                newChar.appearances = []
+                if (!hybrid[newChar.id]) hybrid[newChar.id] = narrative.hybridMap()[newChar.id]
+                return newChar
+            }))
             .outliersX(sceneStyle.outliersOffset())
             .layout()
 
@@ -504,8 +513,7 @@ export default function nestedScenes() {
             .transition()
             .duration(animationDuration)
             .attr('transform', d => {
-                var x = isForcedOutliers() ? 0 : 50 // Don't know where that + 50 difference comes from
-                return 'translate(' + [d.x + x, d.y] + ')'
+                return 'translate(' + [d.x, d.y] + ')'
             })
         if (!transition.empty()) {
             promises.push(transition.end())

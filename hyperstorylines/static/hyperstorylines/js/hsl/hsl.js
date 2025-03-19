@@ -630,7 +630,8 @@ export default function hsl() {
                         nestedScenes,
                         _entityInteractions,
                         _data.narrative(),
-                        isXDimAggr
+                        isXDimAggr,
+                        fdata.hybrid
                     )
                     promises = updateAfterExpandScene(
                         scene,

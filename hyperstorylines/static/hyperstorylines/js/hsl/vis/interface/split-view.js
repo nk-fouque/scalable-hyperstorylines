@@ -272,9 +272,9 @@ export default function splitView() {
         })
     }
 
-    view.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr) {
+    view.expandScene = function (scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr, hybrid) {
         _panels.storylines.forEach(c => {
-            c.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr)
+            c.expandScene(scene, animationDuration, nestedScenes, entityInteractions, narrative, isXDimAggr, hybrid)
         })
     }
 
