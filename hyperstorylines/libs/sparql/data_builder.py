@@ -866,7 +866,9 @@ def build_search_entities(data):
             'type': binding['type']['value'],
             'count': binding['countn']['value'],
             'related_edges': [],
-            'original_edges_ids': []
+            'original_edges_ids': [],
+            'aggregated_nodes': [],
+            'aggregated_nodes_ids': [],
         })
 
     return res
