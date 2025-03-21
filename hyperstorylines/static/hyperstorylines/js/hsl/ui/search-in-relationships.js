@@ -161,7 +161,7 @@ export default function searchInRelationships() {
     function resetSelected() {
         _selected = []
         d3.select('#searchModal')
-            .selectAll('.selected')
+            .selectAll('.selected, .disabled')
             .classed('selected', false)
             .classed('disabled', d => _hsl.isEntityDirectlyFiltered(d))
         updateActive()
@@ -176,6 +176,7 @@ export default function searchInRelationships() {
 
     // Modal Control
     search.open = function (tab) {
+        resetSelected()
         bootstrap.Modal.getOrCreateInstance('#searchModal').show()
         if (tab !== undefined) {
             search.selectTab(tab)
@@ -184,7 +185,6 @@ export default function searchInRelationships() {
 
     search.close = function () {
         bootstrap.Modal.getOrCreateInstance('#searchModal').hide()
-        resetSelected()
     }
 
     search.selectTab = function (tab) {
