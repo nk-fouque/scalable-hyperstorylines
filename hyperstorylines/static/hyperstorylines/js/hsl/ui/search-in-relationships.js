@@ -253,7 +253,14 @@ export default function searchInRelationships() {
                 .attr('class', 'search-stats')
                 .style('display', 'inline-block')
 
-            statsLine.append('text').attr('class', 'filter-name').html(text)
+
+            statsLine.append('text').attr('class', 'filter-axis')
+            statsLine.append('text').attr('class', 'filter-semi-column')
+            statsLine.append('text').attr('class', 'filter-dimension')
+            statsLine.append('text').attr('class', 'filter-name')
+            statsLine.append('text').attr('class', 'filter-equals')
+            statsLine.append('text').attr('class', 'filter-value').html(text)
+
             statsLine.append('text').attr('class', 'filter-open-bracket')
             statsLine.append('text').attr('class', 'filter-aggr-content')
             statsLine.append('text').attr('class', 'filter-rel-stats')
@@ -276,20 +283,6 @@ export default function searchInRelationships() {
             entity.related_edges = jsonData.edges
             stats['relationships'] = _data.getNumberOfRelationships(entity) + '/' + entity.related_edges.length
 
-            var termString = _uiSelectors.getBaseTypeName() + ' : '
-            if (dimension === undefined) dimension = entity.filterAggregator
-            if (dimension !== undefined) {
-                termString += dimension.name
-                var dimLoop = dimension
-                while (dimLoop.aggr) {
-                    dimLoop = dimLoop.aggr
-                    termString += ' - ' + dimLoop.name
-                }
-            } else {
-                termString += _uiSelectors.getDimensionName(entity.type)
-            }
-            termString += ' = ' + entity.name
-
             var statsString = ''
             for (let type in stats) {
                 if (type !== 'relationships') statsString += stats[type] + ' ' + _uiSelectors.getDimensionName(type) + ', '
@@ -302,7 +295,30 @@ export default function searchInRelationships() {
 
             const div = box.select('.search-stats')
 
+            div.select('.filter-axis').html(_uiSelectors.getBaseTypeName())
+            div.select('.filter-semi-column').html(' : ')
+
+            var termString = ''
+            if (dimension === undefined) dimension = entity.filterAggregator
+            if (dimension !== undefined) {
+                termString += dimension.name
+                var dimLoop = dimension
+                while (dimLoop.aggr) {
+                    dimLoop = dimLoop.aggr
+                    termString += ' - ' + dimLoop.name
+                }
+            } else {
+                termString += _uiSelectors.getDimensionName(entity.type)
+            }
             div.select('.filter-name').html(termString)
+            div.select('.filter-equals').html(' = ')
+            div.select('.filter-value')
+                .html(entity.name)
+                .style('text-decoration', 'underline')
+                .on('click', (event) => {
+                    d3.contextMenu(_hsl.getEntityInteractions().contextMenu('filter', entity, dimension))(event)
+                })
+
             div.select('.filter-open-bracket').html('(')
             div.select('.filter-aggr-content').html(statsString)
                 .style('text-decoration', () => dimension !== undefined ? 'underline' : '')
