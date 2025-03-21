@@ -135,6 +135,8 @@ export default function options() {
         createSlider('#devOptions', 'curvatureSlider', 'Lines Curvature : ', 0, 1, 0.5, 0.1)
         createSliderCheck('#devOptions', 'wiggleSlider', 'Fade high wiggle : ', 0, 200, 200, 20, true)
         createDivider('#devOptions')
+        createCheckbox('#devOptions', 'toggleHybridCheck', 'Enable Hybrid Entities', true)
+        createDivider('#devOptions')
         createSliderCheck('#devOptions', 'pathSpaceSlider', "Override Path Space : ", 0, 150, sceneStyle.pathSpace(), 10)
 
         createButton('#devOptions', 'refreshButton', 'Refresh Visualization', () => {
@@ -436,6 +438,10 @@ export function isRelAnchorTop() {
 
 export function getCurvature() {
     return Number(d3.select('#curvatureSlider').property('value'))
+}
+
+export function isEnabledHybrid() {
+    return d3.select('#toggleHybridCheck').property('checked')
 }
 
 export function getPathSpace(mode) {

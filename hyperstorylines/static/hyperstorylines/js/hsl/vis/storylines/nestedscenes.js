@@ -10,7 +10,7 @@ import {
     addInnerXAxis,
 } from './nestedinnerelements.js'
 import {validCssSelector} from '../../hsl-utils.js';
-import {isForcedOutliers} from '../../session/options.js';
+import {isEnabledHybrid, isForcedOutliers} from '../../session/options.js';
 import {left} from "../style/constants.js";
 
 export default function nestedScenes() {
@@ -56,7 +56,7 @@ export default function nestedScenes() {
                 sceneStyle.sceneWidth() / 2,
             ])
             .labelPosition('left')
-            .hybridMap(hybrid)
+            .hybridMap(isEnabledHybrid() ? hybrid : {})
             .setHybridCharacters(narrative.characters().filter(char => char.appearances.some(a => a.scene.id === scene.id)).map(char => {
                 const newChar = _.cloneDeep(char)
                 newChar.group = undefined

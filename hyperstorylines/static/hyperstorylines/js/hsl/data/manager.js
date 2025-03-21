@@ -8,6 +8,7 @@ import {
     getEgoWeight,
     getPathSpace,
     isAggrInMiddle,
+    isEnabledHybrid,
     isForcedOutliers,
     isOutliersTop,
     isPosLastScene,
@@ -304,7 +305,7 @@ export default function data() {
             .setGroupSortCriteria(layoutOrder ? layoutOrder.sortFunc : undefined)
             .setGroupSortMode(layoutOrder ? layoutOrder.sortMode : undefined)
             .setEgocentricCharacters(Object.keys(_filter.filteredEntities()))
-            .hybridMap(_hybrid)
+            .hybridMap(isEnabledHybrid() ? _hybrid : {})
             .setHybridCharacters(data.hybridCharacters())
             .outliersX(isForcedOutliers() ? 0 : sceneStyle.outliersOffset())
             .outliersShown(isForcedOutliers())
