@@ -1,16 +1,17 @@
 import data from './data/manager.js'
 import uiSelectors from './ui/selectors.js'
-import {loading, ready, loadingSummary, readySummary, validCssSelector} from './hsl-utils.js'
+import {loading, loadingSummary, ready, readySummary, validCssSelector} from './hsl-utils.js'
 import {
-    postBackend,
-    getScenesQuery,
-    getNestedScenesQuery,
     getBarchartDataURL,
     getBaseTypesURL,
+    getDatasetsAvailableURL,
     getDimensionsURL,
-    getDatasetsAvailableURL, postCurrentDataset, postCurrentBaseType
+    getNestedScenesQuery,
+    getScenesQuery,
+    postBackend,
+    postCurrentBaseType,
+    postCurrentDataset
 } from "./url-utils.js";
-import addHelp from "./ui/help.js";
 // HERE
 import entityInteractions from './interactions/entity.js'
 import backgroundInteractions from './interactions/background.js'
@@ -806,6 +807,7 @@ export default function hsl() {
 
     hsl.changeBaseType = function (dataset, typename, uri) {
         d3.select('#base-type-selector-label').node().innerHTML = 'Relationship type : ' + typename
+        d3.select('#searchModal').select('.modal-title').html('Search entities in ' + _uiSelectors.getBaseTypeName() + '(s)')
         const query = postCurrentBaseType(hsl.getSession().getActive(), uri)
         loading()
         postBackend(query[0], query[1])
