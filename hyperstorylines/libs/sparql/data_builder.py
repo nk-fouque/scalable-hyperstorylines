@@ -32,6 +32,11 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, 
     for dim in sorted(dim_literals):
         result[dim[0]] = {'available': ['y', 'z'], 'default': 'z' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'literal'}
+        if dim[0] == 'http://www.w3.org/2000/01/rdf-schema#label':
+            for d in result:
+                if result[d]['default'] == 'z':
+                    result[d]['default'] = ''
+            result[dim[0]]['default'] = 'z'
         default = False
     default = True
     for dim in sorted(dim_time):
