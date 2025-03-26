@@ -1,5 +1,35 @@
 # Changelog
 
+<a name="0.9.5"></a>
+
+## 0.9.5 (2025-03-21)
+
+### Added
+
+- ✨ Allow interaction with entity from the filter [7725666]
+- ✨ Hybrid entities coming in and out of groups [8fafeba]
+- ✨ Make groups of more than one minimum thickness more distinguishable [771a120]
+
+### Changed
+
+- 🚸 Setting rdfs:label as default for z if present [5f30d68]
+- 🚸 Explicit relationship type name in search modal title [f09113a]
+- 🎨 Format imports [c8144d7]
+
+### Fixed
+
+- 🐛 Fixed entities from filters missing some fields [8366e1b]
+- 🐛 Fixed incorrect checking of filters to disable [98f198a]
+- 🐛 Fixed open several scenes with hybrid [2143e4a]
+- 🐛 Fixed open scenes with hybrid [e27ad6d]
+- 🐛 Fixed manual groups of manual groups not working [ddc8274]
+
+### Miscellaneous
+
+- 🧑‍💻 Option to disable hybrid entities [5359eec]
+- 🚧 WIP Hybrid entities coming in and out of groups [aca7323]
+- 🚧 Allow color aggregation to use manual groups [fbd0fd6]
+
 <a name="0.9.4"></a>
 
 ## 0.9.4 (2025-03-13)
