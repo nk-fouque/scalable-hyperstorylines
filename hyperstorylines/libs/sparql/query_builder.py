@@ -279,7 +279,12 @@ def filter_entity_aggr(entity_query, index):
 
 def filter_manual_group(query, index):
     query_part = f"""
-    ?n [] ?fg_{index}. ?fg_{index} <{PROP_MANUAL_GROUP}>* <{query}>.
+    ?n [] ?fg_{index}. 
+    ?fg_{index} <{PROP_MANUAL_GROUP}> <{query}> OPTION (TRANSITIVE,
+         t_distinct,
+         t_no_cycles,
+         T_shortest_only,
+         t_direction 2) .
     """
     return query_part
 
