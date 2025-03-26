@@ -532,10 +532,11 @@ def get_search_entity_query(base_type, search):
     query = f"""SELECT DISTINCT ?entity ?entityLabel ?type (COUNT(DISTINCT ?n) as ?countn)
     WHERE {{
     ?n a <{base_type}>.
-    ?n [] ?entity.
+    ?n ?p ?entity.
     ?entity rdfs:label ?entityLabel.
     FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search.lower()}"))
-    ?entity a ?type.
+    ?entity a ?c.
+    BIND(IF(?c = skos:Concept, ?p, ?c) AS ?type)
     }}
     """
     return query
