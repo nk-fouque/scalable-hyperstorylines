@@ -161,7 +161,7 @@ export function getDimensionsForAggrQuery(username, dataset, aggr) {
     return [url, body]
 }
 
-export function getEntityRelationshipsQuery(username, dataset, base, input, dim) {
+export function getEntityRelationshipsQuery(options, dataset, base, input, dim) {
     var url = '/hyperstorylines/get_entity_relationships/'
     if (dim !== undefined) {
         var aggr = dim
@@ -173,11 +173,12 @@ export function getEntityRelationshipsQuery(username, dataset, base, input, dim)
     }
 
     var body = {
-        username: username,
+        username: options.getSession().getActive(),
         dataset: dataset.uri,
         baseType: base,
         entityQuery: dim,
-        entity: input
+        entity: input,
+        userKnowledge: options.getSession().userKnowledge().serialize()
     }
 
     return [url, body]

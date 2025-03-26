@@ -15,7 +15,8 @@ from .libs.sparql.data_builder import build_dimensions_default, build_source, bu
 from .libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data, list_dimensions_uri_properties, list_base_types, \
     get_search_entity_data, get_all_relationships, get_search_literal_data, list_dimensions_skos_concepts, \
-    get_default_entity_selector, get_source_statements_data, get_search_entity_feature_data
+    get_default_entity_selector, get_source_statements_data, get_search_entity_feature_data, \
+    get_manual_group_entity_selector
 from .libs.sparql.session_management import check_exist_graph, change_dataset, valid_username, get_session, \
     change_base_type
 from .libs.sparql.user_knowledge import insert_same_as, insert_new_group, clear_manual_groups, get_manual_groups, \
@@ -356,16 +357,20 @@ def get_entity_relationships(request):
         base_type = body['baseType']
         entity_query = body.get('entityQuery', None)
         entity_input = body['entity']
+        manual_groups = body['userKnowledge']['manualGroups']
 
     except (ValueError, KeyError) as e:
         return HttpResponse('Missing non-optional parameter : {}'.format(e), content_type='application/json',
                             status=http.HTTPStatus.BAD_REQUEST)
 
     try:
-        if entity_query is not None:
-            entity_selector = HypergraphDimensionSPARQL('entity', entity_query).get_select_query()
+        if entity_input in manual_groups:
+            entity_selector = get_manual_group_entity_selector(entity_input)
         else:
-            entity_selector = get_default_entity_selector(entity_input)
+            if entity_query is not None:
+                entity_selector = HypergraphDimensionSPARQL('entity', entity_query).get_select_query()
+            else:
+                entity_selector = get_default_entity_selector(entity_input)
         data_rdf = get_all_relationships(base_type, entity_selector, dataset, username)
         data = build_all_edges(data_rdf)
         return HttpResponse(json.dumps(data), content_type='application/json')

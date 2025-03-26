@@ -277,7 +277,7 @@ export default function searchInRelationships() {
             else stats[entity.filterAggregator.uri] = entity.count_ent ? entity.count_ent : '?'
         }
 
-        const query = getEntityRelationshipsQuery(_hsl.getSession().getActive(), _data.dataset(), _uiSelectors.getBaseType(), entity.id, _data.getFilterAggregator(entity.id))
+        const query = getEntityRelationshipsQuery(_hsl.getOptions(), _data.dataset(), _uiSelectors.getBaseType(), entity.id, _data.getFilterAggregator(entity.id))
         postBackend(query[0], query[1]).then(jsonData => {
             entity.original_edges_ids = jsonData.edges
             entity.related_edges = jsonData.edges

@@ -579,6 +579,14 @@ def get_default_entity_selector(entity):
     return f"?n [] {iri_or_literal(entity)}"
 
 
+def get_manual_group_entity_selector(entity):
+    return f"""?n [] ?f. ?f <{PROP_MANUAL_GROUP}> <{entity}> OPTION (TRANSITIVE,
+         t_distinct,
+         t_no_cycles,
+         T_shortest_only,
+         t_direction 2) ."""
+
+
 def get_all_relationships_entity_query(base_type, entity_selector):
     query = f"""SELECT DISTINCT ?n
     WHERE {{
