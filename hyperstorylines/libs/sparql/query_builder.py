@@ -316,7 +316,11 @@ def track_entity(entity):
 
 def track_manual_group(query, index):
     query_part = f"""
-    ?n [] ?tg_{index}. ?tg_{index} <{PROP_MANUAL_GROUP}> <{query}>.
+    ?n [] ?tg_{index}. ?tg_{index} <{PROP_MANUAL_GROUP}> <{query}> OPTION (TRANSITIVE,
+         t_distinct,
+         t_no_cycles,
+         T_shortest_only,
+         t_direction 2) .
     BIND (<{query}> AS ?tracked).
     OPTIONAL {{ <{query}> rdfs:label ?trackedLabel. }}
     BIND ("uri" AS ?trackedType).
