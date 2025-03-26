@@ -92,9 +92,18 @@ export default function filterManager() {
     }
 
     filter.removeFilteredEntity = function (entityId) {
-        delete _filteredEntities[entityId]
-        delete _filteredAggrEntities[entityId]
-        delete _filteredManualGroups[entityId]
+        if (_filteredEntities[entityId]) {
+            _filteredEntities[entityId].isFiltered = false
+            delete _filteredEntities[entityId]
+        }
+        if (_filteredAggrEntities[entityId]) {
+            _filteredAggrEntities[entityId].isFiltered = false
+            delete _filteredAggrEntities[entityId]
+        }
+        if (_filteredManualGroups[entityId]) {
+            _filteredManualGroups[entityId].isFiltered = false
+            delete _filteredManualGroups[entityId]
+        }
         filter.updateFilterActive()
     }
 

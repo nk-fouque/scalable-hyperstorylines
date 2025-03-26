@@ -63,9 +63,18 @@ export default function trackerManager(state) {
     }
 
     tracker.removeTrackedEntity = function (entityId) {
-        delete _trackedEntities[entityId]
-        delete _trackedAggrEntities[entityId]
-        delete _trackedManualGroups[entityId]
+        if (_trackedEntities[entityId]) {
+            _trackedEntities[entityId].isTracked = false
+            delete _trackedEntities[entityId]
+        }
+        if (_trackedAggrEntities[entityId]) {
+            _trackedAggrEntities[entityId].isTracked = false
+            delete _trackedAggrEntities[entityId]
+        }
+        if (_trackedManualGroups[entityId]) {
+            _trackedManualGroups[entityId].isTracked = false
+            delete _trackedManualGroups[entityId]
+        }
     }
 
     // Tracking Entities BY TERM
