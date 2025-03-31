@@ -91,6 +91,10 @@ export default function filterManager() {
         return _filteredAggrEntities
     }
 
+    filter.filteredManualGroups = function () {
+        return _filteredManualGroups
+    }
+
     filter.removeFilteredEntity = function (entityId) {
         if (_filteredEntities[entityId]) {
             _filteredEntities[entityId].isFiltered = false

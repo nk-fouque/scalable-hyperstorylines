@@ -203,6 +203,7 @@ export default function hsl() {
         hsl.addAllSearchedRelationshipsTermBoxes(termsStats['relationships'])
         hsl.addAllFilteredEntitiesBoxes()
         hsl.addAllAggrFilteredEntitiesBoxes()
+        hsl.addAllFilteredManualGroupsBoxes()
     }
 
     hsl.animatedTransition = function (callback) {
@@ -424,6 +425,15 @@ export default function hsl() {
             var entity = _data.getOriginalNode(eId)
             if (entity === undefined) entity = filteredAggrEntities[eId]
             else entity.filterAggregator = filteredAggrEntities[eId].filterAggregator
+            _search.addEntitySearchBox(entity)
+        }
+    }
+
+    hsl.addAllFilteredManualGroupsBoxes = function () {
+        const filteredEntities = _data.filteredManualGroups()
+        for (let eId in filteredEntities) {
+            var entity = _data.getOriginalNode(eId)
+            if (entity === undefined) entity = filteredEntities[eId]
             _search.addEntitySearchBox(entity)
         }
     }
