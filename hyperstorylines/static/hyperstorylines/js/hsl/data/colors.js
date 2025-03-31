@@ -79,7 +79,7 @@ export default function colorManager() {
     }
 
     function defaultPalette() {
-        return d3.schemeCategory10.slice(2).concat(d3.schemeDark2).concat(d3.schemeCategory10.slice(0, 1))
+        return d3.schemeCategory10.slice(2, 7).concat(d3.schemeCategory10.slice(8)).concat(d3.schemeDark2.slice(2, 7)).concat(d3.schemeCategory10.slice(0, 1))
     }
 
     coloring.createPalette = function (size) {
