@@ -538,7 +538,7 @@ def get_barchart_entity_query(base_type, entity):
 
 
 def get_search_entity_query(base_type, search):
-    query = f"""SELECT DISTINCT ?entity ?entityLabel ?type (COUNT(DISTINCT ?n) as ?countn)
+    query = f"""SELECT DISTINCT ?entity ?entityLabel ?type ?typeLabel (COUNT(DISTINCT ?n) as ?countn)
     WHERE {{
     ?n a <{base_type}>.
     ?n ?p ?entity.
@@ -546,6 +546,7 @@ def get_search_entity_query(base_type, search):
     FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search.lower()}"))
     ?entity a ?c.
     BIND(IF(?c = skos:Concept, ?p, ?c) AS ?type)
+    OPTIONAL {{?type rdfs:label ?typeLabel.}}
     }}
     """
     return query

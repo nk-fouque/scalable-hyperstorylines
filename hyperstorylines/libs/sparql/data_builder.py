@@ -864,11 +864,12 @@ def build_search_entities(data):
     res = []
 
     for binding in bindings:
-        id = binding['entity']['value']
+        typ = binding['type']['value']
         res.append({
-            'id': id,
+            'id': binding['entity']['value'],
             'name': binding['entityLabel']['value'],
-            'type': binding['type']['value'],
+            'type': typ,
+            'type_label': binding.get('typeLabel', {'value': short_name(typ)})['value'],
             'count': binding['countn']['value'],
             'related_edges': [],
             'original_edges_ids': [],

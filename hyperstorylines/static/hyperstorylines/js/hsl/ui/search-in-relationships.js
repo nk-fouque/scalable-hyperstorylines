@@ -441,7 +441,7 @@ export default function searchInRelationships() {
                     res_rows.append('th')
                         .attr('scope', 'row')
                         .html(d => d.name)
-                    res_rows.append('td').html(d => d.type)
+                    res_rows.append('td').html(d => d.type_label)
                     res_rows.append('td').html(d => d.count)
 
                     const track_kw = d3.select('#' + id + 'Search')
