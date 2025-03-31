@@ -402,7 +402,7 @@ export default function data() {
     }
 
     data.filterByManualGroup = function (entity) {
-        _filter.filterByManualGroup(data, entity)
+        _filter.filterByManualGroup(entity)
         return data
     }
 

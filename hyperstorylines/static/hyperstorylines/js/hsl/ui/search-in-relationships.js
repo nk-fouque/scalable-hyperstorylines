@@ -95,6 +95,17 @@ export default function searchInRelationships() {
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary')
             .attr('data-bs-dismiss', 'modal')
+            .attr('disabled', true)
+            .attr('id', 'searchFilterGroupButton')
+            .html('Group selected entities before filtering')
+            .on('click', () => {
+                _hsl.getSession().userKnowledge().handleManualGroupAndFilter(_selected, _selected[0].type)
+            })
+
+        footer.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('data-bs-dismiss', 'modal')
             .html('Clear All Search')
             .on('click', () => {
                 _hsl.clearAllSearchs()
@@ -171,6 +182,8 @@ export default function searchInRelationships() {
         d3.select('#searchFilterButton')
             .attr('disabled', () => _selected.length > 0 ? null : true)
         d3.select('#searchTrackButton')
+            .attr('disabled', () => _selected.length > 0 ? null : true)
+        d3.select('#searchFilterGroupButton')
             .attr('disabled', () => _selected.length > 0 ? null : true)
     }
 

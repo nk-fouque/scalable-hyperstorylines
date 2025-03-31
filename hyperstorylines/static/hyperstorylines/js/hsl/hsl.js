@@ -461,10 +461,14 @@ export default function hsl() {
         }
     }
 
+    hsl.filterByManualGroup = function (entity) {
+        return _data.filterByManualGroup(entity)
+    }
+
     hsl.filterByAggrEntity = function (entity, dim) {
         var dim_serialized
         if (entity.user_knowledge) {
-            _data.filterByManualGroup(entity)
+            hsl.filterByManualGroup(entity)
         } else {
             if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
             else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')

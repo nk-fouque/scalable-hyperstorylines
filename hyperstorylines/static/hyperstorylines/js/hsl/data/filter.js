@@ -72,7 +72,7 @@ export default function filterManager() {
         if (_filteredAggrEntities[entityId]) return _filteredAggrEntities[entityId].filterAggregator
     }
 
-    filter.filterByManualGroup = function (data, entity) {
+    filter.filterByManualGroup = function (entity) {
         if (entity.id in _filteredManualGroups) {
             entity.isFiltered = false
             delete _filteredManualGroups[entity.id]
@@ -141,6 +141,9 @@ export default function filterManager() {
     filter.allFilteredAggrEntitiesIds = function () {
         var res = []
         for (let entityId in _filteredAggrEntities) {
+            res.push(entityId)
+        }
+        for (let entityId in _filteredManualGroups) {
             res.push(entityId)
         }
         return res
