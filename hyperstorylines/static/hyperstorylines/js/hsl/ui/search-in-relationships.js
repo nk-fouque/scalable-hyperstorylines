@@ -67,13 +67,24 @@ export default function searchInRelationships() {
             .attr('data-bs-dismiss', 'modal')
             .attr('disabled', true)
             .attr('id', 'searchFilterButton')
-            .html('Add selected entities to filter')
+            .html('Add to filter')
             .on('click', () => {
                 _selected.forEach(d => {
                     _hsl.filter(d, undefined, true)
                 })
                 search.close()
                 _hsl.animatedTransition()
+            })
+
+        footer.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary')
+            .attr('data-bs-dismiss', 'modal')
+            .attr('disabled', true)
+            .attr('id', 'searchFilterGroupButton')
+            .html('Group before filtering')
+            .on('click', () => {
+                _hsl.getSession().userKnowledge().handleManualGroupAndFilter(_selected, _selected[0].type)
             })
 
         footer.append('button')
@@ -96,10 +107,10 @@ export default function searchInRelationships() {
             .attr('class', 'btn btn-secondary')
             .attr('data-bs-dismiss', 'modal')
             .attr('disabled', true)
-            .attr('id', 'searchFilterGroupButton')
-            .html('Group selected entities before filtering')
+            .attr('id', 'searchTrackGroupButton')
+            .html('Group before tracking')
             .on('click', () => {
-                _hsl.getSession().userKnowledge().handleManualGroupAndFilter(_selected, _selected[0].type)
+                _hsl.getSession().userKnowledge().handleManualGroupAndTrack(_selected, _selected[0].type)
             })
 
         footer.append('button')
@@ -184,7 +195,9 @@ export default function searchInRelationships() {
         d3.select('#searchTrackButton')
             .attr('disabled', () => _selected.length > 0 ? null : true)
         d3.select('#searchFilterGroupButton')
-            .attr('disabled', () => _selected.length > 0 ? null : true)
+            .attr('disabled', () => _selected.length > 1 ? null : true)
+        d3.select('#searchTrackGroupButton')
+            .attr('disabled', () => _selected.length > 1 ? null : true)
     }
 
     // Modal Control

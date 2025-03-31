@@ -288,6 +288,48 @@ export default function userKnowledge() {
         knowledge.showModal()
     }
 
+    knowledge.handleManualGroupAndTrack = function (entities, dim) {
+        knowledge.resetContent()
+
+        d3.select('#user-knowledge-modal-title')
+            .html("Create a manual group to filter / track")
+        d3.select('#user-knowledge-input')
+            .style('display', 'block')
+            .property('value', entities[0].name)
+        d3.select('#user-knowledge-input-label')
+            .style('display', 'block')
+
+        knowledge.setContent(entities)
+
+        d3.select('#user-knowledge-confirm')
+            .on('click', () => {
+                const group = d3.select('#user-knowledge-input').property('value')
+                const query = postUserKnowledgeAddToGroup(_hsl.getSession().getActive(), group, entities.map(d => d.id))
+                entities.forEach(d => {
+                    _hsl.selectEdit(d, true)
+                }) // Deselect all entities that are going to be grouped, without updating right now
+                knowledge.hideModal()
+                postBackend(query[0], query[1])
+                    .then(jsonData => {
+                        knowledge.setManualGroups(jsonData.groups, jsonData.groups_map)
+                        const createdGroupId = Object.keys(jsonData.groups).find(key => jsonData.groups[key] === group)
+                        _hsl.track({
+                            id: createdGroupId,
+                            name: '🔗' + group,
+                            aggr: true,
+                            user_knowledge: true,
+                            aggregated_nodes: entities,
+                            aggregated_nodes_ids: entities.map(e => e.id),
+                            type: dim
+                        }, undefined, true) // Find a way to get an entity for the manual group
+                        _hsl.animatedTransition(() => {
+                            _hsl.moveToEntity(createdGroupId)
+                        })
+                    })
+            })
+        knowledge.showModal()
+    }
+
     function getNextName() {
         const default_name = "New Group"
         var name = default_name + ' 1'
