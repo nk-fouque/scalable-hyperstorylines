@@ -303,6 +303,12 @@ export default function uiSelectors() {
         dimension[axis].removeFilterByProperty(property, index, value)
     }
 
+    uiSelectors.resetFilterAndSearch = function () {
+        _xDimension.resetFilterAndSearch()
+        _yDimension.resetFilterAndSearch()
+        _zDimension.resetFilterAndSearch()
+    }
+
     uiSelectors.reset = function () {
         // baseType().reset()
         // _xDimension.reset()

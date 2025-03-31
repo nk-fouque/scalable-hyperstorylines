@@ -527,6 +527,7 @@ export default function hsl() {
 
     hsl.clearAllSearchs = function () {
         _data.resetFilterAndSearch()
+        _uiSelectors.resetFilterAndSearch()
         d3.select('#searchByTermContainer').selectAll('*').remove()
         hsl.animatedTransition()
     }

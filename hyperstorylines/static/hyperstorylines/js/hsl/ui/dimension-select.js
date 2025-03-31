@@ -760,5 +760,11 @@ export default function dimensionSelect() {
         })
     }
 
+    selector.resetFilterAndSearch = function () {
+        for (let i in _activeFilters) {
+            _activeFilters[i] = []
+        }
+    }
+
     return selector
 }
