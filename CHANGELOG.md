@@ -1,5 +1,30 @@
 # Changelog
 
+<a name="0.9.6"></a>
+
+## 0.9.6 (2025-04-01)
+
+### Added
+
+- ✨ Allow search to find manual groups [b1980f9]
+- ✨ Allow grouping for track just like filter [f3aff10]
+- ✨ Display dimension name in search instead of URI [193752e]
+- ✨ Allow creating a new manual group before filtering [2770b15]
+
+### Changed
+
+- 💄 Removed gray from possible colors in palette [869bfb9]
+
+### Fixed
+
+- 🐛 Fixed filters on axis not resetted properly [f617fca]
+- 🐛 Fixed manual group stats in filter box [53baedd]
+- 🐛 Fixed manual group stats in filter box [7b0fd13]
+- 🐛 Fixed manual group not fully removed from filter and tracker [3c4759d]
+- 🐛 Fixed tracked manual group unoptimized transitivity [a12ed83]
+- 🐛 Fixed filter manual group unoptimized transitivity [5c468b9]
+- 🐛 Fix searched SKOS Concepts not associated with the right dimension [e24ade5]
+
 <a name="0.9.5"></a>
 
 ## 0.9.5 (2025-03-21)
