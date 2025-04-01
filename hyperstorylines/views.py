@@ -16,7 +16,7 @@ from .libs.sparql.query_builder import list_graphs, list_dimensions_classes, lis
     list_dimensions_literal, get_source_data, get_barchart_data, list_dimensions_uri_properties, list_base_types, \
     get_search_entity_data, get_all_relationships, get_search_literal_data, list_dimensions_skos_concepts, \
     get_default_entity_selector, get_source_statements_data, get_search_entity_feature_data, \
-    get_manual_group_entity_selector
+    get_manual_group_entity_selector, get_search_entity_group_data
 from .libs.sparql.session_management import check_exist_graph, change_dataset, valid_username, get_session, \
     change_base_type
 from .libs.sparql.user_knowledge import insert_same_as, insert_new_group, clear_manual_groups, get_manual_groups, \
@@ -273,7 +273,8 @@ def get_search_entity(request):
 
     try:
         data_rdf = get_search_entity_data(base_type, search_input, dataset, username)
-        data = build_search_entities(data_rdf)
+        data_manual_group = get_search_entity_group_data(base_type, search_input, dataset, username)
+        data = build_search_entities(data_rdf, data_manual_group)
 
         if search_strings == 'true':
             data_rdf = get_search_literal_data(base_type, search_input, dataset, username)

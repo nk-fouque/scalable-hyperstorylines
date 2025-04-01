@@ -552,6 +552,25 @@ def get_search_entity_query(base_type, search):
     return query
 
 
+def get_search_entity_group_query(base_type, search):
+    query = f"""SELECT DISTINCT ?entity ?entityLabel ?type ?typeLabel (COUNT(DISTINCT ?n) as ?countn)
+    WHERE {{
+    ?n a <{base_type}>.
+    ?n [] ?o.
+    ?o <{PROP_MANUAL_GROUP}> ?entity OPTION (TRANSITIVE,
+         t_distinct,
+         t_no_cycles,
+         T_shortest_only,
+         t_direction 1) .
+    ?entity rdfs:label ?entityLabel.
+    FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search.lower()}"))
+    ?o a ?type.
+    OPTIONAL {{?type rdfs:label ?typeLabel.}}
+    }}
+    """
+    return query
+
+
 def get_search_literal_query(base_type, search):
     query = f"""SELECT DISTINCT ?entity ?entityLabel ?type (COUNT(DISTINCT ?n) as ?countn)
     WHERE {{
@@ -657,6 +676,13 @@ def get_barchart_entity_data(base_type, entity, dataset=None, username=None):
 
 def get_search_entity_data(base_type, entity, dataset=None, username=None):
     query = get_search_entity_query(base_type, entity)
+    # print(query)
+    ret = query_endpoint_base(query, dataset, username)
+    return ret
+
+
+def get_search_entity_group_data(base_type, entity, dataset=None, username=None):
+    query = get_search_entity_group_query(base_type, entity)
     # print(query)
     ret = query_endpoint_base(query, dataset, username)
     return ret

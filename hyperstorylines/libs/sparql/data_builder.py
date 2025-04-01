@@ -859,11 +859,10 @@ def build_barchart(data, base_type, dim, dataset_name, username):
     return res
 
 
-def build_search_entities(data):
-    bindings = data['results']['bindings']
+def build_search_entities(data, data_manual_group=None):
     res = []
 
-    for binding in bindings:
+    for binding in data['results']['bindings']:
         typ = binding['type']['value']
         res.append({
             'id': binding['entity']['value'],
@@ -876,6 +875,23 @@ def build_search_entities(data):
             'aggregated_nodes': [],
             'aggregated_nodes_ids': [],
         })
+
+    if data_manual_group is not None:
+        for binding in data_manual_group['results']['bindings']:
+            typ = binding['type']['value']
+            res.append({
+                'id': binding['entity']['value'],
+                'name': '🔗' + binding['entityLabel']['value'],
+                'type': typ,
+                'type_label': binding.get('typeLabel', {'value': short_name(typ)})['value'],
+                'count': binding['countn']['value'],
+                'related_edges': [],
+                'original_edges_ids': [],
+                'aggregated_nodes': [],
+                'aggregated_nodes_ids': [],
+                'user_knowledge': True,
+                'aggr': True
+            })
 
     return res
 
