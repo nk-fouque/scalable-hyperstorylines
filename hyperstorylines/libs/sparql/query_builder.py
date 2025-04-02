@@ -559,7 +559,7 @@ def get_search_entity_group_query(base_type, search):
     query = f"""SELECT DISTINCT ?entity ?entityLabel ?type ?typeLabel (COUNT(DISTINCT ?n) as ?countn)
     WHERE {{
     ?n a <{base_type}>.
-    ?n [] ?o.
+    ?n ?p ?o.
     ?o <{PROP_MANUAL_GROUP}> ?entity OPTION (TRANSITIVE,
          t_distinct,
          t_no_cycles,
@@ -567,7 +567,8 @@ def get_search_entity_group_query(base_type, search):
          t_direction 1) .
     ?entity rdfs:label ?entityLabel.
     FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search.lower()}"))
-    ?o a ?type.
+    ?o a ?c.
+    BIND(IF(?c = skos:Concept, ?p, ?c) AS ?type)
     OPTIONAL {{?type rdfs:label ?typeLabel.}}
     }}
     """
