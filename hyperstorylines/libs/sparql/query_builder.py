@@ -280,6 +280,7 @@ def filter_entity_aggr(entity_query, index):
 def filter_manual_group(query, index):
     query_part = f"""
     ?n [] ?fg_{index}. 
+    ?fg_{index} <{PROP_MANUAL_GROUP}> [].
     ?fg_{index} <{PROP_MANUAL_GROUP}> <{query}> OPTION (TRANSITIVE,
          t_distinct,
          t_no_cycles,
@@ -316,7 +317,9 @@ def track_entity(entity):
 
 def track_manual_group(query, index):
     query_part = f"""
-    ?n [] ?tg_{index}. ?tg_{index} <{PROP_MANUAL_GROUP}> <{query}> OPTION (TRANSITIVE,
+    ?n [] ?tg_{index}. 
+    ?tg_{index} <{PROP_MANUAL_GROUP}> [].
+    ?tg_{index} <{PROP_MANUAL_GROUP}> <{query}> OPTION (TRANSITIVE,
          t_distinct,
          t_no_cycles,
          T_shortest_only,
@@ -600,7 +603,9 @@ def get_default_entity_selector(entity):
 
 
 def get_manual_group_entity_selector(entity):
-    return f"""?n [] ?f. ?f <{PROP_MANUAL_GROUP}> <{entity}> OPTION (TRANSITIVE,
+    return f"""?n [] ?f. 
+    ?f <{PROP_MANUAL_GROUP}> [].
+    ?f <{PROP_MANUAL_GROUP}> <{entity}> OPTION (TRANSITIVE,
          t_distinct,
          t_no_cycles,
          T_shortest_only,
