@@ -782,9 +782,9 @@ def build_nested_empty(data, dim_x, dim_y, dim_z, optional_dims):
     return data
 
 
-def build_source(data, data_statements):
-    properties = {}
-    objects = {}
+def build_source(uri, data, data_statements):
+    properties = {'uri': 'URI'}
+    objects = {'uri': [{'id': uri, 'name': uri}]}
 
     bindings = data_statements['results']['bindings']
     for binding in bindings:

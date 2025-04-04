@@ -38,7 +38,7 @@ export default function details() {
                 .attr('data-bs-target', "#collapse" + validCssSelector(e))
                 .attr('aria-expanded', 'false')
                 .attr('aria-controls', "collapse" + validCssSelector(e))
-                .html('EDGE : ' + e)
+                .html('RELATIONSHIP : ' + e)
 
             const edgeDiv = sceneDiv
                 .append('div')
@@ -56,7 +56,7 @@ export default function details() {
             d3.json(url).then(function (jsonData) {
                 if (jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label']) {
                     const label = jsonData.objects['http://www.w3.org/2000/01/rdf-schema#label'][0].name
-                    accordionButton.html('EDGE : ' + label)
+                    accordionButton.html('RELATIONSHIP : ' + label)
                 }
                 addDetails(edgeDiv, jsonData, allNames, edgePropertyContextMenu, entityContextMenu)
             })
@@ -178,6 +178,7 @@ export default function details() {
 
         const priorListDiv = div.append('dl')
         const priorityDim = {
+            'uri': 'URI',
             'http://www.w3.org/2000/01/rdf-schema#label': 'Label',
             'http://www.w3.org/1999/02/22-rdf-syntax-ns#type': 'Type',
             'http://www.w3.org/2004/02/skos/core#altLabel': 'Alternative Label'

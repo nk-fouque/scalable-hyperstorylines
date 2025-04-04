@@ -201,7 +201,7 @@ def get_source(request):
     try:
         source_data = get_source_data(uri, dataset, username)
         source_statements = get_source_statements_data(uri, dataset, username)
-        data = build_source(source_data, source_statements)
+        data = build_source(uri, source_data, source_statements)
         return HttpResponse(json.dumps(data), content_type='application/json')
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
