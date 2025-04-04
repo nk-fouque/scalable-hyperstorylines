@@ -1,6 +1,8 @@
 import argparse
+import json
 import re
 import unicodedata
+from datetime import datetime
 from urllib.parse import quote_plus
 
 import requests
@@ -113,7 +115,7 @@ def pascal_case(s):
 def main(output_file):
     g = Graph()
     prefixes(g)
-    CLASSES = {"Paper", "Person", 'Publisher', 'ConferenceEvent', 'Language', 'Keyword'}
+    CLASSES = {"Paper", "Person", 'Publisher', 'ConferenceEvent', 'Language', 'Keyword', 'Conference', 'Journal'}
 
     PEOPLE_NAMES = dict()
     PUBLISHER_NAMES = dict()
@@ -122,7 +124,187 @@ def main(output_file):
     PROJECTS = set()
 
     IDPROPERTIES = set()
+    IDPROPERTIES.update(['revconf_siid', 'scimago_id', 'issn'])
     FULL_TEXT_PROPERTIES = {'title', 'abstract', 'label'}
+
+    PUBLISHERS = set()
+    PUBLISHERS_MATCH = dict()
+    with open('raw_data/publishers_revconf_20250403.json') as f:
+        revconf_pubs = json.load(f)
+    for pub in revconf_pubs:
+        pub_id = 'publisher_' + str(pub['id'])
+        PUBLISHERS.add(pub_id)
+        title = pub['long_name']
+        PUBLISHERS_MATCH[title.strip().lower()] = pub_id
+        class_member(g, pub_id, 'Publisher', title)
+
+        if pub['acronym'] is not None:
+            property_string(g, pub_id, SKOS.altLabel, pub['acronym'])
+        if pub['publisher_type'] is not None:
+            property_string(g, pub_id, 'publisherType', pub['publisher_type'])
+        if pub['oa_policy'] is not None:
+            property_string(g, pub_id, 'openAccessPolicy', pub['oa_policy'])
+
+    JOURNALS = set()
+    JOURNALS_IDS_DISAMBIGUATION = dict()
+    JOURNALS_MATCH = dict()
+    with open('raw_data/valid_journals_revconf_20250403.json') as f:
+        revconf_journal = json.load(f)
+    for journal in revconf_journal:
+        journal_hal_id = journal['hal_journal_id']
+        journal_revconf_siid = journal['revconf_siid']
+        title = journal['title']
+        if journal_hal_id is None:
+            journal_id = 'journal_' + journal_revconf_siid
+        else:
+            journal_id = 'journal_' + '_'.join(journal_hal_id)
+            for amb_id in journal_hal_id:
+                JOURNALS_IDS_DISAMBIGUATION[amb_id] = journal_id
+        JOURNALS.add(journal_id)
+        class_member(g, journal_id, 'Journal', title)
+        if journal['acronym'] is not None:
+            property_string(g, journal_id, SKOS.altLabel, journal['acronym'])
+
+        if journal['scimago_id'] is not None:
+            property_string(g, journal_id, 'scimago_id', journal['scimago_id'])
+        if journal['issn'] is not None:
+            for issn in journal['issn']:
+                property_string(g, journal_id, 'issn_' + issn, journal['issn'][issn])
+
+        for journal_form in journal['forms']:
+            property_string(g, journal_id, SKOS.altLabel, journal_form['form_title'])
+            JOURNALS_MATCH[journal_form['form_title'].strip().lower()] = journal_id
+
+        doaj = journal['doaj']
+        if isinstance(doaj, dict):
+            property_timed(g, journal_id, 'doajStatus', 'Yes', journal_id + '_doaj_status', str(doaj['startYear']))
+            journal_oa_dates = []
+            journal_oa = dict()
+            for open_access_period in journal['open_access']:
+                date_start = datetime.fromisoformat(open_access_period['period_start'])
+                journal_oa_dates.append(date_start.strftime('%Y-%m-%d'))
+                journal_oa[date_start.strftime('%Y-%m-%d')] = open_access_period['apc']
+            journal_oa_dates.sort()
+            for i, date_start in enumerate(journal_oa_dates):
+                if i < len(journal_oa_dates) - 1:
+                    date_end = journal_oa_dates[i + 1]
+                else:
+                    date_end = None
+                property_timed(g, journal_id, 'authorProcessingCharges', journal_oa[date_start],
+                               journal_id + '_apc_' + date_start, date_start, date_end)
+
+        doaj_removed = journal['doaj_removed']
+        if len(doaj_removed) > 0:
+            date_removed = None
+            try:
+                date_removed = datetime.strptime(doaj_removed[0]['removal_date'], '%d-%B-%Y')
+            except ValueError:
+                try:
+                    date_removed = datetime.strptime(doaj_removed[0]['removal_date'], '%d-%b-%Y')
+                except ValueError:
+                    try:
+                        date_removed = datetime.strptime(doaj_removed[0]['removal_date'], '%d/%m/%Y')
+                    except ValueError:
+                        try:
+                            date_removed = datetime.strptime(doaj_removed[0]['removal_date'], 'Q1, %Y')
+                        except ValueError:
+                            print(journal_id)
+                            print(doaj_removed[0])
+
+            if date_removed is not None:
+                property_timed(g, journal_id, 'doajStatus', 'Yes', journal_id + '_doaj_status', None,
+                               date_removed.strftime('%Y-%m-%d'))
+                property_timed(g, journal_id, 'doajStatus', doaj_removed[0]['reason'], journal_id + '_doaj_removed',
+                               date_removed.strftime('%Y-%m-%d'))
+
+        for pub_id in journal['publisher_ids']:
+            property_node(g, journal_id, 'publisher', 'publisher_' + str(pub_id))
+
+        if journal['vulgarization'] is not None:
+            property_string(g, journal_id, 'vulgarization', journal['vulgarization'])
+        if journal['audience'] is not None:
+            property_string(g, journal_id, 'audience', journal['audience'])
+        if journal['editorialBoard'] is not None:
+            property_string(g, journal_id, 'editorialBoard', journal['editorialBoard'])
+
+    CONFERENCE_MATCH = dict()
+    CONFERENCE_DATES = dict()
+    with open('raw_data/valid_conferences_revconf_20250402.json') as f:
+        revconf = json.load(f)
+
+    for conf in revconf:
+        conf_id = 'conf_' + str(conf['id'])
+        acronym = conf['acronym']
+        title = conf['title']
+
+        class_member(g, conf_id, 'Conference', title)
+
+        if conf['revconf_siid'] is not None:
+            property_string(g, conf_id, 'revconf_siid', conf['revconf_siid'])
+        if conf['vulgarization'] is not None:
+            property_string(g, conf_id, 'vulgarization', conf['vulgarization'])
+        if conf['audience'] is not None:
+            property_string(g, conf_id, 'audience', conf['audience'])
+        if conf['editorialBoard'] is not None:
+            property_string(g, conf_id, 'editorialBoard', conf['editorialBoard'])
+        if conf['acts'] is not None:
+            property_string(g, conf_id, 'acts', conf['acts'])
+
+        for pub_siid in conf['publisher_ids']:
+            pub_id = 'publisher_' + str(pub_siid)
+            property_node(g, conf_id, 'publisher', pub_id)
+
+        for joint_siid in conf['joint_revconf_siids']:
+            joint_id = 'conf_' + joint_siid
+            property_node(g, conf_id, 'jointConference', joint_id)
+
+        if conf['parent_revconf_siid'] is not None:
+            parent_id = 'conf_' + conf['parent_revconf_siid']
+            property_node(g, conf_id, 'parentConference', parent_id)
+
+        conf_years = dict()
+        for conf_form in conf['forms']:
+            year = conf_form.get('form_year', 0)
+            conf_form_title = conf_form['form_title']
+            if year == 0 or conf_form_title == acronym:
+                property_string(g, conf_id, SKOS.altLabel, conf_form_title)
+                CONFERENCE_MATCH[re.sub('[^a-zA-Z0-9]', '', conf_form_title.strip().lower())] = conf_id
+            else:
+                if year is None or not any(char.isdigit() for char in conf_form_title):
+                    year = 'unk'
+
+                clean_title = re.sub('[^a-zA-Z0-9]', '', conf_form_title.strip().lower())
+                if clean_title in CONFERENCE_MATCH:
+                    conf_form_id = conf_id + '_' + str(year)
+                    if CONFERENCE_MATCH[clean_title] != conf_form_id:  # If title corresponds to same event don't change
+                        if CONFERENCE_MATCH[
+                            clean_title] != conf_id:  # If title corresponds to greater name keep greater name
+                            # Otherwise mark as ambiguous
+                            CONFERENCE_MATCH[clean_title] = None
+                            year = 'unk'
+                    conf_form_id = conf_id + '_' + str(year)
+                else:
+                    conf_form_id = conf_id + '_' + str(year)
+                    CONFERENCE_MATCH[clean_title] = conf_id
+
+                property_string(g, conf_form_id, SKOS.altLabel, conf_form_title)
+                if conf_form_id not in conf_years:
+                    if year != 'unk':
+                        property_node(g, conf_form_id, 'year', str(year))
+                    conf_years[conf_form_id] = conf_form_title
+                elif len(conf_form_title) > len(conf_years[conf_form_id]):
+                    conf_years[conf_form_id] = conf_form_title
+                if conf_form['form_country'] is not None:
+                    property_string(g, conf_form_id, 'country_s', conf_form['form_country'])
+                if conf_form['form_location'] is not None:
+                    property_string(g, conf_form_id, 'city_s', conf_form['form_location'])
+                CONFERENCE_DATES[conf_form_id] = str(year)
+        for conf_form_id in conf_years:
+            class_member(g, conf_form_id, 'ConferenceEvent', conf_years[conf_form_id])
+            property_node(g, conf_form_id, 'conferenceGroup', conf_id)
+
+    UNMATCHED_CONFERENCES = set()
+    UNMATCHED_JOURNALS = set()
 
     url = "https://api.archives-ouvertes.fr/search/"
     params = {
@@ -222,7 +404,9 @@ def main(output_file):
                     CLASSES.add(typ)
                     property_node(g, typ, RDFS.subClassOf, 'Project')
                     class_member(g, proj_id, typ, label)
-                    property_string(g, proj_id, 'status', project['status'])
+                    status = project.get('status')
+                    if status is not None:
+                        property_string(g, proj_id, 'status', project['status'])
 
                     start_date = project.find('date', type='start')
                     if start_date is not None:
@@ -320,71 +504,121 @@ def main(output_file):
 
                 monogr = paper.find('monogr')
                 if monogr is not None:
-                    publisher = monogr.find('publisher')
-                    if publisher is not None:
-                        publisher_name = publisher.text.strip()
-                        publisher_id = 'publisher_' + snake_case(publisher_name)
-                        if publisher_id not in PUBLISHER_NAMES:
-                            class_member(g, publisher_id, 'Publisher', '')
-                            PUBLISHER_NAMES[publisher_id] = publisher_name
-                        else:  # Keep the longest form of the name as best label
-                            if len(publisher_name) > len(PUBLISHER_NAMES[publisher_id]):
-                                PUBLISHER_NAMES[publisher_id] = publisher_name
+                    journal_id = monogr.find('idno', type='halJournalId')
+                    if journal_id is not None:
+                        journal_uri = 'journal_' + journal_id.text
+                        journal_name = monogr.find('title', level='j').text
+                        if journal_uri not in JOURNALS:
+                            try:
+                                journal_uri = JOURNALS_IDS_DISAMBIGUATION[journal_id.text]
+                            except KeyError:
+                                try:
+                                    journal_uri = JOURNALS_MATCH[journal_name.strip().lower()]
+                                    print(
+                                        "Missing Journal ID : " + journal_id.text + ' FOR ' + journal_name + ', found : ' + journal_uri[
+                                                                                                                            8:])
+                                except KeyError:
+                                    UNMATCHED_JOURNALS.add(journal_id.text + '/' + journal_name)
+                                    print("Unmatched Journal : " + journal_id.text + ' - ' + journal_name)
+                                    class_member(g, journal_uri, "Journal", journal_name)
+                                    property_node(g, paper_uri, "journal", journal_uri)
 
-                        property_string(g, publisher_id, SKOS.altLabel, publisher_name)
-                        property_node(g, paper_uri, "publisher", publisher_id)
+                        property_node(g, paper_uri, "journal", journal_uri)
+                    else:
+                        if len(monogr.findAll('meeting')) == 0:
+                            publisher = monogr.find('publisher')
+                            if publisher is not None:
+                                publisher_name = publisher.text.strip()
+                                if publisher_name.lower() in PUBLISHERS_MATCH:
+                                    publisher_id = PUBLISHERS_MATCH[publisher_name.lower()]
+                                else:
+                                    publisher_id = 'publisher_' + snake_case(publisher_name)
+                                    if publisher_id not in PUBLISHER_NAMES:
+                                        class_member(g, publisher_id, 'Publisher', '')
+                                        PUBLISHER_NAMES[publisher_id] = publisher_name
+                                    else:  # Keep the longest form of the name as best label
+                                        if len(publisher_name) > len(PUBLISHER_NAMES[publisher_id]):
+                                            PUBLISHER_NAMES[publisher_id] = publisher_name
 
-                        journal_id = monogr.find('idno', type='halJournalId')
-                        if journal_id is not None:
-                            journal_id = journal_id.text
-                            journal_name = monogr.find('title', level='j').text
-                            class_member(g, journal_id, "Journal", journal_name)
-                            property_node(g, paper_uri, "journal", journal_id)
-                            property_node(g, journal_id, 'publisher', publisher_id)
+                                    property_string(g, publisher_id, SKOS.altLabel, publisher_name)
+
+                                property_node(g, paper_uri, "publisher", publisher_id)
 
                     for meeting in monogr.findAll('meeting'):
-
                         meet_title = meeting.find('title')
                         if meet_title is not None:
-                            meet_title = meet_title.text.strip()
-                            meet_id = snake_case(meet_title)
+                            meet_title_clean = re.sub('[^a-zA-Z0-9]', '', meet_title.text.strip().lower())
+                            meet_start = meeting.find('date', type='start')
+                            if CONFERENCE_MATCH.get(meet_title_clean) is not None:
+                                meet_id = CONFERENCE_MATCH[re.sub('[^a-zA-Z0-9]', '', meet_title_clean)]
+
+                                if meet_start is not None:
+                                    meet_id = meet_id + '_' + meet_start.text[:4]
+                                else:
+                                    meet_id = meet_id + '_unk'
+                            else:
+                                meet_title = meet_title.text.strip()
+                                UNMATCHED_CONFERENCES.add(meet_title)
+                                print("Unmatched conference : " + meet_title)
+                                meet_id = snake_case(meet_title)
+
+                                if meet_start is not None:
+                                    if not any(char.isdigit() for char in meet_id):
+                                        meet_id = meet_id + '_' + meet_start.text[:4]
+
+                                if meet_id not in MEET_NAMES:
+                                    class_member(g, meet_id, "ConferenceEvent", '')
+                                    MEET_NAMES[meet_id] = meet_title
+                                else:  # Keep the longest form of the name as best label
+                                    if len(meet_title) > len(MEET_NAMES[meet_id]):
+                                        MEET_NAMES[meet_id] = meet_title
+                                property_string(g, meet_id, SKOS.altLabel, meet_title)
+
+                                city_s = meeting.find('settlement')
+                                if city_s is not None:
+                                    property_string(g, meet_id, 'city_s', city_s.text)
+                                country_s = meeting.find('country')
+                                if country_s is not None:
+                                    property_string(g, meet_id, 'country_s', country_s['key'])
+
+                                publisher = monogr.find('publisher')
+                                if publisher is not None:
+                                    publisher_name = publisher.text.strip()
+                                    if publisher_name.lower() in PUBLISHERS_MATCH:
+                                        publisher_id = PUBLISHERS_MATCH[publisher_name.lower()]
+                                    else:
+                                        publisher_id = 'publisher_' + snake_case(publisher_name)
+                                        if publisher_id not in PUBLISHER_NAMES:
+                                            class_member(g, publisher_id, 'Publisher', '')
+                                            PUBLISHER_NAMES[publisher_id] = publisher_name
+                                        else:  # Keep the longest form of the name as best label
+                                            if len(publisher_name) > len(PUBLISHER_NAMES[publisher_id]):
+                                                PUBLISHER_NAMES[publisher_id] = publisher_name
+
+                                        property_string(g, publisher_id, SKOS.altLabel, publisher_name)
+
+                                    property_node(g, meet_id, 'publisher', publisher_id)
+
+                                meet_resp = monogr.find('respStmt')
+                                if meet_resp is not None:
+                                    resp_role = meet_resp.find('resp').text
+                                    resp_names = meet_resp.find('name').text
+                                    for resp_name in resp_names.split(','):
+                                        property_string(g, meet_id, resp_role, resp_name)
+
+                            property_node(g, paper_uri, 'conference', meet_id)
 
                             meet_start = meeting.find('date', type='start')
                             if meet_start is not None:
                                 paper_publication = meet_start.text
                                 property_date(g, meet_id, 'startDate', meet_start.text)
-
-                                if not any(char.isdigit() for char in meet_id):
-                                    meet_id = meet_id + '_' + meet_start.text[:4]
-
-                            if meet_id not in MEET_NAMES:
-                                class_member(g, meet_id, "ConferenceEvent", '')
-                                MEET_NAMES[meet_id] = meet_title
-                            else:  # Keep the longest form of the name as best label
-                                if len(meet_title) > len(MEET_NAMES[meet_id]):
-                                    MEET_NAMES[meet_id] = meet_title
-                            property_string(g, meet_id, SKOS.altLabel, meet_title)
-
-                            property_node(g, paper_uri, 'conference', meet_id)
+                                if meet_id in CONFERENCE_DATES:
+                                    if meet_start.text[:4] != CONFERENCE_DATES[meet_id]:
+                                        print("Mismatched date conf : " + meet_id + ' / ' + meet_start.text)
 
                             meet_end = meeting.find('date', type='end')
                             if meet_end is not None:
                                 property_date(g, meet_id, 'endDate', meet_end.text)
-                            city_s = meeting.find('settlement')
-                            if city_s is not None:
-                                property_string(g, meet_id, 'city_s', city_s.text)
-                            country_s = meeting.find('country')
-                            if country_s is not None:
-                                property_string(g, meet_id, 'country_s', country_s['key'])
-                            if publisher is not None:
-                                property_node(g, meet_id, 'publisher', publisher_id)
-
-                            meet_resp = monogr.find('respStmt')
-                            if meet_resp is not None:
-                                resp_role = meet_resp.find('resp').text
-                                resp_names = meet_resp.find('name').text
-                                for resp_name in resp_names.split(','):
-                                    property_string(g, meet_id, resp_role, resp_name)
                         else:
                             # print("No conf title : " + paper_uri)
                             pass
@@ -540,9 +774,16 @@ def main(output_file):
     for id_pred in IDPROPERTIES:
         property_node(g, id_pred, RDFS.subPropertyOf, 'id')
 
+    property_node(g, 'issn_paper', RDFS.subClassOf, 'issn')
+    property_node(g, 'issn_digital', RDFS.subClassOf, 'issn')
+
     print('Saving...')
     with open(output_file, 'w') as f:
         f.write(g.serialize(format='turtle'))
+
+    print('Missing confs : ', len(UNMATCHED_CONFERENCES), ', Missing journals : ', len(UNMATCHED_JOURNALS))
+    with open('missing.json', 'w') as f:
+        json.dump({'confs': list(UNMATCHED_CONFERENCES), 'journals': list(UNMATCHED_JOURNALS)}, f)
 
 
 if __name__ == '__main__':
