@@ -315,6 +315,61 @@ def handle_conference_title(g_in, g_out):
             property_node(g_out, conf_g_uri, 'confEditor', binding['editor']['value'])
 
 
+def handle_conferences(g_in, g_out):
+    print("Conferences...")
+    CONFERENCES_MATCH = dict()
+    CONFERENCES_EVENT_MATCH = dict()
+
+    q = f"""SELECT DISTINCT ?conf ?confLabel ?editor WHERE {{ 
+            ?conf a <http://hyperstorylines.com/hal/rdf#ConferenceEvent>.
+            ?conf <http://hyperstorylines.com/hal/rdf#conferenceGroup> [].
+            {{ ?conf rdfs:label ?confLabel. }}
+            UNION
+            {{ ?conf skos:altLabel ?confLabel. }}
+            }}"""
+
+    res = json.loads(g_in.query(q).serialize(format='json'))
+    for binding in tqdm(res['results']['bindings']):
+        conf_uri = binding['conf']['value']
+        conf_title = binding['confLabel']['value']
+        CONFERENCES_EVENT_MATCH[conf_title] = conf_uri
+
+    q = f"""SELECT DISTINCT ?conf ?confLabel ?editor WHERE {{ 
+            ?conf a <http://hyperstorylines.com/hal/rdf#Conference>.
+            {{ ?conf rdfs:label ?confLabel. }}
+            UNION
+            {{ ?conf skos:altLabel ?confLabel. }}
+            }}"""
+
+    res = json.loads(g_in.query(q).serialize(format='json'))
+    for binding in tqdm(res['results']['bindings']):
+        conf_uri = binding['conf']['value']
+        conf_title = binding['confLabel']['value']
+        # If a name already exists in the dictionary, it means the acronym is ambiguous and shouldn't be used to connect to the conf
+        if CONFERENCES_MATCH.get(conf_title.strip().lower(), '') == '':
+            CONFERENCES_MATCH[conf_title] = conf_uri
+        else:
+            CONFERENCES_MATCH[conf_title] = None
+
+    q = f"""SELECT DISTINCT ?conf ?confLabel ?editor WHERE {{ 
+                ?conf a <http://hyperstorylines.com/hal/rdf#ConferenceEvent>.
+                FILTER NOT EXISTS {{ ?conf <http://hyperstorylines.com/hal/rdf#conferenceGroup> []. }}
+                {{ ?conf rdfs:label ?confLabel. }}
+                UNION
+                {{ ?conf skos:altLabel ?confLabel. }}
+                }}"""
+
+    res = json.loads(g_in.query(q).serialize(format='json'))
+    for binding in tqdm(res['results']['bindings']):
+        conf_uri = binding['conf']['value']
+        conf_title = binding['confLabel']['value']
+
+        for title in CONFERENCES_MATCH:
+            if re.search(r"\b" + re.escape(title) + r"\b", conf_title):
+                property_node(g_out, URIRef(conf_uri), 'conferenceGroup', URIRef(CONFERENCES_MATCH[title]))
+                # print("Found : ", title, ", in : ", conf_title)
+
+
 def handle_doc_keywords(g_in, g_out):
     print("Keywords...")
     keyword_schemes = dict()
@@ -398,7 +453,8 @@ def main(input_file, output_file, output_inference):
     g_out = Graph()
     prefixes(g_out)
 
-    handle_conference_title(g, g_out)
+    # handle_conference_title(g, g_out)
+    handle_conferences(g, g_out)
     handle_doc_keywords(g, g_out)
     handle_team_info(g, g_out)
 
