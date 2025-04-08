@@ -117,9 +117,9 @@ def main(output_file):
     prefixes(g)
     CLASSES = {"Paper", "Person", 'Publisher', 'ConferenceEvent', 'Language', 'Keyword', 'Conference', 'Journal'}
 
-    PEOPLE_NAMES = dict()
-    PUBLISHER_NAMES = dict()
-    MEET_NAMES = dict()
+    PEOPLE_LONGEST_NAME = dict()
+    PUBLISHERS_LONGEST_NAME = dict()
+    MEET_LONGEST_NAME = dict()
     STRUCT_DATES = dict()
     PROJECTS = set()
 
@@ -476,12 +476,12 @@ def main(output_file):
                     forename = author.find('forename', type='first').text
                     surname = author.find('surname').text
                     fullname = forename + ' ' + surname
-                    if auth_id not in PEOPLE_NAMES:
+                    if auth_id not in PEOPLE_LONGEST_NAME:
                         class_member(g, auth_id, "Person", '')
-                        PEOPLE_NAMES[auth_id] = fullname
+                        PEOPLE_LONGEST_NAME[auth_id] = fullname
                     else:  # Keep the longest form of the name as best label
-                        if len(fullname) > len(PEOPLE_NAMES[auth_id]):
-                            PEOPLE_NAMES[auth_id] = fullname
+                        if len(fullname) > len(PEOPLE_LONGEST_NAME[auth_id]):
+                            PEOPLE_LONGEST_NAME[auth_id] = fullname
                     property_string(g, auth_id, SKOS.altLabel, fullname)
 
                     for idno in author.findAll('idno'):
@@ -533,12 +533,12 @@ def main(output_file):
                                     publisher_id = PUBLISHERS_MATCH[publisher_name.lower()]
                                 else:
                                     publisher_id = 'publisher_' + snake_case(publisher_name)
-                                    if publisher_id not in PUBLISHER_NAMES:
+                                    if publisher_id not in PUBLISHERS_LONGEST_NAME:
                                         class_member(g, publisher_id, 'Publisher', '')
-                                        PUBLISHER_NAMES[publisher_id] = publisher_name
+                                        PUBLISHERS_LONGEST_NAME[publisher_id] = publisher_name
                                     else:  # Keep the longest form of the name as best label
-                                        if len(publisher_name) > len(PUBLISHER_NAMES[publisher_id]):
-                                            PUBLISHER_NAMES[publisher_id] = publisher_name
+                                        if len(publisher_name) > len(PUBLISHERS_LONGEST_NAME[publisher_id]):
+                                            PUBLISHERS_LONGEST_NAME[publisher_id] = publisher_name
 
                                     property_string(g, publisher_id, SKOS.altLabel, publisher_name)
 
@@ -566,12 +566,12 @@ def main(output_file):
                                     if not any(char.isdigit() for char in meet_id):
                                         meet_id = meet_id + '_' + meet_start.text[:4]
 
-                                if meet_id not in MEET_NAMES:
+                                if meet_id not in MEET_LONGEST_NAME:
                                     class_member(g, meet_id, "ConferenceEvent", '')
-                                    MEET_NAMES[meet_id] = meet_title
+                                    MEET_LONGEST_NAME[meet_id] = meet_title
                                 else:  # Keep the longest form of the name as best label
-                                    if len(meet_title) > len(MEET_NAMES[meet_id]):
-                                        MEET_NAMES[meet_id] = meet_title
+                                    if len(meet_title) > len(MEET_LONGEST_NAME[meet_id]):
+                                        MEET_LONGEST_NAME[meet_id] = meet_title
                                 property_string(g, meet_id, SKOS.altLabel, meet_title)
 
                                 city_s = meeting.find('settlement')
@@ -588,12 +588,12 @@ def main(output_file):
                                         publisher_id = PUBLISHERS_MATCH[publisher_name.lower()]
                                     else:
                                         publisher_id = 'publisher_' + snake_case(publisher_name)
-                                        if publisher_id not in PUBLISHER_NAMES:
+                                        if publisher_id not in PUBLISHERS_LONGEST_NAME:
                                             class_member(g, publisher_id, 'Publisher', '')
-                                            PUBLISHER_NAMES[publisher_id] = publisher_name
+                                            PUBLISHERS_LONGEST_NAME[publisher_id] = publisher_name
                                         else:  # Keep the longest form of the name as best label
-                                            if len(publisher_name) > len(PUBLISHER_NAMES[publisher_id]):
-                                                PUBLISHER_NAMES[publisher_id] = publisher_name
+                                            if len(publisher_name) > len(PUBLISHERS_LONGEST_NAME[publisher_id]):
+                                                PUBLISHERS_LONGEST_NAME[publisher_id] = publisher_name
 
                                         property_string(g, publisher_id, SKOS.altLabel, publisher_name)
 
@@ -750,15 +750,15 @@ def main(output_file):
                 property_date(g, paper_uri, 'publicationDate', paper_publication)
 
     print('Setting labels')
-    for auth_id in PEOPLE_NAMES:
-        property_string(g, auth_id, RDFS.label, PEOPLE_NAMES[auth_id])
-        g.remove((iri(g, auth_id), SKOS.altLabel, Literal(PEOPLE_NAMES[auth_id])))
-    for publisher_id in PUBLISHER_NAMES:
-        property_string(g, publisher_id, RDFS.label, PUBLISHER_NAMES[publisher_id])
-        g.remove((iri(g, publisher_id), SKOS.altLabel, Literal(PUBLISHER_NAMES[publisher_id])))
-    for meet_id in MEET_NAMES:
-        property_string(g, meet_id, RDFS.label, MEET_NAMES[meet_id])
-        g.remove((iri(g, meet_id), SKOS.altLabel, Literal(MEET_NAMES[meet_id])))
+    for auth_id in PEOPLE_LONGEST_NAME:
+        property_string(g, auth_id, RDFS.label, PEOPLE_LONGEST_NAME[auth_id])
+        g.remove((iri(g, auth_id), SKOS.altLabel, Literal(PEOPLE_LONGEST_NAME[auth_id])))
+    for publisher_id in PUBLISHERS_LONGEST_NAME:
+        property_string(g, publisher_id, RDFS.label, PUBLISHERS_LONGEST_NAME[publisher_id])
+        g.remove((iri(g, publisher_id), SKOS.altLabel, Literal(PUBLISHERS_LONGEST_NAME[publisher_id])))
+    for meet_id in MEET_LONGEST_NAME:
+        property_string(g, meet_id, RDFS.label, MEET_LONGEST_NAME[meet_id])
+        g.remove((iri(g, meet_id), SKOS.altLabel, Literal(MEET_LONGEST_NAME[meet_id])))
 
     classes(g, CLASSES)
 
