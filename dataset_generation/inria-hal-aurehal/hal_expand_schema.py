@@ -11,7 +11,7 @@ from tqdm import tqdm
 from hal_xml_to_rdf import prefixes, iri, class_member, snake_case, property_node, property_string, property_timed
 
 
-def radar_team_url(year=2023, team=None):
+def radar_team_url(year=2024, team=None):
     if team is None:
         return 'https://radar.inria.fr/archive/{}'.format(year)
     else:
@@ -192,11 +192,24 @@ def handle_team_info(g_in, g_out):
         else:
             end_year = 2023
 
-        radar_url = radar_team_url(end_year, team_label)
-        team_page = requests.get(radar_url)
-        soup = BeautifulSoup(team_page.text, 'xml')
-        doctype = [item for item in soup.contents if isinstance(item, Doctype)]
-        if 'html' in doctype:  # Means we got a html page instead of xml (Probably 404) so the team is not in radar
+        if 'start' in binding:
+            start_year = int(binding['start']['value'][:4])
+        else:
+            start_year = end_year - 6
+        start_year = max(start_year, 2004)
+
+        handled = False
+        end_year_query = end_year
+        while end_year_query >= start_year and not handled:
+            radar_url = radar_team_url(end_year_query, team_label)
+            team_page = requests.get(radar_url)
+            soup = BeautifulSoup(team_page.text, 'xml')
+            doctype = [item for item in soup.contents if isinstance(item, Doctype)]
+            if 'html' in doctype:  # Means we got a html page instead of xml (Probably 404) so the team is not in radar that year
+                end_year_query -= 1
+            else:
+                handled = True
+        if not handled:
             aff_q = f"""
             SELECT DISTINCT ?stmt
             WHERE {{
@@ -228,12 +241,6 @@ def handle_team_info(g_in, g_out):
             if soup.find('keywordsSecteurs') is not None:
                 for kw in soup.find('keywordsSecteurs').findAll('term'):
                     keyword_split(g_out, kw.text, team_uri, keywords)
-
-            if 'start' in binding:
-                start_year = int(binding['start']['value'][:4])
-            else:
-                start_year = end_year - 6
-            start_year = max(start_year, 2004)
 
             team_affiliations(g_in, g_out, start_year, end_year, team_label, team_uri, PERSON_FIRST_HDR)
 
