@@ -634,6 +634,7 @@ def main(output_file):
                     stamp_id = 'stamp_' + stamp['n']
                     stamp_text = stamp.text
                     class_member(g, stamp_id, "Stamp", stamp_text)
+                    property_string(g, stamp_id, SKOS.altLabel, stamp['n'])
                     property_node(g, paper_uri, "stamp", stamp_id)
 
                 keywords = profile.find('keywords')
