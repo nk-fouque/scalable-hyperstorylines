@@ -501,7 +501,7 @@ def geoProperty(g, doc, city_s, country):
 
 
 def handle_geo(g_in, g_out):
-    q = f"""SELECT DISTINCT ?s ?city ?country WHERE {{ 
+    q = f"""SELECT DISTINCT ?s ?city ?country ?confG WHERE {{ 
     ?s {'<' + iri(g_in, 'city_s') + '>'} ?city. 
     OPTIONAL {{
         ?s {'<' + iri(g_in, 'country_s') + '>'} ?country.
@@ -510,6 +510,7 @@ def handle_geo(g_in, g_out):
             FILTER (?country != ?othCount)
             }}
         }} 
+    OPTIONAL {{ ?s <http://hyperstorylines.com/hal/rdf#conferenceGroup> ?confG. }}
     }}"""
     res = json.loads(g_in.query(q).serialize(format='json'))
     for binding in tqdm(res['results']['bindings']):
@@ -517,6 +518,10 @@ def handle_geo(g_in, g_out):
         city = binding['city']['value'].lower()
         if city in IGNORE_CITIES:
             continue
+        if 'confG' in binding:  # That means the conf comes from revconf so we have to clean the location string to keep only city for those that have the country in the string
+            city_split = city.split(',')[:-1]
+            if len(city_split) > 0:
+                city = ','.join(city_split)
         if 'country' in binding:
             country = binding['country']['value'].upper()
         else:
