@@ -462,6 +462,11 @@ def main(output_file):
                     property_node(g, paper_uri, 'title', Literal(t.text, lang=t['xml:lang']))
                 property_node(g, paper_uri, RDFS.label, label)
 
+                files = edition.findAll('ref', type='file')
+                for file in files:
+                    if file.get('subtype') is not None:
+                        property_string(g, paper_uri, 'fileType', file['subtype'])
+
                 for funder in title.findAll('funder'):
                     if funder.get('ref', None) is not None:
                         property_node(g, paper_uri, 'funder', funder['ref'].strip('#'))
