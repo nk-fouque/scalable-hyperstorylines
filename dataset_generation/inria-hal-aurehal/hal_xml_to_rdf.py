@@ -305,6 +305,7 @@ def main(output_file):
 
     UNMATCHED_CONFERENCES = set()
     UNMATCHED_JOURNALS = set()
+    MISMATCHED_DATES_CONFERENCES = set()
 
     url = "https://api.archives-ouvertes.fr/search/"
     params = {
@@ -319,6 +320,7 @@ def main(output_file):
 
     while current_cursor != last_cursor:
         print('Querying HAL...')
+        print(datetime.now())
         last_cursor = current_cursor
         params['cursorMark'] = last_cursor
         request = requests.get(url, params=params)
@@ -518,7 +520,8 @@ def main(output_file):
                                         "Missing Journal ID : " + journal_id.text + ' FOR ' + journal_name + ', found : ' + journal_uri[
                                                                                                                             8:])
                                 except KeyError:
-                                    UNMATCHED_JOURNALS.add(journal_id.text + '/' + journal_name)
+                                    if paper_publication[:4] > '2018':
+                                        UNMATCHED_JOURNALS.add(journal_id.text + '/' + journal_name)
                                     print("Unmatched Journal : " + journal_id.text + ' - ' + journal_name)
                                     class_member(g, journal_uri, "Journal", journal_name)
                                     property_node(g, paper_uri, "journal", journal_uri)
@@ -558,13 +561,14 @@ def main(output_file):
                                     meet_id = meet_id + '_unk'
                             else:
                                 meet_title = meet_title.text.strip()
-                                UNMATCHED_CONFERENCES.add(meet_title)
                                 print("Unmatched conference : " + meet_title)
                                 meet_id = snake_case(meet_title)
 
                                 if meet_start is not None:
                                     if not any(char.isdigit() for char in meet_id):
                                         meet_id = meet_id + '_' + meet_start.text[:4]
+                                    if meet_start.text[:4] > '2018':
+                                        UNMATCHED_CONFERENCES.add(meet_title)
 
                                 if meet_id not in MEET_LONGEST_NAME:
                                     class_member(g, meet_id, "ConferenceEvent", '')
@@ -613,8 +617,13 @@ def main(output_file):
                                 paper_publication = meet_start.text
                                 property_date(g, meet_id, 'startDate', meet_start.text)
                                 if meet_id in CONFERENCE_DATES:
-                                    if meet_start.text[:4] != CONFERENCE_DATES[meet_id]:
+                                    if meet_start.text[:4] != CONFERENCE_DATES[meet_id] and CONFERENCE_DATES[
+                                        meet_id] != 'unk':
                                         print("Mismatched date conf : " + meet_id + ' / ' + meet_start.text)
+                                        MISMATCHED_DATES_CONFERENCES.add(
+                                            meet_title.text + ' / Revconf_year : ' + CONFERENCE_DATES[
+                                                meet_id] + ' / hal_start_date : ' + meet_start.text + ' / paper_id : ' + str(
+                                                paper_uri))
 
                             meet_end = meeting.find('date', type='end')
                             if meet_end is not None:
@@ -784,7 +793,8 @@ def main(output_file):
 
     print('Missing confs : ', len(UNMATCHED_CONFERENCES), ', Missing journals : ', len(UNMATCHED_JOURNALS))
     with open('missing.json', 'w') as f:
-        json.dump({'confs': list(UNMATCHED_CONFERENCES), 'journals': list(UNMATCHED_JOURNALS)}, f)
+        json.dump({'confs': list(UNMATCHED_CONFERENCES), 'journals': list(UNMATCHED_JOURNALS),
+                   'dates': list(MISMATCHED_DATES_CONFERENCES)}, f)
 
 
 if __name__ == '__main__':
