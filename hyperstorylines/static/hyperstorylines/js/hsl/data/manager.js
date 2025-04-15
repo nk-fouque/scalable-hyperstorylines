@@ -629,7 +629,7 @@ export default function data() {
         var max = 1
         for (let i in _nodesDict) {
             const node = _nodesDict[i]
-            max = Math.max(max, node.aggregated_nodes_ids.length)
+            max = Math.max(max, data.getAggrSize(node))
         }
         return max
     }
