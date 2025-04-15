@@ -91,11 +91,11 @@ export function getGlyphColor(isIncluded, isSelected, hasColor, isProxySelected)
 
 // LINES
 export function getLineColor(isSelected, isTerm, hasColor, wiggle) {
-    if (isTerm) hasColor = termColor()
     if (hasColor) {
-        if (isSelected) return selectedColor(hasColor)
+        if (isSelected || isTerm) return selectedColor(hasColor)
         return hasColor
     } else {
+        if (isTerm) return termColor()
         if (isSelected) return selectedColor()
         if (wiggle) return "url(#gradLine)"
         return lineColor()
