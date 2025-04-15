@@ -73,7 +73,7 @@ export default function searchInPage() {
         d3.select('#searchInPageInputGroup')
             .style('display', null)
         _shown = true
-        document.getElementById('searchInPageInput').focus()
+        focus()
         search.reset()
     }
 
@@ -84,6 +84,16 @@ export default function searchInPage() {
         deselect(_lastMatch)
     }
 
+    function isFocused() {
+        return document.activeElement === document.getElementById('searchInPageInput')
+    }
+
+    function focus() {
+        const div = document.getElementById('searchInPageInput')
+        div.focus()
+        div.scrollIntoView();
+    }
+
     function addListeners() {
         window.addEventListener('keydown', e => {
             // check if ctrl (or cmd on osx) + shift + F is pressed
@@ -92,7 +102,11 @@ export default function searchInPage() {
                 if (!_shown) {
                     show()
                 } else {
-                    hide()
+                    if (isFocused()) {
+                        hide()
+                    } else {
+                        focus()
+                    }
                 }
             }
         })
