@@ -307,9 +307,10 @@ def main(output_file):
         if journal['editorialBoard'] is not None:
             property_string(g, journal_id, 'editorialBoard', journal['editorialBoard'])
 
+    print('Parsing Revconf Conferences...')
     CONFERENCE_MATCH = dict()
     CONFERENCE_DATES = dict()
-    with open('raw_data/valid_conferences_revconf_20250402.json') as f:
+    with open('raw_data/valid_conferences.json') as f:
         revconf = json.load(f)
 
     for conf in revconf:
@@ -321,6 +322,8 @@ def main(output_file):
 
         if conf['revconf_siid'] is not None:
             property_string(g, conf_id, 'revconf_siid', conf['revconf_siid'])
+        if conf['dblpUrl'] is not None:
+            property_string(g, conf_id, 'dblpUrl', conf['dblpUrl'])
         if conf['vulgarization'] is not None:
             property_string(g, conf_id, 'vulgarization', conf['vulgarization'])
         if conf['audience'] is not None:
