@@ -181,6 +181,7 @@ export default function hsl() {
                 _view.createContainers()
                 _view.updateSizeNarrative(_data.narrative())
                 _data.colorAggregation(fdata)
+                hsl.resetSelectedEditing()
                 hsl.draw()
                 ready()
             })
@@ -236,6 +237,7 @@ export default function hsl() {
 
                 function afterUpdate() {
                     _view.updateSizeNarrative(newNarrative)
+                    hsl.resetSelectedEditing()
                     hsl.draw()
                     hsl.moveToPositions(scrollPositions)
                     if (callback !== undefined) callback()
@@ -869,6 +871,10 @@ export default function hsl() {
 
     hsl.getSelectedEditingEntities = function () {
         return _data.getSelectedEditingEntities()
+    }
+
+    hsl.resetSelectedEditing = function () {
+        return _data.resetSelectedEditing()
     }
 
     hsl.isEntitySelected = function (entity) {
