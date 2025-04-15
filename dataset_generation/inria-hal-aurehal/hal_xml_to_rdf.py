@@ -4,6 +4,7 @@ import re
 import unicodedata
 from datetime import datetime
 from urllib.parse import quote_plus
+from tqdm import tqdm
 
 import requests
 from bs4 import BeautifulSoup
@@ -124,9 +125,10 @@ def main(output_file):
     PROJECTS = set()
 
     IDPROPERTIES = set()
-    IDPROPERTIES.update(['revconf_siid', 'scimago_id', 'issn'])
+    IDPROPERTIES.update(['revconf_siid', 'scimago_id', 'issn', 'aliasHalId', 'halId'])
     FULL_TEXT_PROPERTIES = {'title', 'abstract', 'label'}
 
+    print('Parsing Revconf Publishers...')
     PUBLISHERS = set()
     PUBLISHERS_MATCH = dict()
     with open('raw_data/publishers_revconf_20250403.json') as f:
@@ -147,6 +149,68 @@ def main(output_file):
 
     JOURNALS = set()
     JOURNALS_IDS_DISAMBIGUATION = dict()
+
+    url = "https://api.archives-ouvertes.fr/ref/journal/"
+    params = {
+        "wt": "json",
+        "rows": "1000",
+        "sort": "docid asc",
+        "fl": "*",
+    }
+    last_cursor = ''
+    current_cursor = '*'
+
+    print('Querying HAL Journals...')
+    with tqdm() as pbar:
+        while current_cursor != last_cursor:
+            last_cursor = current_cursor
+            params['cursorMark'] = last_cursor
+            request = requests.get(url, params=params)
+
+            result = json.loads(request.text)
+            current_cursor = result['nextCursorMark']
+            pbar.total = result['response']['numFound']
+            pbar.update(len(result['response']['docs']))
+            pbar.refresh()
+
+            for journal in result['response']['docs']:
+                journal_hal_id = journal['docid']
+                journal_id = 'journal_' + journal_hal_id
+                JOURNALS.add(journal_id)
+                journal_title = journal['title_s']
+                class_member(g, journal_id, 'Journal', journal_title)
+                property_string(g, journal_id, 'halId', journal_hal_id)
+
+                for alias_id in journal.get('aliasDocid_i', []):
+                    JOURNALS_IDS_DISAMBIGUATION[alias_id] = journal_hal_id
+                    property_string(g, journal_id, 'aliasHalId', str(alias_id))
+
+                publisher_name = journal.get('publisher_s')
+                if publisher_name is not None:
+                    pub_id = PUBLISHERS_MATCH.get(publisher_name.strip().lower())
+                    if pub_id is not None:
+                        property_node(g, journal_id, 'publisher', pub_id)
+                    else:
+                        pass
+                        # print('Unmatched Publisher : ', publisher_name)
+
+                abbr = journal.get('titleAbbr_s')
+                if abbr is not None:
+                    property_string(g, journal_id, SKOS.altLabel, abbr)
+
+                valid = journal.get('valid_s')
+                if valid is not None:
+                    property_string(g, journal_id, 'valid', valid)
+
+                journal_url = journal.get('url_s')
+                if journal_url is not None:
+                    property_string(g, journal_id, 'url', journal_url)
+
+                issn = journal.get('issn_s')
+                if issn is not None:
+                    property_string(g, journal_id, 'issn', issn)
+
+    print('Parsing Revconf Journals...')
     JOURNALS_MATCH = dict()
     with open('raw_data/valid_journals_revconf_20250403.json') as f:
         revconf_journal = json.load(f)
@@ -154,10 +218,26 @@ def main(output_file):
         journal_hal_id = journal['hal_journal_id']
         journal_revconf_siid = journal['revconf_siid']
         title = journal['title']
+
         if journal_hal_id is None:
             journal_id = 'journal_' + journal_revconf_siid
         else:
-            journal_id = 'journal_' + '_'.join(journal_hal_id)
+            attributed = False
+            for amb_id in journal_hal_id:
+                if amb_id in JOURNALS_IDS_DISAMBIGUATION:
+                    journal_id = JOURNALS_IDS_DISAMBIGUATION[amb_id]
+                    break
+                else:
+                    if not attributed:
+                        journal_id = 'journal_' + amb_id
+                    else:
+                        j_id = 'journal_' + amb_id
+                        if j_id in JOURNALS:
+                            property_node(g, j_id, OWL.sameAs, journal_id)
+
+                if journal_id in JOURNALS:
+                    attributed = True
+
             for amb_id in journal_hal_id:
                 JOURNALS_IDS_DISAMBIGUATION[amb_id] = journal_id
         JOURNALS.add(journal_id)
