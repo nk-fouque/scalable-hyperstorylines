@@ -401,278 +401,228 @@ def main(output_file):
     last_cursor = ''
     current_cursor = '*'
 
-    while current_cursor != last_cursor:
-        print('Querying HAL...')
-        print(datetime.now())
-        last_cursor = current_cursor
-        params['cursorMark'] = last_cursor
-        request = requests.get(url, params=params)
+    with tqdm() as pbar:
+        while current_cursor != last_cursor:
+            print('Querying HAL...')
+            print(datetime.now())
+            last_cursor = current_cursor
+            params['cursorMark'] = last_cursor
+            request = requests.get(url, params=params)
 
-        try:
-            soup = BeautifulSoup(request.text, features="xml")
-            current_cursor = soup.find('TEI')['next']
-        except Exception as e:
-            print(e)
-            print(request.text)
+            try:
+                soup = BeautifulSoup(request.text, features="xml")
+                current_cursor = soup.find('TEI')['next']
 
-        print('Structures')
-        structures = soup.find('back').find('listOrg', attrs={'type': 'structures'})
-        if structures is not None:
-            for structure in structures.findAll('org'):
-                struct_id = structure['xml:id']
-                if struct_id not in STRUCT_DATES:
-                    typ = structure['type'].title()
+                pbar.total = int(soup.find('measure', commodity='totalSearchResults')['quantity'])
+                pbar.update(int(soup.find('measure', commodity='searchResultsInDocument')['quantity']))
+                pbar.refresh()
+            except Exception as e:
+                print(e)
+                print(request.text)
+                print(e)
 
-                    label = struct_id
-                    names = structure.findAll('orgName')
-                    for i, name in enumerate(names):
-                        if i == 0 or name['type'] == 'acronym':
-                            label = name.text
-                    for name in names:
-                        if name.text != label:
-                            property_string(g, struct_id, SKOS.altLabel, name.text)
+            print('Structures')
+            structures = soup.find('back').find('listOrg', attrs={'type': 'structures'})
+            if structures is not None:
+                for structure in structures.findAll('org'):
+                    struct_id = structure['xml:id']
+                    if struct_id not in STRUCT_DATES:
+                        typ = structure['type'].title()
 
-                    CLASSES.add(typ)
-                    property_node(g, typ, RDFS.subClassOf, 'Structure')
-                    class_member(g, struct_id, typ, label)
+                        label = struct_id
+                        names = structure.findAll('orgName')
+                        for i, name in enumerate(names):
+                            if i == 0 or name['type'] == 'acronym':
+                                label = name.text
+                        for name in names:
+                            if name.text != label:
+                                property_string(g, struct_id, SKOS.altLabel, name.text)
 
-                    address = structure.find('address')
-                    if address is not None:
-                        addr_line = address.find('addrLine')
-                        if addr_line is not None:
-                            property_string(g, struct_id, 'address', addr_line.text)
-                        addr_country = address.find('country')
-                        if addr_country is not None:
-                            property_string(g, struct_id, 'addressCountry', addr_country['key'])
+                        CLASSES.add(typ)
+                        property_node(g, typ, RDFS.subClassOf, 'Structure')
+                        class_member(g, struct_id, typ, label)
 
-                    relations = structure.find('listRelation')
-                    if relations is not None:
-                        for relation in relations.findAll('relation'):
-                            rel = relation['active'].strip('#')
-                            rel_type = relation['type']
-                            property_node(g, struct_id, rel_type + "Relation", rel)
+                        address = structure.find('address')
+                        if address is not None:
+                            addr_line = address.find('addrLine')
+                            if addr_line is not None:
+                                property_string(g, struct_id, 'address', addr_line.text)
+                            addr_country = address.find('country')
+                            if addr_country is not None:
+                                property_string(g, struct_id, 'addressCountry', addr_country['key'])
 
-                    status = structure['status']
-                    property_string(g, struct_id, 'status', status)
+                        relations = structure.find('listRelation')
+                        if relations is not None:
+                            for relation in relations.findAll('relation'):
+                                rel = relation['active'].strip('#')
+                                rel_type = relation['type']
+                                property_node(g, struct_id, rel_type + "Relation", rel)
 
-                    date_start = structure.find('date', type='start')
-                    if date_start is not None:
-                        date_start = date_start.text
-                        property_date(g, struct_id, 'dateStartStruct', date_start)
+                        status = structure['status']
+                        property_string(g, struct_id, 'status', status)
 
-                    date_end = structure.find('date', type='end')
-                    if date_end is not None:
-                        date_end = date_end.text
-                        property_date(g, struct_id, 'dateEndStruct', date_end)
+                        date_start = structure.find('date', type='start')
+                        if date_start is not None:
+                            date_start = date_start.text
+                            property_date(g, struct_id, 'dateStartStruct', date_start)
 
-                    if typ == 'Researchteam':  # Handle team affiliation separately in another script
-                        STRUCT_DATES[struct_id] = (None, None)
-                    else:
-                        STRUCT_DATES[struct_id] = (date_start, date_end)
+                        date_end = structure.find('date', type='end')
+                        if date_end is not None:
+                            date_end = date_end.text
+                            property_date(g, struct_id, 'dateEndStruct', date_end)
 
-        print('Projects')
-        projects = soup.find('back').find('listOrg', attrs={'type': 'projects'})
-        if projects is not None:
-            for project in projects.findAll('org'):
-                proj_id = project['xml:id']
-                if proj_id not in PROJECTS:
-                    label = proj_id
-                    names = project.findAll('orgName')
-                    for i, name in enumerate(names):
-                        if i == 0 or name['type'] == 'acronym':
-                            label = name.text
-                    for name in names:
-                        if name.text != label:
-                            property_string(g, proj_id, SKOS.altLabel, name.text)
+                        if typ == 'Researchteam':  # Handle team affiliation separately in another script
+                            STRUCT_DATES[struct_id] = (None, None)
+                        else:
+                            STRUCT_DATES[struct_id] = (date_start, date_end)
 
-                    typ = project['type'].title()
-                    CLASSES.add(typ)
-                    property_node(g, typ, RDFS.subClassOf, 'Project')
-                    class_member(g, proj_id, typ, label)
-                    status = project.get('status')
-                    if status is not None:
-                        property_string(g, proj_id, 'status', project['status'])
+            print('Projects')
+            projects = soup.find('back').find('listOrg', attrs={'type': 'projects'})
+            if projects is not None:
+                for project in projects.findAll('org'):
+                    proj_id = project['xml:id']
+                    if proj_id not in PROJECTS:
+                        label = proj_id
+                        names = project.findAll('orgName')
+                        for i, name in enumerate(names):
+                            if i == 0 or name['type'] == 'acronym':
+                                label = name.text
+                        for name in names:
+                            if name.text != label:
+                                property_string(g, proj_id, SKOS.altLabel, name.text)
 
-                    start_date = project.find('date', type='start')
-                    if start_date is not None:
-                        property_date(g, proj_id, 'startDate', start_date.text)
+                        typ = project['type'].title()
+                        CLASSES.add(typ)
+                        property_node(g, typ, RDFS.subClassOf, 'Project')
+                        class_member(g, proj_id, typ, label)
+                        status = project.get('status')
+                        if status is not None:
+                            property_string(g, proj_id, 'status', project['status'])
 
-                    end_date = project.find('date', type='end')
-                    if end_date is not None:
-                        property_date(g, proj_id, 'endDate', end_date.text)
+                        start_date = project.find('date', type='start')
+                        if start_date is not None:
+                            property_date(g, proj_id, 'startDate', start_date.text)
 
-                    for name_id in project.findAll('idno'):
-                        prop = 'id' + name_id['type'].title()
-                        property_string(g, proj_id, prop, name_id.text)
+                        end_date = project.find('date', type='end')
+                        if end_date is not None:
+                            property_date(g, proj_id, 'endDate', end_date.text)
 
-                    for desc in project.findAll('desc'):
-                        property_string(g, proj_id, 'description', desc.text)
+                        for name_id in project.findAll('idno'):
+                            prop = 'id' + name_id['type'].title()
+                            property_string(g, proj_id, prop, name_id.text)
 
-                    PROJECTS.add(proj_id)
+                        for desc in project.findAll('desc'):
+                            property_string(g, proj_id, 'description', desc.text)
 
-        print('Papers')
-        papers = soup.find('listBibl')
-        if papers is not None:
-            for paper in papers.findAll('biblFull'):
-                pub = paper.find('publicationStmt')
-                paper_id = pub.find('idno', type='halId').text
-                paper_uri = URIRef(pub.find('idno', type='halUri').text)
-                label = Literal(paper_id)
+                        PROJECTS.add(proj_id)
 
-                edition = paper.find('editionStmt').find('edition', type='current')
-                date_submit = edition.find('date', type='whenSubmitted').text
-                # property_date(g, paper_uri, 'dateSubmitted', date_submit)
-                paper_publication = date_submit
-                date_prod = edition.find('date', type='whenProduced')
-                if date_prod is not None:
-                    # property_date(g, paper_uri, 'dateProduced', date_prod.text)
-                    paper_publication = date_prod.text
+            print('Papers')
+            papers = soup.find('listBibl')
+            if papers is not None:
+                for paper in papers.findAll('biblFull'):
+                    pub = paper.find('publicationStmt')
+                    paper_id = pub.find('idno', type='halId').text
+                    paper_uri = URIRef(pub.find('idno', type='halUri').text)
+                    label = Literal(paper_id)
 
-                for abstract in paper.findAll('abstract'):
-                    abstract_s = abstract.get_text()
-                    try:
-                        property_node(g, paper_uri, 'abstract', Literal(abstract_s, lang=abstract['xml:lang']))
-                    except ValueError:
-                        property_string(g, paper_uri, 'abstract', abstract_s)
+                    edition = paper.find('editionStmt').find('edition', type='current')
+                    date_submit = edition.find('date', type='whenSubmitted').text
+                    # property_date(g, paper_uri, 'dateSubmitted', date_submit)
+                    paper_publication = date_submit
+                    date_prod = edition.find('date', type='whenProduced')
+                    if date_prod is not None:
+                        # property_date(g, paper_uri, 'dateProduced', date_prod.text)
+                        paper_publication = date_prod.text
 
-                for note in paper.find('notesStmt').findAll('note'):
-                    property_string(g, paper_uri, 'note' + note['type'].title(), note.text)
+                    for abstract in paper.findAll('abstract'):
+                        abstract_s = abstract.get_text()
+                        try:
+                            property_node(g, paper_uri, 'abstract', Literal(abstract_s, lang=abstract['xml:lang']))
+                        except ValueError:
+                            property_string(g, paper_uri, 'abstract', abstract_s)
 
-                title = paper.find('titleStmt')
-                for i, t in enumerate(title.findAll('title')):
-                    if i == 0:
-                        label = Literal(t.text, lang=t['xml:lang'])
-                    property_node(g, paper_uri, 'title', Literal(t.text, lang=t['xml:lang']))
-                property_node(g, paper_uri, RDFS.label, label)
+                    for note in paper.find('notesStmt').findAll('note'):
+                        property_string(g, paper_uri, 'note' + note['type'].title(), note.text)
 
-                files = edition.findAll('ref', type='file')
-                for file in files:
-                    if file.get('subtype') is not None:
-                        property_string(g, paper_uri, 'fileType', file['subtype'])
+                    title = paper.find('titleStmt')
+                    for i, t in enumerate(title.findAll('title')):
+                        if i == 0:
+                            label = Literal(t.text, lang=t['xml:lang'])
+                        property_node(g, paper_uri, 'title', Literal(t.text, lang=t['xml:lang']))
+                    property_node(g, paper_uri, RDFS.label, label)
 
-                for funder in title.findAll('funder'):
-                    if funder.get('ref', None) is not None:
-                        property_node(g, paper_uri, 'funder', funder['ref'].strip('#'))
-                    else:
-                        property_string(g, paper_uri, 'funder', funder.text)
+                    files = edition.findAll('ref', type='file')
+                    for file in files:
+                        if file.get('subtype') is not None:
+                            property_string(g, paper_uri, 'fileType', file['subtype'])
 
-                for author in title.findAll('author'):
-                    halauthorid = author.find('idno', type='halauthorid').text
-                    if halauthorid.split('-', maxsplit=1)[1] == '0':
-                        auth_id = 'pers_' + halauthorid
-                    else:
-                        auth_id = 'pers_' + halauthorid.split('-', maxsplit=1)[1]
+                    for funder in title.findAll('funder'):
+                        if funder.get('ref', None) is not None:
+                            property_node(g, paper_uri, 'funder', funder['ref'].strip('#'))
+                        else:
+                            property_string(g, paper_uri, 'funder', funder.text)
 
-                    forename = author.find('forename', type='first').text
-                    surname = author.find('surname').text
-                    fullname = forename + ' ' + surname
-                    if auth_id not in PEOPLE_LONGEST_NAME:
-                        class_member(g, auth_id, "Person", '')
-                        PEOPLE_LONGEST_NAME[auth_id] = fullname
-                    else:  # Keep the longest form of the name as best label
-                        if len(fullname) > len(PEOPLE_LONGEST_NAME[auth_id]):
+                    for author in title.findAll('author'):
+                        halauthorid = author.find('idno', type='halauthorid').text
+                        if halauthorid.split('-', maxsplit=1)[1] == '0':
+                            auth_id = 'pers_' + halauthorid
+                        else:
+                            auth_id = 'pers_' + halauthorid.split('-', maxsplit=1)[1]
+
+                        forename = author.find('forename', type='first').text
+                        surname = author.find('surname').text
+                        fullname = forename + ' ' + surname
+                        if auth_id not in PEOPLE_LONGEST_NAME:
+                            class_member(g, auth_id, "Person", '')
                             PEOPLE_LONGEST_NAME[auth_id] = fullname
-                    property_string(g, auth_id, SKOS.altLabel, fullname)
+                        else:  # Keep the longest form of the name as best label
+                            if len(fullname) > len(PEOPLE_LONGEST_NAME[auth_id]):
+                                PEOPLE_LONGEST_NAME[auth_id] = fullname
+                        property_string(g, auth_id, SKOS.altLabel, fullname)
 
-                    for idno in author.findAll('idno'):
-                        id_pred = snake_case(idno['type'] + idno.get('notation', ''))
-                        IDPROPERTIES.add(id_pred)
-                        property_string(g, auth_id, id_pred, idno.text)
+                        for idno in author.findAll('idno'):
+                            id_pred = snake_case(idno['type'] + idno.get('notation', ''))
+                            IDPROPERTIES.add(id_pred)
+                            property_string(g, auth_id, id_pred, idno.text)
 
-                    for affiliation in author.findAll('affiliation') + author.findAll('orgName'):
-                        aff = affiliation['ref'].strip('#')
-                        if aff == 'struct-0':
-                            continue
-                        aff_start, aff_end = STRUCT_DATES.get(aff, (None, None))
-                        aff_id = 'aff_' + auth_id + '_' + aff
-                        property_timed(g, auth_id, 'affiliation', aff, aff_id, aff_start, aff_end)
-                    property_node(g, paper_uri, 'author', auth_id)
+                        for affiliation in author.findAll('affiliation') + author.findAll('orgName'):
+                            aff = affiliation['ref'].strip('#')
+                            if aff == 'struct-0':
+                                continue
+                            aff_start, aff_end = STRUCT_DATES.get(aff, (None, None))
+                            aff_id = 'aff_' + auth_id + '_' + aff
+                            property_timed(g, auth_id, 'affiliation', aff, aff_id, aff_start, aff_end)
+                        property_node(g, paper_uri, 'author', auth_id)
 
-                doi = paper.find('idno', type='doi')
-                if doi is not None:
-                    property_string(g, paper_uri, 'doi', doi.text)
+                    doi = paper.find('idno', type='doi')
+                    if doi is not None:
+                        property_string(g, paper_uri, 'doi', doi.text)
 
-                monogr = paper.find('monogr')
-                if monogr is not None:
-                    journal_id = monogr.find('idno', type='halJournalId')
-                    if journal_id is not None:
-                        journal_uri = 'journal_' + journal_id.text
-                        journal_name = monogr.find('title', level='j').text
-                        if journal_uri not in JOURNALS:
-                            try:
-                                journal_uri = JOURNALS_IDS_DISAMBIGUATION[journal_id.text]
-                            except KeyError:
+                    monogr = paper.find('monogr')
+                    if monogr is not None:
+                        journal_id = monogr.find('idno', type='halJournalId')
+                        if journal_id is not None:
+                            journal_uri = 'journal_' + journal_id.text
+                            journal_name = monogr.find('title', level='j').text
+                            if journal_uri not in JOURNALS:
                                 try:
-                                    journal_uri = JOURNALS_MATCH[journal_name.strip().lower()]
-                                    print(
-                                        "Missing Journal ID : " + journal_id.text + ' FOR ' + journal_name + ', found : ' + journal_uri[
-                                                                                                                            8:])
+                                    journal_uri = JOURNALS_IDS_DISAMBIGUATION[journal_id.text]
                                 except KeyError:
-                                    if paper_publication[:4] > '2018':
-                                        UNMATCHED_JOURNALS.add(journal_id.text + '/' + journal_name)
-                                    print("Unmatched Journal : " + journal_id.text + ' - ' + journal_name)
-                                    class_member(g, journal_uri, "Journal", journal_name)
-                                    property_node(g, paper_uri, "journal", journal_uri)
+                                    try:
+                                        journal_uri = JOURNALS_MATCH[journal_name.strip().lower()]
+                                        print(
+                                            "Missing Journal ID : " + journal_id.text + ' FOR ' + journal_name + ', found : ' + journal_uri[
+                                                                                                                                8:])
+                                    except KeyError:
+                                        if paper_publication[:4] > '2018':
+                                            UNMATCHED_JOURNALS.add(journal_id.text + '/' + journal_name)
+                                        print("Unmatched Journal : " + journal_id.text + ' - ' + journal_name)
+                                        class_member(g, journal_uri, "Journal", journal_name)
+                                        property_node(g, paper_uri, "journal", journal_uri)
 
-                        property_node(g, paper_uri, "journal", journal_uri)
-                    else:
-                        if len(monogr.findAll('meeting')) == 0:
-                            publisher = monogr.find('publisher')
-                            if publisher is not None:
-                                publisher_name = publisher.text.strip()
-                                if publisher_name.lower() in PUBLISHERS_MATCH:
-                                    publisher_id = PUBLISHERS_MATCH[publisher_name.lower()]
-                                else:
-                                    publisher_id = 'publisher_' + snake_case(publisher_name)
-                                    if publisher_id not in PUBLISHERS_LONGEST_NAME:
-                                        class_member(g, publisher_id, 'Publisher', '')
-                                        PUBLISHERS_LONGEST_NAME[publisher_id] = publisher_name
-                                    else:  # Keep the longest form of the name as best label
-                                        if len(publisher_name) > len(PUBLISHERS_LONGEST_NAME[publisher_id]):
-                                            PUBLISHERS_LONGEST_NAME[publisher_id] = publisher_name
-
-                                    property_string(g, publisher_id, SKOS.altLabel, publisher_name)
-
-                                property_node(g, paper_uri, "publisher", publisher_id)
-
-                    for meeting in monogr.findAll('meeting'):
-                        meet_title = meeting.find('title')
-                        if meet_title is not None:
-                            meet_title_clean = re.sub('[^a-zA-Z0-9]', '', meet_title.text.strip().lower())
-                            meet_start = meeting.find('date', type='start')
-                            if CONFERENCE_MATCH.get(meet_title_clean) is not None:
-                                meet_id = CONFERENCE_MATCH[re.sub('[^a-zA-Z0-9]', '', meet_title_clean)]
-
-                                if meet_start is not None:
-                                    meet_id = meet_id + '_' + meet_start.text[:4]
-                                else:
-                                    meet_id = meet_id + '_unk'
-                            else:
-                                meet_title = meet_title.text.strip()
-                                print("Unmatched conference : " + meet_title)
-                                meet_id = snake_case(meet_title)
-
-                                if meet_start is not None:
-                                    if not any(char.isdigit() for char in meet_id):
-                                        meet_id = meet_id + '_' + meet_start.text[:4]
-                                    if meet_start.text[:4] > '2018':
-                                        UNMATCHED_CONFERENCES.add(meet_title)
-
-                                if meet_id not in MEET_LONGEST_NAME:
-                                    class_member(g, meet_id, "ConferenceEvent", '')
-                                    MEET_LONGEST_NAME[meet_id] = meet_title
-                                else:  # Keep the longest form of the name as best label
-                                    if len(meet_title) > len(MEET_LONGEST_NAME[meet_id]):
-                                        MEET_LONGEST_NAME[meet_id] = meet_title
-                                property_string(g, meet_id, SKOS.altLabel, meet_title)
-
-                                city_s = meeting.find('settlement')
-                                if city_s is not None:
-                                    property_string(g, meet_id, 'city_s', city_s.text)
-                                country_s = meeting.find('country')
-                                if country_s is not None:
-                                    property_string(g, meet_id, 'country_s', country_s['key'])
-
+                            property_node(g, paper_uri, "journal", journal_uri)
+                        else:
+                            if len(monogr.findAll('meeting')) == 0:
                                 publisher = monogr.find('publisher')
                                 if publisher is not None:
                                     publisher_name = publisher.text.strip()
@@ -689,162 +639,218 @@ def main(output_file):
 
                                         property_string(g, publisher_id, SKOS.altLabel, publisher_name)
 
-                                    property_node(g, meet_id, 'publisher', publisher_id)
+                                    property_node(g, paper_uri, "publisher", publisher_id)
 
-                                meet_resp = monogr.find('respStmt')
-                                if meet_resp is not None:
-                                    resp_role = meet_resp.find('resp').text
-                                    resp_names = meet_resp.find('name').text
-                                    for resp_name in resp_names.split(','):
-                                        property_string(g, meet_id, resp_role, resp_name)
+                        for meeting in monogr.findAll('meeting'):
+                            meet_title = meeting.find('title')
+                            if meet_title is not None:
+                                meet_title_clean = re.sub('[^a-zA-Z0-9]', '', meet_title.text.strip().lower())
+                                meet_start = meeting.find('date', type='start')
+                                if CONFERENCE_MATCH.get(meet_title_clean) is not None:
+                                    meet_id = CONFERENCE_MATCH[re.sub('[^a-zA-Z0-9]', '', meet_title_clean)]
 
-                            property_node(g, paper_uri, 'conference', meet_id)
+                                    if meet_start is not None:
+                                        meet_id = meet_id + '_' + meet_start.text[:4]
+                                    else:
+                                        meet_id = meet_id + '_unk'
+                                else:
+                                    meet_title = meet_title.text.strip()
+                                    print("Unmatched conference : " + meet_title)
+                                    meet_id = snake_case(meet_title)
 
-                            meet_start = meeting.find('date', type='start')
-                            if meet_start is not None:
-                                paper_publication = meet_start.text
-                                property_date(g, meet_id, 'startDate', meet_start.text)
-                                if meet_id in CONFERENCE_DATES:
-                                    if meet_start.text[:4] != CONFERENCE_DATES[meet_id] and CONFERENCE_DATES[
-                                        meet_id] != 'unk':
-                                        print("Mismatched date conf : " + meet_id + ' / ' + meet_start.text)
-                                        MISMATCHED_DATES_CONFERENCES.add(
-                                            meet_title.text + ' / Revconf_year : ' + CONFERENCE_DATES[
-                                                meet_id] + ' / hal_start_date : ' + meet_start.text + ' / paper_id : ' + str(
-                                                paper_uri))
+                                    if meet_start is not None:
+                                        if not any(char.isdigit() for char in meet_id):
+                                            meet_id = meet_id + '_' + meet_start.text[:4]
+                                        if meet_start.text[:4] > '2018':
+                                            UNMATCHED_CONFERENCES.add(meet_title)
 
-                            meet_end = meeting.find('date', type='end')
-                            if meet_end is not None:
-                                property_date(g, meet_id, 'endDate', meet_end.text)
+                                    if meet_id not in MEET_LONGEST_NAME:
+                                        class_member(g, meet_id, "ConferenceEvent", '')
+                                        MEET_LONGEST_NAME[meet_id] = meet_title
+                                    else:  # Keep the longest form of the name as best label
+                                        if len(meet_title) > len(MEET_LONGEST_NAME[meet_id]):
+                                            MEET_LONGEST_NAME[meet_id] = meet_title
+                                    property_string(g, meet_id, SKOS.altLabel, meet_title)
+
+                                    city_s = meeting.find('settlement')
+                                    if city_s is not None:
+                                        property_string(g, meet_id, 'city_s', city_s.text)
+                                    country_s = meeting.find('country')
+                                    if country_s is not None:
+                                        property_string(g, meet_id, 'country_s', country_s['key'])
+
+                                    publisher = monogr.find('publisher')
+                                    if publisher is not None:
+                                        publisher_name = publisher.text.strip()
+                                        if publisher_name.lower() in PUBLISHERS_MATCH:
+                                            publisher_id = PUBLISHERS_MATCH[publisher_name.lower()]
+                                        else:
+                                            publisher_id = 'publisher_' + snake_case(publisher_name)
+                                            if publisher_id not in PUBLISHERS_LONGEST_NAME:
+                                                class_member(g, publisher_id, 'Publisher', '')
+                                                PUBLISHERS_LONGEST_NAME[publisher_id] = publisher_name
+                                            else:  # Keep the longest form of the name as best label
+                                                if len(publisher_name) > len(PUBLISHERS_LONGEST_NAME[publisher_id]):
+                                                    PUBLISHERS_LONGEST_NAME[publisher_id] = publisher_name
+
+                                            property_string(g, publisher_id, SKOS.altLabel, publisher_name)
+
+                                        property_node(g, meet_id, 'publisher', publisher_id)
+
+                                    meet_resp = monogr.find('respStmt')
+                                    if meet_resp is not None:
+                                        resp_role = meet_resp.find('resp').text
+                                        resp_names = meet_resp.find('name').text
+                                        for resp_name in resp_names.split(','):
+                                            property_string(g, meet_id, resp_role, resp_name)
+
+                                property_node(g, paper_uri, 'conference', meet_id)
+
+                                meet_start = meeting.find('date', type='start')
+                                if meet_start is not None:
+                                    paper_publication = meet_start.text
+                                    property_date(g, meet_id, 'startDate', meet_start.text)
+                                    if meet_id in CONFERENCE_DATES:
+                                        if meet_start.text[:4] != CONFERENCE_DATES[meet_id] and CONFERENCE_DATES[
+                                            meet_id] != 'unk':
+                                            print("Mismatched date conf : " + meet_id + ' / ' + meet_start.text)
+                                            MISMATCHED_DATES_CONFERENCES.add(
+                                                meet_title.text + ' / Revconf_year : ' + CONFERENCE_DATES[
+                                                    meet_id] + ' / hal_start_date : ' + meet_start.text + ' / paper_id : ' + str(
+                                                    paper_uri))
+
+                                meet_end = meeting.find('date', type='end')
+                                if meet_end is not None:
+                                    property_date(g, meet_id, 'endDate', meet_end.text)
+                            else:
+                                # print("No conf title : " + paper_uri)
+                                pass
+
+                    profile = paper.find('profileDesc')
+                    for language in profile.findAll('language'):
+                        lang_id = 'language_' + language['ident']
+                        class_member(g, lang_id, "Language", language.text)
+                        property_node(g, paper_uri, "language", lang_id)
+
+                    series = paper.find('seriesStmt')
+                    for stamp in series.findAll('idno', type='stamp'):
+                        stamp_id = 'stamp_' + stamp['n']
+                        stamp_text = stamp.text
+                        class_member(g, stamp_id, "Stamp", stamp_text)
+                        property_string(g, stamp_id, SKOS.altLabel, stamp['n'])
+                        property_node(g, paper_uri, "stamp", stamp_id)
+
+                    keywords = profile.find('keywords')
+                    if keywords is not None:
+                        for keyword in keywords.findAll('term'):
+                            property_string(g, paper_uri, "keyword_s", keyword.text)
+
+                    for keyword in profile.findAll('classCode'):
+                        if keyword['scheme'] == 'halTypology':
+                            typo = pascal_case(keyword.text)
+                            CLASSES.add(typo)
+                            property_node(g, typo, RDFS.subClassOf, 'Paper')
+                            property_node(g, paper_uri, RDF.type, typo)
+                        elif keyword['scheme'] in ['halOldTypology', 'halTreeTypology']:
+                            continue  # ignored types
+                        elif keyword.text[:4] == 'http':
+                            continue  # ignored keywords
                         else:
-                            # print("No conf title : " + paper_uri)
-                            pass
+                            scheme = keyword['scheme'] + "Keyword"
+                            property_node(g, scheme.title(), RDF.type, SKOS.ConceptScheme)
 
-                profile = paper.find('profileDesc')
-                for language in profile.findAll('language'):
-                    lang_id = 'language_' + language['ident']
-                    class_member(g, lang_id, "Language", language.text)
-                    property_node(g, paper_uri, "language", lang_id)
+                            if keyword['scheme'] == 'classification':
+                                sub_keywords = []
+                                ams = re.findall(r'(\d\d[A-Z]\d\d)', keyword.text)
+                                if len(ams) > 0:
+                                    scheme = 'mathematicsSubjectClassificationKeyword'
+                                    for kw_id in ams:
+                                        s = re.search(r'(\d\d)([A-Z])(\d\d)', kw_id)
+                                        kw_1 = s.group(1)
+                                        kw_2 = kw_1 + s.group(2)
+                                        kw_3 = kw_2 + s.group(3)
 
-                series = paper.find('seriesStmt')
-                for stamp in series.findAll('idno', type='stamp'):
-                    stamp_id = 'stamp_' + stamp['n']
-                    stamp_text = stamp.text
-                    class_member(g, stamp_id, "Stamp", stamp_text)
-                    property_string(g, stamp_id, SKOS.altLabel, stamp['n'])
-                    property_node(g, paper_uri, "stamp", stamp_id)
+                                        levels = [kw_1, kw_2, kw_3]
+                                        sub_keywords.append(levels)
+                                cpc = re.findall(r'([A-Z]\d\d[A-Z] \d+/\d+)', keyword.text)
+                                if len(cpc) > 0:
+                                    scheme = 'cooperativePatentClassificationKeyword'
+                                    for kw_id in cpc:
+                                        s = re.search(r'([A-Z])(\d\d)([A-Z]) (\d+)/(\d+)', kw_id)
+                                        kw_1 = s.group(1)
+                                        kw_2 = kw_1 + s.group(2)
+                                        kw_3 = kw_2 + s.group(3)
+                                        kw_4 = kw_3 + ' ' + s.group(4)
+                                        kw_5 = kw_4 + '/' + s.group(5)
 
-                keywords = profile.find('keywords')
-                if keywords is not None:
-                    for keyword in keywords.findAll('term'):
-                        property_string(g, paper_uri, "keyword_s", keyword.text)
+                                        levels = [kw_1, kw_2, kw_3, kw_4, kw_5]
+                                        sub_keywords.append(levels)
+                                pacs = re.findall(r'(\d\d\.\d\d\.[a-zA-Z\-]*)', keyword.text)
+                                if len(pacs) > 0:
+                                    scheme = 'physicsAndAstronomyClassificationKeyword'
+                                    for kw_id in pacs:
+                                        s = re.search(r'(\d\d)\.(\d\d)\.([a-zA-Z\-]*)', kw_id)
+                                        kw_1 = s.group(1)
+                                        kw_2 = kw_1 + '.' + s.group(2)
+                                        kw_3 = kw_2 + '.' + s.group(3)
 
-                for keyword in profile.findAll('classCode'):
-                    if keyword['scheme'] == 'halTypology':
-                        typo = pascal_case(keyword.text)
-                        CLASSES.add(typo)
-                        property_node(g, typo, RDFS.subClassOf, 'Paper')
-                        property_node(g, paper_uri, RDF.type, typo)
-                    elif keyword['scheme'] in ['halOldTypology', 'halTreeTypology']:
-                        continue  # ignored types
-                    elif keyword.text[:4] == 'http':
-                        continue  # ignored keywords
-                    else:
-                        scheme = keyword['scheme'] + "Keyword"
-                        property_node(g, scheme.title(), RDF.type, SKOS.ConceptScheme)
-
-                        if keyword['scheme'] == 'classification':
-                            sub_keywords = []
-                            ams = re.findall(r'(\d\d[A-Z]\d\d)', keyword.text)
-                            if len(ams) > 0:
-                                scheme = 'mathematicsSubjectClassificationKeyword'
-                                for kw_id in ams:
-                                    s = re.search(r'(\d\d)([A-Z])(\d\d)', kw_id)
-                                    kw_1 = s.group(1)
-                                    kw_2 = kw_1 + s.group(2)
-                                    kw_3 = kw_2 + s.group(3)
-
-                                    levels = [kw_1, kw_2, kw_3]
-                                    sub_keywords.append(levels)
-                            cpc = re.findall(r'([A-Z]\d\d[A-Z] \d+/\d+)', keyword.text)
-                            if len(cpc) > 0:
-                                scheme = 'cooperativePatentClassificationKeyword'
-                                for kw_id in cpc:
-                                    s = re.search(r'([A-Z])(\d\d)([A-Z]) (\d+)/(\d+)', kw_id)
-                                    kw_1 = s.group(1)
-                                    kw_2 = kw_1 + s.group(2)
-                                    kw_3 = kw_2 + s.group(3)
-                                    kw_4 = kw_3 + ' ' + s.group(4)
-                                    kw_5 = kw_4 + '/' + s.group(5)
-
-                                    levels = [kw_1, kw_2, kw_3, kw_4, kw_5]
-                                    sub_keywords.append(levels)
-                            pacs = re.findall(r'(\d\d\.\d\d\.[a-zA-Z\-]*)', keyword.text)
-                            if len(pacs) > 0:
-                                scheme = 'physicsAndAstronomyClassificationKeyword'
-                                for kw_id in pacs:
-                                    s = re.search(r'(\d\d)\.(\d\d)\.([a-zA-Z\-]*)', kw_id)
-                                    kw_1 = s.group(1)
-                                    kw_2 = kw_1 + '.' + s.group(2)
-                                    kw_3 = kw_2 + '.' + s.group(3)
-
-                                    levels = [kw_1, kw_2, kw_3]
-                                    sub_keywords.append(levels)
-
-                            if len(sub_keywords) == 0:
-                                other = keyword.text.split(';')
-                                if len(other) > 1:
-                                    for kw_id in other:
-                                        levels = kw_id.split('→')
+                                        levels = [kw_1, kw_2, kw_3]
                                         sub_keywords.append(levels)
 
-                            if len(sub_keywords) > 0:
-                                property_node(g, scheme.title(), RDF.type, SKOS.ConceptScheme)
-                                for levels in sub_keywords:
-                                    for i, kw in enumerate(levels):
-                                        kw_uri = scheme + '_' + snake_case(kw)
-                                        if i == 0:
-                                            property_node(g, kw_uri, SKOS.topConceptOf, scheme.title())
-                                            property_node(g, scheme.title(), SKOS.hasTopConcept, kw_uri)
-                                        else:
-                                            property_node(g, kw_uri, SKOS.broader, prev_kw)
-                                        property_node(g, kw_uri, RDF.type, SKOS.Concept)
-                                        property_node(g, kw_uri, SKOS.inScheme, scheme.title())
-                                        property_string(g, kw_uri, RDFS.label, kw.strip('•. '))
-                                        prev_kw = kw_uri
-                                        if i == len(sub_keywords) - 1:
-                                            property_node(g, paper_uri, 'keyword', kw_uri)
-                                continue
+                                if len(sub_keywords) == 0:
+                                    other = keyword.text.split(';')
+                                    if len(other) > 1:
+                                        for kw_id in other:
+                                            levels = kw_id.split('→')
+                                            sub_keywords.append(levels)
 
-                        kw_split = re.split(r'/+', keyword.text)
-                        prev_kw = None
-                        for i, kw in enumerate(kw_split):
-                            if keyword['scheme'] == 'halDomain':
-                                s = re.search(r'\[(.*?)]', kw)
-                                if s is not None:
-                                    kw_uri = keyword['scheme'] + "Keyword_" + s.group(1) + snake_case(
-                                        kw.split('[', maxsplit=1)[0])
+                                if len(sub_keywords) > 0:
+                                    property_node(g, scheme.title(), RDF.type, SKOS.ConceptScheme)
+                                    for levels in sub_keywords:
+                                        for i, kw in enumerate(levels):
+                                            kw_uri = scheme + '_' + snake_case(kw)
+                                            if i == 0:
+                                                property_node(g, kw_uri, SKOS.topConceptOf, scheme.title())
+                                                property_node(g, scheme.title(), SKOS.hasTopConcept, kw_uri)
+                                            else:
+                                                property_node(g, kw_uri, SKOS.broader, prev_kw)
+                                            property_node(g, kw_uri, RDF.type, SKOS.Concept)
+                                            property_node(g, kw_uri, SKOS.inScheme, scheme.title())
+                                            property_string(g, kw_uri, RDFS.label, kw.strip('•. '))
+                                            prev_kw = kw_uri
+                                            if i == len(sub_keywords) - 1:
+                                                property_node(g, paper_uri, 'keyword', kw_uri)
+                                    continue
+
+                            kw_split = re.split(r'/+', keyword.text)
+                            prev_kw = None
+                            for i, kw in enumerate(kw_split):
+                                if keyword['scheme'] == 'halDomain':
+                                    s = re.search(r'\[(.*?)]', kw)
+                                    if s is not None:
+                                        kw_uri = keyword['scheme'] + "Keyword_" + s.group(1) + snake_case(
+                                            kw.split('[', maxsplit=1)[0])
+                                    else:
+                                        kw_uri = keyword['scheme'] + "Keyword_" + snake_case(kw)
                                 else:
-                                    kw_uri = keyword['scheme'] + "Keyword_" + snake_case(kw)
-                            else:
-                                this_kw_split = re.split(r'[:\-→]+', kw, 1)
-                                kw_uri = keyword['scheme'] + 'Keyword_' + snake_case(this_kw_split[0].strip('. '))
-                            kw_txt = kw.strip('•. ')
+                                    this_kw_split = re.split(r'[:\-→]+', kw, 1)
+                                    kw_uri = keyword['scheme'] + 'Keyword_' + snake_case(this_kw_split[0].strip('. '))
+                                kw_txt = kw.strip('•. ')
 
-                            property_node(g, kw_uri, RDF.type, SKOS.Concept)
-                            property_node(g, kw_uri, SKOS.inScheme, scheme)
-                            property_string(g, kw_uri, RDFS.label, kw_txt)
-                            if prev_kw is not None:
-                                property_node(g, kw_uri, SKOS.broader, prev_kw)
-                            else:
-                                property_node(g, kw_uri, SKOS.topConceptOf, scheme)
-                                property_node(g, scheme, SKOS.hasTopConcept, kw_uri)
-                            prev_kw = kw_uri
+                                property_node(g, kw_uri, RDF.type, SKOS.Concept)
+                                property_node(g, kw_uri, SKOS.inScheme, scheme)
+                                property_string(g, kw_uri, RDFS.label, kw_txt)
+                                if prev_kw is not None:
+                                    property_node(g, kw_uri, SKOS.broader, prev_kw)
+                                else:
+                                    property_node(g, kw_uri, SKOS.topConceptOf, scheme)
+                                    property_node(g, scheme, SKOS.hasTopConcept, kw_uri)
+                                prev_kw = kw_uri
 
-                            if i == len(kw_split) - 1:
-                                property_node(g, paper_uri, 'keyword', kw_uri)
+                                if i == len(kw_split) - 1:
+                                    property_node(g, paper_uri, 'keyword', kw_uri)
 
-                property_date(g, paper_uri, 'publicationDate', paper_publication)
+                    property_date(g, paper_uri, 'publicationDate', paper_publication)
 
     print('Setting labels')
     for auth_id in PEOPLE_LONGEST_NAME:
