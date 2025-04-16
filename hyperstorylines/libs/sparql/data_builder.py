@@ -194,6 +194,7 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             y_name = binding['y']['value']
             y_id = 'literal_' + create_id_literal(binding['y']['value'], binding['y'].get('datatype', ''),
                                                   binding['y'].get('xml:lang', ''))
+        hybrid_y_id = ''
         if y_id not in nodes:
             nodes[y_id] = {
                 'id': y_id,
@@ -250,24 +251,10 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 nodes[y_aggr_id]['aggr'] = True
                 # Add current node to aggregation's list of aggregated_nodes
                 nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
-                # If the node was non aggregated before this and now is, register its "entrance"
-                # if y_id in visible_nodes: # If the node was visible as non-aggregated somewhere before
-                if y_id not in hybrid:
-                    hybrid[y_id] = dict()
-                if y_aggr_id not in hybrid[y_id]:
-                    hybrid[y_id][y_aggr_id] = dict()
-                if hybrid[y_id][y_aggr_id].get('last') != 'in':
-                    hybrid[y_id][y_aggr_id]['last'] = 'in'
-                    hybrid[y_id][y_aggr_id][edge_id] = 'enter'
-                hybrid[y_id][y_aggr_id]['last_in'] = edge_id
+                # Store y_id for later
+                hybrid_y_id = y_id
                 # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
                 y_id = y_aggr_id
-        else:
-            if y_id in hybrid:
-                for y_aggr_id in hybrid[y_id]:
-                    if hybrid[y_id][y_aggr_id].get('last') == 'in':
-                        hybrid[y_id][y_aggr_id][hybrid[y_id][y_aggr_id]['last_in']] = 'exit'
-                        hybrid[y_id][y_aggr_id]['last'] = 'out'
         group_chain = set()
         while y_id in manual_groups_map and y_id not in group_chain:
             group_chain.add(y_id)
@@ -296,6 +283,23 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             nodes[y_user_knowledge_id]['aggregated_nodes_ids'].add(y_id)
             # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
             y_id = y_user_knowledge_id
+        if hybrid_y_id != '':
+            # If the node was non aggregated before this and now is, register its "entrance"
+            # if y_id in visible_nodes: # If the node was visible as non-aggregated somewhere before
+            if hybrid_y_id not in hybrid:
+                hybrid[hybrid_y_id] = dict()
+            if y_id not in hybrid[hybrid_y_id]:
+                hybrid[hybrid_y_id][y_id] = dict()
+            if hybrid[hybrid_y_id][y_id].get('last') != 'in':
+                hybrid[hybrid_y_id][y_id]['last'] = 'in'
+                hybrid[hybrid_y_id][y_id][edge_id] = 'enter'
+            hybrid[hybrid_y_id][y_id]['last_in'] = edge_id
+        else:
+            if y_id in hybrid:
+                for y_aggr_id in hybrid[y_id]:
+                    if hybrid[y_id][y_aggr_id].get('last') == 'in':
+                        hybrid[y_id][y_aggr_id][hybrid[y_id][y_aggr_id]['last_in']] = 'exit'
+                        hybrid[y_id][y_aggr_id]['last'] = 'out'
 
         if y_id in hidden_entities:
             continue
