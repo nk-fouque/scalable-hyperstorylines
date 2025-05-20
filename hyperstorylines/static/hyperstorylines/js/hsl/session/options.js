@@ -332,6 +332,17 @@ export default function options() {
         div.append('input')
             .attr('id', 'toDatePicker')
             .attr('type', 'date')
+        d3.select(div_id)
+            .append('button')
+            .attr('id', 'datePickerReset')
+            .attr('class', 'btn btn-secondary option-input')
+            .html('Reset')
+            .on('click', () => {
+                d3.select(div_id).select('#fromDatePicker').property('value', '')
+                d3.select(div_id).select('#toDatePicker').property('value', '')
+            })
+        d3.select('#options-menu')
+            .append('br')
     }
 
     function createDropdown(div_id, id, text, choices, default_option, onclick) {
