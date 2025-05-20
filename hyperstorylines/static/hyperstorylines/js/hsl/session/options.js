@@ -91,7 +91,7 @@ export default function options() {
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary')
             .attr('data-bs-dismiss', 'modal')
-            .html('Save Changes')
+            .html('Apply')
             .on('click', () => {
                 _hsl.animatedTransition()
             })
