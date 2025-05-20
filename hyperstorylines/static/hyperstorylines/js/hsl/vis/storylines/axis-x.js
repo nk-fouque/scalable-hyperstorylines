@@ -174,7 +174,7 @@ export default function xAxis() {
         const narrativeMaxDate = narrative.maxDate()
         const relName = countInfo.relationshipName
 
-        if (totalEntities > narrativeTotalEntities || totalEntities > narrativeTotalEntities || maxDate > narrativeMaxDate) {
+        if (totalScenes > narrativeTotalScenes || totalEntities > narrativeTotalEntities || maxDate > narrativeMaxDate) {
             var explain, axis
             if (totalEntities > narrativeTotalEntities) {
                 explain = `the maximum number of displayed entities was reached (showing ${narrativeTotalEntities} out of ${totalEntities})`

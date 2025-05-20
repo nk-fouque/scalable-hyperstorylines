@@ -522,7 +522,7 @@ d3.narrative = function () {
     }
 
     narrative.totalEntities = function () {
-        return characters.reduce((current, total) => total + (current.aggr ? current.aggregated_nodes_ids.length : 1), 0)
+        return characters.reduce((total, current) => total + (current.aggr ? current.aggregated_nodes_ids.length : 1), 0)
     }
 
     narrative.totalScenes = function () {
