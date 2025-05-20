@@ -690,7 +690,7 @@ def get_search_literal_data(base_type, entity, dataset=None, username=None):
 def get_search_entity_feature_data(base_type, dim, x_select, dataset=None, username=None):
     query = get_search_entity_feature_query(base_type, dim, x_select)
     # print(query)
-    ret = query_endpoint_base(query, dataset, username)
+    ret = query_rollout(query, dataset, username)
     return ret
 
 
