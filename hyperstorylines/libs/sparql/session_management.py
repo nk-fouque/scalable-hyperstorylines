@@ -191,7 +191,7 @@ def change_dataset(username, new_dataset_uri):
     ret = query_endpoint_smart(query, method='POST')
     set_dataset(session_graph, new_dataset_uri)  # INSERT session graph triple
 
-    query = f"""INSERT {{ GRAPH <{inference_graph}> {{?s ?p ?o. }} }}
+    query = f"""DEFINE sql:log-enable 2 INSERT {{ GRAPH <{inference_graph}> {{?s ?p ?o. }} }}
     WHERE {{ GRAPH <{new_dataset_uri}>  {{ VALUES ?p {{rdfs:subClassOf rdfs:subPropertyOf owl:sameAs rdf:type}} ?s ?p ?o. }} }}"""
     ret = query_endpoint_smart(query, method='POST')
 
