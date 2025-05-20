@@ -314,6 +314,7 @@ export default function hsl() {
     }
 
     hsl.changeAggregation = function (dim, dim_aggr) {
+        hsl.resetSelected(true)
         hsl.updateNarrative()
     }
 
