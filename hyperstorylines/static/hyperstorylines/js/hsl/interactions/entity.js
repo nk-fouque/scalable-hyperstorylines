@@ -38,16 +38,19 @@ export default function entityInteractions() {
 
     function click(source, entity, dim, toCopy) {
         if (entity.isFake) return
+        if (dim[0] === 'z' && _hsl.getActiveDimensions()['z'].uri === "http://www.w3.org/2000/01/rdf-schema#label") return
         _hsl.select(entity)
     }
 
     function shiftClick(source, entity, dim, toCopy) {
         if (entity.isFake) return
+        if (dim[0] === 'z' && _hsl.getActiveDimensions()['z'].uri === "http://www.w3.org/2000/01/rdf-schema#label") return
         _hsl.selectEdit(entity)
     }
 
     function doubleClick(source, entity, dim) {
         if (entity.isFake) return
+        if (dim[0] === 'z' && _hsl.getActiveDimensions()['z'].uri === "http://www.w3.org/2000/01/rdf-schema#label") return
         if (source === 'barchart') {
             _hsl.filter(entity)
         } else {
@@ -84,6 +87,7 @@ export default function entityInteractions() {
     }
 
     interaction.contextMenu = function (source, entity, dim, toCopy) {
+        if (dim[0] === 'z' && _hsl.getActiveDimensions()['z'].uri === "http://www.w3.org/2000/01/rdf-schema#label") return
         const entityMenu = [
             {title: () => entity.name},
             {
