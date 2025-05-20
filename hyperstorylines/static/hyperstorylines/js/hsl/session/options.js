@@ -124,6 +124,8 @@ export default function options() {
         createCheckbox('#devOptions', 'forceOutlierCheck', 'Outliers always visible')
         createCheckbox('#devOptions', 'anchorOutliersTopCheck', 'Outliers on top of relationship')
         createDivider('#devOptions')
+        createSlider('#devOptions', 'displayLimitSlider', 'Display Limit :', 100, 1000, 200, 50)
+        createDivider('#devOptions')
         createSlider('#devOptions', 'egoWeightSlider', 'Egocentric Weight :', 1, 10, 3)
         createCheckbox('#devOptions', 'uniteEgoGroupsCheck', 'Unite Groups Around Ego', false)
         createDivider('#devOptions')
@@ -391,6 +393,7 @@ export default function options() {
 
     options.serialize = function () {
         return {
+            edgesLimit: getDisplayLimit(),
             filterCombinationMode: _filterCombinationMode
         }
     }
@@ -421,6 +424,10 @@ export function isForcedOutliers() {
 
 export function isOutliersTop() {
     return d3.select('#anchorOutliersTopCheck').property('checked')
+}
+
+export function getDisplayLimit() {
+    return Number(d3.select('#displayLimitSlider').property('value'))
 }
 
 export function getEgoWeight() {
