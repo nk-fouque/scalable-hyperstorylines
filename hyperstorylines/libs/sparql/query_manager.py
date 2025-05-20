@@ -75,3 +75,27 @@ def query_endpoint_base(query_string, dataset=None, username=None, same_as=False
     if verbose:
         print(query)
     return sparql.queryAndConvert()
+
+
+def query_rollout(query_string, dataset=None, username=None, same_as=False, method='GET', verbose=True, limit=5000):
+    offset = 0
+    leng = limit
+    sparql = SPARQLWrapper(SPARQL_ENDPOINT)
+    sparql.setMethod(method)
+    sparql.setReturnFormat(JSON)
+
+    data_rdf = None
+    while leng == limit:
+        query = inference(username, same_as) + default_graph(dataset,
+                                                             username) + query_string + f"LIMIT {limit} OFFSET {offset}"
+        sparql.setQuery(query)
+        if verbose:
+            print(query)
+        add_data_rdf = sparql.queryAndConvert()
+        leng = len(add_data_rdf['results']['bindings'])
+        if data_rdf is None:
+            data_rdf = add_data_rdf
+        else:
+            data_rdf['results']['bindings'] += add_data_rdf['results']['bindings']
+        offset += limit
+    return data_rdf
