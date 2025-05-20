@@ -342,7 +342,8 @@ export default function searchInRelationships() {
                 .html(entity.name)
                 .style('text-decoration', 'underline')
                 .on('click', (event) => {
-                    d3.contextMenu(_hsl.getEntityInteractions().contextMenu('filter', entity, dimension))(event)
+                    const entityMenu = _hsl.getEntityInteractions().contextMenu('filter', entity, 'filterBox', undefined, dimension)
+                    if (entityMenu) d3.contextMenu(entityMenu)(event)
                 })
 
             div.select('.filter-open-bracket').html('(')

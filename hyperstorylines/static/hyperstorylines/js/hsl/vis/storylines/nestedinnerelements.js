@@ -219,7 +219,7 @@ export function addInnerElements(
         .on('contextmenu', (event, d) => {
             if (!isXDimAggr) {
                 const entityMenu = entityInteractions.contextMenu('nested', d.keyEntityZ, 'zDimInnerName', d.keyEntityZ.name)
-                d3.contextMenu(entityMenu)(event)
+                if (entityMenu) d3.contextMenu(entityMenu)(event)
             }
         })
 
@@ -336,7 +336,7 @@ export function addInnerXAxis(
         )
         .on('contextmenu', (event, d) => {
             const entityMenu = entityInteractions.contextMenu('nested', d.keyEntityZ, 'zDimInnerName', d.keyEntityZ.name)
-            d3.contextMenu(entityMenu)(event)
+            if (entityMenu) d3.contextMenu(entityMenu)(event)
         })
 }
 

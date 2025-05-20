@@ -86,8 +86,8 @@ export default function entityInteractions() {
             .style('opacity', 0)
     }
 
-    interaction.contextMenu = function (source, entity, dim, toCopy) {
-        if (dim[0] === 'z' && _hsl.getActiveDimensions()['z'].uri === "http://www.w3.org/2000/01/rdf-schema#label") return
+    interaction.contextMenu = function (source, entity, dim, toCopy, dimension) {
+        if (typeof dim === 'string' && dim[0] === 'z' && _hsl.getActiveDimensions()['z'].uri === "http://www.w3.org/2000/01/rdf-schema#label") return
         const entityMenu = [
             {title: () => entity.name},
             {
@@ -112,7 +112,7 @@ export default function entityInteractions() {
                     }
                 },
                 action: function () {
-                    _hsl.filter(entity, dim)
+                    _hsl.filter(entity, dimension)
                 }
             },
             {
@@ -124,7 +124,7 @@ export default function entityInteractions() {
                     }
                 },
                 action: function () {
-                    _hsl.track(entity, dim)
+                    _hsl.track(entity, dimension)
                 }
             },
             {

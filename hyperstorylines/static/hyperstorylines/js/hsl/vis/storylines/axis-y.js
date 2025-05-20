@@ -68,7 +68,7 @@ export default function yAxis() {
             .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
             .on('contextmenu', (event, d) => {
                 const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
-                d3.contextMenu(entityMenu)(event)
+                if (entityMenu) d3.contextMenu(entityMenu)(event)
             })
             .attr('cursor', 'pointer')
             .style('pointer-events', 'visible')
@@ -110,7 +110,7 @@ export default function yAxis() {
             .on('click', (event, d) => entityInteractions.click(event, 'chart', d.character, 'yDimName', d.character.name))
             .on('contextmenu', (event, d) => {
                 const entityMenu = entityInteractions.contextMenu('chart', d.character, 'yDimName', d.character.name)
-                d3.contextMenu(entityMenu)(event)
+                if (entityMenu) d3.contextMenu(entityMenu)(event)
             })
             .attr('cursor', 'pointer')
             .style('pointer-events', 'visible')

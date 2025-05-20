@@ -151,7 +151,7 @@ export default function geometryPanel() {
             })
             .on('contextmenu', (event, d) => {
                 const entityMenu = entityInteractions.contextMenu('view', d.properties.node, 'yDimName', d.properties.name)
-                d3.contextMenu(entityMenu)(event)
+                if (entityMenu) d3.contextMenu(entityMenu)(event)
             })
 
         geometryLayout

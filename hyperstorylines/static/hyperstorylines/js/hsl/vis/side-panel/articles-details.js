@@ -299,8 +299,8 @@ export default function details() {
                 aggregated_nodes_ids: [],
             }
         }
-        const contextMenu = _hsl.getEntityInteractions().contextMenu('details', originalNode)
-        return d3.contextMenu(contextMenu)(event)
+        const entityMenu = _hsl.getEntityInteractions().contextMenu('details', originalNode)
+        if (entityMenu) d3.contextMenu(entityMenu)(event)
     }
 
     return details

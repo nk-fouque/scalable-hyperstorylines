@@ -516,7 +516,7 @@ export default function scenes() {
                 })
                 .on('contextmenu', (event, d) => {
                     const entityMenu = entityInteractions.contextMenu('mini', d.properties.node, 'zDim', d.properties.name)
-                    d3.contextMenu(entityMenu)(event, d)
+                    if (entityMenu) d3.contextMenu(entityMenu)(event, d)
                 })
 
             const miniVizParent = sceneG
