@@ -301,6 +301,7 @@ export default function hsl() {
 
     hsl.moveToEntity = function (eId) {
         const entity = _data.getOriginalNode(eId)
+        if (!entity) return
         const positions = [entity.introduction.x - left(), entity.introduction.y]
         return hsl.moveToPositions(positions)
     }
