@@ -280,12 +280,17 @@ def filter_entity_aggr(entity_query, index):
 def filter_manual_group(query, index):
     query_part = f"""
     ?n [] ?fg_{index}. 
-    ?fg_{index} <{PROP_MANUAL_GROUP}> [].
-    ?fg_{index} <{PROP_MANUAL_GROUP}> <{query}> OPTION (TRANSITIVE,
-         t_distinct,
-         t_no_cycles,
-         T_shortest_only,
-         t_direction 2) .
+    {{
+        SELECT ?fg_{index} ?fg_f_{index} WHERE {{
+        ?fg_{index} <{PROP_MANUAL_GROUP}> [].
+        ?fg_{index} <{PROP_MANUAL_GROUP}> ?fg_f_{index} OPTION (TRANSITIVE,
+             t_distinct,
+             t_no_cycles,
+             T_shortest_only,
+             t_direction 2) .
+        }}
+    }}
+    FILTER (?fg_f_{index} = <{query}>)
     """
     return query_part
 
@@ -318,12 +323,17 @@ def track_entity(entity):
 def track_manual_group(query, index):
     query_part = f"""
     ?n [] ?tg_{index}. 
-    ?tg_{index} <{PROP_MANUAL_GROUP}> [].
-    ?tg_{index} <{PROP_MANUAL_GROUP}> <{query}> OPTION (TRANSITIVE,
-         t_distinct,
-         t_no_cycles,
-         T_shortest_only,
-         t_direction 2) .
+    {{
+    SELECT ?tg_{index} ?tg_f_{index} WHERE {{
+        ?tg_{index} <{PROP_MANUAL_GROUP}> [].
+        ?tg_{index} <{PROP_MANUAL_GROUP}> ?tg_f_{index} OPTION (TRANSITIVE,
+             t_distinct,
+             t_no_cycles,
+             T_shortest_only,
+             t_direction 2) .
+        }}
+    }}
+    FILTER (?tg_f_{index} = <{query}>)
     BIND (<{query}> AS ?tracked).
     OPTIONAL {{ <{query}> rdfs:label ?trackedLabel. }}
     BIND ("uri" AS ?trackedType).
@@ -559,11 +569,15 @@ def get_search_entity_group_query(base_type, search):
     WHERE {{
     ?n a <{base_type}>.
     ?n ?p ?o.
-    ?o <{PROP_MANUAL_GROUP}> ?entity OPTION (TRANSITIVE,
-         t_distinct,
-         t_no_cycles,
-         T_shortest_only,
-         t_direction 1) .
+    {{
+    SELECT ?o ?entity WHERE {{
+        ?o <{PROP_MANUAL_GROUP}> ?entity OPTION (TRANSITIVE,
+             t_distinct,
+             t_no_cycles,
+             T_shortest_only,
+             t_direction 1) .
+        }}
+    }}
     ?entity rdfs:label ?entityLabel.
     FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search.lower()}"))
     ?o a ?c.
@@ -603,13 +617,18 @@ def get_default_entity_selector(entity):
 
 
 def get_manual_group_entity_selector(entity):
-    return f"""?n [] ?f. 
-    ?f <{PROP_MANUAL_GROUP}> [].
-    ?f <{PROP_MANUAL_GROUP}> <{entity}> OPTION (TRANSITIVE,
-         t_distinct,
-         t_no_cycles,
-         T_shortest_only,
-         t_direction 2) ."""
+    return f"""
+    ?n [] ?f. 
+    {{ SELECT ?f ?fg WHERE {{
+        ?f <{PROP_MANUAL_GROUP}> [].
+        ?f <{PROP_MANUAL_GROUP}> ?fg OPTION (TRANSITIVE,
+             t_distinct,
+             t_no_cycles,
+             T_shortest_only,
+             t_direction 2) .
+        }}
+    }}
+    FILTER (?fg = <{entity}>)"""
 
 
 def get_all_relationships_entity_query(base_type, entity_selector):
