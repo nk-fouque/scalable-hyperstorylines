@@ -33,9 +33,9 @@ class HypergraphDimensionSPARQL:
         if self.type == 'date':
             date_filters = []
             if self.from_ is not None:
-                date_filters.append(f'?x > "{self.from_}"^^xsd:dateTime')
+                date_filters.append(f'?x >= "{self.from_}"^^xsd:dateTime')
             if self.to_ is not None:
-                date_filters.append(f'?x < "{self.to_}"^^xsd:dateTime')
+                date_filters.append(f'?x <= "{self.to_}"^^xsd:dateTime')
             date_query_filter = ' && '.join(date_filters)
             if date_query_filter != '':
                 date_query = f'FILTER ({date_query_filter}).'
