@@ -58,12 +58,13 @@ def create_id_uri(uri):
 def create_id_literal(literal, datatype='', lang=''):
     if datatype == '':
         if lang == '':
-            return quote_plus('"' + unidecode(literal) + '"')
+            return quote_plus('"' + unidecode(literal).replace('\\', '\\\\').replace('"', '\\"') + '"')
         else:
-            return quote_plus('"' + unidecode(literal) + '"@' + lang)
+            return quote_plus('"' + unidecode(literal).replace('\\', '\\\\').replace('"', '\\"') + '"@' + lang)
     else:
         return quote_plus(
-            '"' + unidecode(literal) + '"^^' + datatype.replace("http://www.w3.org/2001/XMLSchema#", 'xsd:'))
+            '"' + unidecode(literal).replace('\\', '\\\\').replace('"', '\\"') + '"^^' + datatype.replace(
+                "http://www.w3.org/2001/XMLSchema#", 'xsd:'))
 
 
 def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
@@ -833,20 +834,19 @@ def build_barchart(data, base_type, dim, dataset_name, username):
     res = {}
 
     # TODO querying for all entities creates performance chokepoint
-    for binding in bindings:
+    for i, binding in enumerate(bindings):
         if binding['var']['type'] == 'uri':
             i = create_id_uri(binding['var']['value'])
             all_edges = get_barchart_entity_data(base_type, '<' + binding['var']['value'] + '>', dataset_name, username)
         elif binding['var']['type'] == 'typed-literal':
-            i = 'literal_' + create_id_literal(binding['var']['value'], binding['var'].get('datatype', ''),
+            id = create_id_literal(binding['var']['value'], binding['var'].get('datatype', ''),
                                                binding['var'].get('xml:lang', ''))
-            all_edges = get_barchart_entity_data(base_type,
-                                                 '"' + quote_plus(binding['var']['value']) + '"^^<' + binding['var'][
-                                                     'datatype'] + '>', dataset_name, username)
+            i = 'literal_' + id
+            all_edges = get_barchart_entity_data(base_type, unquote_plus(id), dataset_name, username)
         else:
-            i = 'literal_' + create_id_literal(binding['var']['value'], binding['var'].get('datatype', ''),
-                                               binding['var'].get('xml:lang', ''))
-            all_edges = get_barchart_entity_data(base_type, '"' + binding['var']['value'] + '"', dataset_name, username)
+            id = create_id_literal(binding['var']['value'], '', binding['var'].get('xml:lang', ''))
+            i = 'literal_' + id
+            all_edges = get_barchart_entity_data(base_type, unquote_plus(id), dataset_name, username)
 
         edges = set()
         for edge_binding in all_edges['results']['bindings']:
@@ -854,7 +854,7 @@ def build_barchart(data, base_type, dim, dataset_name, username):
 
         res[i] = {
             'id': i,
-            'name': binding['varLabel']['value'],
+            'name': binding.get('varLabel', {'value': binding['var']})['value'],
             'original_edges_ids': list(edges),
             'aggregated_nodes_ids': [],
             'related_nodes': dict(),
