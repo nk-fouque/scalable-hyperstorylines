@@ -743,7 +743,7 @@ def main(output_file):
                     keywords = profile.find('keywords')
                     if keywords is not None:
                         for keyword in keywords.findAll('term'):
-                            property_string(g, paper_uri, "keyword_s", keyword.text)
+                            property_string(g, paper_uri, "keyword_s", keyword.text.replace('"', '').lower())
 
                     for keyword in profile.findAll('classCode'):
                         if keyword['scheme'] == 'halTypology':
