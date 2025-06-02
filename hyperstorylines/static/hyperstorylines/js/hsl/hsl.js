@@ -395,7 +395,7 @@ export default function hsl() {
     }
 
     hsl.resetFilterAndSearch = function () {
-        _data.resetFilterAndSearch()
+        if (_data !== undefined) _data.resetFilterAndSearch()
         d3.select('#searchByTermContainer').selectAll('*').remove()
     }
 
@@ -793,6 +793,7 @@ export default function hsl() {
     // DATASET SELECTOR
     //////////////////////////////////////////////////////////////////////////////
     hsl.changeUser = function (userParams) {
+        hsl.resetFilterAndSearch()
         hsl.getSession().setParams(userParams)
         const url = getDatasetsAvailableURL(hsl.getSession().getActive())
         d3.json(url).then(function (data) {
