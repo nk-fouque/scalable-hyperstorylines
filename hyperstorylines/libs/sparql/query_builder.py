@@ -300,7 +300,7 @@ def filter_term_sources(term):
     {{?n ?p ?s. 
     ?p a <{FULL_TEXT_PROPERTY}>.
     BIND ("{str.lower(term)}" AS ?term). 
-    FILTER (CONTAINS(LCASE(STR(?s)), ?term))}}
+    ?s bif:contains "{str.lower(term)}".}}
     """
     return query_part
 
@@ -346,7 +346,7 @@ def track_term(term):
     ?n ?p_t ?s_t. 
     BIND ("{str.lower(term)}" AS ?tracked). 
     ?p_t a <{FULL_TEXT_PROPERTY}>.
-    FILTER ( CONTAINS(LCASE(STR(?s_t)), "{str.lower(term)}"))
+    ?s_t bif:contains "{str.lower(term)}".
     BIND ("term" AS ?trackedType).
     """
     return query_part
@@ -555,7 +555,7 @@ def get_search_entity_query(base_type, search):
     ?n a <{base_type}>.
     ?n ?p ?entity.
     ?entity rdfs:label ?entityLabel.
-    FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search.lower()}"))
+    ?entityLabel bif:contains "{search.lower()}".
     ?entity a ?c.
     BIND(IF(?c = skos:Concept, ?p, ?c) AS ?type)
     OPTIONAL {{?type rdfs:label ?typeLabel.}}
@@ -579,7 +579,7 @@ def get_search_entity_group_query(base_type, search):
         }}
     }}
     ?entity rdfs:label ?entityLabel.
-    FILTER (CONTAINS(LCASE(STR(?entityLabel)), "{search.lower()}"))
+    ?entityLabel bif:contains "{search.lower()}".
     ?o a ?c.
     BIND(IF(?c = skos:Concept, ?p, ?c) AS ?type)
     OPTIONAL {{?type rdfs:label ?typeLabel.}}
@@ -594,7 +594,8 @@ def get_search_literal_query(base_type, search):
     ?n a <{base_type}>.
     ?n ?type ?entity.
     FILTER NOT EXISTS {{ ?type a <{FULL_TEXT_PROPERTY}>. }}
-    FILTER (DATATYPE(?entity) = xsd:string && CONTAINS(LCASE(STR(?entity)), "{search.lower()}"))
+    FILTER (DATATYPE(?entity) = xsd:string)
+    ?entity bif:contains "{search.lower()}".
     BIND (?entity AS ?entityLabel)
     }}
     """
