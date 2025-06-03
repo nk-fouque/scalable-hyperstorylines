@@ -146,11 +146,11 @@ class HypergraphAggregatorSPARQL:
             OPTIONAL {{
             ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.target_var}_start
             }}
-            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start < ?x)
+            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start <= ?x)
             OPTIONAL {{ 
             ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.target_var}_end. 
             }}
-            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end > ?x)
+            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end >= ?x)
             """
         else:
             x_filter = ""
@@ -216,11 +216,11 @@ class HypergraphAggregatorSPARQL:
             OPTIONAL {{
             ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.target_var}_start
             }}
-            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start < ?x)
+            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start <= ?x)
             OPTIONAL {{ 
             ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.target_var}_end. 
             }}
-            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end > ?x)
+            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end >= ?x)
             """
         else:
             x_filter = ""
