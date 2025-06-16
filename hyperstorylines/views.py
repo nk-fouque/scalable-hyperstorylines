@@ -278,7 +278,7 @@ def get_search_entity(request):
 
         if search_strings == 'true':
             data_rdf = get_search_literal_data(base_type, search_input, dataset, username)
-            data += build_search_entities(data_rdf)
+            data += build_search_entities(data_rdf, strings=True)
             pass
 
         data.sort(key=lambda x: int(x['count']), reverse=True)

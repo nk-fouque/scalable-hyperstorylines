@@ -863,13 +863,18 @@ def build_barchart(data, base_type, dim, dataset_name, username):
     return res
 
 
-def build_search_entities(data, data_manual_group=None):
+def build_search_entities(data, data_manual_group=None, strings=False):
     res = []
 
     for binding in data['results']['bindings']:
         typ = binding['type']['value']
+        if strings:
+            id = 'literal_' + create_id_literal(binding['entity']['value'], binding['entity'].get('datatype', ''),
+                                                binding['entity'].get('xml:lang', ''))
+        else:
+            id = binding['entity']['value']
         res.append({
-            'id': binding['entity']['value'],
+            'id': id,
             'name': binding['entityLabel']['value'],
             'type': typ,
             'type_label': binding.get('typeLabel', {'value': short_name(typ)})['value'],
