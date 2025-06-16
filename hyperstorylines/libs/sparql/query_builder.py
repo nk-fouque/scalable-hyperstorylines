@@ -12,6 +12,15 @@ PROP_MANUAL_GROUP = 'http://hyperstorylines.com/func/userKnowledgeGroup'
 PROP_MASKED = 'http://hyperstorylines.com/func/masked'
 
 
+def contains(subject, query):
+    if ' ' in query or "'" in query:
+        return f"""FILTER (CONTAINS(LCASE(STR({subject})), "{str.lower(query)}"))"""
+    else:
+        if len(query) > 3:
+            query = query + '*'
+        return f"""{subject} bif:contains "'{str.lower(query)}'". """
+
+
 def valid_graphs(graphs):
     # Only keeps graphs that have "localhost" in the uri to exclude utility graphs
     # TODO Need a better way to filter correct graphs
@@ -300,7 +309,8 @@ def filter_term_sources(term):
     {{?n ?p ?s. 
     ?p a <{FULL_TEXT_PROPERTY}>.
     BIND ("{str.lower(term)}" AS ?term). 
-    ?s bif:contains "{str.lower(term)}".}}
+    {contains('?s', str.lower(term))}
+    }}
     """
     return query_part
 
@@ -346,7 +356,7 @@ def track_term(term):
     ?n ?p_t ?s_t. 
     BIND ("{str.lower(term)}" AS ?tracked). 
     ?p_t a <{FULL_TEXT_PROPERTY}>.
-    ?s_t bif:contains "{str.lower(term)}".
+    {contains('?s_t', str.lower(term))}
     BIND ("term" AS ?trackedType).
     """
     return query_part
@@ -555,7 +565,7 @@ def get_search_entity_query(base_type, search):
     ?n a <{base_type}>.
     ?n ?p ?entity.
     ?entity rdfs:label ?entityLabel.
-    ?entityLabel bif:contains "{search.lower()}".
+    {contains('?entityLabel', search.lower())}
     ?entity a ?c.
     BIND(IF(?c = skos:Concept, ?p, ?c) AS ?type)
     OPTIONAL {{?type rdfs:label ?typeLabel.}}
@@ -579,7 +589,7 @@ def get_search_entity_group_query(base_type, search):
         }}
     }}
     ?entity rdfs:label ?entityLabel.
-    ?entityLabel bif:contains "{search.lower()}".
+    {contains('?entityLabel', search.lower())}
     ?o a ?c.
     BIND(IF(?c = skos:Concept, ?p, ?c) AS ?type)
     OPTIONAL {{?type rdfs:label ?typeLabel.}}
@@ -595,7 +605,7 @@ def get_search_literal_query(base_type, search):
     ?n ?type ?entity.
     FILTER NOT EXISTS {{ ?type a <{FULL_TEXT_PROPERTY}>. }}
     FILTER (DATATYPE(?entity) = xsd:string)
-    ?entity bif:contains "{search.lower()}".
+    {contains('?entity', search.lower())}
     BIND (?entity AS ?entityLabel)
     }}
     """
