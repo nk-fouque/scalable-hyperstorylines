@@ -214,17 +214,17 @@ export default function details() {
                 .attr('class', (d) => {
                     var cls = ''
                     // if (allNames.indexOf(obj.name) >= 0) cls += 'highlightEntity '
-                    if (!d.id.startsWith('literal_')) cls += 'detailLink'
+                    if (!d.id.startsWith('literal_') && dim !== 'uri') cls += 'detailLink'
                     return cls
                 })
                 .attr('uri', d => d.id)
                 .on('click', (event, d) => {
-                    if (d.id.startsWith('literal_')) return
+                    if (d.id.startsWith('literal_') && dim !== 'uri') return
                     const originalNode = _hsl.getOriginalNode(d.id)
                     if (originalNode !== undefined) _hsl.select(originalNode)
                 })
                 .on('contextmenu', (event, d) => {
-                    if (d.id.startsWith('literal_')) return
+                    if (d.id.startsWith('literal_') && dim !== 'uri') return
                     else return entityContextMenu(d.id, d.name, dim, event)
                 })
                 .html((d) => {
