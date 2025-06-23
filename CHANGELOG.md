@@ -1,5 +1,23 @@
 # Changelog
 
+<a name="0.10.0"></a>
+
+## 0.10.0 (2025-06-23)
+
+### Changed
+
+- ⚡ Add filter for IRI where possible [1bd04d0]
+- 🎨 Format queries [c80127a]
+
+### Breaking changes
+
+- 💥 Returned proper implementation with two graphs [d22a0a8]
+
+### Fixed
+
+- 🐛 Fixed issue preventing querying two graphs at the same time [dec6ca3]
+- 🐛 Fixed date exclusive for timed properties [8d3623d]
+
 <a name="0.9.7"></a>
 
 ## 0.9.7 (2025-06-18)
