@@ -37,22 +37,13 @@ def inference(username=None, same_as=False):
     return res
 
 
-## TODO : Fix implementation with two queried graphs
-# def default_graph(dataset=None, username=None):
-#     res = ""
-#     if dataset is not None:
-#         res += f"""define input:default-graph-uri <{dataset}> """
-#     if username is not None:
-#         res += f"""define input:default-graph-uri <{session_graph_iri(username)}> """
-#     return res
-
 def default_graph(dataset=None, username=None):
+    res = ""
+    if dataset is not None:
+        res += f"""define input:default-graph-uri <{dataset}> """
     if username is not None:
-        return f"""define input:default-graph-uri <{session_graph_iri(username)}> """
-    elif dataset is not None:
-        return f"""define input:default-graph-uri <{dataset}> """
-    else:
-        return ""
+        res += f"""define input:default-graph-uri <{session_graph_iri(username)}> """
+    return res
 
 
 def query_endpoint_smart(query_string, dataset=None, username=None, same_as=False, method='GET'):
