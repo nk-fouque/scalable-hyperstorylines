@@ -1,5 +1,59 @@
 # Changelog
 
+<a name="0.9.7"></a>
+
+## 0.9.7 (2025-06-18)
+
+### Added
+
+- ✨ Dev option to increase the display limit [f7a604c]
+- ✨ Resetting selection when changing the level of aggregation [5623286]
+- ✨ Exception to not treat labels as entities [c9cc43b]
+- ✨ Reset button for dates filter [7214da2]
+
+### Changed
+
+- ⚡ Using more optimized predicate for string search [ea53ea7]
+- 🍱 Clean some labels [f7c6604]
+- ⚡ Reset before changing session [4b81eaf]
+- ⚡ Cut moveToEntity if not in view [ed8b8dd]
+- 💄 Changed Save Changes to Apply to avoid misunderstandings [deaf766]
+- ♻️ Generic mechanism for queries needing a sliding window with LIMIT/OFFSET [4864268]
+- 🚸 Focus search tab instead of closing it on ctrl+f somewhere else [260795d]
+- 💄 Giving priority to color attribute over the orange term color [4a8f742]
+- 🍱 Progress bar for Hal queries [cf76a2f]
+- 🍱 DBLP Url for conferences [65c0c28]
+- 🍱 New reference for journals [aa124ed]
+- 🍱 Order corrections for geonames [ff4df3c]
+- 🍱 New corrections for geonames [84e9e79]
+- 🍱 Adding file type to detect author processing charges [139b1e0]
+- 🍱 Saving the errors of revconf only after 2018 [2bf4292]
+- 🍱 Adapted geo script to revconf format locations [3768002]
+- 🍱 Linking missing conferences where possible [b3d5065]
+- 🍱 Getting more accurate data from RADAR [c3a72ce]
+- 🍱 Clearer variable name for name dictionaries [eb84b33]
+- 🍱 Adding Stamp acronym as alternate label [95f3f94]
+- 🍱 Exploiting the Revconf referential for data about conferences, journals and publishers [b6d660f]
+- 💄 Displaying URI in details [f972f99]
+
+### Fixed
+
+- 🐛 Fixed bif:contains not correctly used [ed1c463]
+- 🐛 Fixed URI treated like entity [6bda08a]
+- 🐛 Fixed ids of literals in search results [a9f74fe]
+- 🐛 Fixed date filters exclusive [86a3282]
+- 🐛 Made transitive patterns less likely to trigger anytime query [c3a56eb]
+- 🐛 Clean literals for barchart [e61691f]
+- 🐛 Fixed display limit warning wrongly blaming relationship limits [b4c1ade]
+- 🐛 Fix contextmenu receiving undefined values [fe0c4c8]
+- 🐛 Fixed missing data in filter by with rolling queries [2c3f289]
+- 🐛 Fixed unable to create session inference graph from big graphs [a5a28a0]
+- 🐛 Fixed hybrid entities not attached to manual groups [ca1126b]
+- 🐛 Prevent manual groups from having thicker lines than the limit [c996b04]
+- 🐛 Clear edit-selection when changing the view to avoid keeping unseen entities selected [aed6bfc]
+- 🐛 Fix dimension for manual group of SKOS concepts [4ab40e3]
+- 🐛 Fix manual groups in filters incorrectly computed [585db1b]
+
 <a name="0.9.6"></a>
 
 ## 0.9.6 (2025-04-01)
