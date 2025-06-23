@@ -38,6 +38,7 @@ def list_base_types(dataset, username=None):
     query = f"""SELECT DISTINCT ?c ?cLabel WHERE {{
         ?s [] ?d. 
         FILTER (datatype(?d) = xsd:date). 
+        FILTER (ISIRI(?s))
         ?s a ?c. 
         FILTER (?c != rdf:Statement). 
         OPTIONAL {{ ?c rdfs:label ?cLabel }} 
@@ -67,6 +68,7 @@ def list_dimensions_classes(typ, dataset, username=None):
     query = f"""SELECT DISTINCT ?c WHERE {{
         ?s a {t}. 
         ?s [] ?o. 
+        FILTER (ISIRI(?o))
         ?o a ?c. 
         OPTIONAL {{ ?c rdfs:label ?cLabel }} }}"""
     ret = query_endpoint_smart(query, dataset, username)
@@ -82,6 +84,7 @@ def list_dimensions_statements_classes(typ, dataset, username=None):
         ?stmt a rdf:Statement. 
         ?stmt rdf:subject ?s. 
         ?stmt rdf:object ?o. 
+        FILTER (ISIRI(?o))
         ?o a ?c. 
         OPTIONAL {{ ?c rdfs:label ?cLabel }} 
     }}"""
@@ -96,6 +99,7 @@ def list_dimensions_skos_concepts(typ, dataset, username=None):
     query = f"""SELECT DISTINCT ?p WHERE {{
         ?s a {t}. 
         ?s ?p ?l. 
+        FILTER (ISIRI(?l))
         ?l a <http://www.w3.org/2004/02/skos/core#Concept>. 
         OPTIONAL {{ ?p rdfs:label ?pLabel }} 
     }}"""
@@ -216,6 +220,7 @@ def list_aggr_to_class_statement(prior_line, dataset, username=None):
         ?stmt a rdf:Statement. 
         ?stmt rdf:subject ?n. 
         ?stmt rdf:object ?o. 
+        FILTER (ISIRI(?o)). 
         ?o a ?c.
         OPTIONAL {{ ?c rdfs:label ?cLabel }}
     }}"""
