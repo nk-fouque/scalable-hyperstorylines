@@ -290,12 +290,12 @@ def max_skos_depth(prior_line, dataset, username=None):
 def select_variable(var, dim, dim_type=None, no_label=False):
     query = dim_iri(dim)
     if dim_type in ['class']:
-        query_part = f"""?n [] ?{var}. ?{var} a {query}."""
+        query_part = f"""?n [] ?{var}. FILTER (ISIRI(?{var})) ?{var} a {query}."""
     elif dim_type in ['literal', 'date', 'property_skos', 'property']:
         query_part = f"""?n {query} ?{var}."""
     else:
         query_part = f"""
-        {{ ?n [] ?{var}. ?{var} a {query}. }}
+        {{ ?n [] ?{var}. FILTER (ISIRI(?{var})) ?{var} a {query}. }}
         UNION
         {{ ?n {query} ?{var}. }}"""
 

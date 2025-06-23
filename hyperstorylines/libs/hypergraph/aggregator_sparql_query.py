@@ -229,7 +229,7 @@ class HypergraphAggregatorSPARQL:
         ?{self.target_var}_statement a rdf:Statement.
         ?{self.target_var}_statement rdf:subject ?{self.var}.
         {filter_value}
-        ?{self.target_var}_statement rdf:object ?{target_var}. ?{target_var} a <{self.uri}>.
+        ?{self.target_var}_statement rdf:object ?{target_var}. FILTER(ISIRI(?{target_var})) ?{target_var} a <{self.uri}>.
         {x_filter}
         """
 
@@ -239,7 +239,7 @@ class HypergraphAggregatorSPARQL:
         else:
             filter_value = ""
 
-        return f"""{filter_value} ?{self.var} [] ?{target_var}. ?{target_var} a <{self.uri}>."""
+        return f"""{filter_value} ?{self.var} [] ?{target_var}. FILTER(ISIRI(?{target_var})) ?{target_var} a <{self.uri}>."""
 
     def get_label_line_literal(self, target_var):
         if self.filter is not None:
