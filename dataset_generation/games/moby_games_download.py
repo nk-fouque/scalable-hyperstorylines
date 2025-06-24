@@ -25,6 +25,7 @@ def main(output_folder):
     offset = 0
 
     with tqdm() as pbar:
+        pbar.update(offset)
         while offset < max:
             params["offset"] = str(offset)
             params["limit"] = str(step)
