@@ -145,7 +145,10 @@ function createLinkInsideOpenScene(
         .style('stroke-width', '3px')
         .style('opacity', 0)
         .style('cursor', 'pointer')
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.source))
+        .on('mouseover', (event, d) => {
+            console.log(d)
+            entityInteractions.mouseOver(event, d.character.name, d.source)
+        })
         .on('mouseout', (event) => entityInteractions.mouseOut(event))
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
@@ -227,7 +230,10 @@ function createLinkOutsideOpenScene(
         .style('stroke-width', '3px')
         .style('opacity', 0)
         .style('cursor', 'pointer')
-        .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name, d.target))
+        .on('mouseover', (event, d) => {
+            console.log(d)
+            entityInteractions.mouseOver(event, d.character.name, d.target)
+        })
         .on('mouseout', (event) => entityInteractions.mouseOut(event))
         .on('click', (event, d) =>
             entityInteractions.click(event, 'chart', d.character, 'yDimInnerLine'),
@@ -339,17 +345,20 @@ function getExtraLink(
     newLink.visibility = 'visible'
     newLink.source = {}
     newLink.target = {}
-    if (targetLink) newLink.hybridLink = targetLink.hybridLink
+    if (targetLink) {
+        newLink.hybridLink = targetLink.hybridLink
+        newLink.trueCharacter = anAppe.character
+    }
 
     if (next) {
         newLink.source.id = anAppe.scene.id
         newLink.source.character = character
         newLink.source.x = scene.x + anAppe.scene.x
         newLink.source.y = scene.y + anAppe.scene.y + anAppe.y
-        newLink.source.extraY = +anAppe.scene.y + anAppe.y
-        newLink.source.extraX = +anAppe.scene.x
+        newLink.source.extraY = anAppe.scene.y + anAppe.y
+        newLink.source.extraX = anAppe.scene.x
 
-        newLink.target.id = anAppe.scene.id
+        newLink.target.id = targetId
         newLink.target.character = character
         newLink.target.x = targetData.x
         newLink.target.y = targetData.y
@@ -372,7 +381,7 @@ function getExtraLink(
         newLink.target.extraY = anAppe.scene.y + anAppe.y
         newLink.target.extraX = anAppe.scene.x
 
-        newLink.source.id = target.id
+        newLink.source.id = targetId
         newLink.source.character = character
         newLink.source.x = targetData.x
         newLink.source.y = targetData.y
@@ -380,6 +389,7 @@ function getExtraLink(
         newLink.source.extraX = 0
 
         if (targetType === 'scene') {
+            newLink.source.id = target.scene.id
             newLink.source.y += target.y
             newLink.source.extraY = target.y
             newLink.target.x += sceneStyle.leftPadding()
@@ -456,6 +466,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
     div.selectAll('#hsl-lines-open-inside-0')
         .selectAll('g.link-substitute')
         .each((d) => {
+            console.log(d)
             var target
             var extraExtraX = 0
             var extraSourceX = 0
@@ -465,6 +476,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
             } else {
                 target = narrative.getIntroduction(d.targetId)
             }
+            console.log(target)
             var newLink = d
             if (d.next) {
                 newLink.source.x = scene.x + d.source.extraX + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode) + sceneStyle.clipPathWidth(mode)
@@ -474,19 +486,20 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
                 // TODO: A TARGET WILL NEVER BE DIFFERENT THAN A SCENE. Is this
                 if (d.targetType === 'scene' && target.isOpen) {
                     var firstAppearanceInside
-                    console.log(d.character)
 
-                    d.character.appearances.forEach((a) => {
+                    target.appearances.forEach((a) => {
                         // Get the starting points inside the open scene
-                        if (firstAppearanceInside) {
-                            if (a.scene.x < firstAppearanceInside.scene.x)
+                        if (a.character.id === d.character.id || (a.character.aggregated_nodes_ids.some(n => n === d.character.id))) {
+                            if (firstAppearanceInside) {
+                                if (a.scene.x < firstAppearanceInside.scene.x)
+                                    firstAppearanceInside = a
+                            } else {
                                 firstAppearanceInside = a
-                        } else {
-                            firstAppearanceInside = a
+                            }
                         }
                     })
-                    newLink.target.x = target.x + firstAppearanceInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.clipPathWidth(mode)
-                    newLink.target.y = target.y + firstAppearanceInside.scene.y + firstAppearanceInside.y
+                    newLink.target.x = firstAppearanceInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.clipPathWidth(mode) + d.source.extraX
+                    newLink.target.y = firstAppearanceInside.scene.y + firstAppearanceInside.y
                 } else {
                     newLink.target.x = target.x + d.target.extraX + sceneStyle.leftPadding(mode) - 2
                     newLink.target.y = target.y + d.target.extraY
@@ -499,19 +512,20 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
                 if (d.targetType === 'scene' && target.isOpen) {
                     var lastAppearanceInside
 
-                    d.character.appearances.forEach((a) => {
+                    target.appearances.forEach((a) => {
                         // Get the ending points inside the open scene
-                        if (lastAppearanceInside) {
-                            if (a.scene.x > lastAppearanceInside.scene.x)
+                        if (a.character.id === d.character.id || (a.character.aggregated_nodes_ids.some(n => n === d.character.id))) {
+                            if (lastAppearanceInside) {
+                                if (a.scene.x > lastAppearanceInside.scene.x)
+                                    lastAppearanceInside = a
+                            } else {
                                 lastAppearanceInside = a
-                        } else {
-                            lastAppearanceInside = a
+                            }
                         }
                     })
                     newLink.visibility = 'hidden'
-                    newLink.source.x = target.x + lastAppearanceInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode)
-                    newLink.source.y =
-                        target.y + lastAppearanceInside.scene.y + lastAppearanceInside.y
+                    newLink.source.x = lastAppearanceInside.scene.x + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode) + d.target.extraX
+                    newLink.source.y = lastAppearanceInside.scene.y + lastAppearanceInside.y
                 } else {
                     newLink.source.x = target.x + d.source.extraX
                     if (d.targetType === 'scene') {
