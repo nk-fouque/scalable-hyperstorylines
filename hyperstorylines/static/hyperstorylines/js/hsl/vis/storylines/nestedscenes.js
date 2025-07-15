@@ -114,16 +114,15 @@ export default function nestedScenes() {
         nestedScenes.forEach((scene) => {
             scene.characters.forEach((character) => {
                 outerScene.appearances.forEach(a => {
+                    if (a.character.id === character.id) {
+                        character.forcedPos = a.y
+                    }
                     if (a.character.aggr) {
                         a.character.aggregated_nodes.forEach(n => {
                             if (n.id === character.id) {
                                 character.forcedPos = a.y
                             }
                         })
-                    } else {
-                        if (a.character.id === character.id) {
-                            character.forcedPos = a.y
-                        }
                     }
                 })
             })

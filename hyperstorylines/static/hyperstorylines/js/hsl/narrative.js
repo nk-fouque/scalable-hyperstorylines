@@ -1637,7 +1637,7 @@ d3.narrative = function () {
 
             var diff = 0;
 
-            diff = a.forcedPos - b.forcedPos
+            diff = a.character.forcedPos - b.character.forcedPos
             if (diff !== 0 && !isNaN(diff)) {
                 return diff;
             }
