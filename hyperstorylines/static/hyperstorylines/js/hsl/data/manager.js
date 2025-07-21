@@ -498,6 +498,18 @@ export default function data() {
         return _tracker.serialize()
     }
 
+    data.trackedEntities = function () {
+        return _tracker.trackedEntities()
+    }
+
+    data.trackedAggrEntities = function () {
+        return _tracker.trackedAggrEntities()
+    }
+
+    data.trackedManualGroups = function () {
+        return _tracker.trackedManualGroups()
+    }
+
     /////////////////////////////////////////////////////////////////////////////
     // SELECTION
     /////////////////////////////////////////////////////////////////////////////

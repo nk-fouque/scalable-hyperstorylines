@@ -205,6 +205,9 @@ export default function hsl() {
         hsl.addAllFilteredEntitiesBoxes()
         hsl.addAllAggrFilteredEntitiesBoxes()
         hsl.addAllFilteredManualGroupsBoxes()
+        hsl.addAllTrackedEntitiesBoxes()
+        hsl.addAllAggrTrackedEntitiesBoxes()
+        hsl.addAllTrackedManualGroupsBoxes()
     }
 
     hsl.animatedTransition = function (callback) {
@@ -440,6 +443,35 @@ export default function hsl() {
             var entity = _data.getOriginalNode(eId)
             if (entity === undefined) entity = filteredEntities[eId]
             _search.addEntitySearchBox(entity)
+        }
+    }
+
+    hsl.addAllTrackedEntitiesBoxes = function () {
+        const filteredEntities = _data.trackedEntities()
+        for (let eId in filteredEntities) {
+            var entity = _data.getOriginalNode(eId)
+            if (entity === undefined) entity = filteredEntities[eId]
+            entity.type = filteredEntities[eId].type
+            _search.addEntityTrackBox(entity)
+        }
+    }
+
+    hsl.addAllAggrTrackedEntitiesBoxes = function () {
+        const filteredAggrEntities = _data.trackedAggrEntities()
+        for (let eId in filteredAggrEntities) {
+            var entity = _data.getOriginalNode(eId)
+            if (entity === undefined) entity = filteredAggrEntities[eId]
+            else entity.filterAggregator = filteredAggrEntities[eId].filterAggregator
+            _search.addEntityTrackBox(entity)
+        }
+    }
+
+    hsl.addAllTrackedManualGroupsBoxes = function () {
+        const filteredEntities = _data.trackedManualGroups()
+        for (let eId in filteredEntities) {
+            var entity = _data.getOriginalNode(eId)
+            if (entity === undefined) entity = filteredEntities[eId]
+            _search.addEntityTrackBox(entity)
         }
     }
 

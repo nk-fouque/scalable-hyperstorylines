@@ -62,6 +62,10 @@ export default function trackerManager(state) {
         return _trackedAggrEntities
     }
 
+    tracker.trackedManualGroups = function () {
+        return _trackedManualGroups
+    }
+
     tracker.removeTrackedEntity = function (entityId) {
         if (_trackedEntities[entityId]) {
             _trackedEntities[entityId].isTracked = false
