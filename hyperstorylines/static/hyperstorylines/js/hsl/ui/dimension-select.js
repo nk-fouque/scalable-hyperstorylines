@@ -650,8 +650,10 @@ export default function dimensionSelect() {
         _activeFilters = [[]]
 
         const query = getDimensionsForAggrQuery(_hsl.getSession().getActive(), _datasetName, selector.getSerialized())
+        const dimCheck = dimUri
         postBackend(query[0], query[1])
             .then((jsonData) => {
+                if (_active !== dimCheck) return
                 _availableAggs.push(jsonData.aggregations)
                 _availableColors = jsonData.aggregations
                 _availableFilters.push(jsonData.aggregations)
@@ -684,8 +686,10 @@ export default function dimensionSelect() {
         _activeFilters.splice(dimIndex + 1)
 
         const query = getDimensionsForAggrQuery(_hsl.getSession().getActive(), _datasetName, selector.getSerialized())
+        const dimCheck = agg.entity_type
         postBackend(query[0], query[1])
             .then((jsonData) => {
+                if (_activeAggs[dimIndex].entity_type !== dimCheck) return
                 _availableAggs.push(jsonData.aggregations)
                 _availableColors = jsonData.aggregations
                 _availableFilters.push(jsonData.aggregations)
