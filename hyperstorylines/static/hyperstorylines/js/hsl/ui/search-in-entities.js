@@ -130,7 +130,7 @@ export default function searchInEntities() {
         const query = getSearchEntitiesFeatureQuery(_hsl.getSession().getActive(), _data.dataset(), _uiSelectors.getBaseType(), _uiSelectors.getSingleActiveDimension('x'), dimension)
         postBackend(query[0], query[1])
             .then((jsonData) => {
-                _searchResults = jsonData
+                _searchResults = jsonData || []
                 readySearch()
 
                 const head_row = d3.select('#filterByFeatureSearchResults')
