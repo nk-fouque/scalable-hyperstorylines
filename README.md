@@ -86,3 +86,19 @@ To use the sample graphs, you can run the command `python manage.py populate_vir
 `python manage.py runserver`
 
 You'll be able to access Hyperstorylines via http://localhost:8000/
+
+## Additional Virtuoso Requirements
+
+The session implementation queries two default graphs, which can cause Virtuoso Anytime Queries to trigger prematurely.
+This can result in missing data, such as missing labels.
+
+If you encounter this issue, your Virtuoso server can benefit from a
+SPOG [index scheme](https://docs.openlinksw.com/virtuoso/rdfindexschemesel/).
+
+You can create one by running the following command via isql
+```sql
+CREATE
+BITMAP INDEX RDF_QUAD_SPOG
+  ON DB.DBA.RDF_QUAD (S, P, O, G)
+  PARTITION (O VARCHAR (-1, 0hexffff));
+```
