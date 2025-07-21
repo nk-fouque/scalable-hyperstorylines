@@ -103,6 +103,7 @@ export default function colorManager() {
         _coloredAppearancesAgg = {}
         _agg_nodes = aggregations
         const size = Object.keys(aggregations).filter(aKey => aggregations[aKey].aggregated_nodes.length > 0).length
+        _agg_nodes[''] = {name: 'No Information', aggregated_nodes: []}
         if (size > 0) {
             let palette = coloring.createPalette(size)
             let i = 0
@@ -121,6 +122,7 @@ export default function colorManager() {
                     _coloredAppearancesAgg[appearance] = agg_node_id
                 }
             }
+            _coloredAggregations[''] = lineColor()
             coloring.createLegend(aggregations)
         }
     }
@@ -131,7 +133,7 @@ export default function colorManager() {
             .attr('height', 20 + Object.keys(aggregations).length * 25)
             .attr('width', '100%')
         legend.selectAll('svg')
-            .data(Object.keys(_coloredAggregations).filter((key) => !key.startsWith('no_')))
+            .data(Object.keys(_coloredAggregations))
             .enter()
             .append('circle')
             .attr("cx", '2rem')
@@ -143,7 +145,7 @@ export default function colorManager() {
                 return _coloredAggregations[d]
             })
         legend.selectAll('svg')
-            .data(Object.keys(_coloredAggregations).filter((key) => !key.startsWith('no_')))
+            .data(Object.keys(_coloredAggregations))
             .enter()
             .append("text")
             .attr("x", '3rem')
