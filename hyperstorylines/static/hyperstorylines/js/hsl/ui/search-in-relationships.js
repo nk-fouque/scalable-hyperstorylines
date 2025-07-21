@@ -398,14 +398,6 @@ export default function searchInRelationships() {
     }
 
     //Run Search
-    function loadingSearch() {
-        d3.select('#searchModal').style('cursor', 'progress')
-    }
-
-    function readySearch() {
-        d3.select('#searchModal').style('cursor', null)
-    }
-
     function runSearch(id) {
         const input = d3.select('#' + id + 'SearchInput').property('value')
         const strings = d3.select('#' + id + 'SearchStringsCheck').property('checked')
@@ -476,8 +468,7 @@ export default function searchInRelationships() {
                     track_kw.append('td')
                     track_kw.append('td')
 
-                    d3.select('#' + id + 'SearchResults')
-                        .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('#searchModal .modal-header').outerHeight() + $('#searchModal .modal-footer').outerHeight() + $('#' + id + 'SearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
+                    displayTruncate(id)
                 })
             }, 400)
         } else {
@@ -485,6 +476,20 @@ export default function searchInRelationships() {
             d3.select('#' + id + 'Results-header').remove()
             d3.select('#' + id + 'TrackKeyword').remove()
         }
+    }
+
+    // UTILS
+    function loadingSearch() {
+        d3.select('#searchModal').style('cursor', 'progress')
+    }
+
+    function readySearch() {
+        d3.select('#searchModal').style('cursor', null)
+    }
+
+    function displayTruncate(id) {
+        d3.select('#' + id + 'SearchResults')
+            .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('#searchModal .modal-header').outerHeight() + $('#searchModal .modal-footer').outerHeight() + $('#' + id + 'SearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
     }
 
     return search

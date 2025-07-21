@@ -42,10 +42,7 @@ export default function searchInEntities() {
             .append('div').attr('class', 'modal-content')
             .style('max-height', 'calc(100vh - 2 * var(--bs-modal-margin))')
             .style('overflow', 'hidden')
-            .on('shown.bs.modal', () =>
-                d3.select('#filterByFeatureSearchResults')
-                    .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('#dynamicSearchModal .modal-header').outerHeight() + $('#dynamicSearchModal .modal-footer').outerHeight() + $('#filterByFeatureSearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
-            )
+            .on('shown.bs.modal', displayTruncate)
 
         const header = content.append('div').attr('class', 'modal-header')
         header.append('h5')
@@ -197,8 +194,7 @@ export default function searchInEntities() {
         res_rows.append('td').html(d => d.minx)
         res_rows.append('td').html(d => d.maxx)
 
-        d3.select('#filterByFeatureSearchResults')
-            .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('#dynamicSearchModal .modal-header').outerHeight() + $('#dynamicSearchModal .modal-footer').outerHeight() + $('#filterByFeatureSearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
+        displayTruncate()
     }
 
     search.filterAxisByProperty = function (value, silent) {
@@ -365,6 +361,11 @@ export default function searchInEntities() {
 
     function readySearch() {
         d3.select('#dynamicSearchModal').style('cursor', null)
+    }
+
+    function displayTruncate() {
+        d3.select('#filterByFeatureSearchResults')
+            .style('max-height', 'calc( 100vh - 2 * var(--bs-modal-margin) - ' + ($('#dynamicSearchModal .modal-header').outerHeight() + $('#dynamicSearchModal .modal-footer').outerHeight() + $('#filterByFeatureSearchInput').height()) + 'px - 2 * var(--bs-modal-padding) - 3rem )')
     }
 
     return search
