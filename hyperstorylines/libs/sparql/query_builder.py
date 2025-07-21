@@ -676,7 +676,7 @@ def get_search_entity_feature_query(base_type, dim_select, x_select):
     WHERE {{
     ?n a <{base_type}>.
     {dim_select}
-    {x_select}
+    {x_select if x_select not in dim_select else ''}
     }}
     """
     return query

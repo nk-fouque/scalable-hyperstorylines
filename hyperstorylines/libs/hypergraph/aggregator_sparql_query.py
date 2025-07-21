@@ -140,17 +140,18 @@ class HypergraphAggregatorSPARQL:
             filter_value = ""
 
         x_select = kwargs.get('x_select', "")
+        x_var = 'x_' + target_var
         if x_select != "":
             x_filter = f"""
-            {x_select}
+            {x_select.replace('?x', '?' + x_var)}
             OPTIONAL {{
             ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.target_var}_start
             }}
-            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start <= ?x)
+            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start <= ?{x_var})
             OPTIONAL {{ 
             ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.target_var}_end. 
             }}
-            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end >= ?x)
+            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end >= ?{x_var})
             """
         else:
             x_filter = ""
@@ -210,17 +211,18 @@ class HypergraphAggregatorSPARQL:
             filter_value = ""
 
         x_select = kwargs.get('x_select', "")
+        x_var = 'x_' + target_var
         if x_select != "":
             x_filter = f"""
-            {x_select}
+            {x_select.replace('?x', '?' + x_var)}
             OPTIONAL {{
             ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyStart> ?{self.target_var}_start
             }}
-            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start <= ?x)
+            FILTER (!BOUND(?{self.target_var}_start) || ?{self.target_var}_start <= ?{x_var})
             OPTIONAL {{ 
             ?{self.target_var}_statement <http://hyperstorylines.com/func/rdf#propertyEnd> ?{self.target_var}_end. 
             }}
-            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end >= ?x)
+            FILTER (!BOUND(?{self.target_var}_end) || ?{self.target_var}_end >= ?{x_var})
             """
         else:
             x_filter = ""
