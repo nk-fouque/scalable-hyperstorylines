@@ -310,8 +310,8 @@ export default function searchInRelationships() {
             stats['relationships'] = _data.getNumberOfRelationships(entity) + '/' + entity.related_edges.length
 
             var statsString = ''
-            for (let type in stats) {
-                if (type !== 'relationships') statsString += stats[type] + ' ' + _uiSelectors.getDimensionName(type) + ', '
+            for (let aType in stats) {
+                if (aType !== 'relationships' && aType !== 'term') statsString += stats[aType] + ' ' + _uiSelectors.getDimensionName(aType) + ', '
             }
 
             const relStats = stats['relationships'] + ' ' + _uiSelectors.getBaseTypeName() + '(s)'
@@ -334,7 +334,7 @@ export default function searchInRelationships() {
                     termString += ' - ' + dimLoop.name
                 }
             } else {
-                termString += _uiSelectors.getDimensionName(entity.type)
+                if (entity.type !== 'term') termString += _uiSelectors.getDimensionName(entity.type)
             }
             div.select('.filter-name').html(termString)
             div.select('.filter-equals').html(' = ')
