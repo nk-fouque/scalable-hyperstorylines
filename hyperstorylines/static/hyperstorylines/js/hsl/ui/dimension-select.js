@@ -680,7 +680,7 @@ export default function dimensionSelect() {
         _availableAggs.splice(dimIndex + 1)
         _availableColors = []
         _activeColors = undefined
-        _availableAggs.splice(dimIndex + 1)
+        _availableFilters.splice(dimIndex + 1)
         _activeFilters.splice(dimIndex + 1)
 
         const query = getDimensionsForAggrQuery(_hsl.getSession().getActive(), _datasetName, selector.getSerialized())
