@@ -241,6 +241,9 @@ export default function userKnowledge() {
         postBackend(query[0], query[1])
             .then(jsonData => {
                 knowledge.setManualGroups(jsonData.groups, jsonData.groups_map)
+                if (_hsl.isEntityFiltered(group)) {
+                    _hsl.filter(group, undefined, true)
+                }
                 ready()
                 _hsl.animatedTransition()
             })
