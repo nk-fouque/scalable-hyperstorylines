@@ -331,6 +331,10 @@ export default function searchInEntities() {
         }
         dimloop.aggr = agg
 
+        entity.aggregated_nodes = []
+        entity.aggregated_nodes_ids = []
+        entity.aggr = true
+
         return [entity, dim]
     }
 

@@ -296,11 +296,12 @@ export default function searchInRelationships() {
 
     search.updateStatsEntity = function (entity, type, dimension) {
         const stats = {}
-        if (entity.aggr) {
+        if (entity.filterAggregator) {
+            stats[entity.filterAggregator.uri] = entity.count_ent ? entity.count_ent : '?'
+        } else if (entity.aggr) {
             stats[entity.type] = entity.aggregated_nodes.length
         } else {
-            if (entity.type) stats[entity.type] = 1
-            else stats[entity.filterAggregator.uri] = entity.count_ent ? entity.count_ent : '?'
+            stats[entity.type] = 1
         }
 
         const query = getEntityRelationshipsQuery(_hsl.getOptions(), _data.dataset(), _uiSelectors.getBaseType(), entity.id, _data.getFilterAggregator(entity.id))

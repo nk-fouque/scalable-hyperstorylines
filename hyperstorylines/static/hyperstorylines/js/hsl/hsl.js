@@ -517,9 +517,13 @@ export default function hsl() {
         if (entity.user_knowledge) {
             hsl.filterByManualGroup(entity)
         } else {
-            if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
-            else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')
-            else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
+            if (typeof dim === 'string') {
+                if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
+                else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')
+                else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
+            } else if (typeof dim === 'object') {
+                dim_serialized = dim
+            }
             _data.filterByAggrEntity(entity, dim_serialized)
         }
         if (hsl.isEntityDirectlyFiltered(entity)) {
@@ -601,9 +605,13 @@ export default function hsl() {
             _data.trackManualGroup(entity)
         } else {
             var dim_serialized
-            if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
-            else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')
-            else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
+            if (typeof dim === 'string') {
+                if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
+                else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')
+                else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
+            } else if (typeof dim === 'object') {
+                dim_serialized = dim
+            }
             _data.trackAggrEntity(entity, dim_serialized)
         }
         if (hsl.isEntityTracked(entity)) {
