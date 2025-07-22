@@ -49,6 +49,10 @@ def get_available_datasets(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -81,6 +85,10 @@ def get_base_types(request):
                 return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                     content_type='application/json',
                                     status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+            elif "ANYTIME timeout" in str(e):
+                return HttpResponse(f'Query Timed Out',
+                                    content_type='application/json',
+                                    status=http.HTTPStatus.GATEWAY_TIMEOUT)
             else:
                 return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                     status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -128,6 +136,10 @@ def get_dimensions(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -175,6 +187,10 @@ def get_dimensions_after_agg(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -212,6 +228,10 @@ def get_source(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -248,6 +268,10 @@ def get_barchart(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -292,6 +316,10 @@ def get_search_entity(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -336,6 +364,10 @@ def get_search_entities_feature(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -384,6 +416,10 @@ def get_entity_relationships(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out : Maybe add some filters to make the query more efficient',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -422,6 +458,10 @@ def get_scenes(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out : Maybe add some filters to make the query more efficient',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -463,6 +503,10 @@ def get_nested_scenes(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out : Maybe add some filters to make the query more efficient',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -495,6 +539,10 @@ def login(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -538,6 +586,10 @@ def set_current_dataset(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -581,6 +633,10 @@ def set_current_base_type(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -625,6 +681,10 @@ def add_group_same_as(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -674,6 +734,10 @@ def add_group_manual(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -720,6 +784,10 @@ def delete_manual_groups(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -762,6 +830,10 @@ def reset_manual_groups(request):
             return HttpResponse(f'Query refused by RDF Store : Estimated execution time exceeds the limit',
                                 content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
+        elif "ANYTIME timeout" in str(e):
+            return HttpResponse(f'Query Timed Out',
+                                content_type='application/json',
+                                status=http.HTTPStatus.GATEWAY_TIMEOUT)
         else:
             return HttpResponse(f'RDF Store Internal Error', content_type='application/json',
                                 status=http.HTTPStatus.INTERNAL_SERVER_ERROR)
