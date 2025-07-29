@@ -361,10 +361,16 @@ export default function searchInEntities() {
     // UTILS
     function loadingSearch() {
         d3.select('#dynamicSearchModal').style('cursor', 'progress')
+        d3.select('#dynamicSearchModal').select('.loading-search').style('display', 'block').style('pointer-events', 'all')
+        d3.select('#dynamicSearchModal').select('#filterByFeatureSearchResults').style('pointer-events', 'none')
+            .select('.table').style('--bs-table-color-state', 'var(--bs-secondary)')
     }
 
     function readySearch() {
         d3.select('#dynamicSearchModal').style('cursor', null)
+        d3.select('#dynamicSearchModal').select('.loading-search').style('display', 'none').style('pointer-events', 'none')
+        d3.select('#dynamicSearchModal').select('#filterByFeatureSearchResults').style('pointer-events', null)
+            .select('.table').style('--bs-table-color-state', null)
     }
 
     function displayTruncate() {

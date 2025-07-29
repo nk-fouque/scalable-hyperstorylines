@@ -165,6 +165,15 @@ export default function searchInRelationships() {
             .html('Also search in text labels')
 
         div.append('div')
+            .attr('class', 'loading-search')
+            .style('display', 'none')
+            .append('img')
+            .attr('src', 'https://gitlab.inria.fr/ilda/hyperstorylines/-/raw/master/hyperstorylines/static/hyperstorylines/images/loading.gif?ref_type=heads')
+            .attr('alt', 'Loading')
+            .attr('width', 150)
+            .attr('height', 150)
+
+        div.append('div')
             .attr('id', id + 'SearchResults')
             .style('overflow', 'scroll')
             .append('table')
@@ -482,10 +491,16 @@ export default function searchInRelationships() {
     // UTILS
     function loadingSearch() {
         d3.select('#searchModal').style('cursor', 'progress')
+        d3.select('#searchModal').select('.loading-search').style('display', 'block').style('pointer-events', 'all')
+        d3.select('#searchModal').select('#filterSearchResults').style('pointer-events', 'none')
+            .select('.table').style('--bs-table-color-state', 'var(--bs-secondary)')
     }
 
     function readySearch() {
         d3.select('#searchModal').style('cursor', null)
+        d3.select('#searchModal').select('.loading-search').style('display', 'none').style('pointer-events', 'none')
+        d3.select('#searchModal').select('#filterSearchResults').style('pointer-events', null)
+            .select('.table').style('--bs-table-color-state', null)
     }
 
     function displayTruncate(id) {
