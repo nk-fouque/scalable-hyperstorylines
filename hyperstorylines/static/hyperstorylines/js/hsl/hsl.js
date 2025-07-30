@@ -671,6 +671,7 @@ export default function hsl() {
         var shiftDirection = 1
         var promises
         if (scene.isOpen) {
+            loading()
             const query = getNestedScenesQuery(
                 scene,
                 hsl.getOptions(),
@@ -703,6 +704,7 @@ export default function hsl() {
                         hsl.updateSelected()
                         hsl.updateAfterFilterAndSearch()
                         _view.updateScroll(_data.narrative())
+                        ready()
                     })
                     hsl.addEdgesDetails(scene)
                     // I really don't like this:
