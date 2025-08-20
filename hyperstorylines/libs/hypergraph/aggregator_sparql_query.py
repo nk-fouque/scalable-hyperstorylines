@@ -195,12 +195,12 @@ class HypergraphAggregatorSPARQL:
             ?{self.target_var}TopConcept skos:inScheme ?scheme.
             ?{self.target_var}TopConcept skos:topConceptOf ?scheme.
             {{
-            ?{self.var} skos:broader{{0, {depth}}}  ?{self.target_var}TopConcept.
+            FILTER EXISTS {{?{self.var} skos:broader{{0, {depth}}}  ?{self.target_var}TopConcept.}}
             BIND (?{self.var} AS ?{target_var})
             }} UNION {{
             FILTER NOT EXISTS {{?{self.var} skos:topConceptOf ?scheme.}}
             ?{self.var} skos:broader+ ?{target_var}.
-            ?{target_var} skos:broader{{{depth}}} ?{self.target_var}TopConcept.
+            FILTER EXISTS {{?{target_var} skos:broader{{{depth}}} ?{self.target_var}TopConcept.}}
             }}"""
         return query_part
 
