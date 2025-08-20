@@ -385,12 +385,26 @@ export default function userKnowledge() {
             return 1
         }
         // Default case
-        return aggrSizeRecursive(entity)
+        return aggrSizeRecursive(entity, 5)
     }
 
-    function aggrSizeRecursive(node) {
+    function aggrSizeRecursive(node, limit = 5) {
         if (node.aggregated_nodes.length > 0) {
-            return node.aggregated_nodes.map(aNode => aggrSizeRecursive(aNode)).reduce((total, current) => total + current, 0)
+            if (limit <= 0) {
+                console.warn("Recursive aggr")
+                console.warn(node)
+                return 1
+            }
+            try {
+                return node.aggregated_nodes
+                    .map(aNode => {
+                        if (aNode !== node) return aggrSizeRecursive(aNode, limit - 1)
+                        else return 0
+                    })
+                    .reduce((total, current) => total + current, 0)
+            } catch (error) {
+                return 1
+            }
         } else {
             return 1
         }
