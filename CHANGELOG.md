@@ -1,5 +1,45 @@
 # Changelog
 
+<a name="0.10.1"></a>
+
+## 0.10.1 (2025-09-12)
+
+### Added
+
+- ✨ Prevent accidentally leaving page [bdd2ece]
+- ✨ Explicit No Information in color legend [6dc1d46]
+
+### Changed
+
+- 🍱 Added switch in dataset generation to anonymize dataset [d100681]
+- ⬆️ Moved dependencies for dataset generation to dev-packages [0c5a47d]
+- 🚸 Reimplemented loading lock for expanding scene [ed24d9b]
+- 🚸 Explicit loading for search [5668a40]
+- ♻️ Avoid duplicate line for search modal height control [11d2e74]
+
+### Fixed
+
+- 🐛 Fixed SKOS transition failure not filtering out branch [e294926]
+- 🐛 Preventing recursive aggregation in front [2416671]
+- 🐛 Fixed could not track an entity from a complex relationship filter if the filter came from a converted entity
+  filter [81bffbb]
+- 🐛 Fixed tracked entities stats not updated [42f3b63]
+- 🐛 Fixed filtered entity stats not well updated when created from tracked box [7bebc82]
+- 🐛 Fixed aggregate by menu sometimes contains incorrect options [4043ad0]
+- 🐛 Fixed filter by menu sometimes empty [ae8abd7]
+- 🐛 Fixed duplicate x binding breaking queries [d4f0e71]
+- 🐛 Fixed manual group kept as filtered when ungrouped [2245094]
+- 🐛 Fixed date pickers sometimes not empty when starting page [5349c0d]
+- 🐛 Fixed open scenes with hybrid [05102fc]
+- 🐛 Fixed modifying outlier value in nested scene [48574a8]
+- 🐛 Fixed forcing pos of aggregated characters in nested narrative [4badcc9]
+
+### Miscellaneous
+
+- 🥅 Detect Virtuoso Anytime Query Timeout and handle as HTTP 504 error [ba6eb15]
+- 🥅 Handle empty search results [a8bd9bc]
+- 📝 Add recommendation for Virtuoso Index Scheme in README [8b7a12f]
+
 <a name="0.10.0"></a>
 
 ## 0.10.0 (2025-06-23)
