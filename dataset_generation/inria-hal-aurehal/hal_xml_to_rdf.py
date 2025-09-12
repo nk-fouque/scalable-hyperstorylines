@@ -5,6 +5,7 @@ import unicodedata
 from datetime import datetime
 from urllib.parse import quote_plus
 from tqdm import tqdm
+import names as random_names
 
 import requests
 from bs4 import BeautifulSoup
@@ -20,6 +21,19 @@ PREFIXES = {
     'skos': 'http://www.w3.org/2004/02/skos/core#',
     'owl': 'http://www.w3.org/2002/07/owl#',
 }
+
+ANONYMIZE = False
+
+ANONYMOUS_CODES = [
+    'ALFA', 'NOVEMBER', 'BRAVO', 'OSCAR', 'CHARLIE', 'PAPA', 'DELTA', 'QUEBEC', 'ECHO', 'ROMEO', 'FOXTROT', 'SIERRA',
+    'GOLF', 'TANGO', 'HOTEL', 'UNIFORM', 'INDIA', 'VICTOR', 'JULIETT', 'WHISKEY', 'KILO', 'XRAY', 'LIMA', 'YANKEE',
+    'MIKE', 'ZULU', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE',
+]
+
+
+def anonymous_team(idx):
+    max = len(ANONYMOUS_CODES)
+    return ANONYMOUS_CODES[idx % max] + '_' + random_names.get_last_name().upper()
 
 
 def iri(g, id, prefix=':'):
@@ -375,7 +389,8 @@ def main(output_file):
                     if year != 'unk':
                         property_node(g, conf_form_id, 'year', str(year))
                     conf_years[conf_form_id] = conf_form_title
-                elif len(conf_form_title) > len(conf_years[conf_form_id]):
+                # Keep the shortest name that's not just the name of the conference group
+                elif len(conf_form_title) < len(conf_years[conf_form_id]) and conf_form_title != title:
                     conf_years[conf_form_id] = conf_form_title
                 if conf_form['form_country'] is not None:
                     property_string(g, conf_form_id, 'country_s', conf_form['form_country'])
@@ -400,6 +415,9 @@ def main(output_file):
     }
     last_cursor = ''
     current_cursor = '*'
+
+    TEAM_COUNTER = 0
+    LAB_COUNTER = 0
 
     with tqdm() as pbar:
         while current_cursor != last_cursor:
@@ -438,9 +456,19 @@ def main(output_file):
                             if name.text != label:
                                 property_string(g, struct_id, SKOS.altLabel, name.text)
 
+                        if typ == 'Researchteam':
+                            anonymous_label = 'TEAM_' + anonymous_team(TEAM_COUNTER)
+                            TEAM_COUNTER += 1
+                        elif typ in ['Institution', 'Laboratory']:
+                            anonymous_label = 'LAB_' + anonymous_team(LAB_COUNTER)
+                            LAB_COUNTER += 1
+
                         CLASSES.add(typ)
                         property_node(g, typ, RDFS.subClassOf, 'Structure')
-                        class_member(g, struct_id, typ, label)
+                        if ANONYMIZE:
+                            class_member(g, struct_id, typ, anonymous_label)
+                        else:
+                            class_member(g, struct_id, typ, label)
 
                         address = structure.find('address')
                         if address is not None:
@@ -583,7 +611,8 @@ def main(output_file):
                         for idno in author.findAll('idno'):
                             id_pred = snake_case(idno['type'] + idno.get('notation', ''))
                             IDPROPERTIES.add(id_pred)
-                            property_string(g, auth_id, id_pred, idno.text)
+                            if not ANONYMIZE:
+                                property_string(g, auth_id, id_pred, idno.text)
 
                         for affiliation in author.findAll('affiliation') + author.findAll('orgName'):
                             aff = affiliation['ref'].strip('#')
@@ -733,12 +762,13 @@ def main(output_file):
                         property_node(g, paper_uri, "language", lang_id)
 
                     series = paper.find('seriesStmt')
-                    for stamp in series.findAll('idno', type='stamp'):
-                        stamp_id = 'stamp_' + stamp['n']
-                        stamp_text = stamp.text
-                        class_member(g, stamp_id, "Stamp", stamp_text)
-                        property_string(g, stamp_id, SKOS.altLabel, stamp['n'])
-                        property_node(g, paper_uri, "stamp", stamp_id)
+                    if not ANONYMIZE:
+                        for stamp in series.findAll('idno', type='stamp'):
+                            stamp_id = 'stamp_' + stamp['n']
+                            stamp_text = stamp.text
+                            class_member(g, stamp_id, "Stamp", stamp_text)
+                            property_string(g, stamp_id, SKOS.altLabel, stamp['n'])
+                            property_node(g, paper_uri, "stamp", stamp_id)
 
                     keywords = profile.find('keywords')
                     if keywords is not None:
@@ -854,7 +884,11 @@ def main(output_file):
 
     print('Setting labels')
     for auth_id in PEOPLE_LONGEST_NAME:
-        property_string(g, auth_id, RDFS.label, PEOPLE_LONGEST_NAME[auth_id])
+        if ANONYMIZE:
+            name = random_names.get_first_name() + ' ' + random_names.get_last_name()
+        else:
+            name = PEOPLE_LONGEST_NAME[auth_id]
+        property_string(g, auth_id, RDFS.label, name)
         g.remove((iri(g, auth_id), SKOS.altLabel, Literal(PEOPLE_LONGEST_NAME[auth_id])))
     for publisher_id in PUBLISHERS_LONGEST_NAME:
         property_string(g, publisher_id, RDFS.label, PUBLISHERS_LONGEST_NAME[publisher_id])
@@ -893,7 +927,7 @@ def main(output_file):
 
 if __name__ == '__main__':
     arg_parser = argparse.ArgumentParser(description='Get publications from HAL for a list of UR.')
-    arg_parser.add_argument('-out', dest='output_file', default='inria_hal_xml.ttl', help='output rdf file')
+    arg_parser.add_argument('-out', dest='output_file', default='inria_hal_xml_anonymous.ttl', help='output rdf file')
     args = arg_parser.parse_args()
 
     output_file = args.output_file
