@@ -964,6 +964,7 @@ d3.narrative = function () {
                     for (let characterAggId in _hybridMap[character.id]) {
                         const characterAgg = characters.find(c => c.id === characterAggId)
                         if (characterAgg !== undefined) {
+                            characterAgg.outlier = false
                             var isIn = false
                             characterAgg.appearances.forEach(appearanceAgg => {
                                 if (_hybridMap[character.id][characterAggId][appearanceAgg.scene.edgeId] === 'enter') isIn = true
