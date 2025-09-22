@@ -25,7 +25,7 @@ function localStrokeWidthMax(strokeWidth, maxStrokeWidth, maxSize) {
     return Math.min(maxSize * strokeWidth, maxStrokeWidth)
 }
 
-export function getLineStrokeWidth(isSelected, isTerm, hasColor, size, maxSize) {
+export function getLineStrokeWidth(isSelected, isTerm, hasColor, size, maxSize, isAggr) {
     var strokeWidth, maxStrokeWidth
     if (isSelected) {
         strokeWidth = selectedStrokeWidth()
@@ -37,7 +37,7 @@ export function getLineStrokeWidth(isSelected, isTerm, hasColor, size, maxSize) 
     const size_factor = d3.scaleLinear()
         .domain([1, Math.min(2, maxSize), maxSize])
         .range([strokeWidth, strokeWidth * Math.min(2, maxSize), localStrokeWidthMax(strokeWidth, maxStrokeWidth, maxSize)])
-    return size_factor(Math.max(size, 1))
+    return size_factor(Math.max(size, isAggr ? 1.5 : 1))
 }
 
 // GENERAL
@@ -92,6 +92,7 @@ export function getGlyphColor(isIncluded, isSelected, hasColor, isProxySelected)
 // LINES
 export function getLineColor(isSelected, isTerm, hasColor, wiggle) {
     if (hasColor) {
+        if (isTerm) return termColor() // Just for the demo
         if (isSelected || isTerm) return selectedColor(hasColor)
         return hasColor
     } else {

@@ -69,7 +69,7 @@ function updateSelectedLines(data, selections) {
             const isTerm = (d.character.isTerm || d.character.isTracked)
             const hasColor = data.isAppearanceColored(d.target)
             const aggrSize = data.getAggrSize(d.character)
-            return style.getLineStrokeWidth(isSelected, isTerm, hasColor, aggrSize, maxSize)
+            return style.getLineStrokeWidth(isSelected, isTerm, hasColor, aggrSize, maxSize, d.character.aggr)
         })
     var toRaise = div.select('#hsl-lines-0')
         .selectAll('.link-g')
