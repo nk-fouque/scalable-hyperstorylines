@@ -304,7 +304,7 @@ export default function data() {
             .labelPosition('left')
             .setGroupSortCriteria(layoutOrder ? layoutOrder.sortFunc : undefined)
             .setGroupSortMode(layoutOrder ? layoutOrder.sortMode : undefined)
-            .setEgocentricCharacters(Object.keys(_filter.filteredEntities()))
+            .setEgocentricCharacters(Object.keys(_filter.filteredEntities()).concat(Object.keys(_tracker.trackedEntities())))
             .hybridMap(isEnabledHybrid() ? _hybrid : {})
             .setHybridCharacters(data.hybridCharacters())
             .outliersX(isForcedOutliers() ? 0 : sceneStyle.outliersOffset())
