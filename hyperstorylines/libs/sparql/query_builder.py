@@ -51,7 +51,7 @@ def list_base_types(dataset, username=None):
 
 def list_time_dimensions(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?p WHERE {{
+    query = f"""SELECT DISTINCT ?p ?pLabel WHERE {{
         ?s a {t}. 
         ?s ?p ?d. 
         FILTER (datatype(?d) = xsd:date). 
@@ -65,7 +65,7 @@ def list_time_dimensions(typ, dataset, username=None):
 
 def list_dimensions_classes(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?c WHERE {{
+    query = f"""SELECT DISTINCT ?c ?cLabel WHERE {{
         ?s a {t}. 
         ?s [] ?o. 
         FILTER (ISIRI(?o))
@@ -79,7 +79,7 @@ def list_dimensions_classes(typ, dataset, username=None):
 
 def list_dimensions_statements_classes(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?c WHERE {{
+    query = f"""SELECT DISTINCT ?c ?cLabel WHERE {{
         ?s a {t}. 
         ?stmt a rdf:Statement. 
         ?stmt rdf:subject ?s. 
@@ -96,7 +96,7 @@ def list_dimensions_statements_classes(typ, dataset, username=None):
 
 def list_dimensions_skos_concepts(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?p WHERE {{
+    query = f"""SELECT DISTINCT ?p ?pLabel WHERE {{
         ?s a {t}. 
         ?s ?p ?l. 
         FILTER (ISIRI(?l))
@@ -111,7 +111,7 @@ def list_dimensions_skos_concepts(typ, dataset, username=None):
 
 def list_dimensions_uri_properties(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?p WHERE {{
+    query = f"""SELECT DISTINCT ?p ?pLabel WHERE {{
         ?s a {t}. 
         ?s ?p ?l. 
         FILTER (ISIRI(?l)). 
@@ -125,7 +125,7 @@ def list_dimensions_uri_properties(typ, dataset, username=None):
 
 def list_dimensions_statements_properties(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?p WHERE {{
+    query = f"""SELECT DISTINCT ?p ?pLabel WHERE {{
         ?s a {t}. 
         ?stmt a rdf:Statement. 
         ?stmt rdf:subject ?s.
@@ -142,7 +142,7 @@ def list_dimensions_statements_properties(typ, dataset, username=None):
 
 def list_dimensions_literal(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?p WHERE {{
+    query = f"""SELECT DISTINCT ?p ?pLabel WHERE {{
         ?s a {t}. 
         ?s ?p ?l. 
         FILTER (isLiteral(?l)). 
@@ -156,7 +156,7 @@ def list_dimensions_literal(typ, dataset, username=None):
 
 def list_dimensions_statements_literal(typ, dataset, username=None):
     t = dim_iri(typ)
-    query = f"""SELECT DISTINCT ?p WHERE {{
+    query = f"""SELECT DISTINCT ?p ?pLabel WHERE {{
         ?s a {t}. 
         ?stmt a rdf:Statement. 
         ?stmt rdf:subject ?s. 
@@ -172,7 +172,7 @@ def list_dimensions_statements_literal(typ, dataset, username=None):
 
 
 def list_aggr_to_property(prior_line, dataset, username=None):
-    query = f"""SELECT DISTINCT ?d WHERE {{  
+    query = f"""SELECT DISTINCT ?d ?dLabel WHERE {{  
         {prior_line}
         ?n ?d ?o.
         FILTER (ISIRI(?o)).
@@ -185,7 +185,7 @@ def list_aggr_to_property(prior_line, dataset, username=None):
 
 
 def list_aggr_to_property_statement(prior_line, dataset, username=None):
-    query = f"""SELECT DISTINCT ?d WHERE {{  
+    query = f"""SELECT DISTINCT ?d ?dLabel WHERE {{  
         {prior_line}
         ?stmt a rdf:Statement. 
         ?stmt rdf:subject ?n. 
@@ -201,7 +201,7 @@ def list_aggr_to_property_statement(prior_line, dataset, username=None):
 
 
 def list_aggr_to_class(prior_line, dataset, username=None):
-    query = f"""SELECT DISTINCT ?c WHERE {{  
+    query = f"""SELECT DISTINCT ?c ?cLabel WHERE {{  
         {prior_line}
         ?n [] ?o.
         FILTER (ISIRI(?o)). 
@@ -215,7 +215,7 @@ def list_aggr_to_class(prior_line, dataset, username=None):
 
 
 def list_aggr_to_class_statement(prior_line, dataset, username=None):
-    query = f"""SELECT DISTINCT ?c WHERE {{  
+    query = f"""SELECT DISTINCT ?c ?cLabel WHERE {{  
         {prior_line}
         ?stmt a rdf:Statement. 
         ?stmt rdf:subject ?n. 
@@ -231,7 +231,7 @@ def list_aggr_to_class_statement(prior_line, dataset, username=None):
 
 
 def list_aggr_to_literal(prior_line, dataset, username=None):
-    query = f"""SELECT DISTINCT ?d WHERE {{  
+    query = f"""SELECT DISTINCT ?d ?dLabel WHERE {{  
         {prior_line}
         ?n ?d ?l.
         FILTER (isLiteral(?l)).
@@ -244,7 +244,7 @@ def list_aggr_to_literal(prior_line, dataset, username=None):
 
 
 def list_aggr_to_literal_statement(prior_line, dataset, username=None):
-    query = f"""SELECT DISTINCT ?d WHERE {{  
+    query = f"""SELECT DISTINCT ?d ?dLabel WHERE {{  
         {prior_line}
         ?stmt a rdf:Statement. 
         ?stmt rdf:subject ?n. 
