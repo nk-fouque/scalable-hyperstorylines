@@ -1721,7 +1721,6 @@ d3.narrative = function () {
             else if (a.key < b.key) return -1;
             else return 0
         })
-        var i = 0
 
         var lastScenePos = {} // Position of the last scene for each character
         var lastSceneAppPos = {} // Position of the character's appearance in their last scene
@@ -1749,10 +1748,16 @@ d3.narrative = function () {
             var appearancesPosition = appearances.filter(a => !a.character.outlier)
             if (appearancesPosition.length === 0) appearancesPosition = appearances
 
+            var addPos = 10000
+
             appearancesPosition.forEach(function (appearance, i) {
-                const charPos = lastScenePos[appearance.character.id] && posLastScene ? lastScenePos[appearance.character.id] : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
-                if (posLastScene) {
-                    appearance.lastPos = lastScenePos[appearance.character.id] && posLastScene ? lastScenePos[appearance.character.id] + characterPosition(lastSceneAppPos[appearance.character.id]) : scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
+                var charPos = scene.group.min + characterPosition(scene.group.appearances.filter(a => !a.outlier).indexOf(appearance.character))
+                if (posLastScene && lastScenePos[appearance.character.id]) {
+                    charPos = lastScenePos[appearance.character.id]
+                    appearance.lastPos = lastScenePos[appearance.character.id] + absoluteCharacterPosition(lastSceneAppPos[appearance.character.id])
+                    addPos = Math.min(addPos, lastSceneAppPos[appearance.character.id])
+                } else {
+                    appearance.lastPos = charPos
                 }
                 if (isEgo(appearance.character)) {
                     total += charPos * egoWeight
@@ -1764,7 +1769,8 @@ d3.narrative = function () {
             })
             computeAppearancePositions(scene)
 
-            avg = total / totalweight
+            if (addPos === 10000) addPos = 0
+            avg = total / totalweight + absoluteCharacterPosition(addPos)
 
             if (scene.group.medianCount === 0 && outliersShown) {
                 switch (i % 4) {
@@ -1786,7 +1792,7 @@ d3.narrative = function () {
             if (orientation === 'vertical') {
                 scene.x = scene._x || Math.max(0, Math.min(size[0], avg - scene.width / 2));
                 scene.y = scene._y || Math.max(0, Math.min(size[1], scale * scene.start + labelSize[1]));
-                scene.appearances.forEach(a => {
+                scene.appearances.forEach((a, i) => {
                     lastScenePos[a.character.id] = scene.x
                     lastSceneAppPos[a.character.id] = i
                 })
@@ -2560,6 +2566,10 @@ d3.narrative = function () {
     // Get the actual y-axis position of a character with the given (zero based) index.
     function characterPosition(index) {
         return index * pathSpace + pathSpace / 2;
+    }
+
+    function absoluteCharacterPosition(index) {
+        return index * pathSpace
     }
 
     // Get the actual height of a group based on a character count.
