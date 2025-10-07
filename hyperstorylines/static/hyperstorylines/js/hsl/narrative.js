@@ -1721,6 +1721,7 @@ d3.narrative = function () {
             else if (a.key < b.key) return -1;
             else return 0
         })
+        var j = 0
 
         var lastScenePos = {} // Position of the last scene for each character
         var lastSceneAppPos = {} // Position of the character's appearance in their last scene
@@ -1773,7 +1774,7 @@ d3.narrative = function () {
             avg = total / totalweight + absoluteCharacterPosition(addPos)
 
             if (scene.group.medianCount === 0 && outliersShown) {
-                switch (i % 4) {
+                switch (j % 4) {
                     case 0:
                         avg = scene.group.min
                         break;
@@ -1786,7 +1787,7 @@ d3.narrative = function () {
                     default:
                         avg = scene.group.min + (3 * (scene.group.max - scene.group.min) / 4)
                 }
-                i++
+                j++
             }
 
             if (orientation === 'vertical') {
