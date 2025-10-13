@@ -24,6 +24,16 @@ Below are the instructions to install the tool using Django in a virtual envirom
 - (Optional) If you want to use admin functions (e.g. creating/deleting sessions) : Virtuoso ODBC Driver (The simplest
   way to install it would be to install it as part of installing the latest virtuoso-opensource version on your system)
 
+### Compatibility
+
+The client is developed with Firefox in mind and might have compatibility issues with other browsers.
+
+The client is best compatible with Linux.
+Preliminary tests on MacOS show no major issues but minor issues like not being able to zoom in with Ctrl+Mouse Wheel
+might arise.
+
+The client is designed with a physical mouse in mind and might suffer issues when using a touchpad.
+
 ### 0.- (Optional) Install the right python version
 
 It is recommended to install [pyenv](https://github.com/pyenv/pyenv) to manage your python versions.
