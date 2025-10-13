@@ -1,0 +1,55 @@
+@prefix : <https://www.example.com/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:paper1 a :Paper;
+    :publicationDate "2016-01-01"^^xsd:date ;
+    rdfs:label "Paper 1";
+    :author :person1,
+        :person2,
+        :person3;
+    :keyword :kw1.
+
+:paper2 a :Paper;
+    :publicationDate "2016-01-02"^^xsd:date ;
+    rdfs:label "Paper 2";
+    :author :person3;
+    :keyword :kw2.
+
+:paper3 a :Paper;
+    :publicationDate "2016-01-03"^^xsd:date ;
+    rdfs:label "Paper 3";
+    :author :person4;
+    :keyword :kw2.
+
+:paper4 a :Paper;
+    :publicationDate "2016-01-05"^^xsd:date ;
+    rdfs:label "Paper 4";
+    :author :person4,
+        :person1.
+
+:paper5 a :Paper;
+    :publicationDate "2016-01-04"^^xsd:date ;
+    rdfs:label "Paper 5";
+    :author :person5.
+
+:person1 a :Person;
+    rdfs:label "Person 1".
+
+:person2 a :Person;
+    rdfs:label "Person 2".
+
+:person3 a :Person;
+    rdfs:label "Person 3".
+
+:person4 a :Person;
+    rdfs:label "Person 4".
+
+:person5 a :Person;
+    rdfs:label "Person 5".
+
+:kw1 a :Keyword;
+    rdfs:label "Keyword 1".
+
+:kw2 a :Keyword;
+    rdfs:label "Keyword 2".
