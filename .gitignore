@@ -10,3 +10,4 @@ dataset_generation/lib/__pycache__/
 git-filter-repo
 .gitmoji-changelogrc
 rest_app/.env
+/dataset_generation/games/.env
