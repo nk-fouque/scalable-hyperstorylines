@@ -1,5 +1,19 @@
 # Changelog
 
+<a name="0.11.1"></a>
+
+## 0.11.1 (2025-10-15)
+
+### Changed
+
+- 🍱 Script to convert MobyGames JSON into RDF [d801c91]
+- 🍱 Separated moby data downloader from analyzer [8befac3]
+
+### Miscellaneous
+
+- 🔐 Ignore .env in moby [1d9aa7b]
+- 🚧 Skeleton for parsing Mobygames API [c222a54]
+
 <a name="0.11.0"></a>
 
 ## 0.11.0 (2025-10-15)
