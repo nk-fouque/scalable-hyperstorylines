@@ -1,5 +1,29 @@
 # Changelog
 
+<a name="0.10.2"></a>
+
+## 0.10.2 (2025-10-13)
+
+### Added
+
+- ✨ Properly retrieves property and classes label if any [95797c4]
+
+### Changed
+
+- 🍱 Demo minimal dataset [27ea397]
+- 💄 Added ego to tracked entities [00db46a]
+- 💄 Force minimum size for aggregations to differentiate from non aggregated hybrid [453bfd8]
+
+### Fixed
+
+- 🐛 Fix iterator for outliers relationships [95d6406]
+- 🐛 Entity placement relative to previous scene is now better computed [8fc24d2]
+- 🐛 Aggregated entity will not appear as outlier if it is used by hybrid [7339ac7]
+
+### Miscellaneous
+
+- 📝 Document compatibility issues [fb413c2]
+
 <a name="0.10.1"></a>
 
 ## 0.10.1 (2025-09-12)
