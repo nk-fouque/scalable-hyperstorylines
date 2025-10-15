@@ -1,5 +1,20 @@
 # Changelog
 
+<a name="0.11.0"></a>
+
+## 0.11.0 (2025-10-15)
+
+### Changed
+
+- 🍱 Update static files for geography datasets [47bcb04]
+- 🍱 Inputs for geojson generation [f32996e]
+- 🍱 New dataset generation for geojson with geonames [809e64b]
+- 🍱 Improve Conference geonames retrieval for less errors [c83c74e]
+
+### Miscellaneous
+
+- 🚧 Reimplemented GSL coordinated view with local geography datasets [9ecad2f]
+
 <a name="0.10.2"></a>
 
 ## 0.10.2 (2025-10-13)
