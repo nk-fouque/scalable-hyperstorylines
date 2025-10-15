@@ -14,10 +14,12 @@ from hal_xml_to_rdf import prefixes, iri
 
 MEMORY = set()
 MEMORY_NAME_KEY = dict()
-MEMORY_COUNTRY = dict()
+MEMORY_COUNTRY_KEY = dict()
+MEMORY_COUNTRY_NAME = dict()
 
-RATE_LIMIT = {
-    'reached': False
+RATE_LIMIT_REACHED = {
+    'api': False,
+    'rdf': False,
 }
 
 IGNORE_CITIES = {
@@ -35,6 +37,7 @@ IGNORE_CITIES = {
     'covid-19',
     'lieu non indiqué',
     'na',
+    'online everywhere'
 }
 
 KEYWORDS_REMOVE = [
@@ -242,6 +245,7 @@ FIX_CITIES = {
     'larrnaca': 'larnaca',
     'larcana': 'larnaca',
     'aboard royal caribbean liberty of the seas, sailing from ford lauderdale florida': 'lauderdale fl',
+    'aboard royal caribbean liberty of the seas, sailing from ford lauderdale, florida': 'lauderdale fl',
     'bernoulli centre, epfl, lausanne': 'lausanne',
     'le bois-plage-en-ré, île de ré': 'le bois-plage-en-ré',
     'domaine du port-aux-rocs, le croisic': 'le croisic',
@@ -290,6 +294,7 @@ FIX_CITIES = {
     'engineering school, montevideo': 'montevideo',
     'allerton park and retreat center, monticello il': 'monticello il',
     'allerton park, monticello illinois': 'monticello il',
+    'allerton park, monticello, illinois': 'monticello il',
     'montr&#233;al': 'montreal',
     'moutain view': 'mountain view california',
     'german heart center, munich': 'munchen',
@@ -490,21 +495,47 @@ FIX_COUNTRIES = {
 }
 
 
-def geo_api_search(query, country=None):
+def geo_api_search(query, country=None, force_name=True, force_city=True):
     city = re.split(r'[(/\[]+', query)[0]
     if city in FIX_COUNTRIES:
         country = FIX_COUNTRIES[city]
     if country is None or country in ['und', 'ZZ', 'XX']:
-        query_country = ""
+        query_country = "&orderby=population"  # If no country defined, by default take biggest population
     else:
         query_country = "&countryBias=" + quote_plus(country)
-    url = f"http://api.geonames.org/search?q={quote_plus(city)}{query_country}&maxRows=1&type=rdf&username={USERNAME}"
+    if force_city:
+        feature_class = "&featureClass=P"
+    else:
+        feature_class = ""
+    if force_name:
+        search_predicate = "name"
+    else:
+        search_predicate = "q"
+
+    url = f"http://api.geonames.org/search?{search_predicate}={quote_plus(city)}{query_country}{feature_class}&maxRows=1&type=json&username={USERNAME}"
     response = requests.get(url)
-    return response.text
+    text = response.text
+
+    return json.loads(text)
+
+
+def geo_api_get_country_uri(query, feature_code="PCLI"):
+    url = f"http://api.geonames.org/search?name={query}&featureCode={feature_code}&maxRows=1&type=json&username={USERNAME}"
+    response = requests.get(url)
+    text = response.text
+    res_dict = json.loads(text)
+    try:
+        return str(res_dict['geonames'][0]['geonameId'])
+    except (IndexError, KeyError) as e:
+        raise e
+    except Exception as e:
+        print(url)
+        raise e
 
 
 def clean_city(city_s):
-    city = re.sub(r'\(.*\)', '', city_s)
+    city = city_s.lower()
+    city = re.sub(r'\(.*\)', '', city)
     city = re.sub(r'\[.*]', '', city)
     for word in KEYWORDS_REMOVE:
         city = city.replace(word, '')
@@ -512,72 +543,119 @@ def clean_city(city_s):
     return FIX_CITIES.get(city.strip(), city.strip())
 
 
-def geoProperty(g, doc, city_s, country):
+def geo_property(g, doc, city_s, country, force_name=True, force_city=True):
     city = clean_city(city_s)
 
     key = city + '_' + str(country)
 
     if key not in MEMORY_NAME_KEY:
-        if RATE_LIMIT['reached']:
-            return
-        sub_g = Graph()
-        res_rdf = geo_api_search(city, country)
-        sub_g.parse(data=res_rdf, format="xml")
-        res_dict = json.loads(sub_g.serialize(format="json-ld"))
+        if RATE_LIMIT_REACHED['api']:
+            return False
+        res_dict = geo_api_search(city, country, force_name, force_city)
 
         try:
-            res_dict = res_dict[0]
-            city_uri = res_dict["@id"]
-            country_uri = res_dict["http://www.geonames.org/ontology#parentCountry"][0]["@id"]
+            res_dict = res_dict['geonames']
+            if len(res_dict) == 0:
+                if force_name:
+                    print(city_s, country, "Retry Relax", end=' ')
+                    retry_success = geo_property(g, doc, city, country, force_name=False)
+                    if retry_success:
+                        print("Found with full search")
+                    return retry_success
+                elif country is not None:
+                    print(city_s, country, "Retry Without Country", end=' ')
+                    retry_success = geo_property(g, doc, city, None, force_name=False)
+                    if retry_success:
+                        none_key = city + '_None'
+                        MEMORY_NAME_KEY[key] = MEMORY_NAME_KEY[none_key]
+                        MEMORY_COUNTRY_KEY[key] = MEMORY_COUNTRY_KEY[none_key]
+                        print("Found without country")
+                    return retry_success
+                elif force_city:
+                    print(city_s, country, "Retry Not a City", end=' ')
+                    retry_success = geo_property(g, doc, city, None, force_name=False, force_city=False)
+                    if retry_success:
+                        print("Found but Not a City")
+                    return retry_success
+                else:
+                    print(city_s, country, "No City Found")
+                    return False
+            else:
+                res_dict = res_dict[0]
+                city_uri = "https://sws.geonames.org/" + str(res_dict['geonameId']) + '/'
+                country_name = res_dict['countryName']
+                if country_name in MEMORY_COUNTRY_NAME:
+                    country_uri = MEMORY_COUNTRY_NAME[country_name]
+                else:
+                    try:
+                        country_uri = "https://sws.geonames.org/" + geo_api_get_country_uri(country_name) + '/'
+                        MEMORY_COUNTRY_NAME[country_name] = country_uri
+                    except IndexError:
+                        try:
+                            country_uri = "https://sws.geonames.org/" + geo_api_get_country_uri(country_name,
+                                                                                                "PCLS") + '/'
+                            MEMORY_COUNTRY_NAME[country_name] = country_uri
+                        except IndexError:
+                            try:
+                                country_uri = "https://sws.geonames.org/" + geo_api_get_country_uri(country_name,
+                                                                                                    "PCLD") + '/'
+                                MEMORY_COUNTRY_NAME[country_name] = country_uri
+                            except IndexError:
+                                return False
 
-            MEMORY_NAME_KEY[key] = city_uri
-            MEMORY_COUNTRY[key] = country_uri
+                MEMORY_NAME_KEY[key] = city_uri
+                MEMORY_COUNTRY_KEY[key] = country_uri
+
         except Exception as e:
-            if "the hourly limit" in res_rdf:
-                print('Rate Limit reached. ' + doc + ' ' + city + ' ' + str(country))
-                RATE_LIMIT['reached'] = True
-            elif 'http://www.geonames.org/ontology#parentCountry' in str(e):
-                print('Not a city ?' + doc + ' ' + city + ' ' + str(country))
-            elif len(res_dict) == 0:
-                print('Empty res ' + doc + ' ' + city + ' ' + str(country))
+            if "the hourly limit" in str(res_dict):
+                print('API Rate Limit reached. ' + doc + ' ' + city + ' ' + str(country))
+                RATE_LIMIT_REACHED['api'] = True
             else:
                 print(doc + ' ' + city + ' ' + str(country))
                 print(str(type(e)) + str(e))
-                print(res_rdf)
                 print(res_dict)
-            return
+                traceback.print_exc()
+            return False
+
     else:
         city_uri = MEMORY_NAME_KEY[key]
-        country_uri = MEMORY_COUNTRY[key]
+        country_uri = MEMORY_COUNTRY_KEY[key]
 
     if city_uri not in MEMORY:
-        city_about = requests.get(city_uri + 'about.rdf')
-        try:
-            g.parse(data=city_about.text, format="xml")
-        except:
-            if "the hourly limit" in city_about.text:
-                print('Rate Limit reached : ' + city_uri)
-                RATE_LIMIT['reached'] = True
-            else:
-                print(city_about.text)
-                exit(1)
+        if not RATE_LIMIT_REACHED['rdf']:
+            city_about = requests.get(city_uri + '/about.rdf')
+            try:
+                g.parse(data=city_about.text, format="xml")
+                MEMORY.add(city_uri)
+            except:
+                if "the hourly limit" in city_about.text:
+                    print('Rate Limit (rdf) reached : ' + city_uri)
+                    RATE_LIMIT_REACHED['rdf'] = True
+                else:
+                    print(city_uri + '/about.rdf')
+                    print(city_about.text)
+                    exit(1)
 
-        country_about = requests.get(country_uri + 'about.rdf')
-        try:
-            g.parse(data=country_about.text, format="xml")
-        except:
-            if "the hourly limit" in country_about.text:
-                print('Rate Limit reached :', country_uri)
-                RATE_LIMIT['reached'] = True
-            else:
-                print(country_about.text)
-                exit(1)
-        MEMORY.add(city_uri)
+    if country_uri not in MEMORY:
+        if not RATE_LIMIT_REACHED['rdf']:
+            country_about = requests.get(country_uri + '/about.rdf')
+            try:
+                g.parse(data=country_about.text, format="xml")
+                MEMORY.add(country_uri)
+            except:
+                if "the hourly limit" in country_about.text:
+                    print('Rate Limit (rdf) reached :', country_uri)
+                    RATE_LIMIT_REACHED['rdf'] = True
+                else:
+                    print(country_uri + '/about.rdf')
+                    print(country_about.text)
+                    exit(1)
 
     g.add((URIRef(doc), iri(g, 'city_gn'), URIRef(city_uri)))
+    return True
 
 
-def handle_geo(g_in, g_out):
+def handle_geo_conferences(g_in, g_out):
     q = f"""SELECT DISTINCT ?s ?city ?country ?confG WHERE {{ 
     ?s {'<' + iri(g_in, 'city_s') + '>'} ?city. 
     OPTIONAL {{
@@ -604,7 +682,7 @@ def handle_geo(g_in, g_out):
         else:
             country = None
         try:
-            geoProperty(g_out, doc_uri, city, country)
+            geo_property(g_out, doc_uri, city, country)
         except Exception as e:
             print(type(e))
             print(e)
@@ -622,20 +700,29 @@ def set_label(g):
         g.add((URIRef(uri), RDFS.label, Literal(name)))
 
 
+def remove_documents(g):
+    q = """DELETE {?d ?p ?o} WHERE {?d a foaf:Document. ?d ?p ?o.}"""
+    g.update(q)
+    g.commit()
+
+
 def reload_memory(graph, memory_file):
-    q = f"""SELECT DISTINCT ?feature ?name WHERE {{ 
+    q = f"""SELECT DISTINCT ?feature WHERE {{ 
         ?feature a gn:Feature. 
         }}"""
     res = json.loads(graph.query(q).serialize(format='json'))
     for binding in res['results']['bindings']:
         feature_uri = binding['feature']['value']
         MEMORY.add(feature_uri)
-        with open(memory_file, 'r') as f:
-            MEMORY_RELOAD = json.load(f)
-            for i in MEMORY_RELOAD['city']:
-                MEMORY_NAME_KEY[i] = MEMORY_RELOAD['city'][i]
-            for i in MEMORY_RELOAD['country']:
-                MEMORY_COUNTRY[i] = MEMORY_RELOAD['country'][i]
+
+    with open(memory_file, 'r') as f:
+        MEMORY_RELOAD = json.load(f)
+        for i in MEMORY_RELOAD['city']:
+            MEMORY_NAME_KEY[i] = MEMORY_RELOAD['city'][i]
+        for i in MEMORY_RELOAD['country']:
+            MEMORY_COUNTRY_KEY[i] = MEMORY_RELOAD['country'][i]
+        for i in MEMORY_RELOAD['country_name']:
+            MEMORY_COUNTRY_NAME[i] = MEMORY_RELOAD['country_name'][i]
 
 
 def main(input_file, output_file, memory_file):
@@ -650,19 +737,21 @@ def main(input_file, output_file, memory_file):
         g_out.parse(output_file, format="turtle")
         print("Reloading MEMORY...")
         reload_memory(g_out, memory_file)
+        print("Reloaded", len(MEMORY), "Features.", len(MEMORY_NAME_KEY), "City-Country Pairs.")
     else:
         prefixes(g_out)
 
-    handle_geo(g, g_out)
+    handle_geo_conferences(g, g_out)
 
     set_label(g_out)
+    remove_documents(g_out)
 
     print("Saving RDF...")
     with open(output_file, 'w') as f:
         f.write(g_out.serialize(format='turtle'))
     print("Saved")
     with open(memory_file, 'w') as f:
-        json.dump({'city': MEMORY_NAME_KEY, 'country': MEMORY_COUNTRY}, f)
+        json.dump({'city': MEMORY_NAME_KEY, 'country': MEMORY_COUNTRY_KEY, 'country_name': MEMORY_COUNTRY_NAME}, f)
     print(len(MEMORY), MEMORY)
 
 
