@@ -6,6 +6,7 @@ import {left} from "../style/constants.js";
 export default function yAxis() {
     var axis = {}
 
+    var _scrollbars
     var _divId
 
     axis.init = function () {
@@ -15,6 +16,10 @@ export default function yAxis() {
     axis.setDiv = function (divId) {
         _divId = divId
         return axis
+    }
+
+    axis.scrollbars = function (scrollbars) {
+        _scrollbars = scrollbars
     }
 
     axis.createContainers = function () {
@@ -165,7 +170,7 @@ export default function yAxis() {
             .selectAll('#hsl-main').node()
         var t = getTranslateCoordinates(node)
         panels.forEach(p => {
-            p.prepareScroll()
+            p.prepareScroll(_scrollbars)
         })
         const transition = d3
             .select('.' + _divId)

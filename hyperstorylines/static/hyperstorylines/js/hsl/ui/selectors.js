@@ -26,8 +26,8 @@ export default function uiSelectors() {
 
     uiSelectors.show = function () {
         _xDimension = dimensionSelect().hsl(_hsl, 'x').setOrderable(true).setAggrOptional(false)
-        _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true).setFilterable(true)
-        _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true).setOptional(true)
+        _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true).setFilterable(true).setMappable(true)
+        _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true).setOptional(true).setMappable(true)
         _displays = displays().init(uiSelectors)
         return uiSelectors
     }
@@ -56,7 +56,7 @@ export default function uiSelectors() {
         _xDimension.setConfig(values, datasetName)
         _yDimension.setConfig(values, datasetName)
         _zDimension.setConfig(values, datasetName)
-        uiSelectors.displays(values, datasetName)
+        uiSelectors.displays()
         _hsl.changeDimension()
         return uiSelectors
     }
@@ -69,8 +69,8 @@ export default function uiSelectors() {
         return uiSelectors
     }
 
-    uiSelectors.displays = function (dims) {
-        _displays.setConfig(dims)
+    uiSelectors.displays = function () {
+        _displays.setConfig()
         return uiSelectors
     }
 
@@ -129,6 +129,7 @@ export default function uiSelectors() {
         r['displays'] = _displays.getActiveDisplays()
         r['layoutMode'] = uiSelectors.getActiveLayoutMode()
         r['serialized'] = uiSelectors.getAllSerialized()
+        r['geometry'] = _displays.getActiveMaps()
         return r
     }
 
@@ -196,7 +197,22 @@ export default function uiSelectors() {
         result['y'] = _yDimension.getAggregations()
         result['z'] = _zDimension.getAggregations()
         return result
+    }
 
+    uiSelectors.getActiveGeo = function () {
+        const result = {}
+        result['x'] = _xDimension.getActiveGeo()
+        result['y'] = _yDimension.getActiveGeo()
+        result['z'] = _zDimension.getActiveGeo()
+        return result
+    }
+
+    uiSelectors.getAvailableMaps = function () {
+        const result = {}
+        result['x'] = _xDimension.getAvailableMaps()
+        result['y'] = _yDimension.getAvailableMaps()
+        result['z'] = _zDimension.getAvailableMaps()
+        return result
     }
 
     uiSelectors.getSingleSerialized = function (axis) {
@@ -215,7 +231,7 @@ export default function uiSelectors() {
         result['z'] = _zDimension.getSerialized()
         const activeDims = uiSelectors.getActiveDimensions()
         const activeDimsArray = Object.keys(activeDims).map(d => activeDims[d].uri)
-        result['optional'] = _displays.getActiveDisplayDims().filter(d => activeDimsArray.indexOf(d) < 0).map(d => _allDims[d])
+        result['optional'] = _displays.getActiveDisplayDims().filter(d => activeDimsArray.indexOf(d) < 0)
         return result
     }
 
@@ -240,7 +256,7 @@ export default function uiSelectors() {
     }
 
     uiSelectors.getAllGeometries = function () {
-        return _displays.getAllGeometries()
+        return _displays.getActiveGeometries()
     }
 
     uiSelectors.getActiveDisplays = function () {

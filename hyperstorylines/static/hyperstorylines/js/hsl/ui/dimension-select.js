@@ -24,8 +24,13 @@ export default function dimensionSelect() {
     var _activeAggs = []
 
     var _colorable
-    var _availableColors = []
+    var _availableColors = {}
     var _activeColors
+
+    var _mappable
+    var _availableGeo = {}
+    var _activeGeo
+    var _availableMaps = {}
 
     var _filterable
     var _availableFilters = []
@@ -63,8 +68,13 @@ export default function dimensionSelect() {
         return selector
     }
 
-    selector.setColorable = function (color) {
-        _colorable = color
+    selector.setColorable = function (colorable) {
+        _colorable = colorable
+        return selector
+    }
+
+    selector.setMappable = function (mappable) {
+        _mappable = mappable
         return selector
     }
 
@@ -251,6 +261,68 @@ export default function dimensionSelect() {
         }
     }
 
+    function createContainerMap(map) {
+        const bgAgg = d3
+            .select('.hsl-' + _dimName + 'selector')
+            .select('.btn-group')
+            .append('div')
+            .attr('class', 'btn-group')
+        bgAgg.append('button')
+            .attr('type', 'button')
+            .attr('class', 'btn btn-secondary dropdown-toggle')
+            .attr('data-bs-toggle', 'dropdown')
+            .attr('aria-haspopup', 'true')
+            .attr('aria-expanded', 'false')
+            .attr('id', _dimName + 'MapSelects_label')
+            .html('Place on Map : ' + map.name + ' ')
+            .append('a')
+            .attr('id', 'map-x-' + _dimName)
+            .style('border', '1px solid')
+            .on('click', () => removeMapMode())
+            .on('mouseover', () => {
+                d3.select('#map-x-' + _dimName).style(
+                    'border',
+                    '3px solid',
+                )
+            })
+            .on('mouseout', (event) => {
+                d3.select('#map-x-' + _dimName).style(
+                    'border',
+                    '1px solid',
+                )
+            })
+            .html('x')
+
+        const btAggrDrop = bgAgg
+            .append('div')
+            .attr('class', 'dropdown-menu')
+            .attr('id', _dimName + 'MapSelects')
+
+        const subitems = _availableGeo
+        for (let a in subitems) {
+            const otherMap = subitems[a]
+            var cssClass = 'dropdown-item'
+            var onclick
+            if (otherMap.entity_type === map.entity_type) {
+                cssClass += ' active'
+                onclick = function (event) {
+                    removeColor()
+                }
+            } else {
+                onclick = function (event) {
+                    changeColor(otherMap)
+                }
+            }
+            btAggrDrop
+                .append('a')
+                .attr('class', cssClass)
+                .attr('id', validCssSelector(otherMap.entity_type))
+                .attr('uri', otherMap.entity_type)
+                .html(otherMap.name)
+                .on('click', onclick)
+        }
+    }
+
     // UTILS
     function updateActive() {
         clear()
@@ -271,6 +343,9 @@ export default function dimensionSelect() {
         if (_activeColors !== undefined) {
             createContainerColor(_activeColors)
         }
+        if (_activeGeo !== undefined) {
+            createContainerMap(_activeGeo)
+        }
     }
 
     function clear() {
@@ -280,6 +355,8 @@ export default function dimensionSelect() {
         d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'AggrSelects').remove()
         d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'ColorSelects_label').remove()
         d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'ColorSelects').remove()
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'MapSelects_label').remove()
+        d3.select('.hsl-' + _dimName + 'selector').selectAll('#' + _dimName + 'MapSelects').remove()
     }
 
     function contextMenu(target, targetIndex) {
@@ -374,13 +451,15 @@ export default function dimensionSelect() {
         const availableAggs = _availableAggs[targetIndex]
         for (let agg_level in availableAggs) {
             const agg = availableAggs[agg_level]
-            aggs.push({
-                title: agg.name,
-                action: function () {
-                    changeAggregation(targetIndex, agg)
-                },
-                disabled: _activeAggs.indexOf(agg) > -1
-            })
+            if (agg.aggregator_type !== 'geojson') {
+                aggs.push({
+                    title: agg.name,
+                    action: function () {
+                        changeAggregation(targetIndex, agg)
+                    },
+                    disabled: _activeAggs.indexOf(agg) > -1
+                })
+            }
         }
         var aggregationMenu
         if (aggs.length > 0) {
@@ -425,6 +504,35 @@ export default function dimensionSelect() {
                 }
             }
             menu.push(colorsMenu)
+        }
+        if (_mappable) {
+            const maps = []
+            const availableAggsMap = _availableGeo
+            for (let agg_level in availableAggsMap) {
+                const agg = availableAggsMap[agg_level]
+                maps.push({
+                    title: agg.name,
+                    action: function () {
+                        changeMapMode(targetIndex, agg)
+                    },
+                    disabled: _activeAggs.indexOf(agg) > -1
+                })
+            }
+            var mapByMenu
+            if (maps.length > 0) {
+                mapByMenu = {
+                    title: "Place on Map",
+                    children: maps
+                }
+            } else {
+                mapByMenu = {
+                    title: "Place on Map",
+                    action: function () {
+                    },
+                    disabled: true
+                }
+            }
+            menu.push(mapByMenu)
         }
         if (_filterable) {
             const filt = []
@@ -524,6 +632,18 @@ export default function dimensionSelect() {
         return _availableAggs
     }
 
+    selector.getActiveGeo = function () {
+        if (_activeGeo) {
+            return selector.getSerialized(true)
+        } else {
+            return undefined
+        }
+    }
+
+    selector.getAvailableMaps = function () {
+        return _availableMaps
+    }
+
     selector.getColor = function () {
         if (_activeColors === undefined) {
             return undefined
@@ -540,7 +660,7 @@ export default function dimensionSelect() {
         }
     }
 
-    selector.getSerialized = function () {
+    selector.getSerialized = function (withMap) {
         const result = {}
         result['uri'] = _active
         result['type'] = _available[_active].type
@@ -585,6 +705,15 @@ export default function dimensionSelect() {
                     }
                 }
             }
+        }
+        if (_activeGeo && withMap) {
+            var recurAggr = result
+            var i = 0
+            while (i < _activeGeo.dimIndex) {
+                recurAggr = recurAggr.aggr
+                i++
+            }
+            recurAggr['aggr'] = serializeAgg([_activeGeo], [])
         }
         return result
     }
@@ -644,7 +773,8 @@ export default function dimensionSelect() {
         _active = dimUri
         _availableAggs = []
         _activeAggs = []
-        _availableColors = []
+        _availableColors = {}
+        _availableGeo = {}
         _activeColors = undefined
         _availableFilters = []
         _activeFilters = [[]]
@@ -656,6 +786,11 @@ export default function dimensionSelect() {
                 if (_active !== dimCheck) return
                 _availableAggs.push(jsonData.aggregations)
                 _availableColors = jsonData.aggregations
+                for (let a in jsonData.aggregations) {
+                    if (jsonData.aggregations[a].aggregator_type === 'property_geonames') {
+                        _availableGeo[a] = jsonData.aggregations[a]
+                    }
+                }
                 _availableFilters.push(jsonData.aggregations)
             })
         updateActive()
@@ -680,7 +815,8 @@ export default function dimensionSelect() {
         _activeAggs.splice(dimIndex)
         _activeAggs.push(agg)
         _availableAggs.splice(dimIndex + 1)
-        _availableColors = []
+        _availableColors = {}
+        _availableGeo = {}
         _activeColors = undefined
         _availableFilters.splice(dimIndex + 1)
         _activeFilters.splice(dimIndex + 1)
@@ -692,6 +828,11 @@ export default function dimensionSelect() {
                 if (_activeAggs[dimIndex].entity_type !== dimCheck) return
                 _availableAggs.push(jsonData.aggregations)
                 _availableColors = jsonData.aggregations
+                for (let a in jsonData.aggregations) {
+                    if (jsonData.aggregations[a].aggregator_type === 'property_geonames') {
+                        _availableGeo[a] = jsonData.aggregations[a]
+                    }
+                }
                 _availableFilters.push(jsonData.aggregations)
                 _activeFilters.push([])
             })
@@ -713,6 +854,12 @@ export default function dimensionSelect() {
         _activeAggs.splice(dimIndex)
         _availableAggs.splice(dimIndex + 1)
         _availableColors = _availableAggs[dimIndex]
+        _availableGeo = {}
+        for (let a in _availableAggs[dimIndex]) {
+            if (_availableAggs[dimIndex][a].aggregator_type === 'property_geonames') {
+                _availableGeo[a] = _availableAggs[dimIndex][a]
+            }
+        }
         _availableFilters.splice(dimIndex + 1)
         _activeFilters.splice(dimIndex + 1)
 
@@ -740,6 +887,35 @@ export default function dimensionSelect() {
         _activeColors = undefined
         updateActive()
         _hsl.changeColor()
+    }
+
+    function changeMapMode(dimIndex, agg) {
+        agg.dimIndex = dimIndex
+        _activeGeo = agg
+
+        const query = getDimensionsForAggrQuery(_hsl.getSession().getActive(), _datasetName, selector.getActiveGeo())
+        const dimCheck = agg.entity_type
+        _availableMaps = {}
+        postBackend(query[0], query[1])
+            .then((jsonData) => {
+                if (_activeGeo.entity_type !== dimCheck) return
+                for (let a in jsonData.aggregations) {
+                    if (jsonData.aggregations[a].aggregator_type === 'geojson') {
+                        _availableMaps[a] = jsonData.aggregations[a]
+                    }
+                }
+                _hsl.updateDisplays()
+            })
+        updateActive()
+        _hsl.changeViewMode()
+    }
+
+    function removeMapMode() {
+        _activeGeo = undefined
+        _availableMaps = {}
+        updateActive()
+        _hsl.updateDisplays()
+        _hsl.changeViewMode()
     }
 
     selector.filterByProperty = function (property, index, value) {

@@ -52,6 +52,7 @@ export default function storylinesSplitPanel() {
         }
         _xAxis = xAxis().init()
         _scrollbars = scrollbars().chart(panel)
+        _charts.forEach(c => c.scrollbars(_scrollbars))
         return panel
     }
 

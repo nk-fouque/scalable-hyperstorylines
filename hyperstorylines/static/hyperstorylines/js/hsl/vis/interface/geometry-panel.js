@@ -1,5 +1,5 @@
 import {layout} from "../style/layout.js";
-import {cleanName} from "../../hsl-utils.js";
+import {cleanName, validCssSelector} from "../../hsl-utils.js";
 
 export default function geometryPanel() {
     var panel = {}
@@ -56,8 +56,8 @@ export default function geometryPanel() {
         _specificView.draw(entityInteractions, _centroids)
     }
 
-    panel.prepareScroll = function () {
-        _specificView.prepareScroll()
+    panel.prepareScroll = function (scrollbars) {
+        _specificView.prepareScroll(scrollbars)
     }
 
     panel.handleScrollLinks = function (path, yPos, t) {
@@ -109,17 +109,26 @@ export default function geometryPanel() {
                 .rotate([0, 0, _geometryDim.rotation])
                 .fitExtent([startCorner, endCorner], _geometryDim.content);
             svgPath = d3.geoPath().projection(projection)
-            groupLower = _geometryDim.content.features.filter(f => f.properties.hierarchical_level === 'child')
-            groupLower.forEach(f => _centroids[f.properties.name] = svgPath.centroid(f))
-            groupHigher = _geometryDim.content.features.filter(f => f.properties.hierarchical_level === 'parent')
         } else {
-            groupLower = _geometryDim.content.features.filter(f => f.properties.hierarchical_level === 'child')
-            groupLower.forEach(f => _centroids[f.properties.name] = svgPath.centroid(f))
-            groupHigher = _geometryDim.content.features.filter(f => f.properties.hierarchical_level === 'parent')
             svgPath = function (path) {
                 return path
             }
         }
+        groupHigher = _geometryDim.content.features.filter(f => f.properties.hierarchical_level === 'parent')
+        groupLower = _geometryDim.content.features.filter(f => f.properties.hierarchical_level !== 'parent')
+        groupLower.forEach(f => {
+            if (f.properties.coordinates) {
+                _centroids[f.properties.uri] = svgPath.centroid({
+                    type: "Feature",
+                    geometry: {
+                        type: "Point",
+                        coordinates: f.properties.coordinates
+                    }
+                })
+            } else {
+                _centroids[f.properties.uri] = svgPath.centroid(f)
+            }
+        })
 
         const geometryLayout = geometryDiv
             .select('#' + _divId + '-geometry-svg')
@@ -134,7 +143,7 @@ export default function geometryPanel() {
             .enter()
             .append('path')
             .attr('class', 'geometry-path')
-            .attr('id', d => 'geometry-path-' + cleanName(d.properties.name, ' ', '-'))
+            .attr('id', d => 'geometry-path-' + validCssSelector(d.properties.uri))
             .attr('d', svgPath)
             .style('stroke', '#000')
             .style('stroke-width', '1px')

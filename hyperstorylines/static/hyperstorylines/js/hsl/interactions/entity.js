@@ -37,7 +37,6 @@ export default function entityInteractions() {
     }
 
     function click(source, entity, dim, toCopy) {
-        if (entity.isFake) return
         if (dim[0] === 'z' && _hsl.getActiveDimensions()['z'].uri === "http://www.w3.org/2000/01/rdf-schema#label") return
         _hsl.select(entity)
     }

@@ -59,7 +59,7 @@ export default function geometryTimeGlyph() {
                 geometry.content.features.forEach(f => {
                     if (f.properties.node.isFake) return
                     const tmp = {}
-                    tmp.coords = centroids[f.properties.node.name]
+                    tmp.coords = centroids[f.properties.node.uri]
                     tmp.name = f.properties.name
                     tmp.character = f.properties.node
                     newData.push(tmp)
@@ -88,7 +88,7 @@ export default function geometryTimeGlyph() {
                     const div = d3.select('#storyline-' + cleanName(f.properties.name, ' ', '_')).select('.hsl-storyline-label').node()
                     if (div === null) return
                     const bbox = div.getBoundingClientRect()
-                    const coords = centroids[f.properties.node.name]
+                    const coords = centroids[f.properties.node.uri]
                     const point = []
                     point[0] = [coords[0], coords[1]] // source
                     point[1] = [bbox.x + 10, bbox.y - top + 15] // target

@@ -17,7 +17,8 @@ def build_base_types(types):
     return result
 
 
-def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, dims_skos_concepts):
+def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, dims_skos_concepts,
+                             dims_geonames_features):
     result = {}
     default = True
     for dim in sorted(dim_nodes):
@@ -28,6 +29,10 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, 
     for dim in sorted(dims_skos_concepts):
         result[dim[0]] = {'available': ['y', 'z'], 'default': 'z' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property_skos'}
+        default = False
+    for dim in sorted(dims_geonames_features):
+        result[dim[0]] = {'available': ['y', 'z'], 'default': 'z' if default else '',
+                          'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property_geonames'}
         default = False
     for dim in sorted(dim_literals):
         result[dim[0]] = {'available': ['y', 'z'], 'default': 'z' if default else '',
@@ -575,6 +580,43 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     }
                     for dim in optional_dims:
                         nodes[opt_id]['related_nodes'][dim] = set()
+
+                dim_aggr_var = dim_var + '_aggr'
+                if dim_aggr_var in binding:
+                    if binding[dim_aggr_var]['type'] == 'uri':
+                        opt_aggr_name = binding[dim_var]['value']
+                        if dim_aggr_var + 'Label' in binding:
+                            opt_aggr_name = binding[dim_aggr_var + 'Label']['value']
+                        opt_aggr_id = create_id_uri(binding[dim_aggr_var]['value'])
+                    else:
+                        opt_aggr_name = binding[dim_var]['value']
+                        opt_aggr_id = 'literal_' + create_id_literal(binding[dim_var]['value'],
+                                                                     binding[dim_var].get('datatype', ''),
+                                                                     binding[dim_var].get('xml:lang', ''))
+                    # Add aggregation node if not already created
+                    if opt_aggr_id not in nodes:
+                        nodes[opt_aggr_id] = {
+                            'id': opt_aggr_id,
+                            'name': opt_aggr_name,
+                            'type': dim_opt,
+                            'aggr': True,
+                            'related_edges': set(),
+                            'aggregated_nodes_ids': set(),
+                            'first_appearance': x_name,
+                            'related_nodes': {
+                                'term': set(),
+                                dim_x: set(),
+                                dim_y: set(),
+                                dim_z: set()
+                            }
+                        }
+                        for dim in optional_dims:
+                            nodes[opt_aggr_id]['related_nodes'][dim] = set()
+                    nodes[opt_aggr_id]['aggr'] = True
+                    # Add current node to aggregation's list of aggregated_nodes
+                    nodes[opt_aggr_id]['aggregated_nodes_ids'].add(opt_id)
+                    # Make it so that everything that should be linked to Z in the future is linked to the aggregated node instead
+                    opt_id = opt_aggr_id
                 edges[edge_id]['nodes_ids'].add(opt_id)
                 edges[edge_id]['node_types_ids'][dim_opt].add(opt_id)
                 nodes[opt_id]['related_edges'].add(edge_id)

@@ -12,7 +12,7 @@ export default function displays() {
         _availableGeometry = {}
         _selectedDims = {
             'cluster-glyph': undefined,
-            'coordinated-view': [],
+            'coordinated-view': undefined,
             'time-glyph': []
         }
         _sceneMode = 'default'
@@ -23,7 +23,7 @@ export default function displays() {
     modes.reset = function () {
         _selectedDims = {
             'cluster-glyph': undefined,
-            'coordinated-view': [],
+            'coordinated-view': undefined,
             'time-glyph': []
         }
     }
@@ -59,7 +59,7 @@ export default function displays() {
             .attr('aria-haspopup', 'true')
             .attr('aria-expanded', 'false')
             .attr('id', 'timesplitDimSelects_label')
-        const btYDrop = bgGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'timesplitDimSelects')
+        bgGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'timesplitDimSelects')
     }
 
     function buttonsText() {
@@ -80,11 +80,10 @@ export default function displays() {
         d3.select('#coordinatedDimSelects').selectAll('.dropdown-item')
             .on('click', (event) => {
                 const dim = event.target.attributes.uri.nodeValue
-                const idx = _selectedDims['coordinated-view'].indexOf(dim)
-                if (idx > -1) {
-                    _selectedDims['coordinated-view'].splice(idx, 1)
+                if (_selectedDims['coordinated-view'] === dim) {
+                    _selectedDims['coordinated-view'] = undefined
                 } else {
-                    _selectedDims['coordinated-view'].push(dim)
+                    _selectedDims['coordinated-view'] = dim
                 }
                 updateAllDimensions()
                 _uiSelectors.changeViewMode()
@@ -109,9 +108,9 @@ export default function displays() {
             d3.select('#coordinatedDimSelects')
                 .append('a')
                 .attr('class', 'dropdown-item')
-                .attr('id', validCssSelector(allDims[d].uri))
-                .attr('uri', allDims[d].uri)
-                .html(allDims[d].name)
+                .attr('id', validCssSelector(d))
+                .attr('uri', d)
+                .html(_availableGeometry[d].name)
         }
         for (let d in allDims) {
             d3.select('#timesplitDimSelects')
@@ -148,9 +147,10 @@ export default function displays() {
                 }
             })
             .attr('disabled', (Object.keys(_availableGeometry).length > 0) ? null : true)
-        const bgYGeometry = d3.select('#coordinatedDimSelects')
-        for (let dim of _selectedDims['coordinated-view']) {
-            bgYGeometry.select('#' + validCssSelector(dim)).classed('active', true)
+        if (_selectedDims['coordinated-view']) {
+            d3.select('#coordinatedDimSelects')
+                .select('#' + validCssSelector(_selectedDims['coordinated-view']))
+                .classed('active', true)
         }
 
         d3.select('#timesplitDimSelects_label')
@@ -177,23 +177,44 @@ export default function displays() {
         d3.select('#timesplitDimSelects').selectAll('.dropdown-item').classed('active', false)
     }
 
-
     modes.setGeometryData = function (geometryData) {
         for (let dimName in geometryData) {
             _availableGeometry[dimName].content = geometryData[dimName].content
+            _availableGeometry[dimName].type = geometryData[dimName].type
+            _availableGeometry[dimName].rotation = geometryData[dimName].rotation
+            _availableGeometry[dimName].id = dimName
         }
         return _selectedDims
     }
 
-    modes.setConfig = function (dims) {
-        for (let d in dims) {
-            if (dims[d].geometry !== undefined) {
-                _availableGeometry[d] = dims[d].geometry
-                _availableGeometry[d].name = d
+    modes.setConfig = function () {
+        const activeGeos = _uiSelectors.getActiveGeo()
+        const availableMaps = _uiSelectors.getAvailableMaps()
+
+        _availableGeometry = {}
+        if (activeGeos['y']) {
+            for (let geoDim in availableMaps['y']) {
+                _availableGeometry[geoDim] = availableMaps['y'][geoDim]
             }
+        } else {
+            _selectedDims['coordinated-view'] = undefined
         }
-        const zDimName = _uiSelectors.getActiveDimensions().z
-        _selectedDims['cluster-glyph'] = _availableGeometry[zDimName]
+        if (activeGeos['z']) {
+            for (let geoDim in availableMaps['z']) {
+                _availableGeometry[geoDim] = availableMaps['z'][geoDim]
+            }
+        } else {
+            _selectedDims['cluster-glyph'] = undefined
+        }
+
+        // for (let d in dims) {
+        //     if (dims[d].geometry !== undefined) {
+        //         _availableGeometry[d] = dims[d].geometry
+        //         _availableGeometry[d].name = d
+        //     }
+        // }
+        // const zDimName = _uiSelectors.getActiveDimensions().z
+        // _selectedDims['cluster-glyph'] = _availableGeometry[zDimName]
         initActive()
         return modes
     }
@@ -207,7 +228,43 @@ export default function displays() {
     }
 
     modes.getActiveDisplayDims = function () {
-        return _selectedDims['coordinated-view'].concat(_selectedDims['time-glyph'])
+        var res = []
+        const activeGeos = _uiSelectors.getActiveGeo()
+        if (_selectedDims['coordinated-view']) {
+            const geoDim = _.cloneDeep(activeGeos['y'])
+            var recurDim = geoDim
+            while (recurDim.aggr) {
+                recurDim = recurDim.aggr
+            }
+            recurDim['aggr'] = {
+                uri: _availableGeometry[_selectedDims['coordinated-view']].entity_type,
+                type: _availableGeometry[_selectedDims['coordinated-view']].aggregator_type,
+                name: _availableGeometry[_selectedDims['coordinated-view']].name,
+            }
+            geoDim.id = _selectedDims['coordinated-view']
+            res.push(geoDim)
+        }
+        if (_selectedDims['time-glyph'].length > 0) res = res.concat(_selectedDims['time-glyph'])
+        return res
+    }
+
+    modes.getActiveMaps = function () {
+        var res = {}
+        if (_selectedDims['coordinated-view']) {
+            res['coordinated-view'] = {
+                id: _selectedDims['coordinated-view'],
+                file: _availableGeometry[_selectedDims['coordinated-view']].file
+            }
+        }
+        return res
+    }
+
+    modes.getActiveGeometries = function () {
+        var res = {}
+        if (_selectedDims['coordinated-view']) {
+            res[_selectedDims['coordinated-view']] = _availableGeometry[_selectedDims['coordinated-view']]
+        }
+        return res
     }
 
     modes.getGeometryDimension = function (dim) {
@@ -230,7 +287,7 @@ export default function displays() {
     }
 
     modes.getViewMode = function () {
-        if (_selectedDims['coordinated-view'].length > 0) {
+        if (_selectedDims['coordinated-view']) {
             return 'coordinated-view'
         } else {
             return 'default'

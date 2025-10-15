@@ -1,13 +1,13 @@
 import {layout} from "../style/layout.js";
-import {cleanName, getTranslateCoordinates, narrativeLink} from "../../hsl-utils.js";
+import {cleanName, getTranslateCoordinates, narrativeLink, validCssSelector} from "../../hsl-utils.js";
 import * as sceneStyle from '../style/scenes.js'
 import * as style from "../style/stories.js";
-import {getLineOpacity} from "../style/stories.js";
 
 export default function geometryCoordinated() {
     var view = {}
     var _data
     var _uiSelectors
+    var _scrollbars
 
     var _geometryDimName
     var _closerScene
@@ -34,7 +34,7 @@ export default function geometryCoordinated() {
     }
 
     view.geometry = function (geometry) {
-        _geometryDimName = geometry['coordinated-view'][0]
+        _geometryDimName = geometry['coordinated-view']
         return _uiSelectors.getGeometryDimension(_geometryDimName)
     }
 
@@ -44,10 +44,11 @@ export default function geometryCoordinated() {
     view.clean = function () {
     }
 
-    view.prepareScroll = function () {
+    view.prepareScroll = function (scrollbars) {
         var node = d3.select('#hsl-main').node()
         var t = getTranslateCoordinates(node)
         view.closerScene(t)
+        _scrollbars = scrollbars
     }
 
     view.handleScrollLinks = function (path, yPos, t) {
@@ -126,7 +127,7 @@ export default function geometryCoordinated() {
         linkScenesValues.forEach(linkE => {
             linkE.scene[_geometryDimName].forEach(l => {
                 d3.select('.' + _divId)
-                    .select('#geometry-path-' + cleanName(l.name, ' ', '-'))
+                    .select('#geometry-path-' + validCssSelector(l.id))
                     .style('fill', d => {
                         const isSelected = _data.isEntitySelected(d.properties.node)
                         const hasColor = _data.isEntityColored(d.properties.node)
@@ -187,7 +188,7 @@ export default function geometryCoordinated() {
                     _linksScenes[sceneId]['characters'] = []
                 }
                 _linksScenes[sceneId]['yPositions'].push(yPos + t.y)
-                var l = d3.select('.hsl-legend-y').select("#intro_" + path.__data__.character.id).select('text').node().getBoundingClientRect().width + 25
+                var l = d3.select('.hsl-legend-y').select("#intro_" + validCssSelector(path.__data__.character.id)).select('text').node().getBoundingClientRect().width + 25
                 _linksScenes[sceneId]['xPositions'].push(l)
                 _linksScenes[sceneId]['characters'].push(path.__data__.character)
             }
@@ -208,6 +209,7 @@ export default function geometryCoordinated() {
             .remove()
         view.includedPaths(selections)
 
+        const yScroll = Math.max(0, _scrollbars.getScrollPosition()[1])
 
         const clustersIntros = d3.selectAll('#hsl-legend-y-geometry')
             .selectAll('.appearance')
@@ -223,7 +225,7 @@ export default function geometryCoordinated() {
                     min = Math.min(min, p)
                 })
                 const mean = min
-                const middlePoint = [0, mean]
+                const middlePoint = [0, mean - yScroll]
                 d.yPositions.forEach((p, i) => {
                     const tmp = {}
                     tmp.character = d.characters[i]
@@ -302,15 +304,17 @@ export default function geometryCoordinated() {
                 d.yPositions.forEach(p => {
                     min = Math.min(min, p)
                 })
-                const mean = min
+                const mean = min - yScroll
                 const middlePoint = [geometrySize, mean]
                 d.scene[_geometryDimName].forEach(l => {
                     const tmp = {}
                     tmp.character = l
-                    const coords = centroids[l.name]
-                    tmp.point = [[coords[0] + 3, coords[1]], middlePoint]
-                    tmp.scene = d.scene
-                    newData.push(tmp)
+                    const coords = centroids[l.id]
+                    if (coords !== undefined) {
+                        tmp.point = [[coords[0] + 3, coords[1]], middlePoint]
+                        tmp.scene = d.scene
+                        newData.push(tmp)
+                    }
                 })
                 return newData
             })
@@ -349,7 +353,7 @@ export default function geometryCoordinated() {
                 d.yPositions.forEach(p => {
                     min = Math.min(min, p)
                 })
-                return min
+                return min - yScroll
             })
             .style('fill', '#bdbdbd')
             .style('opacity', (d) => {
@@ -383,8 +387,8 @@ export default function geometryCoordinated() {
             .append('circle')
             .attr('class', 'scene-circle-geometry')
             .attr('r', 2)
-            .attr('cx', d => centroids[d[_geometryDimName].name][0])
-            .attr('cy', d => centroids[d[_geometryDimName].name][1])
+            .attr('cx', d => centroids[d[_geometryDimName].id][0])
+            .attr('cy', d => centroids[d[_geometryDimName].id][1])
             .style('opacity', (d) => {
                 const isSelected = _data.isSceneSelected(d.scene, selections)
                 const isRelatedSelected = _data.isSceneRelatedSelected(d.scene, selections)

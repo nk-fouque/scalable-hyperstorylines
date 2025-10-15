@@ -34,6 +34,10 @@ export default function chart() {
         return chart
     }
 
+    chart.scrollbars = function (scrollbars) {
+        _yAxis.scrollbars(scrollbars)
+    }
+
     chart.size = function (width, height) {
         chart.width = width
         chart.height = height

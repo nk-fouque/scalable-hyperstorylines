@@ -201,7 +201,8 @@ export default function splitView() {
     }
 
     view.updateScrollVertical = function (narrative, animationDuration) {
-        _panels.geometries.forEach(c => c.updateScroll())
+        // _panels.geometries.forEach(c => c.updateScroll())
+        view.updateScroll(narrative, animationDuration)
     }
 
     view.updateScrollHorizontal = function (narrative, animationDuration) {

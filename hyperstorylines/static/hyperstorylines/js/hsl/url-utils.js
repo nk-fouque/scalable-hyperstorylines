@@ -32,6 +32,7 @@ export function getScenesQuery(options, dataset, selections, serializedFilter, s
         dataset: dataset.uri,
         baseType: selections.baseType,
         dims: selections.serialized,
+        geometry: selections.geometry,
         filtered: serializedFilter,
         tracked: serializedTracker,
         userKnowledge: options.getSession().userKnowledge().serialize(),

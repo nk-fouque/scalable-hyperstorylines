@@ -93,7 +93,7 @@ class HypergraphAggregatorSPARQL:
         if target_var is None: target_var = self.target_var
         if self.type == 'time':
             return self.get_aggregation_line_time()
-        elif self.type in ['literal', 'property']:
+        elif self.type in ['literal', 'property', 'property_geonames', 'geojson']:
             return self.get_aggregation_line_property(target_var, **kwargs)
         elif self.type in ['class']:
             return self.get_aggregation_line_class(target_var, **kwargs)

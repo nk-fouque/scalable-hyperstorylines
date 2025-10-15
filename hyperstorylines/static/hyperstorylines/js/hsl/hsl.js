@@ -350,6 +350,10 @@ export default function hsl() {
         hsl.updateNarrative()
     }
 
+    hsl.updateDisplays = function () {
+        _uiSelectors.displays()
+    }
+
     // Details Selectors
     hsl.propertyDimensionMenu = function (propertyUri, label, event) {
         return _uiSelectors.propertyDimensionMenu(propertyUri, label, event)

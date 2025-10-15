@@ -476,7 +476,7 @@ export function updateExtraLinks(narrative, animationDuration, divId) {
             } else {
                 target = narrative.getIntroduction(d.targetId)
             }
-            console.log(target)
+            console.debug(target)
             var newLink = d
             if (d.next) {
                 newLink.source.x = scene.x + d.source.extraX + sceneStyle.leftPadding(mode) + sceneStyle.sceneWidth(mode) + sceneStyle.clipPathWidth(mode)

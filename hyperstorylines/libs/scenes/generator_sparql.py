@@ -67,7 +67,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
 
         # 2) COMPUTE HYPERGRAPH
         data = build_nodes_edges(query_result, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
-                                 [opt.uri for opt in self.optional_dims],
+                                 [opt.id for opt in self.optional_dims],
                                  self.dim_x.aggregator.get_aggregation_dim_string(),
                                  self.dim_y.aggregator.get_aggregation_dim_string(),
                                  self.dim_z.aggregator.get_aggregation_dim_string(),
@@ -283,14 +283,14 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
 
         # 2) COMPUTE HYPERGRAPH
         data = build_nodes_edges(query_result, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
-                                 [opt.uri for opt in self.optional_dims],
+                                 [opt.id for opt in self.optional_dims],
                                  self.dim_x.aggregator.get_aggregation_dim_string(),
                                  self.dim_y.aggregator.get_aggregation_dim_string(),
                                  self.dim_z.aggregator.get_aggregation_dim_string(),
                                  self.manual_groups, self.manual_groups_map, self.hidden_entities,
                                  self.display_limit)
         data = build_nested_empty(data, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
-                                  [opt.uri for opt in self.optional_dims])
+                                  [opt.id for opt in self.optional_dims])
         # data['dimensions'] = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant,
         #                                               dims_skos_concepts)
 

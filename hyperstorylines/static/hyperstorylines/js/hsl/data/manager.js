@@ -129,7 +129,7 @@ export default function data() {
                     f.properties.node = cluster[f.properties.name]
                 } else {
                     const extraNode = JSON.parse(JSON.stringify(nodes[firstKey]))
-                    extraNode.id = f.properties.name
+                    extraNode.id = f.properties.uri
                     extraNode.name = f.properties.name
                     extraNode.type = geometryDim[dim].name
                     extraNode.related_edges = []

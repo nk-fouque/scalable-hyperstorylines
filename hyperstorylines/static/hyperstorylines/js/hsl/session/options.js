@@ -121,7 +121,8 @@ export default function options() {
         createDatePicker('#dateOptions')
 
         createSectionSide('devOptions', 'Advanced Options')
-        createCheckbox('#devOptions', 'forceOutlierCheck', 'Outliers always visible')
+        createDivider('#devOptions')
+        createCheckbox('#devOptions', 'forceOutlierCheck', 'Hide outliers in drips', true)
         createCheckbox('#devOptions', 'anchorOutliersTopCheck', 'Outliers on top of relationship')
         createDivider('#devOptions')
         createSlider('#devOptions', 'displayLimitSlider', 'Display Limit :', 100, 1000, 200, 50)
@@ -421,7 +422,7 @@ export function getMaxDate() {
 }
 
 export function isForcedOutliers() {
-    return d3.select('#forceOutlierCheck').property('checked')
+    return !d3.select('#forceOutlierCheck').property('checked')
 }
 
 export function isOutliersTop() {

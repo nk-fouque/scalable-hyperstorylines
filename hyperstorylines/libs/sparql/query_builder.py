@@ -109,6 +109,21 @@ def list_dimensions_skos_concepts(typ, dataset, username=None):
     return dims
 
 
+def list_dimensions_geonames_features(typ, dataset, username=None):
+    t = dim_iri(typ)
+    query = f"""SELECT DISTINCT ?p ?pLabel WHERE {{
+        ?s a {t}. 
+        ?s ?p ?l. 
+        FILTER (ISIRI(?l))
+        ?l a <http://www.geonames.org/ontology#Feature>. 
+        OPTIONAL {{ ?p rdfs:label ?pLabel }} 
+    }}"""
+    ret = query_endpoint_smart(query, dataset, username)
+    dims = [(binding['p'].value, binding.get('pLabel', binding['p']).value) for binding in ret.bindings if
+            binding['p'].value not in EXCEPTIONS]
+    return dims
+
+
 def list_dimensions_uri_properties(typ, dataset, username=None):
     t = dim_iri(typ)
     query = f"""SELECT DISTINCT ?p ?pLabel WHERE {{
@@ -256,6 +271,20 @@ def list_aggr_to_literal_statement(prior_line, dataset, username=None):
     ret = query_endpoint_smart(query, dataset, username)
     dims = [(binding['d'].value, binding.get('dLabel', binding['d']).value) for binding in ret.bindings if
             binding['d'].value not in EXCEPTIONS]
+    return dims
+
+
+def list_aggr_geonames_features(prior_line, dataset, username=None):
+    query = f"""SELECT DISTINCT ?p ?pLabel WHERE {{
+        {prior_line}
+        ?n ?p ?l. 
+        FILTER (ISIRI(?l))
+        ?l a <http://www.geonames.org/ontology#Feature>. 
+        OPTIONAL {{ ?p rdfs:label ?pLabel }} 
+    }}"""
+    ret = query_endpoint_smart(query, dataset, username)
+    dims = [(binding['p'].value, binding.get('pLabel', binding['p']).value) for binding in ret.bindings if
+            binding['p'].value not in EXCEPTIONS]
     return dims
 
 

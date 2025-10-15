@@ -7,6 +7,7 @@ class HypergraphDimensionSPARQL:
         self.var = var
 
         self.uri = levels['uri']
+        self.id = levels.get('id', levels['uri'])
         self.type = levels['type']
         self.order = levels.get('order', None)
         self.from_ = levels.get('from', None)

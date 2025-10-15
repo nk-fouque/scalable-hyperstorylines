@@ -10,13 +10,14 @@ from .index import Index
 from .libs.hypergraph.aggregator_sparql_factory import aggregator_get_serialize
 from .libs.hypergraph.dimension_sparql_query import HypergraphDimensionSPARQL
 from .libs.scenes.generator_sparql import ScenesGeneratorSPARQL, NestedScenesGeneratorSPARQL
+from .libs.scenes.geometry import get_geometry
 from .libs.sparql.data_builder import build_dimensions_default, build_source, build_barchart, \
     build_base_types, build_search_entities, build_all_edges, build_search_entities_features
 from .libs.sparql.query_builder import list_graphs, list_dimensions_classes, list_time_dimensions, \
     list_dimensions_literal, get_source_data, get_barchart_data, list_dimensions_uri_properties, list_base_types, \
     get_search_entity_data, get_all_relationships, get_search_literal_data, list_dimensions_skos_concepts, \
     get_default_entity_selector, get_source_statements_data, get_search_entity_feature_data, \
-    get_manual_group_entity_selector, get_search_entity_group_data
+    get_manual_group_entity_selector, get_search_entity_group_data, list_dimensions_geonames_features
 from .libs.sparql.session_management import check_exist_graph, change_dataset, valid_username, get_session, \
     change_base_type
 from .libs.sparql.user_knowledge import insert_same_as, insert_new_group, clear_manual_groups, get_manual_groups, \
@@ -119,8 +120,9 @@ def get_dimensions(request):
         dim_literals = list_dimensions_literal(typ, dataset, username)
         dims_redundant = list_dimensions_uri_properties(typ, dataset, username)
         dims_skos_concepts = list_dimensions_skos_concepts(typ, dataset, username)
+        dims_geonames_features = list_dimensions_geonames_features(typ, dataset, username)
         dimensions = build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant,
-                                              dims_skos_concepts)
+                                              dims_skos_concepts, dims_geonames_features)
 
         data = {
             'dimensions': dimensions,
@@ -435,7 +437,9 @@ def get_scenes(request):
 
     body_unicode = request.body.decode('utf-8')
     body = json.loads(body_unicode)
+    geometry = body.get('geometry', {})
     try:
+        geometry = get_geometry(geometry)
         try:
             scenes_generator = ScenesGeneratorSPARQL(body)
         except (ValueError, KeyError) as e:
@@ -444,10 +448,9 @@ def get_scenes(request):
 
         scenes, nodes_dict, color_aggr, hybrid = scenes_generator.get_scenes()
         count_info = scenes_generator.get_count_info()
-        # geometry = get_geometry(name)
         return HttpResponse(
             json.dumps({'scenes': scenes, 'nodes_dict': nodes_dict, 'color_aggr': color_aggr,
-                        'hybrid': hybrid, 'geometry': [], 'count_info': count_info}),
+                        'hybrid': hybrid, 'geometry': geometry, 'count_info': count_info}),
             content_type='application/json')
     except URLError as e:
         return HttpResponse(f'Impossible to connect to RDF Store : {e}', content_type='application/json',
