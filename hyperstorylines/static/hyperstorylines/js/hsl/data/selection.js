@@ -15,14 +15,14 @@ export default function selectionManager() {
         const eId = entity.id
         if (!_selectedEntities[eId]) {
             selectEntity(entity)
-            if (entity.isFake) {
-                selection.toggleSeveralEntities(entity.name.substring(0, 7), true)
-            }
+            // if (entity.isFake) {
+            //     selection.toggleSeveralEntities(entity.name.substring(0, 7), true)
+            // }
         } else {
             unselectEntity(entity)
-            if (entity.isFake) {
-                selection.toggleSeveralEntities(entity.name.substring(0, 7), false)
-            }
+            // if (entity.isFake) {
+            //     selection.toggleSeveralEntities(entity.name.substring(0, 7), false)
+            // }
         }
     }
 

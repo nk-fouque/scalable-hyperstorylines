@@ -155,11 +155,11 @@ export default function geometryPanel() {
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.properties.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut(event))
             .on('click', function (event, d) {
-                entityInteractions.click(event, 'view', d.properties.node, 'yDimName', d.properties.name)
+                entityInteractions.click(event, 'view', d.properties.node, _specificView.getDimName(), d.properties.name)
                 d3.select(this).raise()
             })
             .on('contextmenu', (event, d) => {
-                const entityMenu = entityInteractions.contextMenu('view', d.properties.node, 'yDimName', d.properties.name)
+                const entityMenu = entityInteractions.contextMenu('view', d.properties.node, _specificView.getDimName(), d.properties.name)
                 if (entityMenu) d3.contextMenu(entityMenu)(event)
             })
 

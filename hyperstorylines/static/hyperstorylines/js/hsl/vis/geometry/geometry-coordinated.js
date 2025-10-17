@@ -408,6 +408,10 @@ export default function geometryCoordinated() {
             .on('mouseout', (event, d) => entityInteractions.mouseOut(event))
     }
 
+    view.getDimName = function () {
+        return 'coordinated'
+    }
+
 
     return view
 }

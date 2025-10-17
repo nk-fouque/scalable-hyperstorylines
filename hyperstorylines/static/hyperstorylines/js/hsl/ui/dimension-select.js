@@ -722,7 +722,11 @@ export default function dimensionSelect() {
                 recurAggr = recurAggr.aggr
                 i++
             }
-            recurAggr['maps'] = serializeAgg([_activeGeo], [])
+            if (withMaps) {
+                recurAggr['aggr'] = serializeAgg([_activeGeo], [])
+            } else {
+                recurAggr['maps'] = serializeAgg([_activeGeo], [])
+            }
         }
         return result
     }

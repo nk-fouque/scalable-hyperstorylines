@@ -186,5 +186,9 @@ export default function geometryTimeGlyph() {
             })
     }
 
+    view.getDimName = function () {
+        return 'timeline'
+    }
+
     return view
 }

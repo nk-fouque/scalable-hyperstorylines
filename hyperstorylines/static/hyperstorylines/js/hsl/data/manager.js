@@ -88,7 +88,7 @@ export default function data() {
             })
             for (let dim in geometryDim) {
                 if (nodes[nId].type === dim) {
-                    cluster[node.name] = node
+                    cluster[node.id] = node
                 }
             }
         }
@@ -125,18 +125,18 @@ export default function data() {
 
         for (let dim in geometryDim) {
             geometryDim[dim].content.features.forEach(f => {
-                if (f.properties.name in cluster) {
-                    f.properties.node = cluster[f.properties.name]
+                if (f.properties.uri in cluster) {
+                    f.properties.node = cluster[f.properties.uri]
                 } else {
                     const extraNode = JSON.parse(JSON.stringify(nodes[firstKey]))
-                    extraNode.id = f.properties.uri
+                    extraNode.id = f.properties.uri || f.properties.name
                     extraNode.name = f.properties.name
                     extraNode.type = geometryDim[dim].name
                     extraNode.related_edges = []
                     for (let dim in extraNode.related_nodes) {
                         extraNode.related_nodes[dim] = []
                     }
-                    extraNode.isFake = true
+                    extraNode.isFake = f.properties?.uri === undefined
                     f.properties.node = extraNode
                 }
             })

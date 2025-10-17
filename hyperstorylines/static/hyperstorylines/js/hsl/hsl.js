@@ -525,6 +525,7 @@ export default function hsl() {
                 if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
                 else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')
                 else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
+                else if (dim.includes('coordinated')) dim_serialized = _uiSelectors.getSingleSerialized('coordinated', true)
             } else if (typeof dim === 'object') {
                 dim_serialized = dim
             }

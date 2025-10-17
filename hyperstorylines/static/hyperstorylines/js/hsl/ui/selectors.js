@@ -220,9 +220,9 @@ export default function uiSelectors() {
         return result
     }
 
-    uiSelectors.getSingleSerialized = function (axis) {
+    uiSelectors.getSingleSerialized = function (axis, withMaps) {
         const dims = uiSelectors.getDims()
-        return dims[axis].getSerialized()
+        return dims[axis].getSerialized(withMaps)
     }
 
     uiSelectors.getAllSerialized = function () {
