@@ -34,7 +34,7 @@ export default function geometryCoordinated() {
     }
 
     view.geometry = function (geometry) {
-        _geometryDimName = geometry['coordinated-view']
+        _geometryDimName = geometry['coordinated-view'].id
         return _uiSelectors.getGeometryDimension(_geometryDimName)
     }
 
@@ -209,7 +209,7 @@ export default function geometryCoordinated() {
             .remove()
         view.includedPaths(selections)
 
-        const yScroll = Math.max(0, _scrollbars.getScrollPosition()[1])
+        const yScroll = Math.max(0, _scrollbars.getY())
 
         const clustersIntros = d3.selectAll('#hsl-legend-y-geometry')
             .selectAll('.appearance')
@@ -225,7 +225,7 @@ export default function geometryCoordinated() {
                     min = Math.min(min, p)
                 })
                 const mean = min
-                const middlePoint = [0, mean - yScroll]
+                const middlePoint = [0, mean]
                 d.yPositions.forEach((p, i) => {
                     const tmp = {}
                     tmp.character = d.characters[i]
@@ -257,7 +257,7 @@ export default function geometryCoordinated() {
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
             .on('click', (event, d) =>
-                entityInteractions.click(event, 'view', d.character, 'yDimLine'),
+                entityInteractions.click(event, 'view', d.character, 'coordinated-map'),
             )
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut(event))
@@ -339,7 +339,7 @@ export default function geometryCoordinated() {
             .style('stroke-width', '3px')
             .style('cursor', 'pointer')
             .style('pointer-events', 'visibleStroke')
-            .on('click', (event, d) => entityInteractions.click(event, 'view', d.character, 'yDimLine'))
+            .on('click', (event, d) => entityInteractions.click(event, 'view', d.character, 'coordinated-map'))
             .on('mouseover', (event, d) => entityInteractions.mouseOver(event, d.character.name))
             .on('mouseout', (event, d) => entityInteractions.mouseOut(event))
         // Big circle link

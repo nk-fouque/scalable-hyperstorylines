@@ -58,6 +58,7 @@ export default function uiSelectors() {
         _xDimension.setConfig(values, datasetName)
         _yDimension.setConfig(values, datasetName)
         _zDimension.setConfig(values, datasetName)
+        _coordinated.setConfig(values, datasetName)
         uiSelectors.displays()
         _hsl.changeDimension()
         return uiSelectors

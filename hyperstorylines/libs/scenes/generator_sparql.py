@@ -21,8 +21,12 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
             self.dim_x = HypergraphDimensionSPARQL('x', dims['x'])
             self.dim_y = HypergraphDimensionSPARQL('y', dims['y'], user_knowledge=True)
             self.dim_z = HypergraphDimensionSPARQL('z', dims['z'])
+            optionals = dims.get('optional', [])
+            coordinated = dims.get('coordinated', None)
+            if coordinated is not None:
+                optionals.append(coordinated)
             self.optional_dims = []
-            for i, dim in enumerate(dims.get('optional', [])):
+            for i, dim in enumerate(optionals):
                 self.optional_dims.append(HypergraphDimensionSPARQL('dim' + str(i), dim, optional=True))
 
             self.time = self.dim_x.uri
@@ -66,12 +70,8 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
                            count_result['results']['bindings'][0]}
 
         # 2) COMPUTE HYPERGRAPH
-        data = build_nodes_edges(query_result, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
-                                 [opt.id for opt in self.optional_dims],
-                                 self.dim_x.aggregator.get_aggregation_dim_string(),
-                                 self.dim_y.aggregator.get_aggregation_dim_string(),
-                                 self.dim_z.aggregator.get_aggregation_dim_string(),
-                                 self.dim_z.get_dim_map(),
+        data = build_nodes_edges(query_result, self.dim_x, self.dim_y, self.dim_z,
+                                 [opt for opt in self.optional_dims],
                                  self.manual_groups, self.manual_groups_map, self.hidden_entities,
                                  self.display_limit)
         self.original_hyp = copy.deepcopy(data)
@@ -283,12 +283,8 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
         # dims_skos_concepts = list_dimensions_skos_concepts(self.base_type, self.dataset, self.username)
 
         # 2) COMPUTE HYPERGRAPH
-        data = build_nodes_edges(query_result, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
-                                 [opt.id for opt in self.optional_dims],
-                                 self.dim_x.aggregator.get_aggregation_dim_string(),
-                                 self.dim_y.aggregator.get_aggregation_dim_string(),
-                                 self.dim_z.aggregator.get_aggregation_dim_string(),
-                                 self.dim_z.get_dim_map(),
+        data = build_nodes_edges(query_result, self.dim_x, self.dim_y, self.dim_z,
+                                 [opt for opt in self.optional_dims],
                                  self.manual_groups, self.manual_groups_map, self.hidden_entities,
                                  self.display_limit)
         data = build_nested_empty(data, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,

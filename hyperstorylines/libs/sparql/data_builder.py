@@ -22,22 +22,24 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, 
     result = {}
     default = True
     for dim in sorted(dim_nodes):
-        result[dim[0]] = {'available': ['y', 'z'], 'default': 'y' if default else '',
+        result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': 'y' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'class'}
         default = False
     default = True
     for dim in sorted(dims_skos_concepts):
-        result[dim[0]] = {'available': ['y', 'z'], 'default': 'z' if default else '',
+        result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': '' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property_skos'}
         default = False
     for dim in sorted(dims_geonames_features):
-        result[dim[0]] = {'available': ['y', 'z'], 'default': 'z' if default else '',
+        result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': 'coordinated' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property_geonames'}
         default = False
+    default = True
     for dim in sorted(dim_literals):
-        result[dim[0]] = {'available': ['y', 'z'], 'default': 'z' if default else '',
+        result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': 'z' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'literal'}
-        if dim[0] == 'http://www.w3.org/2000/01/rdf-schema#label':
+        if dim[
+            0] == 'http://www.w3.org/2000/01/rdf-schema#label':  # If we found rdfs:label, set it as default and remove previous default
             for d in result:
                 if result[d]['default'] == 'z':
                     result[d]['default'] = ''
@@ -45,12 +47,12 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, 
         default = False
     default = True
     for dim in sorted(dim_time):
-        result[dim[0]] = {'available': ['x', 'z'], 'default': 'x' if default else '',
+        result[dim[0]] = {'available': ['x', 'z', 'coordinated'], 'default': 'x' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'date'}
         default = False
     for dim in sorted(dims_redundant):
         if dim[0] not in result:
-            result[dim[0]] = {'available': ['y', 'z'], 'default': '',
+            result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': '',
                               'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property'}
     return result
 
@@ -72,11 +74,15 @@ def create_id_literal(literal, datatype='', lang=''):
                 "http://www.w3.org/2001/XMLSchema#", 'xsd:'))
 
 
-def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
-                      aggr_x_dim, aggr_y_dim, aggr_z_dim,
-                      map_z_dim,
+def build_nodes_edges(result_data, x, y, z, optional_dims,
                       manual_groups, manual_groups_map, hidden_entities,
                       display_limit):
+    dim_x = x.uri
+    dim_y = y.uri
+    dim_z = z.uri
+    aggr_y_dim = y.aggregator.get_aggregation_dim_string()
+    map_z_dim = z.get_dim_map()
+
     # BUILD EMPTY DICT
     # WE USE SETS INSTEAD OF LISTS TO ENSURE NO DUPLICATE IDS
     visible_edges = set()
@@ -116,17 +122,34 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         },
     }
     colors = dict()
-    for dim in optional_dims:
-        matrix[dim_x][dim] = set()
-        matrix[dim_y][dim] = set()
-        matrix[dim_z][dim] = set()
-        matrix[dim] = {
+    for opt in optional_dims:
+        opt_dim_map = opt.get_dim_map()
+
+        matrix[dim_x][opt.uri] = set()
+        matrix[dim_y][opt.uri] = set()
+        matrix[dim_z][opt.uri] = set()
+        matrix[opt.uri] = {
             dim_x: set(),
             dim_y: set(),
             dim_z: set()
         }
-        for dim_j in optional_dims:
-            matrix[dim][dim_j] = set()
+        if opt_dim_map is not None:
+            matrix[opt_dim_map] = {
+                dim_x: set(),
+                dim_y: set(),
+                dim_z: set(),
+                opt.uri: set()
+            }
+            matrix[dim_x][opt_dim_map] = set()
+            matrix[dim_y][opt_dim_map] = set()
+            matrix[dim_z][opt_dim_map] = set()
+        for opt_j in optional_dims:
+            matrix[opt.uri][opt_j.uri] = set()
+            if opt_j.get_dim_map() is not None:
+                matrix[opt.uri][opt_j.get_dim_map()] = set()
+                if opt_dim_map is not None:
+                    matrix[opt_dim_map][opt_j.get_dim_map()] = set()
+
     hybrid = dict()
 
     # FOR EACH SPARQL RESULT LINE
@@ -160,8 +183,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     dim_z: set()
                 }
             }
-            for dim_opt in optional_dims:
-                nodes[x_id]['related_nodes'][dim_opt] = set()
+            for opt in optional_dims:
+                nodes[x_id]['related_nodes'][opt.uri] = set()
         # If node should be aggregated, process aggregation node
         if 'x_aggr' in binding:
             aggr_edge = True
@@ -194,8 +217,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                         dim_z: set()
                     }
                 }
-                for dim_opt in optional_dims:
-                    nodes[x_aggr_id]['related_nodes'][dim_opt] = set()
+                for opt in optional_dims:
+                    nodes[x_aggr_id]['related_nodes'][opt.uri] = set()
             # Add current node to aggregation's list of aggregated_nodes
             nodes[x_aggr_id]['aggregated_nodes_ids'].add(x_id)
             # Make it so that everything that should be linked to X in the future is linked to the aggregated node instead
@@ -227,8 +250,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     dim_z: set()
                 }
             }
-            for dim_opt in optional_dims:
-                nodes[y_id]['related_nodes'][dim_opt] = set()
+            for opt in optional_dims:
+                nodes[y_id]['related_nodes'][opt.uri] = set()
             # If node should be aggregated, process aggregation node
         if nodes[y_id]['type'] != dim_y:
             nodes[y_id]['type'] = dim_y
@@ -263,8 +286,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                             dim_z: set()
                         }
                     }
-                    for dim_opt in optional_dims:
-                        nodes[y_aggr_id]['related_nodes'][dim_opt] = set()
+                    for opt in optional_dims:
+                        nodes[y_aggr_id]['related_nodes'][opt.uri] = set()
                 nodes[y_aggr_id]['aggr'] = True
                 # Add current node to aggregation's list of aggregated_nodes
                 nodes[y_aggr_id]['aggregated_nodes_ids'].add(y_id)
@@ -294,8 +317,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                         dim_z: set()
                     }
                 }
-                for dim_opt in optional_dims:
-                    nodes[y_user_knowledge_id]['related_nodes'][dim_opt] = set()
+                for opt in optional_dims:
+                    nodes[y_user_knowledge_id]['related_nodes'][opt.uri] = set()
             # Add current node to aggregation's list of aggregated_nodes
             nodes[y_user_knowledge_id]['aggregated_nodes_ids'].add(y_id)
             # Make it so that everything that should be linked to Y in the future is linked to the aggregated node instead
@@ -340,8 +363,10 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
             }
             if map_z_dim is not None:
                 edges[edge_id]['node_types_ids'][map_z_dim] = set()
-            for dim in optional_dims:
-                edges[edge_id]['node_types_ids'][dim] = set()
+            for opt in optional_dims:
+                edges[edge_id]['node_types_ids'][opt.uri] = set()
+                if opt.get_dim_map() is not None:
+                    edges[edge_id]['node_types_ids'][opt.get_dim_map()] = set()
 
         if aggr_edge:
             aggr_edge_id = 'aggr_' + x_id
@@ -364,8 +389,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 }
                 if map_z_dim is not None:
                     edges[aggr_edge_id]['node_types_ids'][map_z_dim] = set()
-                for dim in optional_dims:
-                    edges[aggr_edge_id]['node_types_ids'][dim] = set()
+                for opt in optional_dims:
+                    edges[aggr_edge_id]['node_types_ids'][opt.uri] = set()
             edges[aggr_edge_id]['original_edges_ids'].add(edge_id)
             edge_id = aggr_edge_id
         visible_edges.add(edge_id)
@@ -400,8 +425,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                         },
                         'related_appearances': set()
                     }
-                    for dim_opt in optional_dims:
-                        colors[y_color_id]['related_nodes'][dim_opt] = set()
+                    for opt in optional_dims:
+                        colors[y_color_id]['related_nodes'][opt.uri] = set()
                 group_chain = set()
                 while y_color_id in manual_groups_map and y_color_id not in group_chain:
                     group_chain.add(y_color_id)
@@ -425,8 +450,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                             },
                             'related_appearances': set()
                         }
-                        for dim_opt in optional_dims:
-                            colors[y_color_user_knowledge_id]['related_nodes'][dim_opt] = set()
+                        for opt in optional_dims:
+                            colors[y_color_user_knowledge_id]['related_nodes'][opt.uri] = set()
                     # Add current node to aggregation's list of aggregated_nodes
                     colors[y_color_user_knowledge_id]['aggregated_nodes_ids'].add(y_color_id)
                     colors[y_color_user_knowledge_id]['aggregated_nodes_ids'].update(
@@ -486,8 +511,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                         dim_z: set()
                     }
                 }
-                for dim_opt in optional_dims:
-                    nodes[z_id]['related_nodes'][dim_opt] = set()
+                for opt in optional_dims:
+                    nodes[z_id]['related_nodes'][opt.uri] = set()
             if 'z_aggr' in binding:
                 if binding['z_aggr']['type'] == 'uri':
                     z_aggr_name = binding['z']['value']
@@ -516,8 +541,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                             dim_z: set()
                         }
                     }
-                    for dim_opt in optional_dims:
-                        nodes[z_aggr_id]['related_nodes'][dim_opt] = set()
+                    for opt in optional_dims:
+                        nodes[z_aggr_id]['related_nodes'][opt.uri] = set()
                 nodes[z_aggr_id]['aggr'] = True
                 # Add current node to aggregation's list of aggregated_nodes
                 nodes[z_aggr_id]['aggregated_nodes_ids'].add(z_id)
@@ -551,8 +576,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                             dim_z: set()
                         }
                     }
-                    for dim_opt in optional_dims:
-                        nodes[z_map_id]['related_nodes'][dim_opt] = set()
+                    for opt in optional_dims:
+                        nodes[z_map_id]['related_nodes'][opt.uri] = set()
                 nodes[z_map_id]['aggr'] = True
                 # Add current node to aggregation's list of aggregated_nodes
                 nodes[z_map_id]['aggregated_nodes_ids'].add(z_id)
@@ -581,8 +606,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                             dim_z: set()
                         }
                     }
-                    for dim_opt in optional_dims:
-                        nodes[z_user_knowledge_id]['related_nodes'][dim_opt] = set()
+                    for opt in optional_dims:
+                        nodes[z_user_knowledge_id]['related_nodes'][opt.uri] = set()
                 # Add current node to aggregation's list of aggregated_nodes
                 nodes[z_user_knowledge_id]['aggregated_nodes_ids'].add(z_id)
                 # Make it so that everything that should be linked to Z in the future is linked to the aggregated node instead
@@ -599,7 +624,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 nodes[y_id]['related_nodes'][dim_z].add(z_id)
                 nodes[x_id]['related_nodes'][dim_z].add(z_id)
                 opt_nodes.append((z_id, dim_z))
-        for idx, dim_opt in enumerate(optional_dims):
+        for idx, opt in enumerate(optional_dims):
+            dim_opt = opt.uri
             dim_var = 'dim' + str(idx)
             if dim_var in binding:
                 if binding[dim_var]['type'] == 'uri':
@@ -629,8 +655,10 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                             dim_z: set()
                         }
                     }
-                    for dim in optional_dims:
-                        nodes[opt_id]['related_nodes'][dim] = set()
+                    for opt_j in optional_dims:
+                        nodes[opt_id]['related_nodes'][opt_j.uri] = set()
+                        if opt_j.get_dim_map() is not None:
+                            nodes[opt_id]['related_nodes'][opt_j.get_dim_map()] = set()
 
                 dim_aggr_var = dim_var + '_aggr'
                 if dim_aggr_var in binding:
@@ -661,13 +689,56 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                                 dim_z: set()
                             }
                         }
-                        for dim in optional_dims:
-                            nodes[opt_aggr_id]['related_nodes'][dim] = set()
+                        for opt_j in optional_dims:
+                            nodes[opt_aggr_id]['related_nodes'][opt_j.uri] = set()
+                            if opt_j.get_dim_map() is not None:
+                                nodes[opt_aggr_id]['related_nodes'][opt_j.get_dim_map()] = set()
                     nodes[opt_aggr_id]['aggr'] = True
                     # Add current node to aggregation's list of aggregated_nodes
                     nodes[opt_aggr_id]['aggregated_nodes_ids'].add(opt_id)
-                    # Make it so that everything that should be linked to Z in the future is linked to the aggregated node instead
+                    # Make it so that everything that should be linked to OPT in the future is linked to the aggregated node instead
                     opt_id = opt_aggr_id
+
+                dim_map_var = dim_var + '_map'
+                if dim_map_var in binding:
+                    if binding[dim_map_var]['type'] == 'uri':
+                        opt_map_name = binding[dim_var]['value']
+                        if dim_map_var + 'Label' in binding:
+                            opt_map_name = binding[dim_map_var + 'Label']['value']
+                        opt_map_id = create_id_uri(binding[dim_map_var]['value'])
+                    else:
+                        opt_map_name = binding[dim_map_var]['value']
+                        opt_map_id = 'literal_' + create_id_literal(binding[dim_map_var]['value'],
+                                                                    binding[dim_map_var].get('datatype', ''),
+                                                                    binding[dim_map_var].get('xml:lang', ''))
+                    # Add aggregation node if not already created
+                    if opt_map_id not in nodes:
+                        nodes[opt_map_id] = {
+                            'id': opt_map_id,
+                            'name': opt_map_name,
+                            'type': opt.get_dim_map(),
+                            'aggr': True,
+                            'related_edges': set(),
+                            'aggregated_nodes_ids': set(),
+                            'first_appearance': x_name,
+                            'related_nodes': {
+                                'term': set(),
+                                dim_x: set(),
+                                dim_y: set(),
+                                dim_z: set()
+                            }
+                        }
+                        for opt in optional_dims:
+                            nodes[opt_map_id]['related_nodes'][opt.uri] = set()
+                            if opt.get_dim_map() is not None:
+                                nodes[opt_map_id]['related_nodes'][opt.get_dim_map()] = set()
+                    nodes[opt_map_id]['aggr'] = True
+                    # Add current node to aggregation's list of aggregated_nodes
+                    nodes[opt_map_id]['aggregated_nodes_ids'].add(opt_id)
+                    # Add map separately in edge
+                    edges[edge_id]['nodes_ids'].add(opt_map_id)
+                    edges[edge_id]['node_types_ids'][opt.get_dim_map()].add(opt_map_id)
+
                 edges[edge_id]['nodes_ids'].add(opt_id)
                 edges[edge_id]['node_types_ids'][dim_opt].add(opt_id)
                 nodes[opt_id]['related_edges'].add(edge_id)

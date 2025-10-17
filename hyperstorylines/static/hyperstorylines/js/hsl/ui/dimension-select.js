@@ -34,7 +34,7 @@ export default function dimensionSelect() {
 
     var _filterable
     var _availableFilters = []
-    var _activeFilters = []
+    var _activeFilters = [[]]
 
     var selector = {}
 
@@ -117,9 +117,15 @@ export default function dimensionSelect() {
             }
         }
         if (_active === undefined) {
-            alertWarning("No dimension for axis " + _dimName)
-            console.warn(dims)
-        } else {
+            if (Object.keys(_available).length > 0) {
+                console.warn("Set default dimension for axis " + _dimName)
+                _active = _available[Object.keys(_available)[0]].uri
+            } else {
+                alertWarning("No dimension for axis " + _dimName)
+                console.warn(dims)
+            }
+        }
+        if (_active !== undefined) {
             changeDimension(_active)
         }
         addListeners()
