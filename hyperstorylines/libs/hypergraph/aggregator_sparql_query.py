@@ -8,6 +8,7 @@ class HypergraphAggregatorSPARQL:
         self.var = var
         self.final_var = final_var
         self.aggregator = None
+        self.map_dim = None
 
         self.property_filters = []
 
@@ -25,6 +26,7 @@ class HypergraphAggregatorSPARQL:
 
             aggr = levels.get('aggr', None)
             color = levels.get('color', None)
+            maps = levels.get('maps', None)
             if aggr is not None:
                 self.target_var = var + '_' + str(level)
                 self.aggregator = HypergraphAggregatorSPARQL(self.target_var, final_var, aggr, level=level + 1,
@@ -35,10 +37,22 @@ class HypergraphAggregatorSPARQL:
                 if color is not None:
                     self.aggregator = HypergraphAggregatorSPARQL(final_var, initial_var + '_color', color,
                                                                  initial_var=initial_var, optional=optional)
+                elif maps is not None:
+                    self.aggregator = HypergraphAggregatorSPARQL(final_var, initial_var + '_map', maps,
+                                                                 initial_var=initial_var, optional=optional)
+                    self.map_dim = maps['id']
 
             for i, filt in enumerate(levels.get('property_filters', [])):
                 aggregator = HypergraphAggregatorSPARQL(self.target_var, self.target_var + '_f_' + str(i), filt)
                 self.property_filters.append(aggregator)
+
+    def get_dim_map(self):
+        if self.map_dim is not None:
+            return self.map_dim
+        elif self.aggregator is not None:
+            return self.aggregator.get_dim_map()
+        else:
+            return None
 
     def get_aggregation_dim_string(self):
         if self.aggregator is None:
@@ -113,7 +127,8 @@ class HypergraphAggregatorSPARQL:
         if target_var is None: target_var = self.target_var
         if self.type in ['time', 'literal']:
             return self.get_label_line_literal(target_var)
-        elif self.type in ['property', 'class', 'class_statement', 'property_statement', 'skos']:
+        elif self.type in ['property', 'class', 'class_statement', 'property_statement', 'skos', 'property_geonames',
+                           'geojson']:
             return self.get_label_line_uri(target_var)
         else:
             return ""

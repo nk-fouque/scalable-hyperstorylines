@@ -316,7 +316,7 @@ export default function dimensionSelect() {
             btAggrDrop
                 .append('a')
                 .attr('class', cssClass)
-                .attr('id', validCssSelector(otherMap.entity_type))
+                .attr('id', validCssSelector(otherMap.id))
                 .attr('uri', otherMap.entity_type)
                 .html(otherMap.name)
                 .on('click', onclick)
@@ -634,7 +634,7 @@ export default function dimensionSelect() {
 
     selector.getActiveGeo = function () {
         if (_activeGeo) {
-            return selector.getSerialized(true)
+            return _activeGeo
         } else {
             return undefined
         }
@@ -660,7 +660,8 @@ export default function dimensionSelect() {
         }
     }
 
-    selector.getSerialized = function (withMap) {
+    selector.getSerialized = function () {
+        if (_active === undefined) return {}
         const result = {}
         result['uri'] = _active
         result['type'] = _available[_active].type
@@ -706,14 +707,14 @@ export default function dimensionSelect() {
                 }
             }
         }
-        if (_activeGeo && withMap) {
+        if (_activeGeo) {
             var recurAggr = result
             var i = 0
             while (i < _activeGeo.dimIndex) {
                 recurAggr = recurAggr.aggr
                 i++
             }
-            recurAggr['aggr'] = serializeAgg([_activeGeo], [])
+            recurAggr['maps'] = serializeAgg([_activeGeo], [])
         }
         return result
     }
@@ -724,7 +725,8 @@ export default function dimensionSelect() {
             result = {
                 uri: aggs[0].entity_type,
                 type: aggs[0].aggregator_type,
-                name: aggs[0].name
+                name: aggs[0].name,
+                id: aggs[0].id
             }
             if (_aggrOptional !== undefined) {
                 result['optional'] = _aggrOptional
@@ -784,13 +786,16 @@ export default function dimensionSelect() {
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 if (_active !== dimCheck) return
-                _availableAggs.push(jsonData.aggregations)
-                _availableColors = jsonData.aggregations
+                const aggs = {}
                 for (let a in jsonData.aggregations) {
-                    if (jsonData.aggregations[a].aggregator_type === 'property_geonames') {
+                    if (jsonData.aggregations[a].aggregator_type !== 'geojson') {
+                        aggs[a] = jsonData.aggregations[a]
+                    } else {
                         _availableGeo[a] = jsonData.aggregations[a]
                     }
                 }
+                _availableAggs.push(aggs)
+                _availableColors = aggs
                 _availableFilters.push(jsonData.aggregations)
             })
         updateActive()
@@ -829,8 +834,9 @@ export default function dimensionSelect() {
                 _availableAggs.push(jsonData.aggregations)
                 _availableColors = jsonData.aggregations
                 for (let a in jsonData.aggregations) {
-                    if (jsonData.aggregations[a].aggregator_type === 'property_geonames') {
+                    if (jsonData.aggregations[a].aggregator_type === 'geojson') {
                         _availableGeo[a] = jsonData.aggregations[a]
+                        _availableGeo[a].id = a
                     }
                 }
                 _availableFilters.push(jsonData.aggregations)
@@ -856,7 +862,7 @@ export default function dimensionSelect() {
         _availableColors = _availableAggs[dimIndex]
         _availableGeo = {}
         for (let a in _availableAggs[dimIndex]) {
-            if (_availableAggs[dimIndex][a].aggregator_type === 'property_geonames') {
+            if (_availableAggs[dimIndex][a].aggregator_type === 'geojson') {
                 _availableGeo[a] = _availableAggs[dimIndex][a]
             }
         }
@@ -892,21 +898,8 @@ export default function dimensionSelect() {
     function changeMapMode(dimIndex, agg) {
         agg.dimIndex = dimIndex
         _activeGeo = agg
-
-        const query = getDimensionsForAggrQuery(_hsl.getSession().getActive(), _datasetName, selector.getActiveGeo())
-        const dimCheck = agg.entity_type
-        _availableMaps = {}
-        postBackend(query[0], query[1])
-            .then((jsonData) => {
-                if (_activeGeo.entity_type !== dimCheck) return
-                for (let a in jsonData.aggregations) {
-                    if (jsonData.aggregations[a].aggregator_type === 'geojson') {
-                        _availableMaps[a] = jsonData.aggregations[a]
-                    }
-                }
-                _hsl.updateDisplays()
-            })
         updateActive()
+        _hsl.updateDisplays()
         _hsl.changeViewMode()
     }
 

@@ -2,7 +2,7 @@ import stories from './stories.js'
 import * as style from '../style/stories.js'
 import {getChartDimensions} from "../style/layout.js";
 import yAxis from "./axis-y.js";
-import {cleanName, validCssSelector} from "../../hsl-utils.js";
+import {validCssSelector} from "../../hsl-utils.js";
 import {left, lineColor} from "../style/constants.js";
 
 export default function chart() {
@@ -53,7 +53,7 @@ export default function chart() {
         div.append('div').attr('class', 'hsl-scene')
         div.append('div').attr('class', 'hsl-legend-x-extra')
         if (_keyEntity !== undefined) {
-            div.attr('id', 'storyline-' + cleanName(_keyEntity.name))
+            div.attr('id', 'storyline-' + validCssSelector(_keyEntity.id))
             div.append('div')
                 .attr('class', 'hsl-storyline-label')
                 .append('text')

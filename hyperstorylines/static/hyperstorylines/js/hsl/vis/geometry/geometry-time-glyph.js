@@ -1,5 +1,5 @@
 import * as style from "../style/stories.js";
-import {cleanName, narrativeLink} from "../../hsl-utils.js";
+import {cleanName, narrativeLink, validCssSelector} from "../../hsl-utils.js";
 import {getLineOpacity} from "../style/stories.js";
 
 export default function geometryTimeGlyph() {
@@ -85,7 +85,7 @@ export default function geometryTimeGlyph() {
             .data(() => {
                 const newData = []
                 geometry.content.features.forEach(f => {
-                    const div = d3.select('#storyline-' + cleanName(f.properties.name, ' ', '_')).select('.hsl-storyline-label').node()
+                    const div = d3.select('#storyline-' + validCssSelector(f.properties.uri)).select('.hsl-storyline-label').node()
                     if (div === null) return
                     const bbox = div.getBoundingClientRect()
                     const coords = centroids[f.properties.node.uri]
@@ -164,12 +164,12 @@ export default function geometryTimeGlyph() {
                 const lineC = style.getLineColor(isSelected)
                 if (isSelected) {
                     d3
-                        .select('#storyline-' + cleanName(d.node.name))
+                        .select('#storyline-' + validCssSelector(d.node.id))
                         .select('.hsl-legend-y')
                         .style('border-left', '5px solid ' + lineC)
                 } else {
                     d3
-                        .select('#storyline-' + cleanName(d.node.name))
+                        .select('#storyline-' + validCssSelector(d.node.id))
                         .select('.hsl-legend-y')
                         .style('border-left', 'none')
                 }

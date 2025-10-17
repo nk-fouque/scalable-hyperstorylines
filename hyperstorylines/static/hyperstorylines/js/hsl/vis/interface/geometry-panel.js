@@ -1,5 +1,5 @@
 import {layout} from "../style/layout.js";
-import {cleanName, validCssSelector} from "../../hsl-utils.js";
+import {validCssSelector} from "../../hsl-utils.js";
 
 export default function geometryPanel() {
     var panel = {}

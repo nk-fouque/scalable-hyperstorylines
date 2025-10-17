@@ -74,6 +74,7 @@ def create_id_literal(literal, datatype='', lang=''):
 
 def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                       aggr_x_dim, aggr_y_dim, aggr_z_dim,
+                      map_z_dim,
                       manual_groups, manual_groups_map, hidden_entities,
                       display_limit):
     # BUILD EMPTY DICT
@@ -86,22 +87,32 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
         dim_x: {
             dim_x: set(),
             dim_y: set(),
-            dim_z: set()
+            dim_z: set(),
+            map_z_dim: set()
         },
         dim_y: {
             dim_x: set(),
             dim_y: set(),
-            dim_z: set()
+            dim_z: set(),
+            map_z_dim: set()
         },
         dim_z: {
             dim_x: set(),
             dim_y: set(),
-            dim_z: set()
+            dim_z: set(),
+            map_z_dim: set()
+        },
+        map_z_dim: {
+            dim_x: set(),
+            dim_y: set(),
+            dim_z: set(),
+            map_z_dim: set()
         },
         'term': {
             dim_x: set(),
             dim_y: set(),
-            dim_z: set()
+            dim_z: set(),
+            map_z_dim: set()
         },
     }
     colors = dict()
@@ -327,6 +338,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                     dim_z: set(),
                 }
             }
+            if map_z_dim is not None:
+                edges[edge_id]['node_types_ids'][map_z_dim] = set()
             for dim in optional_dims:
                 edges[edge_id]['node_types_ids'][dim] = set()
 
@@ -349,6 +362,8 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                         dim_z: set(),
                     }
                 }
+                if map_z_dim is not None:
+                    edges[aggr_edge_id]['node_types_ids'][map_z_dim] = set()
                 for dim in optional_dims:
                     edges[aggr_edge_id]['node_types_ids'][dim] = set()
             edges[aggr_edge_id]['original_edges_ids'].add(edge_id)
@@ -508,6 +523,42 @@ def build_nodes_edges(result_data, dim_x, dim_y, dim_z, optional_dims,
                 nodes[z_aggr_id]['aggregated_nodes_ids'].add(z_id)
                 # Make it so that everything that should be linked to Z in the future is linked to the aggregated node instead
                 z_id = z_aggr_id
+            if 'z_map' in binding:
+                if binding['z_map']['type'] == 'uri':
+                    z_map_name = binding['z']['value']
+                    if 'z_mapLabel' in binding:
+                        z_map_name = binding['z_mapLabel']['value']
+                    z_map_id = create_id_uri(binding['z_map']['value'])
+                else:
+                    z_map_name = binding['z_map']['value']
+                    z_map_id = 'literal_' + create_id_literal(binding['z_map']['value'],
+                                                              binding['z_map'].get('datatype', ''),
+                                                              binding['z_map'].get('xml:lang', ''))
+                # Add aggregation node if not already created
+                if z_map_id not in nodes:
+                    nodes[z_map_id] = {
+                        'id': z_map_id,
+                        'name': z_map_name,
+                        'type': map_z_dim,
+                        'aggr': True,
+                        'related_edges': set(),
+                        'aggregated_nodes_ids': set(),
+                        'first_appearance': x_name,
+                        'related_nodes': {
+                            'term': set(),
+                            dim_x: set(),
+                            dim_y: set(),
+                            dim_z: set()
+                        }
+                    }
+                    for dim_opt in optional_dims:
+                        nodes[z_map_id]['related_nodes'][dim_opt] = set()
+                nodes[z_map_id]['aggr'] = True
+                # Add current node to aggregation's list of aggregated_nodes
+                nodes[z_map_id]['aggregated_nodes_ids'].add(z_id)
+                # Add map separately in edge
+                edges[edge_id]['nodes_ids'].add(z_map_id)
+                edges[edge_id]['node_types_ids'][map_z_dim].add(z_map_id)
             group_chain = set()
             while z_id in manual_groups_map and z_id not in group_chain:
                 group_chain.add(z_id)

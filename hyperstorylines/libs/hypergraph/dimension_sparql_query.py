@@ -13,6 +13,7 @@ class HypergraphDimensionSPARQL:
         self.from_ = levels.get('from', None)
         self.to_ = levels.get('to', None)
         self.optional = levels.get('optional', False) or optional
+        self.map_dim = None
 
         self.property_filters = []
         for i, filt in enumerate(levels.get('property_filters', [])):
@@ -25,7 +26,13 @@ class HypergraphDimensionSPARQL:
             self.aggregator = HypergraphAggregatorSPARQL(var, aggr_var, aggr, user_knowledge=user_knowledge)
         else:
             aggr = levels.get('color', None)
-            self.aggregator = HypergraphAggregatorSPARQL(var, var + '_color', aggr)
+            if aggr is not None:
+                self.aggregator = HypergraphAggregatorSPARQL(var, var + '_color', aggr)
+            else:
+                aggr = levels.get('maps', None)
+                self.aggregator = HypergraphAggregatorSPARQL(var, var + '_map', aggr)
+                if aggr is not None:
+                    self.map_dim = aggr['id']
 
     def get_select_query(self, **kwargs):
         select = self.select_variable(**kwargs)
@@ -56,8 +63,8 @@ class HypergraphDimensionSPARQL:
             OPTIONAL {{
             {select}
             {filters_queries}
-            }}
             {aggr}
+            }}
             """
         else:
             return f"""
@@ -66,6 +73,14 @@ class HypergraphDimensionSPARQL:
             {filters_queries}
             {aggr}
             """
+
+    def get_dim_map(self):
+        if self.map_dim is not None:
+            return self.map_dim
+        elif self.aggregator is not None:
+            return self.aggregator.get_dim_map()
+        else:
+            return None
 
     def select_variable(self, **kwargs):
         return select_variable(self.var, self.uri, self.type, kwargs.get('no_label', False))

@@ -1,5 +1,5 @@
 import * as style from "../style/stories.js";
-import {cleanName} from "../../hsl-utils.js";
+import {validCssSelector} from "../../hsl-utils.js";
 import {getMaxWiggle} from "../../session/options.js";
 
 export function updateSelected(data, selections) {
@@ -202,10 +202,10 @@ function updateSelectedScenes(data, selections) {
             return style.getOpacityGlyph(isSelectionActive, isSelected, isRelatedSelected, isProxySelected)
         })
         .each(d => {
-            d[selections.displays['cluster-glyph'].name].forEach(l => {
+            d[selections.displays['cluster-glyph'].id].forEach(l => {
                 d3
-                    .select('#mini-viz-' + d.id)
-                    .selectAll('path#' + cleanName(l.name))
+                    .select('#mini-viz-' + validCssSelector(d.id))
+                    .selectAll('path#' + validCssSelector(l.id))
                     .style('fill', (p) => {
                         const hasColor = data.isEntityColored(p.properties.node)
                         const isSelected = data.isEntitySelected(p.properties.node)

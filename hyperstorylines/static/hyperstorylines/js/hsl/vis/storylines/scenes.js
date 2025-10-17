@@ -176,7 +176,7 @@ export default function scenes() {
                 d[selections.displays['cluster-glyph'].name].forEach(l => {
                     d3
                         .select('#mini-viz-' + validCssSelector(d.id))
-                        .selectAll('path#' + cleanName(l.name))
+                        .selectAll('path#' + validCssSelector(l.id))
                         .style('fill', (p) => {
                             const hasColor = data.isEntityColored(p.properties.node)
                             const isSelected = data.isEntitySelected(p.properties.node)
@@ -479,15 +479,13 @@ export default function scenes() {
                     .rotate([0, 0, geometry.rotation])
                     .fitExtent([[5, 5], [size, size]], geometry.content);
                 svgPath = d3.geoPath().projection(projection)
-                groupLower = geometry.content.features.filter(f => f.properties.hierarchical_level === 'child')
-                groupHigher = geometry.content.features.filter(f => f.properties.hierarchical_level === 'parent')
             } else {
-                groupLower = geometry.content.features.filter(f => f.properties.hierarchical_level === 'child')
-                groupHigher = geometry.content.features.filter(f => f.properties.hierarchical_level === 'parent')
                 svgPath = function (path) {
                     return path
                 }
             }
+            groupHigher = geometry.content.features.filter(f => f.properties.hierarchical_level === 'parent')
+            groupLower = geometry.content.features.filter(f => f.properties.hierarchical_level !== 'parent')
 
             const miniViz = sceneG
                 .append('g')
@@ -501,7 +499,7 @@ export default function scenes() {
                 .enter()
                 .append('path')
                 .attr('d', svgPath)
-                .attr('id', d => cleanName(d.properties.name))
+                .attr('id', d => validCssSelector(d.properties.uri))
                 .style('stroke', style.getLineColor())
                 .attr('stroke-width', '1px')
                 .style('stroke-dasharray', 2)

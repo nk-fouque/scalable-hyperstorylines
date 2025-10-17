@@ -4,18 +4,23 @@ export default function displays() {
     var modes = {}
     var _uiSelectors
     var _availableGeometry
+    var _activeGeo
     var _selectedDims
-    var _sceneMode
+    // var _sceneMode
 
     modes.init = function (uiSelectors) {
         _uiSelectors = uiSelectors
         _availableGeometry = {}
+        _activeGeo = {
+            'cluster-glyph': undefined,
+            'coordinated-view': undefined,
+        }
         _selectedDims = {
             'cluster-glyph': undefined,
             'coordinated-view': undefined,
             'time-glyph': []
         }
-        _sceneMode = 'default'
+        // _sceneMode = 'default'
         createContainers()
         return modes
     }
@@ -34,22 +39,32 @@ export default function displays() {
             .append('btn-group')
             .append('div')
             .attr('class', 'btn-group')
-        bgGeometry
-            .append('button')
-            .attr('class', 'btn btn-secondary')
-            .attr('id', 'geometryZ')
-            .attr('disabled', true)
-            .html('Activate Cluster Glyphs')
+        // bgGeometry
+        //     .append('button')
+        //     .attr('class', 'btn btn-secondary')
+        //     .attr('id', 'geometryZ')
+        //     .attr('disabled', true)
+        //     .html('Activate Cluster Glyphs')
 
-        bgGeometry
-            .append('button')
-            .attr('type', 'button')
-            .attr('class', 'btn btn-secondary dropdown-toggle')
-            .attr('data-bs-toggle', 'dropdown')
-            .attr('aria-haspopup', 'true')
-            .attr('aria-expanded', 'false')
-            .attr('id', 'coordinatedDimSelects_label')
-        bgGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'coordinatedDimSelects')
+        // bgGeometry
+        //     .append('button')
+        //     .attr('type', 'button')
+        //     .attr('class', 'btn btn-secondary dropdown-toggle')
+        //     .attr('data-bs-toggle', 'dropdown')
+        //     .attr('aria-haspopup', 'true')
+        //     .attr('aria-expanded', 'false')
+        //     .attr('id', 'coordinatedDimSelects_label')
+        // bgGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'coordinatedDimSelects')
+        //
+        // bgGeometry
+        //     .append('button')
+        //     .attr('type', 'button')
+        //     .attr('class', 'btn btn-secondary dropdown-toggle')
+        //     .attr('data-bs-toggle', 'dropdown')
+        //     .attr('aria-haspopup', 'true')
+        //     .attr('aria-expanded', 'false')
+        //     .attr('id', 'zGlyphDimSelects_label')
+        // bgGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'zGlyphDimSelects')
 
         bgGeometry
             .append('button')
@@ -67,27 +82,27 @@ export default function displays() {
     }
 
     function addListeners() {
-        d3.select('#geometryZ')
-            .on('click', (event) => {
-                if (_sceneMode === 'default') {
-                    _sceneMode = 'cluster-glyph'
-                } else {
-                    _sceneMode = 'default'
-                }
-                updateAllDimensions()
-                _uiSelectors.changeSceneMode()
-            })
-        d3.select('#coordinatedDimSelects').selectAll('.dropdown-item')
-            .on('click', (event) => {
-                const dim = event.target.attributes.uri.nodeValue
-                if (_selectedDims['coordinated-view'] === dim) {
-                    _selectedDims['coordinated-view'] = undefined
-                } else {
-                    _selectedDims['coordinated-view'] = dim
-                }
-                updateAllDimensions()
-                _uiSelectors.changeViewMode()
-            })
+        // d3.select('#geometryZ')
+        //     .on('click', (event) => {
+        //         if (_sceneMode === 'default') {
+        //             _sceneMode = 'cluster-glyph'
+        //         } else {
+        //             _sceneMode = 'default'
+        //         }
+        //         updateAllDimensions()
+        //         _uiSelectors.changeSceneMode()
+        //     })
+        // d3.select('#coordinatedDimSelects').selectAll('.dropdown-item')
+        //     .on('click', (event) => {
+        //         const dim = event.target.attributes.uri.nodeValue
+        //         if (_selectedDims['coordinated-view'] === dim) {
+        //             _selectedDims['coordinated-view'] = undefined
+        //         } else {
+        //             _selectedDims['coordinated-view'] = dim
+        //         }
+        //         updateAllDimensions()
+        //         _uiSelectors.changeViewMode()
+        //     })
         d3.select('#timesplitDimSelects').selectAll('.dropdown-item')
             .on('click', (event) => {
                 const dim = event.target.attributes.uri.nodeValue
@@ -100,18 +115,36 @@ export default function displays() {
                 updateAllDimensions()
                 _uiSelectors.changeChartMode()
             })
+        // d3.select('#zGlyphDimSelects').selectAll('.dropdown-item')
+        //     .on('click', (event) => {
+        //         const dim = event.target.attributes.uri.nodeValue
+        //         if (_selectedDims['cluster-glyph'] === dim) {
+        //             _selectedDims['cluster-glyph'] = undefined
+        //         } else {
+        //             _selectedDims['cluster-glyph'] = dim
+        //         }
+        //         updateAllDimensions()
+        //         _uiSelectors.changeSceneMode()
+        //     })
     }
 
     function initActive() {
         const allDims = _uiSelectors.getAllDimensions()
-        for (let d in _availableGeometry) {
-            d3.select('#coordinatedDimSelects')
-                .append('a')
-                .attr('class', 'dropdown-item')
-                .attr('id', validCssSelector(d))
-                .attr('uri', d)
-                .html(_availableGeometry[d].name)
-        }
+        // for (let d in _availableGeometry) {
+        //     d3.select('#coordinatedDimSelects')
+        //         .append('a')
+        //         .attr('class', 'dropdown-item')
+        //         .attr('id', 'coordinated_' + validCssSelector(d))
+        //         .attr('uri', d)
+        //         .html(_availableGeometry[d].name)
+        //
+        //     d3.select('#zGlyphDimSelects')
+        //         .append('a')
+        //         .attr('class', 'dropdown-item')
+        //         .attr('id', 'zGlyph_' + validCssSelector(d))
+        //         .attr('uri', d)
+        //         .html(_availableGeometry[d].name)
+        // }
         for (let d in allDims) {
             d3.select('#timesplitDimSelects')
                 .append('a')
@@ -126,32 +159,47 @@ export default function displays() {
 
     function updateAllDimensions() {
         clearAllDimensions()
-        const zGeometry = _selectedDims['cluster-glyph']
+        // const zGeometry = _selectedDims['cluster-glyph']
+        //
+        // d3.select('#geometryZ')
+        //     .attr('disabled', (zGeometry !== undefined) ? null : true)
+        //     .html(() => {
+        //         if (_sceneMode === 'cluster-glyph') {
+        //             return 'Deactivate Cluster Glyphs'
+        //         } else {
+        //             return 'Activate Cluster Glyphs'
+        //         }
+        //     })
 
-        d3.select('#geometryZ')
-            .attr('disabled', (zGeometry !== undefined) ? null : true)
-            .html(() => {
-                if (_sceneMode === 'cluster-glyph') {
-                    return 'Deactivate Cluster Glyphs'
-                } else {
-                    return 'Activate Cluster Glyphs'
-                }
-            })
-
-        d3.select('#coordinatedDimSelects_label')
-            .html(() => {
-                if (modes.getViewMode() === 'coordinated-view') {
-                    return 'Deactivate Coordinated View'
-                } else {
-                    return 'Activate Coordinated View'
-                }
-            })
-            .attr('disabled', (Object.keys(_availableGeometry).length > 0) ? null : true)
-        if (_selectedDims['coordinated-view']) {
-            d3.select('#coordinatedDimSelects')
-                .select('#' + validCssSelector(_selectedDims['coordinated-view']))
-                .classed('active', true)
-        }
+        // d3.select('#coordinatedDimSelects_label')
+        //     .html(() => {
+        //         if (modes.getViewMode() === 'coordinated-view') {
+        //             return 'Deactivate Coordinated View'
+        //         } else {
+        //             return 'Activate Coordinated View'
+        //         }
+        //     })
+        //     .attr('disabled', _activeGeo['coordinated-view'] ? null : true)
+        // if (_selectedDims['coordinated-view']) {
+        //     d3.select('#coordinatedDimSelects')
+        //         .select('#' + validCssSelector(_selectedDims['coordinated-view']))
+        //         .classed('active', true)
+        // }
+        //
+        // d3.select('#zGlyphDimSelects_label')
+        //     .html(() => {
+        //         if (modes.getSceneMode() === 'cluster-glyph') {
+        //             return 'Deactivate Z Glyph'
+        //         } else {
+        //             return 'Activate Z Glyph'
+        //         }
+        //     })
+        //     .attr('disabled', _activeGeo['cluster-glyph'] ? null : true)
+        // if (_selectedDims['cluster-glyph']) {
+        //     d3.select('#zGlyphDimSelects')
+        //         .select('#' + validCssSelector(_selectedDims['cluster-glyph']))
+        //         .classed('active', true)
+        // }
 
         d3.select('#timesplitDimSelects_label')
             .html(() => {
@@ -171,8 +219,8 @@ export default function displays() {
     }
 
     function clearAllDimensions() {
-        d3.select('#coordinatedDimSelects').selectAll('.dropdown-item').classed('disabled', false)
-        d3.select('#coordinatedDimSelects').selectAll('.dropdown-item').classed('active', false)
+        // d3.select('#coordinatedDimSelects').selectAll('.dropdown-item').classed('disabled', false)
+        // d3.select('#coordinatedDimSelects').selectAll('.dropdown-item').classed('active', false)
         d3.select('#timesplitDimSelects').selectAll('.dropdown-item').classed('disabled', false)
         d3.select('#timesplitDimSelects').selectAll('.dropdown-item').classed('active', false)
     }
@@ -191,30 +239,35 @@ export default function displays() {
         const activeGeos = _uiSelectors.getActiveGeo()
         const availableMaps = _uiSelectors.getAvailableMaps()
 
+        console.debug(activeGeos)
+        console.debug(availableMaps)
+
         _availableGeometry = {}
-        if (activeGeos['y']) {
-            for (let geoDim in availableMaps['y']) {
-                _availableGeometry[geoDim] = availableMaps['y'][geoDim]
-            }
+        if (activeGeos['coordinated']) {
+            // _activeGeo['coordinated-view'] = true
+            // for (let geoDim in availableMaps['coordinated']) {
+            //     _availableGeometry[geoDim] = availableMaps['coordinated'][geoDim]
+            // }
+            _selectedDims['coordinated-view'] = activeGeos['coordinated']
+            _availableGeometry[activeGeos['coordinated'].id] = activeGeos['coordinated']
         } else {
             _selectedDims['coordinated-view'] = undefined
         }
+
         if (activeGeos['z']) {
-            for (let geoDim in availableMaps['z']) {
-                _availableGeometry[geoDim] = availableMaps['z'][geoDim]
-            }
+            // _activeGeo['cluster-glyph'] = true
+            // for (let geoDim in availableMaps['z']) {
+            //     _availableGeometry[geoDim] = availableMaps['z'][geoDim]
+            // }
+            _selectedDims['cluster-glyph'] = activeGeos['z']
+            _availableGeometry[activeGeos['z'].id] = activeGeos['z']
         } else {
             _selectedDims['cluster-glyph'] = undefined
         }
 
-        // for (let d in dims) {
-        //     if (dims[d].geometry !== undefined) {
-        //         _availableGeometry[d] = dims[d].geometry
-        //         _availableGeometry[d].name = d
-        //     }
-        // }
-        // const zDimName = _uiSelectors.getActiveDimensions().z
-        // _selectedDims['cluster-glyph'] = _availableGeometry[zDimName]
+        console.debug(_selectedDims)
+        console.debug(_availableGeometry)
+
         initActive()
         return modes
     }
@@ -230,21 +283,35 @@ export default function displays() {
     modes.getActiveDisplayDims = function () {
         var res = []
         const activeGeos = _uiSelectors.getActiveGeo()
-        if (_selectedDims['coordinated-view']) {
-            const geoDim = _.cloneDeep(activeGeos['y'])
-            var recurDim = geoDim
-            while (recurDim.aggr) {
-                recurDim = recurDim.aggr
-            }
-            recurDim['aggr'] = {
-                uri: _availableGeometry[_selectedDims['coordinated-view']].entity_type,
-                type: _availableGeometry[_selectedDims['coordinated-view']].aggregator_type,
-                name: _availableGeometry[_selectedDims['coordinated-view']].name,
-            }
-            geoDim.id = _selectedDims['coordinated-view']
-            res.push(geoDim)
-        }
-        if (_selectedDims['time-glyph'].length > 0) res = res.concat(_selectedDims['time-glyph'])
+        // if (_selectedDims['coordinated-view']) {
+        //     const geoDim = _.cloneDeep(activeGeos['y'])
+        //     var recurDimY = geoDim
+        //     while (recurDimY.aggr) {
+        //         recurDimY = recurDimY.aggr
+        //     }
+        //     recurDimY['aggr'] = {
+        //         uri: _availableGeometry[_selectedDims['coordinated-view']].entity_type,
+        //         type: _availableGeometry[_selectedDims['coordinated-view']].aggregator_type,
+        //         name: _availableGeometry[_selectedDims['coordinated-view']].name,
+        //     }
+        //     geoDim.id = _selectedDims['coordinated-view']
+        //     res.push(geoDim)
+        // }
+        // if (_selectedDims['cluster-glyph']) {
+        //     const geoDim = _.cloneDeep(activeGeos['z'])
+        //     var recurDimZ = geoDim
+        //     while (recurDimZ.aggr) {
+        //         recurDimZ = recurDimZ.aggr
+        //     }
+        //     recurDimZ['aggr'] = {
+        //         uri: _availableGeometry[_selectedDims['cluster-glyph']].entity_type,
+        //         type: _availableGeometry[_selectedDims['cluster-glyph']].aggregator_type,
+        //         name: _availableGeometry[_selectedDims['cluster-glyph']].name,
+        //     }
+        //     geoDim.id = _selectedDims['cluster-glyph']
+        //     res.push(geoDim)
+        // }
+        // if (_selectedDims['time-glyph'].length > 0) res = res.concat(_selectedDims['time-glyph'])
         return res
     }
 
@@ -252,27 +319,36 @@ export default function displays() {
         var res = {}
         if (_selectedDims['coordinated-view']) {
             res['coordinated-view'] = {
-                id: _selectedDims['coordinated-view'],
-                file: _availableGeometry[_selectedDims['coordinated-view']].file
+                id: _selectedDims['coordinated-view'].id,
+                file: _selectedDims['coordinated-view'].file
+            }
+        }
+        if (_selectedDims['cluster-glyph']) {
+            res['cluster-glyph'] = {
+                id: _selectedDims['cluster-glyph'].id,
+                file: _selectedDims['cluster-glyph'].file
             }
         }
         return res
     }
 
-    modes.getActiveGeometries = function () {
-        var res = {}
-        if (_selectedDims['coordinated-view']) {
-            res[_selectedDims['coordinated-view']] = _availableGeometry[_selectedDims['coordinated-view']]
-        }
-        return res
-    }
+    // modes.getActiveGeometries = function () {
+    //     var res = {}
+    //     if (_selectedDims['coordinated-view']) {
+    //         res[_selectedDims['coordinated-view']] = _availableGeometry[_selectedDims['coordinated-view']]
+    //     }
+    //     if (_selectedDims['cluster-glyph']) {
+    //         res[_selectedDims['cluster-glyph']] = _availableGeometry[_selectedDims['cluster-glyph']]
+    //     }
+    //     return res
+    // }
 
     modes.getGeometryDimension = function (dim) {
         return _availableGeometry[dim]
     }
 
     modes.getSceneGeometry = function () {
-        if (_sceneMode === 'cluster-glyph') {
+        if (modes.getSceneMode() === 'cluster-glyph') {
             return _selectedDims['cluster-glyph']
         } else {
             return undefined
@@ -283,7 +359,11 @@ export default function displays() {
     }
 
     modes.getSceneMode = function () {
-        return _sceneMode
+        if (_selectedDims['cluster-glyph']) {
+            return 'cluster-glyph'
+        } else {
+            return 'default'
+        }
     }
 
     modes.getViewMode = function () {

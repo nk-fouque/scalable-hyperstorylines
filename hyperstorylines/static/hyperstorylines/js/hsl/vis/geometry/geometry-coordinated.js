@@ -1,5 +1,5 @@
 import {layout} from "../style/layout.js";
-import {cleanName, getTranslateCoordinates, narrativeLink, validCssSelector} from "../../hsl-utils.js";
+import {getTranslateCoordinates, narrativeLink, validCssSelector} from "../../hsl-utils.js";
 import * as sceneStyle from '../style/scenes.js'
 import * as style from "../style/stories.js";
 

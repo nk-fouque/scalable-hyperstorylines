@@ -10,6 +10,7 @@ export default function uiSelectors() {
     var _xDimension
     var _yDimension
     var _zDimension
+    var _coordinated
     var _allDims
     var _displays
     var _hsl
@@ -26,8 +27,9 @@ export default function uiSelectors() {
 
     uiSelectors.show = function () {
         _xDimension = dimensionSelect().hsl(_hsl, 'x').setOrderable(true).setAggrOptional(false)
-        _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true).setFilterable(true).setMappable(true)
+        _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true).setFilterable(true)
         _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true).setOptional(true).setMappable(true)
+        _coordinated = dimensionSelect().hsl(_hsl, 'coordinated').setOptional(true).setMappable(true)
         _displays = displays().init(uiSelectors)
         return uiSelectors
     }
@@ -74,8 +76,12 @@ export default function uiSelectors() {
         return uiSelectors
     }
 
+    uiSelectors.getDims = function () {
+        return {'x': _xDimension, 'y': _yDimension, 'z': _zDimension, 'coordinated': _coordinated}
+    }
+
     uiSelectors.propertyDimensionMenu = function (propertyUri, label, event) {
-        const dims = {'x': _xDimension, 'y': _yDimension, 'z': _zDimension}
+        const dims = uiSelectors.getDims()
         const contextMenu = [{title: 'Use ' + label + ' as Dimension'}]
         for (let d of _allDims[propertyUri].available) {
             contextMenu.push(
@@ -91,7 +97,7 @@ export default function uiSelectors() {
     }
 
     uiSelectors.propertyAggregationMenu = function (propertyUri, label, event) {
-        const dims = {'x': _xDimension, 'y': _yDimension, 'z': _zDimension}
+        const dims = uiSelectors.getDims()
         const contextMenu = [{title: 'Use as aggregation'}]
 
         for (let d in dims) {
@@ -146,45 +152,40 @@ export default function uiSelectors() {
     }
 
     uiSelectors.getActiveDimensions = function () {
+        const dims = uiSelectors.getDims()
         const result = {}
-        result['x'] = _xDimension.getActive()
-        result['y'] = _yDimension.getActive()
-        result['z'] = _zDimension.getActive()
+        for (let d in dims) {
+            result[d] = dims[d].getActive()
+        }
         return result
     }
 
     uiSelectors.getActiveDimensionNames = function () {
+        const dims = uiSelectors.getDims()
         const result = {}
-        result['x'] = _xDimension.getActiveName()
-        result['y'] = _yDimension.getActiveName()
-        result['z'] = _zDimension.getActiveName()
+        for (let d in dims) {
+            result[d] = dims[d].getActiveName()
+        }
         return result
     }
 
     uiSelectors.getActiveDimensionTypes = function () {
+        const dims = uiSelectors.getDims()
         const result = {}
-        result['x'] = _xDimension.getActiveType()
-        result['y'] = _yDimension.getActiveType()
-        result['z'] = _zDimension.getActiveType()
+        for (let d in dims) {
+            result[d] = dims[d].getActiveType()
+        }
         return result
     }
 
     uiSelectors.getSingleActiveDimension = function (axis) {
-        var _dimension = {
-            'x': _xDimension,
-            'y': _yDimension,
-            'z': _zDimension
-        }
-        return _dimension[axis].getActive()
+        const dims = uiSelectors.getDims()
+        return dims[axis].getActive()
     }
 
     uiSelectors.getSingleActiveDimensionName = function (axis) {
-        var _dimension = {
-            'x': _xDimension,
-            'y': _yDimension,
-            'z': _zDimension
-        }
-        return _dimension[axis].getActiveName()
+        const dims = uiSelectors.getDims()
+        return dims[axis].getActiveName()
     }
 
     uiSelectors.getDimensionName = function (uri) {
@@ -192,45 +193,45 @@ export default function uiSelectors() {
     }
 
     uiSelectors.getActiveAggregations = function () {
+        const dims = uiSelectors.getDims()
         const result = {}
-        result['x'] = _xDimension.getAggregations()
-        result['y'] = _yDimension.getAggregations()
-        result['z'] = _zDimension.getAggregations()
+        for (let d in dims) {
+            result[d] = dims[d].getAggregations()
+        }
         return result
     }
 
     uiSelectors.getActiveGeo = function () {
+        const dims = uiSelectors.getDims()
         const result = {}
-        result['x'] = _xDimension.getActiveGeo()
-        result['y'] = _yDimension.getActiveGeo()
-        result['z'] = _zDimension.getActiveGeo()
+        for (let d in dims) {
+            result[d] = dims[d].getActiveGeo()
+        }
         return result
     }
 
     uiSelectors.getAvailableMaps = function () {
+        const dims = uiSelectors.getDims()
         const result = {}
-        result['x'] = _xDimension.getAvailableMaps()
-        result['y'] = _yDimension.getAvailableMaps()
-        result['z'] = _zDimension.getAvailableMaps()
+        for (let d in dims) {
+            result[d] = dims[d].getAvailableMaps()
+        }
         return result
     }
 
     uiSelectors.getSingleSerialized = function (axis) {
-        var _dimension = {
-            'x': _xDimension,
-            'y': _yDimension,
-            'z': _zDimension
-        }
-        return _dimension[axis].getSerialized()
+        const dims = uiSelectors.getDims()
+        return dims[axis].getSerialized()
     }
 
     uiSelectors.getAllSerialized = function () {
+        const dims = uiSelectors.getDims()
         const result = {}
-        result['x'] = _xDimension.getSerialized()
-        result['y'] = _yDimension.getSerialized()
-        result['z'] = _zDimension.getSerialized()
+        for (let d in dims) {
+            result[d] = dims[d].getSerialized()
+        }
         const activeDims = uiSelectors.getActiveDimensions()
-        const activeDimsArray = Object.keys(activeDims).map(d => activeDims[d].uri)
+        const activeDimsArray = Object.keys(activeDims).map(d => activeDims[d]?.uri)
         result['optional'] = _displays.getActiveDisplayDims().filter(d => activeDimsArray.indexOf(d) < 0)
         return result
     }
@@ -256,7 +257,7 @@ export default function uiSelectors() {
     }
 
     uiSelectors.getAllGeometries = function () {
-        return _displays.getActiveGeometries()
+        return _displays.getAllGeometries()
     }
 
     uiSelectors.getActiveDisplays = function () {
@@ -302,27 +303,18 @@ export default function uiSelectors() {
     }
 
     uiSelectors.filterAxisByProperty = function (axis, property, index, value) {
-        var dimension = {
-            'x': _xDimension,
-            'y': _yDimension,
-            'z': _zDimension
-        }
-        dimension[axis].filterByProperty(property, index, value)
+        const dims = uiSelectors.getDims()
+        dims[axis].filterByProperty(property, index, value)
     }
 
     uiSelectors.removeFilterAxisByProperty = function (axis, property, index, value) {
-        var dimension = {
-            'x': _xDimension,
-            'y': _yDimension,
-            'z': _zDimension
-        }
-        dimension[axis].removeFilterByProperty(property, index, value)
+        const dims = uiSelectors.getDims()
+        dims[axis].removeFilterByProperty(property, index, value)
     }
 
     uiSelectors.resetFilterAndSearch = function () {
-        _xDimension.resetFilterAndSearch()
-        _yDimension.resetFilterAndSearch()
-        _zDimension.resetFilterAndSearch()
+        const dims = uiSelectors.getDims()
+        dims.forEach(d => d.resetFilterAndSearch())
     }
 
     uiSelectors.reset = function () {

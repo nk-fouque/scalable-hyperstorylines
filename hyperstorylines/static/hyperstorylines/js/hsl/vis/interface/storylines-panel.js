@@ -1,7 +1,7 @@
 import xAxis from "../storylines/axis-x.js";
 import scrollbars from "./scrollbars.js";
 import chart from "../storylines/chart.js";
-import {cleanName} from "../../hsl-utils.js";
+import {validCssSelector} from "../../hsl-utils.js";
 import {updateSelected} from "../storylines/all-storylines.js";
 
 export default function storylinesSplitPanel() {
@@ -184,7 +184,7 @@ export default function storylinesSplitPanel() {
     panel.scrollIntoView = function (entity) {
         const div = d3
             .select('.' + _divId)
-            .select('#storyline-' + cleanName(entity.name))
+            .select('#storyline-' + validCssSelector(entity.id))
         if (!div.empty()) {
             return _scrollbars.scrollIntoView(div.node())
         }

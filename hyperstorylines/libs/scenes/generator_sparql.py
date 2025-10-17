@@ -71,6 +71,7 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
                                  self.dim_x.aggregator.get_aggregation_dim_string(),
                                  self.dim_y.aggregator.get_aggregation_dim_string(),
                                  self.dim_z.aggregator.get_aggregation_dim_string(),
+                                 self.dim_z.get_dim_map(),
                                  self.manual_groups, self.manual_groups_map, self.hidden_entities,
                                  self.display_limit)
         self.original_hyp = copy.deepcopy(data)
@@ -287,6 +288,7 @@ class NestedScenesGeneratorSPARQL(ScenesGeneratorSPARQL):
                                  self.dim_x.aggregator.get_aggregation_dim_string(),
                                  self.dim_y.aggregator.get_aggregation_dim_string(),
                                  self.dim_z.aggregator.get_aggregation_dim_string(),
+                                 self.dim_z.get_dim_map(),
                                  self.manual_groups, self.manual_groups_map, self.hidden_entities,
                                  self.display_limit)
         data = build_nested_empty(data, self.dim_x.uri, self.dim_y.uri, self.dim_z.uri,
