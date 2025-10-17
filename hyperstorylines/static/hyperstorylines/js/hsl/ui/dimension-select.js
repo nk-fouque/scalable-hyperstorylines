@@ -9,6 +9,8 @@ export default function dimensionSelect() {
     var _dimName
     var _datasetName
 
+    var _fetching
+
     var _available
     var _active
     var _optional
@@ -475,7 +477,7 @@ export default function dimensionSelect() {
             }
         } else {
             aggregationMenu = {
-                title: "Aggregate by",
+                title: "Aggregate by" + (_fetching ? ' ⏳' : ''),
                 action: function () {
                 },
                 disabled: true
@@ -503,7 +505,7 @@ export default function dimensionSelect() {
                 }
             } else {
                 colorsMenu = {
-                    title: "Color by",
+                    title: "Color by" + (_fetching ? ' ⏳' : ''),
                     action: function () {
                     },
                     disabled: true
@@ -532,7 +534,7 @@ export default function dimensionSelect() {
                 }
             } else {
                 mapByMenu = {
-                    title: "Place on Map",
+                    title: "Place on Map" + (_fetching ? ' ⏳' : ''),
                     action: function () {
                     },
                     disabled: true
@@ -562,7 +564,7 @@ export default function dimensionSelect() {
                 }
             } else {
                 filtMenu = {
-                    title: "Filter by",
+                    title: "Filter by" + (_fetching ? ' ⏳' : ''),
                     action: function () {
                     },
                     disabled: true
@@ -789,6 +791,7 @@ export default function dimensionSelect() {
 
         const query = getDimensionsForAggrQuery(_hsl.getSession().getActive(), _datasetName, selector.getSerialized())
         const dimCheck = dimUri
+        _fetching = true
         postBackend(query[0], query[1])
             .then((jsonData) => {
                 if (_active !== dimCheck) return
@@ -803,6 +806,7 @@ export default function dimensionSelect() {
                 _availableAggs.push(aggs)
                 _availableColors = aggs
                 _availableFilters.push(jsonData.aggregations)
+                _fetching = false
             })
         updateActive()
     }
