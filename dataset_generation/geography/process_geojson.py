@@ -227,7 +227,6 @@ def handle_france(input_folder, output_folder, g_out):
                     coords = get_coords(department_geoname_id)
                     MEMORY['COORDS'][department_geoname_id] = coords
                 departement['properties']['coordinates'] = coords
-
                 departement['properties']['name'] = departement_name
 
                 g_out.add(
@@ -293,6 +292,10 @@ def handle_france(input_folder, output_folder, g_out):
         department_geoname_id = MEMORY['FR_ADM2'][departement_code]
         departement_uri = "https://sws.geonames.org/" + department_geoname_id + "/"
         departement['properties']['uri'] = departement_uri
+        departement['properties']['name'] = departement['properties']['nom']
+
+        coords = MEMORY['COORDS'][department_geoname_id]
+        departement['properties']['coordinates'] = coords
 
     departements['features'].append(france)
     departements['featureProperty'] = "http://www.geonames.org/ontology#parentADM2"

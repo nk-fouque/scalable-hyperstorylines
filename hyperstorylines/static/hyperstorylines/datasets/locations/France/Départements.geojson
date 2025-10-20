@@ -565,7 +565,12 @@
             "properties": {
                 "code": "01",
                 "nom": "Ain",
-                "uri": "https://sws.geonames.org/3038422/"
+                "uri": "https://sws.geonames.org/3038422/",
+                "name": "Ain",
+                "coordinates": [
+                    5.33333,
+                    46.16667
+                ]
             }
         },
         {
@@ -1320,7 +1325,12 @@
             "properties": {
                 "code": "02",
                 "nom": "Aisne",
-                "uri": "https://sws.geonames.org/3038375/"
+                "uri": "https://sws.geonames.org/3038375/",
+                "name": "Aisne",
+                "coordinates": [
+                    3.5,
+                    49.5
+                ]
             }
         },
         {
@@ -1999,7 +2009,12 @@
             "properties": {
                 "code": "03",
                 "nom": "Allier",
-                "uri": "https://sws.geonames.org/3038111/"
+                "uri": "https://sws.geonames.org/3038111/",
+                "name": "Allier",
+                "coordinates": [
+                    3.0,
+                    46.5
+                ]
             }
         },
         {
@@ -2746,7 +2761,12 @@
             "properties": {
                 "code": "04",
                 "nom": "Alpes-de-Haute-Provence",
-                "uri": "https://sws.geonames.org/3038050/"
+                "uri": "https://sws.geonames.org/3038050/",
+                "name": "Alpes-de-Haute-Provence",
+                "coordinates": [
+                    6.26537,
+                    44.09829
+                ]
             }
         },
         {
@@ -3497,7 +3517,12 @@
             "properties": {
                 "code": "05",
                 "nom": "Hautes-Alpes",
-                "uri": "https://sws.geonames.org/3013738/"
+                "uri": "https://sws.geonames.org/3013738/",
+                "name": "Hautes-Alpes",
+                "coordinates": [
+                    6.28969,
+                    44.68055
+                ]
             }
         },
         {
@@ -4040,7 +4065,12 @@
             "properties": {
                 "code": "06",
                 "nom": "Alpes-Maritimes",
-                "uri": "https://sws.geonames.org/3038049/"
+                "uri": "https://sws.geonames.org/3038049/",
+                "name": "Alpes-Maritimes",
+                "coordinates": [
+                    7.20436,
+                    43.91307
+                ]
             }
         },
         {
@@ -4607,7 +4637,12 @@
             "properties": {
                 "code": "07",
                 "nom": "Ard\u00e8che",
-                "uri": "https://sws.geonames.org/3037147/"
+                "uri": "https://sws.geonames.org/3037147/",
+                "name": "Ard\u00e8che",
+                "coordinates": [
+                    4.33333,
+                    44.66667
+                ]
             }
         },
         {
@@ -5162,7 +5197,12 @@
             "properties": {
                 "code": "08",
                 "nom": "Ardennes",
-                "uri": "https://sws.geonames.org/3037136/"
+                "uri": "https://sws.geonames.org/3037136/",
+                "name": "Ardennes",
+                "coordinates": [
+                    4.65369,
+                    49.63202
+                ]
             }
         },
         {
@@ -5773,7 +5813,12 @@
             "properties": {
                 "code": "09",
                 "nom": "Ari\u00e8ge",
-                "uri": "https://sws.geonames.org/3036965/"
+                "uri": "https://sws.geonames.org/3036965/",
+                "name": "Ari\u00e8ge",
+                "coordinates": [
+                    1.5,
+                    43.0
+                ]
             }
         },
         {
@@ -6356,7 +6401,12 @@
             "properties": {
                 "code": "10",
                 "nom": "Aube",
-                "uri": "https://sws.geonames.org/3036420/"
+                "uri": "https://sws.geonames.org/3036420/",
+                "name": "Aube",
+                "coordinates": [
+                    4.08333,
+                    48.25
+                ]
             }
         },
         {
@@ -6951,7 +7001,12 @@
             "properties": {
                 "code": "11",
                 "nom": "Aude",
-                "uri": "https://sws.geonames.org/3036264/"
+                "uri": "https://sws.geonames.org/3036264/",
+                "name": "Aude",
+                "coordinates": [
+                    2.5,
+                    43.08333
+                ]
             }
         },
         {
@@ -7722,7 +7777,12 @@
             "properties": {
                 "code": "12",
                 "nom": "Aveyron",
-                "uri": "https://sws.geonames.org/3035691/"
+                "uri": "https://sws.geonames.org/3035691/",
+                "name": "Aveyron",
+                "coordinates": [
+                    2.5,
+                    44.25
+                ]
             }
         },
         {
@@ -8335,7 +8395,12 @@
             "properties": {
                 "code": "13",
                 "nom": "Bouches-du-Rh\u00f4ne",
-                "uri": "https://sws.geonames.org/3031359/"
+                "uri": "https://sws.geonames.org/3031359/",
+                "name": "Bouches-du-Rh\u00f4ne",
+                "coordinates": [
+                    5.4245,
+                    43.52366
+                ]
             }
         },
         {
@@ -8862,7 +8927,12 @@
             "properties": {
                 "code": "14",
                 "nom": "Calvados",
-                "uri": "https://sws.geonames.org/3029094/"
+                "uri": "https://sws.geonames.org/3029094/",
+                "name": "Calvados",
+                "coordinates": [
+                    -0.30608,
+                    49.09011
+                ]
             }
         },
         {
@@ -9517,7 +9587,12 @@
             "properties": {
                 "code": "15",
                 "nom": "Cantal",
-                "uri": "https://sws.geonames.org/3028791/"
+                "uri": "https://sws.geonames.org/3028791/",
+                "name": "Cantal",
+                "coordinates": [
+                    2.64947,
+                    45.13985
+                ]
             }
         },
         {
@@ -10116,7 +10191,12 @@
             "properties": {
                 "code": "16",
                 "nom": "Charente",
-                "uri": "https://sws.geonames.org/3026646/"
+                "uri": "https://sws.geonames.org/3026646/",
+                "name": "Charente",
+                "coordinates": [
+                    0.18162,
+                    45.70598
+                ]
             }
         },
         {
@@ -11017,7 +11097,12 @@
             "properties": {
                 "code": "17",
                 "nom": "Charente-Maritime",
-                "uri": "https://sws.geonames.org/3026644/"
+                "uri": "https://sws.geonames.org/3026644/",
+                "name": "Charente-Maritime",
+                "coordinates": [
+                    -0.71314,
+                    45.75556
+                ]
             }
         },
         {
@@ -11656,7 +11741,12 @@
             "properties": {
                 "code": "18",
                 "nom": "Cher",
-                "uri": "https://sws.geonames.org/3025480/"
+                "uri": "https://sws.geonames.org/3025480/",
+                "name": "Cher",
+                "coordinates": [
+                    2.50983,
+                    47.11304
+                ]
             }
         },
         {
@@ -12263,7 +12353,12 @@
             "properties": {
                 "code": "19",
                 "nom": "Corr\u00e8ze",
-                "uri": "https://sws.geonames.org/3023532/"
+                "uri": "https://sws.geonames.org/3023532/",
+                "name": "Corr\u00e8ze",
+                "coordinates": [
+                    1.87319,
+                    45.34754
+                ]
             }
         },
         {
@@ -12972,7 +13067,12 @@
             "properties": {
                 "code": "21",
                 "nom": "C\u00f4te-d'Or",
-                "uri": "https://sws.geonames.org/3023423/"
+                "uri": "https://sws.geonames.org/3023423/",
+                "name": "C\u00f4te-d'Or",
+                "coordinates": [
+                    4.83333,
+                    47.5
+                ]
             }
         },
         {
@@ -13675,7 +13775,12 @@
             "properties": {
                 "code": "22",
                 "nom": "C\u00f4tes-d'Armor",
-                "uri": "https://sws.geonames.org/3023414/"
+                "uri": "https://sws.geonames.org/3023414/",
+                "name": "C\u00f4tes-d'Armor",
+                "coordinates": [
+                    -2.78216,
+                    48.34295
+                ]
             }
         },
         {
@@ -14206,7 +14311,12 @@
             "properties": {
                 "code": "23",
                 "nom": "Creuse",
-                "uri": "https://sws.geonames.org/3022516/"
+                "uri": "https://sws.geonames.org/3022516/",
+                "name": "Creuse",
+                "coordinates": [
+                    2.05476,
+                    46.07523
+                ]
             }
         },
         {
@@ -14937,7 +15047,12 @@
             "properties": {
                 "code": "24",
                 "nom": "Dordogne",
-                "uri": "https://sws.geonames.org/3021042/"
+                "uri": "https://sws.geonames.org/3021042/",
+                "name": "Dordogne",
+                "coordinates": [
+                    0.73504,
+                    45.12735
+                ]
             }
         },
         {
@@ -15528,7 +15643,12 @@
             "properties": {
                 "code": "25",
                 "nom": "Doubs",
-                "uri": "https://sws.geonames.org/3020989/"
+                "uri": "https://sws.geonames.org/3020989/",
+                "name": "Doubs",
+                "coordinates": [
+                    6.43487,
+                    47.19967
+                ]
             }
         },
         {
@@ -16305,7 +16425,12 @@
             "properties": {
                 "code": "26",
                 "nom": "Dr\u00f4me",
-                "uri": "https://sws.geonames.org/3020781/"
+                "uri": "https://sws.geonames.org/3020781/",
+                "name": "Dr\u00f4me",
+                "coordinates": [
+                    5.16521,
+                    44.69971
+                ]
             }
         },
         {
@@ -16920,7 +17045,12 @@
             "properties": {
                 "code": "27",
                 "nom": "Eure",
-                "uri": "https://sws.geonames.org/3019317/"
+                "uri": "https://sws.geonames.org/3019317/",
+                "name": "Eure",
+                "coordinates": [
+                    1.0,
+                    49.16667
+                ]
             }
         },
         {
@@ -17515,7 +17645,12 @@
             "properties": {
                 "code": "28",
                 "nom": "Eure-et-Loir",
-                "uri": "https://sws.geonames.org/3019316/"
+                "uri": "https://sws.geonames.org/3019316/",
+                "name": "Eure-et-Loir",
+                "coordinates": [
+                    1.5,
+                    48.5
+                ]
             }
         },
         {
@@ -18436,7 +18571,12 @@
             "properties": {
                 "code": "29",
                 "nom": "Finist\u00e8re",
-                "uri": "https://sws.geonames.org/3018471/"
+                "uri": "https://sws.geonames.org/3018471/",
+                "name": "Finist\u00e8re",
+                "coordinates": [
+                    -3.99263,
+                    48.25224
+                ]
             }
         },
         {
@@ -19059,7 +19199,12 @@
             "properties": {
                 "code": "2A",
                 "nom": "Corse-du-Sud",
-                "uri": "https://sws.geonames.org/3023514/"
+                "uri": "https://sws.geonames.org/3023514/",
+                "name": "Corse-du-Sud",
+                "coordinates": [
+                    9.16667,
+                    41.91667
+                ]
             }
         },
         {
@@ -19534,7 +19679,12 @@
             "properties": {
                 "code": "2B",
                 "nom": "Haute-Corse",
-                "uri": "https://sws.geonames.org/3013793/"
+                "uri": "https://sws.geonames.org/3013793/",
+                "name": "Haute-Corse",
+                "coordinates": [
+                    9.16667,
+                    42.41667
+                ]
             }
         },
         {
@@ -20277,7 +20427,12 @@
             "properties": {
                 "code": "30",
                 "nom": "Gard",
-                "uri": "https://sws.geonames.org/3016670/"
+                "uri": "https://sws.geonames.org/3016670/",
+                "name": "Gard",
+                "coordinates": [
+                    4.28751,
+                    44.0179
+                ]
             }
         },
         {
@@ -21268,7 +21423,12 @@
             "properties": {
                 "code": "31",
                 "nom": "Haute-Garonne",
-                "uri": "https://sws.geonames.org/3013767/"
+                "uri": "https://sws.geonames.org/3013767/",
+                "name": "Haute-Garonne",
+                "coordinates": [
+                    1.22191,
+                    43.38724
+                ]
             }
         },
         {
@@ -21923,7 +22083,12 @@
             "properties": {
                 "code": "32",
                 "nom": "Gers",
-                "uri": "https://sws.geonames.org/3016194/"
+                "uri": "https://sws.geonames.org/3016194/",
+                "name": "Gers",
+                "coordinates": [
+                    0.45422,
+                    43.71731
+                ]
             }
         },
         {
@@ -22650,7 +22815,12 @@
             "properties": {
                 "code": "33",
                 "nom": "Gironde",
-                "uri": "https://sws.geonames.org/3015948/"
+                "uri": "https://sws.geonames.org/3015948/",
+                "name": "Gironde",
+                "coordinates": [
+                    -0.414,
+                    44.69306
+                ]
             }
         },
         {
@@ -23209,7 +23379,12 @@
             "properties": {
                 "code": "34",
                 "nom": "H\u00e9rault",
-                "uri": "https://sws.geonames.org/3013500/"
+                "uri": "https://sws.geonames.org/3013500/",
+                "name": "H\u00e9rault",
+                "coordinates": [
+                    3.5,
+                    43.66667
+                ]
             }
         },
         {
@@ -23922,7 +24097,12 @@
             "properties": {
                 "code": "35",
                 "nom": "Ille-et-Vilaine",
-                "uri": "https://sws.geonames.org/3012849/"
+                "uri": "https://sws.geonames.org/3012849/",
+                "name": "Ille-et-Vilaine",
+                "coordinates": [
+                    -1.5,
+                    48.16667
+                ]
             }
         },
         {
@@ -24509,7 +24689,12 @@
             "properties": {
                 "code": "36",
                 "nom": "Indre",
-                "uri": "https://sws.geonames.org/3012805/"
+                "uri": "https://sws.geonames.org/3012805/",
+                "name": "Indre",
+                "coordinates": [
+                    1.66667,
+                    46.83333
+                ]
             }
         },
         {
@@ -25100,7 +25285,12 @@
             "properties": {
                 "code": "37",
                 "nom": "Indre-et-Loire",
-                "uri": "https://sws.geonames.org/3012804/"
+                "uri": "https://sws.geonames.org/3012804/",
+                "name": "Indre-et-Loire",
+                "coordinates": [
+                    0.75,
+                    47.25
+                ]
             }
         },
         {
@@ -25863,7 +26053,12 @@
             "properties": {
                 "code": "38",
                 "nom": "Is\u00e8re",
-                "uri": "https://sws.geonames.org/3012715/"
+                "uri": "https://sws.geonames.org/3012715/",
+                "name": "Is\u00e8re",
+                "coordinates": [
+                    5.83333,
+                    45.16667
+                ]
             }
         },
         {
@@ -26454,7 +26649,12 @@
             "properties": {
                 "code": "39",
                 "nom": "Jura",
-                "uri": "https://sws.geonames.org/3012051/"
+                "uri": "https://sws.geonames.org/3012051/",
+                "name": "Jura",
+                "coordinates": [
+                    5.72349,
+                    46.73431
+                ]
             }
         },
         {
@@ -27009,7 +27209,12 @@
             "properties": {
                 "code": "40",
                 "nom": "Landes",
-                "uri": "https://sws.geonames.org/3007866/"
+                "uri": "https://sws.geonames.org/3007866/",
+                "name": "Landes",
+                "coordinates": [
+                    -0.74241,
+                    43.97543
+                ]
             }
         },
         {
@@ -27708,7 +27913,12 @@
             "properties": {
                 "code": "41",
                 "nom": "Loir-et-Cher",
-                "uri": "https://sws.geonames.org/2997856/"
+                "uri": "https://sws.geonames.org/2997856/",
+                "name": "Loir-et-Cher",
+                "coordinates": [
+                    1.5,
+                    47.5
+                ]
             }
         },
         {
@@ -28347,7 +28557,12 @@
             "properties": {
                 "code": "42",
                 "nom": "Loire",
-                "uri": "https://sws.geonames.org/2997870/"
+                "uri": "https://sws.geonames.org/2997870/",
+                "name": "Loire",
+                "coordinates": [
+                    4.43298,
+                    45.47169
+                ]
             }
         },
         {
@@ -28898,7 +29113,12 @@
             "properties": {
                 "code": "43",
                 "nom": "Haute-Loire",
-                "uri": "https://sws.geonames.org/3013760/"
+                "uri": "https://sws.geonames.org/3013760/",
+                "name": "Haute-Loire",
+                "coordinates": [
+                    3.8394,
+                    45.11001
+                ]
             }
         },
         {
@@ -29633,7 +29853,12 @@
             "properties": {
                 "code": "44",
                 "nom": "Loire-Atlantique",
-                "uri": "https://sws.geonames.org/2997861/"
+                "uri": "https://sws.geonames.org/2997861/",
+                "name": "Loire-Atlantique",
+                "coordinates": [
+                    -1.65764,
+                    47.32863
+                ]
             }
         },
         {
@@ -30288,7 +30513,12 @@
             "properties": {
                 "code": "45",
                 "nom": "Loiret",
-                "uri": "https://sws.geonames.org/2997857/"
+                "uri": "https://sws.geonames.org/2997857/",
+                "name": "Loiret",
+                "coordinates": [
+                    2.30173,
+                    47.93598
+                ]
             }
         },
         {
@@ -30835,7 +31065,12 @@
             "properties": {
                 "code": "46",
                 "nom": "Lot",
-                "uri": "https://sws.geonames.org/2997524/"
+                "uri": "https://sws.geonames.org/2997524/",
+                "name": "Lot",
+                "coordinates": [
+                    1.63461,
+                    44.62703
+                ]
             }
         },
         {
@@ -31438,7 +31673,12 @@
             "properties": {
                 "code": "47",
                 "nom": "Lot-et-Garonne",
-                "uri": "https://sws.geonames.org/2997523/"
+                "uri": "https://sws.geonames.org/2997523/",
+                "name": "Lot-et-Garonne",
+                "coordinates": [
+                    0.5,
+                    44.33333
+                ]
             }
         },
         {
@@ -31929,7 +32169,12 @@
             "properties": {
                 "code": "48",
                 "nom": "Loz\u00e8re",
-                "uri": "https://sws.geonames.org/2997288/"
+                "uri": "https://sws.geonames.org/2997288/",
+                "name": "Loz\u00e8re",
+                "coordinates": [
+                    3.5,
+                    44.5
+                ]
             }
         },
         {
@@ -32636,7 +32881,12 @@
             "properties": {
                 "code": "49",
                 "nom": "Maine-et-Loire",
-                "uri": "https://sws.geonames.org/2996663/"
+                "uri": "https://sws.geonames.org/2996663/",
+                "name": "Maine-et-Loire",
+                "coordinates": [
+                    -0.49984,
+                    47.38911
+                ]
             }
         },
         {
@@ -33295,7 +33545,12 @@
             "properties": {
                 "code": "50",
                 "nom": "Manche",
-                "uri": "https://sws.geonames.org/2996268/"
+                "uri": "https://sws.geonames.org/2996268/",
+                "name": "Manche",
+                "coordinates": [
+                    -1.31865,
+                    49.03822
+                ]
             }
         },
         {
@@ -34022,7 +34277,12 @@
             "properties": {
                 "code": "51",
                 "nom": "Marne",
-                "uri": "https://sws.geonames.org/2995603/"
+                "uri": "https://sws.geonames.org/2995603/",
+                "name": "Marne",
+                "coordinates": [
+                    4.25966,
+                    48.99116
+                ]
             }
         },
         {
@@ -34669,7 +34929,12 @@
             "properties": {
                 "code": "52",
                 "nom": "Haute-Marne",
-                "uri": "https://sws.geonames.org/3013757/"
+                "uri": "https://sws.geonames.org/3013757/",
+                "name": "Haute-Marne",
+                "coordinates": [
+                    5.24038,
+                    48.12019
+                ]
             }
         },
         {
@@ -35224,7 +35489,12 @@
             "properties": {
                 "code": "53",
                 "nom": "Mayenne",
-                "uri": "https://sws.geonames.org/2994932/"
+                "uri": "https://sws.geonames.org/2994932/",
+                "name": "Mayenne",
+                "coordinates": [
+                    -0.66667,
+                    48.13494
+                ]
             }
         },
         {
@@ -36047,7 +36317,12 @@
             "properties": {
                 "code": "54",
                 "nom": "Meurthe-et-Moselle",
-                "uri": "https://sws.geonames.org/2994111/"
+                "uri": "https://sws.geonames.org/2994111/",
+                "name": "Meurthe-et-Moselle",
+                "coordinates": [
+                    6.1566,
+                    48.65082
+                ]
             }
         },
         {
@@ -36670,7 +36945,12 @@
             "properties": {
                 "code": "55",
                 "nom": "Meuse",
-                "uri": "https://sws.geonames.org/2994106/"
+                "uri": "https://sws.geonames.org/2994106/",
+                "name": "Meuse",
+                "coordinates": [
+                    5.36371,
+                    48.97176
+                ]
             }
         },
         {
@@ -37643,7 +37923,12 @@
             "properties": {
                 "code": "56",
                 "nom": "Morbihan",
-                "uri": "https://sws.geonames.org/2991879/"
+                "uri": "https://sws.geonames.org/2991879/",
+                "name": "Morbihan",
+                "coordinates": [
+                    -2.7776,
+                    47.84765
+                ]
             }
         },
         {
@@ -38466,7 +38751,12 @@
             "properties": {
                 "code": "57",
                 "nom": "Moselle",
-                "uri": "https://sws.geonames.org/2991627/"
+                "uri": "https://sws.geonames.org/2991627/",
+                "name": "Moselle",
+                "coordinates": [
+                    6.58355,
+                    49.04177
+                ]
             }
         },
         {
@@ -39053,7 +39343,12 @@
             "properties": {
                 "code": "58",
                 "nom": "Ni\u00e8vre",
-                "uri": "https://sws.geonames.org/2990371/"
+                "uri": "https://sws.geonames.org/2990371/",
+                "name": "Ni\u00e8vre",
+                "coordinates": [
+                    3.49192,
+                    47.11695
+                ]
             }
         },
         {
@@ -39874,7 +40169,12 @@
             "properties": {
                 "code": "59",
                 "nom": "Nord",
-                "uri": "https://sws.geonames.org/2990129/"
+                "uri": "https://sws.geonames.org/2990129/",
+                "name": "Nord",
+                "coordinates": [
+                    3.36197,
+                    50.33333
+                ]
             }
         },
         {
@@ -40537,7 +40837,12 @@
             "properties": {
                 "code": "60",
                 "nom": "Oise",
-                "uri": "https://sws.geonames.org/2989663/"
+                "uri": "https://sws.geonames.org/2989663/",
+                "name": "Oise",
+                "coordinates": [
+                    2.5,
+                    49.5
+                ]
             }
         },
         {
@@ -41204,7 +41509,12 @@
             "properties": {
                 "code": "61",
                 "nom": "Orne",
-                "uri": "https://sws.geonames.org/2989247/"
+                "uri": "https://sws.geonames.org/2989247/",
+                "name": "Orne",
+                "coordinates": [
+                    0.08333,
+                    48.66667
+                ]
             }
         },
         {
@@ -41885,7 +42195,12 @@
             "properties": {
                 "code": "62",
                 "nom": "Pas-de-Calais",
-                "uri": "https://sws.geonames.org/2988430/"
+                "uri": "https://sws.geonames.org/2988430/",
+                "name": "Pas-de-Calais",
+                "coordinates": [
+                    2.28664,
+                    50.4828
+                ]
             }
         },
         {
@@ -42508,7 +42823,12 @@
             "properties": {
                 "code": "63",
                 "nom": "Puy-de-D\u00f4me",
-                "uri": "https://sws.geonames.org/2984986/"
+                "uri": "https://sws.geonames.org/2984986/",
+                "name": "Puy-de-D\u00f4me",
+                "coordinates": [
+                    3.146,
+                    45.70549
+                ]
             }
         },
         {
@@ -43267,7 +43587,12 @@
             "properties": {
                 "code": "64",
                 "nom": "Pyr\u00e9n\u00e9es-Atlantiques",
-                "uri": "https://sws.geonames.org/2984887/"
+                "uri": "https://sws.geonames.org/2984887/",
+                "name": "Pyr\u00e9n\u00e9es-Atlantiques",
+                "coordinates": [
+                    -0.81642,
+                    43.23587
+                ]
             }
         },
         {
@@ -43920,7 +44245,12 @@
             "properties": {
                 "code": "65",
                 "nom": "Hautes-Pyr\u00e9n\u00e9es",
-                "uri": "https://sws.geonames.org/3013726/"
+                "uri": "https://sws.geonames.org/3013726/",
+                "name": "Hautes-Pyr\u00e9n\u00e9es",
+                "coordinates": [
+                    0.18632,
+                    43.03686
+                ]
             }
         },
         {
@@ -44429,7 +44759,12 @@
             "properties": {
                 "code": "66",
                 "nom": "Pyr\u00e9n\u00e9es-Orientales",
-                "uri": "https://sws.geonames.org/2984885/"
+                "uri": "https://sws.geonames.org/2984885/",
+                "name": "Pyr\u00e9n\u00e9es-Orientales",
+                "coordinates": [
+                    2.58889,
+                    42.60075
+                ]
             }
         },
         {
@@ -44988,7 +45323,12 @@
             "properties": {
                 "code": "67",
                 "nom": "Bas-Rhin",
-                "uri": "https://sws.geonames.org/3034720/"
+                "uri": "https://sws.geonames.org/3034720/",
+                "name": "Bas-Rhin",
+                "coordinates": [
+                    7.56346,
+                    48.65693
+                ]
             }
         },
         {
@@ -45351,7 +45691,12 @@
             "properties": {
                 "code": "68",
                 "nom": "Haut-Rhin",
-                "uri": "https://sws.geonames.org/3013663/"
+                "uri": "https://sws.geonames.org/3013663/",
+                "name": "Haut-Rhin",
+                "coordinates": [
+                    7.2719,
+                    47.87603
+                ]
             }
         },
         {
@@ -45858,7 +46203,12 @@
             "properties": {
                 "code": "69",
                 "nom": "Rh\u00f4ne",
-                "uri": "https://sws.geonames.org/2987410/"
+                "uri": "https://sws.geonames.org/2987410/",
+                "name": "Rh\u00f4ne",
+                "coordinates": [
+                    4.53039,
+                    45.89126
+                ]
             }
         },
         {
@@ -46421,7 +46771,12 @@
             "properties": {
                 "code": "70",
                 "nom": "Haute-Sa\u00f4ne",
-                "uri": "https://sws.geonames.org/3013737/"
+                "uri": "https://sws.geonames.org/3013737/",
+                "name": "Haute-Sa\u00f4ne",
+                "coordinates": [
+                    6.10066,
+                    47.67625
+                ]
             }
         },
         {
@@ -47236,7 +47591,12 @@
             "properties": {
                 "code": "71",
                 "nom": "Sa\u00f4ne-et-Loire",
-                "uri": "https://sws.geonames.org/2976082/"
+                "uri": "https://sws.geonames.org/2976082/",
+                "name": "Sa\u00f4ne-et-Loire",
+                "coordinates": [
+                    4.58819,
+                    46.63646
+                ]
             }
         },
         {
@@ -47799,7 +48159,12 @@
             "properties": {
                 "code": "72",
                 "nom": "Sarthe",
-                "uri": "https://sws.geonames.org/2975926/"
+                "uri": "https://sws.geonames.org/2975926/",
+                "name": "Sarthe",
+                "coordinates": [
+                    0.26516,
+                    48.00493
+                ]
             }
         },
         {
@@ -48462,7 +48827,12 @@
             "properties": {
                 "code": "73",
                 "nom": "Savoie",
-                "uri": "https://sws.geonames.org/2975517/"
+                "uri": "https://sws.geonames.org/2975517/",
+                "name": "Savoie",
+                "coordinates": [
+                    6.48547,
+                    45.46805
+                ]
             }
         },
         {
@@ -48965,7 +49335,12 @@
             "properties": {
                 "code": "74",
                 "nom": "Haute-Savoie",
-                "uri": "https://sws.geonames.org/3013736/"
+                "uri": "https://sws.geonames.org/3013736/",
+                "name": "Haute-Savoie",
+                "coordinates": [
+                    6.45374,
+                    46.06143
+                ]
             }
         },
         {
@@ -49044,7 +49419,12 @@
             "properties": {
                 "code": "75",
                 "nom": "Paris",
-                "uri": "https://sws.geonames.org/2968815/"
+                "uri": "https://sws.geonames.org/2968815/",
+                "name": "Paris",
+                "coordinates": [
+                    2.3486,
+                    48.8534
+                ]
             }
         },
         {
@@ -49563,7 +49943,12 @@
             "properties": {
                 "code": "76",
                 "nom": "Seine-Maritime",
-                "uri": "https://sws.geonames.org/2975248/"
+                "uri": "https://sws.geonames.org/2975248/",
+                "name": "Seine-Maritime",
+                "coordinates": [
+                    1.12519,
+                    49.67278
+                ]
             }
         },
         {
@@ -50146,7 +50531,12 @@
             "properties": {
                 "code": "77",
                 "nom": "Seine-et-Marne",
-                "uri": "https://sws.geonames.org/2975249/"
+                "uri": "https://sws.geonames.org/2975249/",
+                "name": "Seine-et-Marne",
+                "coordinates": [
+                    2.95905,
+                    48.64599
+                ]
             }
         },
         {
@@ -50541,7 +50931,12 @@
             "properties": {
                 "code": "78",
                 "nom": "Yvelines",
-                "uri": "https://sws.geonames.org/2967196/"
+                "uri": "https://sws.geonames.org/2967196/",
+                "name": "Yvelines",
+                "coordinates": [
+                    1.85696,
+                    48.80546
+                ]
             }
         },
         {
@@ -51220,7 +51615,12 @@
             "properties": {
                 "code": "79",
                 "nom": "Deux-S\u00e8vres",
-                "uri": "https://sws.geonames.org/3021501/"
+                "uri": "https://sws.geonames.org/3021501/",
+                "name": "Deux-S\u00e8vres",
+                "coordinates": [
+                    -0.30838,
+                    46.53918
+                ]
             }
         },
         {
@@ -51843,7 +52243,12 @@
             "properties": {
                 "code": "80",
                 "nom": "Somme",
-                "uri": "https://sws.geonames.org/2974304/"
+                "uri": "https://sws.geonames.org/2974304/",
+                "name": "Somme",
+                "coordinates": [
+                    2.27639,
+                    49.93141
+                ]
             }
         },
         {
@@ -52446,7 +52851,12 @@
             "properties": {
                 "code": "81",
                 "nom": "Tarn",
-                "uri": "https://sws.geonames.org/2973362/"
+                "uri": "https://sws.geonames.org/2973362/",
+                "name": "Tarn",
+                "coordinates": [
+                    2.16317,
+                    43.7817
+                ]
             }
         },
         {
@@ -53113,7 +53523,12 @@
             "properties": {
                 "code": "82",
                 "nom": "Tarn-et-Garonne",
-                "uri": "https://sws.geonames.org/2973357/"
+                "uri": "https://sws.geonames.org/2973357/",
+                "name": "Tarn-et-Garonne",
+                "coordinates": [
+                    1.16667,
+                    44.0
+                ]
             }
         },
         {
@@ -53810,7 +54225,12 @@
             "properties": {
                 "code": "83",
                 "nom": "Var",
-                "uri": "https://sws.geonames.org/2970749/"
+                "uri": "https://sws.geonames.org/2970749/",
+                "name": "Var",
+                "coordinates": [
+                    6.29145,
+                    43.4586
+                ]
             }
         },
         {
@@ -54295,7 +54715,12 @@
             "properties": {
                 "code": "84",
                 "nom": "Vaucluse",
-                "uri": "https://sws.geonames.org/2970554/"
+                "uri": "https://sws.geonames.org/2970554/",
+                "name": "Vaucluse",
+                "coordinates": [
+                    5.16667,
+                    44.0
+                ]
             }
         },
         {
@@ -55000,7 +55425,12 @@
             "properties": {
                 "code": "85",
                 "nom": "Vend\u00e9e",
-                "uri": "https://sws.geonames.org/2970140/"
+                "uri": "https://sws.geonames.org/2970140/",
+                "name": "Vend\u00e9e",
+                "coordinates": [
+                    -1.30407,
+                    46.64169
+                ]
             }
         },
         {
@@ -55675,7 +56105,12 @@
             "properties": {
                 "code": "86",
                 "nom": "Vienne",
-                "uri": "https://sws.geonames.org/2969280/"
+                "uri": "https://sws.geonames.org/2969280/",
+                "name": "Vienne",
+                "coordinates": [
+                    0.45201,
+                    46.53528
+                ]
             }
         },
         {
@@ -56326,7 +56761,12 @@
             "properties": {
                 "code": "87",
                 "nom": "Haute-Vienne",
-                "uri": "https://sws.geonames.org/3013719/"
+                "uri": "https://sws.geonames.org/3013719/",
+                "name": "Haute-Vienne",
+                "coordinates": [
+                    1.21781,
+                    45.88341
+                ]
             }
         },
         {
@@ -56933,7 +57373,12 @@
             "properties": {
                 "code": "88",
                 "nom": "Vosges",
-                "uri": "https://sws.geonames.org/2967681/"
+                "uri": "https://sws.geonames.org/2967681/",
+                "name": "Vosges",
+                "coordinates": [
+                    6.40533,
+                    48.19161
+                ]
             }
         },
         {
@@ -57652,7 +58097,12 @@
             "properties": {
                 "code": "89",
                 "nom": "Yonne",
-                "uri": "https://sws.geonames.org/2967222/"
+                "uri": "https://sws.geonames.org/2967222/",
+                "name": "Yonne",
+                "coordinates": [
+                    3.75,
+                    47.91667
+                ]
             }
         },
         {
@@ -57859,7 +58309,12 @@
             "properties": {
                 "code": "90",
                 "nom": "Territoire de Belfort",
-                "uri": "https://sws.geonames.org/3033789/"
+                "uri": "https://sws.geonames.org/3033789/",
+                "name": "Territoire de Belfort",
+                "coordinates": [
+                    6.88843,
+                    47.63578
+                ]
             }
         },
         {
@@ -58178,7 +58633,12 @@
             "properties": {
                 "code": "91",
                 "nom": "Essonne",
-                "uri": "https://sws.geonames.org/3019599/"
+                "uri": "https://sws.geonames.org/3019599/",
+                "name": "Essonne",
+                "coordinates": [
+                    2.25,
+                    48.5
+                ]
             }
         },
         {
@@ -58309,7 +58769,12 @@
             "properties": {
                 "code": "92",
                 "nom": "Hauts-de-Seine",
-                "uri": "https://sws.geonames.org/3013657/"
+                "uri": "https://sws.geonames.org/3013657/",
+                "name": "Hauts-de-Seine",
+                "coordinates": [
+                    2.19293,
+                    48.85
+                ]
             }
         },
         {
@@ -58440,7 +58905,12 @@
             "properties": {
                 "code": "93",
                 "nom": "Seine-Saint-Denis",
-                "uri": "https://sws.geonames.org/2975246/"
+                "uri": "https://sws.geonames.org/2975246/",
+                "name": "Seine-Saint-Denis",
+                "coordinates": [
+                    2.47604,
+                    48.91421
+                ]
             }
         },
         {
@@ -58567,7 +59037,12 @@
             "properties": {
                 "code": "94",
                 "nom": "Val-de-Marne",
-                "uri": "https://sws.geonames.org/2971090/"
+                "uri": "https://sws.geonames.org/2971090/",
+                "name": "Val-de-Marne",
+                "coordinates": [
+                    2.49331,
+                    48.78149
+                ]
             }
         },
         {
@@ -58874,7 +59349,12 @@
             "properties": {
                 "code": "95",
                 "nom": "Val-d'Oise",
-                "uri": "https://sws.geonames.org/2971071/"
+                "uri": "https://sws.geonames.org/2971071/",
+                "name": "Val-d'Oise",
+                "coordinates": [
+                    2.17673,
+                    49.07891
+                ]
             }
         },
         {
