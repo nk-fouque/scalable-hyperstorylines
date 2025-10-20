@@ -1,5 +1,34 @@
 # Changelog
 
+<a name="0.11.2"></a>
+
+## 0.11.2 (2025-10-20)
+
+### Added
+
+- ✨ Allow empty dimensions and enable for coordinated view [d3be65b]
+
+### Changed
+
+- ♻️ Prepare space for new extra selectors [8af9300]
+- 🍱 Manually cleaned Europe GeoJSON [75d3d73]
+- 🍱 Added standardized property &#x27;name&#x27; in geojson [8691864]
+- 🚸 Indication for dimensions still loading [89ec3eb]
+
+### Removed
+
+- 🔇 Remove logs and commented blocks [ee3020f]
+
+### Fixed
+
+- 🐛 Fixed default filter name when missing map data [27a965d]
+- 🐛 Restored interactions on coordinated view [7bb5040]
+
+### Miscellaneous
+
+- 🚧 Fixed coordinated view with new implementation [36441b4]
+- 🚧 Reimplemented GSL Map Glyphs with local datasets but broke coordinated view [32e3ff0]
+
 <a name="0.11.1"></a>
 
 ## 0.11.1 (2025-10-15)
