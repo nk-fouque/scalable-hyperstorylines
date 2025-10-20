@@ -35,7 +35,6 @@ export default function dimensionSelect() {
     var _mappable
     var _availableGeo = {}
     var _activeGeo
-    var _availableMaps = {}
     var _mapIsAggr
 
     var _filterable
@@ -103,15 +102,14 @@ export default function dimensionSelect() {
     function createContainers() {
         const bgMain = d3.select('.hsl-' + _dimName + 'selector').append('div').attr('class', 'btn-group')
         const bg = bgMain.append('div').attr('class', 'btn-group')
-        bg
-            .append('button')
+        bg.append('button')
             .attr('type', 'button')
             .attr('class', 'btn btn-secondary dropdown-toggle')
             .attr('data-bs-toggle', 'dropdown')
             .attr('aria-haspopup', 'true')
             .attr('aria-expanded', 'false')
             .attr('id', _dimName + 'DimSelects_label')
-        const btDrop = bg.append('div').attr('class', 'dropdown-menu').attr('id', _dimName + 'DimSelects')
+        bg.append('div').attr('class', 'dropdown-menu').attr('id', _dimName + 'DimSelects')
     }
 
     selector.setConfig = function (dims, datasetName) {
@@ -239,21 +237,10 @@ export default function dimensionSelect() {
             .attr('id', _dimName + 'ColorSelects_label')
             .html('Colored by : ' + color.name + ' ')
             .append('a')
-            .attr('id', 'color-x-' + _dimName)
-            .style('border', '1px solid')
+            .attr('class', 'close-x')
+            .style('color', '#fff')
+            .style('float', 'right')
             .on('click', () => removeColor())
-            .on('mouseover', () => {
-                d3.select('#color-x-' + _dimName).style(
-                    'border',
-                    '3px solid',
-                )
-            })
-            .on('mouseout', (event) => {
-                d3.select('#color-x-' + _dimName).style(
-                    'border',
-                    '1px solid',
-                )
-            })
             .html('x')
 
         const btAggrDrop = bgAgg
@@ -366,6 +353,18 @@ export default function dimensionSelect() {
             innerHTML = 'Activate ' + _dimDisplayName
         }
         d3.select('#' + _dimName + 'DimSelects_label').node().innerHTML = innerHTML
+        if (_canBeEmpty) {
+            d3.select('#' + _dimName + 'DimSelects_label')
+                .append('a')
+                .attr('class', 'close-x')
+                .style('color', '#fff')
+                .style('float', 'right')
+                .on('click', () => {
+                    removeDimension()
+                    _hsl.changeDimension()
+                })
+                .html('x')
+        }
 
         for (let agg of _activeAggs) {
             createContainerAggregation(agg)
@@ -671,10 +670,6 @@ export default function dimensionSelect() {
         }
     }
 
-    selector.getAvailableMaps = function () {
-        return _availableMaps
-    }
-
     selector.getColor = function () {
         if (_activeColors === undefined) {
             return undefined
@@ -853,6 +848,7 @@ export default function dimensionSelect() {
         _activeAggs = []
         _availableColors = {}
         _availableGeo = {}
+        _activeGeo = undefined
         _activeColors = undefined
         _availableFilters = []
         _activeFilters = [[]]
@@ -877,6 +873,10 @@ export default function dimensionSelect() {
         agg.dimIndex = dimIndex
         _activeAggs.splice(dimIndex)
         _activeAggs.push(agg)
+        if (_activeGeo?.dimIndex > dimIndex) {
+            _activeGeo = undefined
+        }
+
         _availableAggs.splice(dimIndex + 1)
         _availableColors = {}
         _availableGeo = {}
@@ -913,6 +913,9 @@ export default function dimensionSelect() {
                     }
                 )
             )
+        }
+        if (_activeGeo?.dimIndex > dimIndex) {
+            _activeGeo = undefined
         }
 
         _activeAggs.splice(dimIndex)
@@ -962,7 +965,6 @@ export default function dimensionSelect() {
 
     function removeMapMode() {
         _activeGeo = undefined
-        _availableMaps = {}
         updateActive()
         _hsl.changeViewMode()
     }
