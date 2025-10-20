@@ -22,21 +22,22 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, 
     result = {}
     default = True
     for dim in sorted(dim_nodes):
-        result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': 'y' if default else '',
+        result[dim[0]] = {'available': ['y', 'z', 'coordinated-view', 'time-glyph'], 'default': 'y' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'class'}
         default = False
     default = True
     for dim in sorted(dims_skos_concepts):
-        result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': '' if default else '',
+        result[dim[0]] = {'available': ['y', 'z', 'coordinated-view', 'time-glyph'], 'default': '' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property_skos'}
         default = False
     for dim in sorted(dims_geonames_features):
-        result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': 'coordinated' if default else '',
+        result[dim[0]] = {'available': ['y', 'z', 'coordinated-view', 'time-glyph'],
+                          'default': 'coordinated-view' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property_geonames'}
         default = False
     default = True
     for dim in sorted(dim_literals):
-        result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': 'z' if default else '',
+        result[dim[0]] = {'available': ['y', 'z', 'coordinated-view', 'time-glyph'], 'default': 'z' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'literal'}
         if dim[
             0] == 'http://www.w3.org/2000/01/rdf-schema#label':  # If we found rdfs:label, set it as default and remove previous default
@@ -47,12 +48,12 @@ def build_dimensions_default(dim_time, dim_nodes, dim_literals, dims_redundant, 
         default = False
     default = True
     for dim in sorted(dim_time):
-        result[dim[0]] = {'available': ['x', 'z', 'coordinated'], 'default': 'x' if default else '',
+        result[dim[0]] = {'available': ['x', 'z', 'coordinated-view', 'time-glyph'], 'default': 'x' if default else '',
                           'uri': dim[0], 'name': short_name(dim[1]), 'type': 'date'}
         default = False
     for dim in sorted(dims_redundant):
         if dim[0] not in result:
-            result[dim[0]] = {'available': ['y', 'z', 'coordinated'], 'default': '',
+            result[dim[0]] = {'available': ['y', 'z', 'coordinated-view', 'time-glyph'], 'default': '',
                               'uri': dim[0], 'name': short_name(dim[1]), 'type': 'property'}
     return result
 

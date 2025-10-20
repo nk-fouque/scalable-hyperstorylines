@@ -7,7 +7,7 @@ export default function dimensionSelect() {
 
     var _hsl
     var _dimName
-    var _dimNameSuffix
+    var _dimDisplayName
     var _datasetName
 
     var _fetching
@@ -36,6 +36,7 @@ export default function dimensionSelect() {
     var _availableGeo = {}
     var _activeGeo
     var _availableMaps = {}
+    var _mapIsAggr
 
     var _filterable
     var _availableFilters = []
@@ -44,12 +45,16 @@ export default function dimensionSelect() {
     var selector = {}
 
     // INIT
-    selector.hsl = function (hsl, dimName, dimNameSuffix = 'Axis') {
+    selector.hsl = function (hsl, dimName, dimDisplayName) {
         _hsl = hsl
         _available = {}
         _active = undefined
         _dimName = dimName
-        _dimNameSuffix = dimNameSuffix
+        _dimDisplayName = dimDisplayName || _dimName + ' Axis'
+        return selector
+    }
+
+    selector.show = function () {
         createContainers()
         return selector
     }
@@ -84,8 +89,9 @@ export default function dimensionSelect() {
         return selector
     }
 
-    selector.setMappable = function (mappable) {
+    selector.setMappable = function (mappable, mapIsAggr) {
         _mappable = mappable
+        _mapIsAggr = mapIsAggr
         return selector
     }
 
@@ -348,7 +354,7 @@ export default function dimensionSelect() {
         var innerHTML
         if (_active !== undefined) {
             d3.select('#' + _dimName + 'DimSelects').select('#' + validCssSelector(_active)).classed('active', true)
-            innerHTML = _dimName + ' ' + _dimNameSuffix + ' : ' + selector.getActiveName()
+            innerHTML = _dimDisplayName + ' : ' + selector.getActiveName()
             if (_activeOrder) {
                 innerHTML += ' ordered by ' + _activeOrder
             }
@@ -357,7 +363,7 @@ export default function dimensionSelect() {
             }
             d3.select('#' + _dimName + 'DimSelects_label').attr('uri', _active).attr('name', selector.getActiveName())
         } else {
-            innerHTML = 'Activate ' + _dimName + ' ' + _dimNameSuffix
+            innerHTML = 'Activate ' + _dimDisplayName
         }
         d3.select('#' + _dimName + 'DimSelects_label').node().innerHTML = innerHTML
 
@@ -370,6 +376,7 @@ export default function dimensionSelect() {
         if (_activeGeo !== undefined) {
             createContainerMap(_activeGeo)
         }
+        _hsl.updateDisplays()
     }
 
     function clear() {
@@ -588,7 +595,7 @@ export default function dimensionSelect() {
             }
             menu.push(filtMenu)
         }
-        if (_available[_active].type === 'date') {
+        if (_available[_active]?.type === 'date') {
             var filterMenu = {
                 title: "Filter dates",
                 action: function () {
@@ -611,11 +618,11 @@ export default function dimensionSelect() {
     }
 
     selector.getActiveName = function () {
-        return _available[_active].name
+        return _available[_active]?.name
     }
 
     selector.getActiveType = function () {
-        return _available[_active].type
+        return _available[_active]?.type
     }
 
     selector.getSingleName = function (dimURI) {
@@ -738,10 +745,12 @@ export default function dimensionSelect() {
                 recurAggr = recurAggr.aggr
                 i++
             }
-            if (withMaps) {
+            if (withMaps || _mapIsAggr) {
                 recurAggr['aggr'] = serializeAgg([_activeGeo], [])
+                recurAggr['aggr']['id'] = _dimName
             } else {
                 recurAggr['maps'] = serializeAgg([_activeGeo], [])
+                recurAggr['maps']['id'] = _dimName
             }
         }
         return result
@@ -753,8 +762,7 @@ export default function dimensionSelect() {
             result = {
                 uri: aggs[0].entity_type,
                 type: aggs[0].aggregator_type,
-                name: aggs[0].name,
-                id: aggs[0].id
+                name: aggs[0].name
             }
             if (_aggrOptional !== undefined) {
                 result['optional'] = _aggrOptional
@@ -792,6 +800,7 @@ export default function dimensionSelect() {
     }
 
     function changeDimension(dimUri) {
+        // if (dimUri === _active && _canBeEmpty) return removeDimension()
         _activeFilters.forEach(
             (f_arr, i) => f_arr.forEach(
                 filter => {
@@ -828,6 +837,25 @@ export default function dimensionSelect() {
                 _availableFilters.push(jsonData.aggregations)
                 _fetching = false
             })
+        updateActive()
+    }
+
+    function removeDimension() {
+        _activeFilters.forEach(
+            (f_arr, i) => f_arr.forEach(
+                filter => {
+                    _hsl.axisFilterToRelationshipFilter(filter, selector.getSerialized(), _dimName, i)
+                }
+            )
+        )
+        _active = undefined
+        _availableAggs = []
+        _activeAggs = []
+        _availableColors = {}
+        _availableGeo = {}
+        _activeColors = undefined
+        _availableFilters = []
+        _activeFilters = [[]]
         updateActive()
     }
 
@@ -929,7 +957,6 @@ export default function dimensionSelect() {
         agg.dimIndex = dimIndex
         _activeGeo = agg
         updateActive()
-        _hsl.updateDisplays()
         _hsl.changeViewMode()
     }
 
@@ -937,7 +964,6 @@ export default function dimensionSelect() {
         _activeGeo = undefined
         _availableMaps = {}
         updateActive()
-        _hsl.updateDisplays()
         _hsl.changeViewMode()
     }
 

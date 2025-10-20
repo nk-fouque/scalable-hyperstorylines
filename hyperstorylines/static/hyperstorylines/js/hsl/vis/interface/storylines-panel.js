@@ -30,7 +30,8 @@ export default function storylinesSplitPanel() {
             const entityDict = data.entitiesDictionary()
             const dimURIs = splitDim.map(d => d.uri)
             for (let entity in entityDict) {                            // For each entity in my data
-                if (dimURIs.indexOf(entityDict[entity].type) > -1) {   // If dimension of entity is one of the split dimensions
+                // If dimension of entity is one of the split dimensions and not empty (as it would be if aggregated)
+                if (dimURIs.indexOf(entityDict[entity].type) > -1 && (entityDict[entity]?.related_edges.length > 0 || entity.noDim)) {
                     _charts.push(chart().init(entityDict[entity], data))      // Create a chart for it
                 }
             }
@@ -40,7 +41,9 @@ export default function storylinesSplitPanel() {
                     type: dim.uri,
                     related_nodes: {},
                     aggregated_nodes_ids: [],
-                    nodim: true
+                    related_edges: [],
+                    noDim: true,
+                    id: 'no_' + dim.name,
                 }
                 if (Object.keys(entityDict).length > 0) {
                     for (let nodeDim in entityDict[Object.keys(entityDict)[0]].related_nodes) {

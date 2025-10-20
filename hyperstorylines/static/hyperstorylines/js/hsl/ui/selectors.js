@@ -10,7 +10,10 @@ export default function uiSelectors() {
     var _xDimension
     var _yDimension
     var _zDimension
+
     var _coordinated
+    var _timesplit
+
     var _allDims
     var _displays
     var _hsl
@@ -26,10 +29,11 @@ export default function uiSelectors() {
     }
 
     uiSelectors.show = function () {
-        _xDimension = dimensionSelect().hsl(_hsl, 'x').setOrderable(true).setAggrOptional(false)
-        _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true).setFilterable(true)
-        _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true).setOptional(true).setMappable(true)
-        _coordinated = dimensionSelect().hsl(_hsl, 'coordinated', 'View').setOptional(true).setMappable(true).setCanBeEmpty(true)
+        _xDimension = dimensionSelect().hsl(_hsl, 'x').setOrderable(true).setAggrOptional(false).show()
+        _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setFilterable(true).show()
+        _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true).setOptional(true).setMappable(true).show()
+        _coordinated = dimensionSelect().hsl(_hsl, 'coordinated-view', 'Coordinated View').setOptional(true).setMappable(true).setCanBeEmpty(true).show()
+        _timesplit = dimensionSelect().hsl(_hsl, 'time-glyph', 'Timeline Split').setOptional(true).setMappable(true, true).setCanBeEmpty(true).setOrderable(true).setAggrOptional(false).show()
         _displays = displays().init(uiSelectors)
         return uiSelectors
     }
@@ -59,6 +63,7 @@ export default function uiSelectors() {
         _yDimension.setConfig(values, datasetName)
         _zDimension.setConfig(values, datasetName)
         _coordinated.setConfig(values, datasetName)
+        _timesplit.setConfig(values, datasetName)
         uiSelectors.displays()
         _hsl.changeDimension()
         return uiSelectors
@@ -78,7 +83,13 @@ export default function uiSelectors() {
     }
 
     uiSelectors.getDims = function () {
-        return {'x': _xDimension, 'y': _yDimension, 'z': _zDimension, 'coordinated': _coordinated}
+        return {
+            'x': _xDimension,
+            'y': _yDimension,
+            'z': _zDimension,
+            'coordinated-view': _coordinated,
+            'time-glyph': _timesplit
+        }
     }
 
     uiSelectors.propertyDimensionMenu = function (propertyUri, label, event) {

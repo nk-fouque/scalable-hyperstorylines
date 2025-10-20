@@ -32,10 +32,12 @@ export default function splitView() {
         }
         const viewMode = _uiSelectors.getViewMode()
         const chartMode = _uiSelectors.getChartMode()
-        const splitDimsURI = _uiSelectors.getActiveDisplays()['time-glyph']
-        const splitDims = splitDimsURI.map(d => {
-            return {uri: d, name: _uiSelectors.getDimensionName(d)}
-        })
+        const splitDim = _uiSelectors.getActiveDisplays()['time-glyph']
+        // TODO temporarily removed possibility of activating several split
+        // const splitDims = splitDimsURI.map(d => {
+        //     return {uri: d, name: _uiSelectors.getDimensionName(d)}
+        // })
+        const splitDims = splitDim ? [splitDim] : []
         const defaultChart = storylinesPanel().init(view, splitDims, data)
         if (chartMode === 'default') {
             if (viewMode === 'default') {
@@ -45,16 +47,12 @@ export default function splitView() {
                 _panels.geometries.push(geometryPanel().init(geometryCoordinated()).setDiv('hsl-split-left'))
             }
         } else if (chartMode === 'time-glyph') {
-            var geometrySplit = false
             _updateMinDelay = 100
-            for (let dim of splitDims) {
-                geometrySplit = geometrySplit || _uiSelectors.getGeometryDimension(dim.uri) !== undefined
-            }
-            if (geometrySplit) {
+            if (viewMode === 'default') {
+                _panels.storylines.push(defaultChart.setDiv('hsl-split-main'))
+            } else {
                 _panels.storylines.push(defaultChart.setDiv('hsl-split-right'))
                 _panels.geometries.push(geometryPanel().init(geometryTimeGlyph()).setDiv('hsl-split-left'))
-            } else {
-                _panels.storylines.push(defaultChart.setDiv('hsl-split-main'))
             }
         }
         view.dataAndSelectors(data, uiSelectors)
@@ -155,7 +153,8 @@ export default function splitView() {
     view.isSplit = function () {
         var flag = false
         flag = flag || _uiSelectors.getViewMode() === 'coordinated-view'
-        for (let timeDim of _uiSelectors.getActiveDisplays()['time-glyph']) {
+        // TODO removed possibility of several timesplit dimensions
+        for (let timeDim of [_uiSelectors.getActiveDisplays()['time-glyph']]) {
             flag = flag || (_uiSelectors.getChartMode() === 'time-glyph' && _uiSelectors.getGeometryDimension(timeDim) !== undefined)
         }
         return flag

@@ -34,7 +34,7 @@ export default function geometryCoordinated() {
     }
 
     view.geometry = function (geometry) {
-        _geometryDimName = geometry['coordinated-view'].id
+        _geometryDimName = 'coordinated-view'
         return _uiSelectors.getGeometryDimension(_geometryDimName)
     }
 
@@ -411,7 +411,7 @@ export default function geometryCoordinated() {
     }
 
     view.getDimName = function () {
-        return 'coordinated'
+        return 'coordinated-view'
     }
 
 

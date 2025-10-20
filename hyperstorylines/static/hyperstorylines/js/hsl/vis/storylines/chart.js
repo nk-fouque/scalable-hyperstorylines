@@ -304,7 +304,7 @@ export default function chart() {
     // Handle multiple storylines
     chart.filterNarrative = function (narrative) {
         if (_keyEntity !== undefined && narrative !== undefined) {
-            if (!_keyEntity.nodim) {
+            if (!_keyEntity.noDim) {
                 const newScenes = _.cloneDeep(narrative.scenes().filter((s) => {
                     return s.allRelatedEntities.indexOf(_keyEntity.id) > -1
                 }))

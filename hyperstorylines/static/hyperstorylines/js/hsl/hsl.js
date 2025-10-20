@@ -96,7 +96,7 @@ export default function hsl() {
         const extraSelectors = selectors
             .append('div')
             .attr('class', 'hsl-extraselector')
-        const extraDims = ['coordinated']
+        const extraDims = ['coordinated-view', 'time-glyph']
         extraDims.forEach((d) => {
             extraSelectors.append('div').attr('class', 'hsl-' + d + 'selector')
         })
@@ -201,7 +201,7 @@ export default function hsl() {
 
     hsl.constructScenes = function (data) {
         _lastData = _.cloneDeep(data)
-        return _data.constructScenes(data, _uiSelectors.getAllGeometries())
+        return _data.constructScenes(data, _uiSelectors)
     }
 
     hsl.updateFilterAndSearchBoxes = function (termsStats) {
@@ -531,7 +531,7 @@ export default function hsl() {
                 if (dim.includes('yDim')) dim_serialized = _uiSelectors.getSingleSerialized('y')
                 else if (dim.includes('zDim')) dim_serialized = _uiSelectors.getSingleSerialized('z')
                 else if (dim.includes('xDim')) dim_serialized = _uiSelectors.getSingleSerialized('x')
-                else if (dim.includes('coordinated')) dim_serialized = _uiSelectors.getSingleSerialized('coordinated', true)
+                else if (dim.includes('coordinated-view')) dim_serialized = _uiSelectors.getSingleSerialized('coordinated-view', true)
             } else if (typeof dim === 'object') {
                 dim_serialized = dim
             }

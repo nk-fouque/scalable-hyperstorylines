@@ -74,7 +74,8 @@ export default function data() {
         return data
     }
 
-    data.constructScenes = function (raw_data, geometryDim) {
+    data.constructScenes = function (raw_data, uiSelectors) {
+        const geometryDim = uiSelectors.getAllGeometries()
         const nodes = raw_data.nodes_dict
         const rawScenes = raw_data.scenes
         const firstKey = Object.keys(nodes)[0]

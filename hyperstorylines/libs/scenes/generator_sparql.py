@@ -22,9 +22,12 @@ class ScenesGeneratorSPARQL(ScenesGeneratorAbstract):
             self.dim_y = HypergraphDimensionSPARQL('y', dims['y'], user_knowledge=True)
             self.dim_z = HypergraphDimensionSPARQL('z', dims['z'])
             optionals = dims.get('optional', [])
-            coordinated = dims.get('coordinated', None)
+            coordinated = dims.get('coordinated-view', None)
+            timesplit = dims.get('time-glyph', None)
             if coordinated is not None:
                 optionals.append(coordinated)
+            if timesplit is not None:
+                optionals.append(timesplit)
             self.optional_dims = []
             for i, dim in enumerate(optionals):
                 self.optional_dims.append(HypergraphDimensionSPARQL('dim' + str(i), dim, optional=True))

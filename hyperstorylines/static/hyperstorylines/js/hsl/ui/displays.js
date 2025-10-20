@@ -1,5 +1,3 @@
-import {validCssSelector} from "../hsl-utils.js";
-
 export default function displays() {
     var modes = {}
     var _uiSelectors
@@ -17,9 +15,8 @@ export default function displays() {
         _selectedDims = {
             'cluster-glyph': undefined,
             'coordinated-view': undefined,
-            'time-glyph': []
+            'time-glyph': undefined
         }
-        createContainers()
         return modes
     }
 
@@ -27,84 +24,8 @@ export default function displays() {
         _selectedDims = {
             'cluster-glyph': undefined,
             'coordinated-view': undefined,
-            'time-glyph': []
+            'time-glyph': undefined
         }
-    }
-
-    function createContainers() {
-        const bgGeometry = d3
-            .select('.hsl-timelineselector')
-            .append('btn-group')
-            .append('div')
-            .attr('class', 'btn-group')
-
-        bgGeometry
-            .append('button')
-            .attr('type', 'button')
-            .attr('class', 'btn btn-secondary dropdown-toggle')
-            .attr('data-bs-toggle', 'dropdown')
-            .attr('aria-haspopup', 'true')
-            .attr('aria-expanded', 'false')
-            .attr('id', 'timesplitDimSelects_label')
-        bgGeometry.append('div').attr('class', 'dropdown-menu').attr('id', 'timesplitDimSelects')
-    }
-
-    function buttonsText() {
-        d3.select('#timesplitDimSelects_label')
-    }
-
-    function addListeners() {
-        d3.select('#timesplitDimSelects').selectAll('.dropdown-item')
-            .on('click', (event) => {
-                const dim = event.target.attributes.uri.nodeValue
-                const idx = _selectedDims['time-glyph'].indexOf(dim)
-                if (idx > -1) {
-                    _selectedDims['time-glyph'].splice(idx, 1)
-                } else {
-                    _selectedDims['time-glyph'].push(dim)
-                }
-                updateAllDimensions()
-                _uiSelectors.changeChartMode()
-            })
-    }
-
-    function initActive() {
-        const allDims = _uiSelectors.getAllDimensions()
-        for (let d in allDims) {
-            d3.select('#timesplitDimSelects')
-                .append('a')
-                .attr('class', 'dropdown-item')
-                .attr('id', validCssSelector(allDims[d].uri))
-                .attr('uri', allDims[d].uri)
-                .html(allDims[d].name)
-        }
-        updateAllDimensions()
-        addListeners()
-    }
-
-    function updateAllDimensions() {
-        clearAllDimensions()
-
-        d3.select('#timesplitDimSelects_label')
-            .html(() => {
-                if (modes.getViewMode() === 'time-glyph') {
-                    return 'Deactivate Time Glyph'
-                } else {
-                    return 'Activate Time Glyph'
-                }
-            })
-            .attr('disabled', (Object.keys(_uiSelectors.getAllDimensions()).length > 0) ? null : true)
-        const bgTimeGeometry = d3.select('#timesplitDimSelects')
-        for (let dim of _selectedDims['time-glyph']) {
-            bgTimeGeometry.select('#' + validCssSelector(dim)).classed('active', true)
-        }
-        const activeXDim = _uiSelectors.getSingleActiveDimensionName('x')
-        bgTimeGeometry.select('#' + activeXDim).classed('disabled', true)
-    }
-
-    function clearAllDimensions() {
-        d3.select('#timesplitDimSelects').selectAll('.dropdown-item').classed('disabled', false)
-        d3.select('#timesplitDimSelects').selectAll('.dropdown-item').classed('active', false)
     }
 
     modes.setGeometryData = function (geometryData) {
@@ -123,24 +44,28 @@ export default function displays() {
         console.debug(activeGeos)
 
         _availableGeometry = {}
-        if (activeGeos['coordinated']) {
-            _selectedDims['coordinated-view'] = activeGeos['coordinated']
-            _availableGeometry[activeGeos['coordinated'].id] = activeGeos['coordinated']
+        if (activeGeos['coordinated-view']) {
+            _selectedDims['coordinated-view'] = activeGeos['coordinated-view']
+            _availableGeometry['coordinated-view'] = activeGeos['coordinated-view']
         } else {
             _selectedDims['coordinated-view'] = undefined
         }
 
         if (activeGeos['z']) {
             _selectedDims['cluster-glyph'] = activeGeos['z']
-            _availableGeometry[activeGeos['z'].id] = activeGeos['z']
+            _availableGeometry['z'] = activeGeos['z']
         } else {
             _selectedDims['cluster-glyph'] = undefined
         }
 
+        _selectedDims['time-glyph'] = _uiSelectors.getSingleActiveDimension('time-glyph')
+        if (activeGeos['time-glyph']) {
+            _availableGeometry['time-glyph'] = activeGeos['time-glyph']
+            _selectedDims['coordinated-view'] = activeGeos['time-glyph']
+        }
+
         console.debug(_selectedDims)
         console.debug(_availableGeometry)
-
-        initActive()
         return modes
     }
 
@@ -153,51 +78,28 @@ export default function displays() {
     }
 
     modes.getActiveDisplayDims = function () {
-        var res = []
-        const activeGeos = _uiSelectors.getActiveGeo()
-        // if (_selectedDims['coordinated-view']) {
-        //     const geoDim = _.cloneDeep(activeGeos['y'])
-        //     var recurDimY = geoDim
-        //     while (recurDimY.aggr) {
-        //         recurDimY = recurDimY.aggr
-        //     }
-        //     recurDimY['aggr'] = {
-        //         uri: _availableGeometry[_selectedDims['coordinated-view']].entity_type,
-        //         type: _availableGeometry[_selectedDims['coordinated-view']].aggregator_type,
-        //         name: _availableGeometry[_selectedDims['coordinated-view']].name,
-        //     }
-        //     geoDim.id = _selectedDims['coordinated-view']
-        //     res.push(geoDim)
-        // }
-        // if (_selectedDims['cluster-glyph']) {
-        //     const geoDim = _.cloneDeep(activeGeos['z'])
-        //     var recurDimZ = geoDim
-        //     while (recurDimZ.aggr) {
-        //         recurDimZ = recurDimZ.aggr
-        //     }
-        //     recurDimZ['aggr'] = {
-        //         uri: _availableGeometry[_selectedDims['cluster-glyph']].entity_type,
-        //         type: _availableGeometry[_selectedDims['cluster-glyph']].aggregator_type,
-        //         name: _availableGeometry[_selectedDims['cluster-glyph']].name,
-        //     }
-        //     geoDim.id = _selectedDims['cluster-glyph']
-        //     res.push(geoDim)
-        // }
-        // if (_selectedDims['time-glyph'].length > 0) res = res.concat(_selectedDims['time-glyph'])
-        return res
+        return []
     }
 
     modes.getActiveMaps = function () {
         var res = {}
         if (_selectedDims['coordinated-view']) {
-            res['coordinated-view'] = {
-                id: _selectedDims['coordinated-view'].id,
-                file: _selectedDims['coordinated-view'].file
+            // TODO As of now time-glyph supercedes coordinated view, should be able to coexist if properly implement multiple coordinated panels
+            if (_selectedDims['time-glyph']) {
+                res['time-glyph'] = {
+                    id: 'time-glyph',
+                    file: _selectedDims['coordinated-view'].file
+                }
+            } else {
+                res['coordinated-view'] = {
+                    id: 'coordinated-view',
+                    file: _selectedDims['coordinated-view'].file
+                }
             }
         }
         if (_selectedDims['cluster-glyph']) {
             res['cluster-glyph'] = {
-                id: _selectedDims['cluster-glyph'].id,
+                id: 'cluster-glyph',
                 file: _selectedDims['cluster-glyph'].file
             }
         }
@@ -236,7 +138,7 @@ export default function displays() {
     }
 
     modes.getChartMode = function () {
-        if (_selectedDims['time-glyph'].length > 0) {
+        if (_selectedDims['time-glyph']) {
             return 'time-glyph'
         } else {
             return 'default'

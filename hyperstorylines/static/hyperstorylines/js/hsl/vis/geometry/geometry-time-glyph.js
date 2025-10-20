@@ -1,6 +1,5 @@
 import * as style from "../style/stories.js";
-import {cleanName, narrativeLink, validCssSelector} from "../../hsl-utils.js";
-import {getLineOpacity} from "../style/stories.js";
+import {narrativeLink, validCssSelector} from "../../hsl-utils.js";
 
 export default function geometryTimeGlyph() {
     var view = {}
@@ -24,12 +23,8 @@ export default function geometryTimeGlyph() {
     }
 
     view.geometry = function (geometry) {
-        for (let dimName of geometry['time-glyph']) {
-            if (_uiSelectors.getGeometryDimension(dimName)) {
-                _geometryDimName = dimName
-                return _uiSelectors.getGeometryDimension(_geometryDimName)
-            }
-        }
+        _geometryDimName = 'time-glyph'
+        return _uiSelectors.getGeometryDimension(_geometryDimName)
     }
 
     view.draw = function (entityInteractions, centroids) {
@@ -59,10 +54,12 @@ export default function geometryTimeGlyph() {
                 geometry.content.features.forEach(f => {
                     if (f.properties.node.isFake) return
                     const tmp = {}
-                    tmp.coords = centroids[f.properties.node.uri]
-                    tmp.name = f.properties.name
-                    tmp.character = f.properties.node
-                    newData.push(tmp)
+                    tmp.coords = centroids[f.properties.node.id]
+                    if (tmp.coords !== undefined) {
+                        tmp.name = f.properties.name
+                        tmp.character = f.properties.node
+                        newData.push(tmp)
+                    }
                 })
                 return newData
             })
@@ -85,19 +82,23 @@ export default function geometryTimeGlyph() {
             .data(() => {
                 const newData = []
                 geometry.content.features.forEach(f => {
-                    const div = d3.select('#storyline-' + validCssSelector(f.properties.uri)).select('.hsl-storyline-label').node()
-                    if (div === null) return
-                    const bbox = div.getBoundingClientRect()
-                    const coords = centroids[f.properties.node.uri]
-                    const point = []
-                    point[0] = [coords[0], coords[1]] // source
-                    point[1] = [bbox.x + 10, bbox.y - top + 15] // target
-                    const tmp = {}
-                    tmp.point = point
-                    tmp.name = f.properties.name
-                    tmp.node = f.properties.node
-                    newData.push(tmp)
-                    domainV += bbox.height
+                    if (f.properties.uri) {
+                        const div = d3.select('#storyline-' + validCssSelector(f.properties.uri)).select('.hsl-storyline-label').node()
+                        if (div === null) return
+                        const bbox = div.getBoundingClientRect()
+                        const coords = centroids[f.properties.node.id]
+                        if (coords !== undefined) {
+                            const point = []
+                            point[0] = [coords[0], coords[1]] // source
+                            point[1] = [bbox.x + 10, bbox.y - top + 15] // target
+                            const tmp = {}
+                            tmp.point = point
+                            tmp.name = f.properties.name
+                            tmp.node = f.properties.node
+                            newData.push(tmp)
+                        }
+                        domainV += bbox.height
+                    }
                 })
                 return newData
             })
