@@ -702,7 +702,7 @@ def build_nodes_edges(result_data, x, y, z, optional_dims,
                 dim_map_var = dim_var + '_map'
                 if dim_map_var in binding:
                     if binding[dim_map_var]['type'] == 'uri':
-                        opt_map_name = binding[dim_var]['value']
+                        opt_map_name = binding[dim_map_var]['value']
                         if dim_map_var + 'Label' in binding:
                             opt_map_name = binding[dim_map_var + 'Label']['value']
                         opt_map_id = create_id_uri(binding[dim_map_var]['value'])
