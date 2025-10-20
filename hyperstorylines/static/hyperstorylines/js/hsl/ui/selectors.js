@@ -29,7 +29,7 @@ export default function uiSelectors() {
         _xDimension = dimensionSelect().hsl(_hsl, 'x').setOrderable(true).setAggrOptional(false)
         _yDimension = dimensionSelect().hsl(_hsl, 'y').setColorable(true).setOrderableLayout(true).setFilterable(true)
         _zDimension = dimensionSelect().hsl(_hsl, 'z').setOrderable(true).setOptional(true).setMappable(true)
-        _coordinated = dimensionSelect().hsl(_hsl, 'coordinated').setOptional(true).setMappable(true)
+        _coordinated = dimensionSelect().hsl(_hsl, 'coordinated', 'View').setOptional(true).setMappable(true).setCanBeEmpty(true)
         _displays = displays().init(uiSelectors)
         return uiSelectors
     }

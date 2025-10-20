@@ -1,15 +1,18 @@
-import {validCssSelector} from "../hsl-utils.js";
-import {getDimensionsForAggrQuery, postBackend} from "../url-utils.js"
-import {alertWarning} from "./errors.js";
-import {getMaxDate, getMinDate} from "../session/options.js";
+import {validCssSelector} from '../hsl-utils.js';
+import {getDimensionsForAggrQuery, postBackend} from '../url-utils.js'
+import {alertWarning} from './errors.js';
+import {getMaxDate, getMinDate} from '../session/options.js';
 
 export default function dimensionSelect() {
 
     var _hsl
     var _dimName
+    var _dimNameSuffix
     var _datasetName
 
     var _fetching
+
+    var _canBeEmpty
 
     var _available
     var _active
@@ -41,12 +44,18 @@ export default function dimensionSelect() {
     var selector = {}
 
     // INIT
-    selector.hsl = function (hsl, dimName) {
+    selector.hsl = function (hsl, dimName, dimNameSuffix = 'Axis') {
         _hsl = hsl
         _available = {}
         _active = undefined
         _dimName = dimName
+        _dimNameSuffix = dimNameSuffix
         createContainers()
+        return selector
+    }
+
+    selector.setCanBeEmpty = function (canBeEmpty) {
+        _canBeEmpty = canBeEmpty
         return selector
     }
 
@@ -119,12 +128,14 @@ export default function dimensionSelect() {
             }
         }
         if (_active === undefined) {
-            if (Object.keys(_available).length > 0) {
-                console.warn("Set default dimension for axis " + _dimName)
-                _active = _available[Object.keys(_available)[0]].uri
-            } else {
-                alertWarning("No dimension for axis " + _dimName)
-                console.warn(dims)
+            if (!_canBeEmpty) {
+                if (Object.keys(_available).length > 0) {
+                    console.warn("Set default dimension for axis " + _dimName)
+                    _active = _available[Object.keys(_available)[0]].uri
+                } else {
+                    alertWarning("No dimension for axis " + _dimName)
+                    console.warn(dims)
+                }
             }
         }
         if (_active !== undefined) {
@@ -314,11 +325,11 @@ export default function dimensionSelect() {
             if (otherMap.entity_type === map.entity_type) {
                 cssClass += ' active'
                 onclick = function (event) {
-                    removeColor()
+                    removeMapMode()
                 }
             } else {
                 onclick = function (event) {
-                    changeColor(otherMap)
+                    changeMapMode(map.dimIndex, otherMap)
                 }
             }
             btAggrDrop
@@ -334,16 +345,21 @@ export default function dimensionSelect() {
     // UTILS
     function updateActive() {
         clear()
-        d3.select('#' + _dimName + 'DimSelects').select('#' + validCssSelector(_active)).classed('active', true)
-        var innerHTML = _dimName + ' Axis : ' + selector.getActiveName()
-        if (_activeOrder) {
-            innerHTML += " ordered by " + _activeOrder
-        }
-        if (_activeLayoutOrder) {
-            innerHTML += _activeLayoutOrder.name
+        var innerHTML
+        if (_active !== undefined) {
+            d3.select('#' + _dimName + 'DimSelects').select('#' + validCssSelector(_active)).classed('active', true)
+            innerHTML = _dimName + ' ' + _dimNameSuffix + ' : ' + selector.getActiveName()
+            if (_activeOrder) {
+                innerHTML += ' ordered by ' + _activeOrder
+            }
+            if (_activeLayoutOrder) {
+                innerHTML += _activeLayoutOrder.name
+            }
+            d3.select('#' + _dimName + 'DimSelects_label').attr('uri', _active).attr('name', selector.getActiveName())
+        } else {
+            innerHTML = 'Activate ' + _dimName + ' ' + _dimNameSuffix
         }
         d3.select('#' + _dimName + 'DimSelects_label').node().innerHTML = innerHTML
-        d3.select('#' + _dimName + 'DimSelects_label').attr('uri', _active).attr('name', selector.getActiveName())
 
         for (let agg of _activeAggs) {
             createContainerAggregation(agg)
@@ -668,8 +684,8 @@ export default function dimensionSelect() {
         }
     }
 
-    selector.getSerialized = function () {
-        if (_active === undefined) return {}
+    selector.getSerialized = function (withMaps) {
+        if (_active === undefined) return undefined
         const result = {}
         result['uri'] = _active
         result['type'] = _available[_active].type

@@ -376,10 +376,12 @@ export default function geometryCoordinated() {
             .data(d => {
                 const result = []
                 d.scene[_geometryDimName].forEach(l => {
-                    const tmp = {}
-                    tmp[_geometryDimName] = l
-                    tmp.scene = d.scene
-                    result.push(tmp)
+                    if (centroids[l.id]) {
+                        const tmp = {}
+                        tmp[_geometryDimName] = l
+                        tmp.scene = d.scene
+                        result.push(tmp)
+                    }
                 })
                 return result
             })
