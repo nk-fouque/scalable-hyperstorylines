@@ -86,13 +86,8 @@
     grid-row: 1;
 }
 
-.hsl-timelineselector {
-    grid-column: 9 / -1;
-    grid-row: 1;
-}
-
 .hsl-extraselector {
-    grid-column: -1;
+    grid-column: 9 / -1;
     grid-row: 1;
 }
 

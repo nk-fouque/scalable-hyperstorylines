@@ -89,13 +89,17 @@ export default function hsl() {
             .append('div')
             .attr('class', 'hsl-selectors hsl-fixed')
             .attr('id', 'dimension-select')
-        const dims = ['x', 'y', 'z', 'coordinated']
+        const dims = ['x', 'y', 'z']
         dims.forEach((d) => {
             selectors.append('div').attr('class', 'hsl-' + d + 'selector')
         })
-        // const extraSelectors = selectors
-        //     .append('div')
-        //     .attr('class', 'hsl-extraselector')
+        const extraSelectors = selectors
+            .append('div')
+            .attr('class', 'hsl-extraselector')
+        const extraDims = ['coordinated']
+        extraDims.forEach((d) => {
+            extraSelectors.append('div').attr('class', 'hsl-' + d + 'selector')
+        })
         // addHelp(extraSelectors)
 
         main.append('div').attr('class', 'hsl-split-main')
@@ -517,6 +521,8 @@ export default function hsl() {
     }
 
     hsl.filterByAggrEntity = function (entity, dim) {
+        console.debug(dim)
+        console.debug(entity)
         var dim_serialized
         if (entity.user_knowledge) {
             hsl.filterByManualGroup(entity)
