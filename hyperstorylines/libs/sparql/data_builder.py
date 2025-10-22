@@ -729,10 +729,10 @@ def build_nodes_edges(result_data, x, y, z, optional_dims,
                                 dim_z: set()
                             }
                         }
-                        for opt in optional_dims:
-                            nodes[opt_map_id]['related_nodes'][opt.uri] = set()
-                            if opt.get_dim_map() is not None:
-                                nodes[opt_map_id]['related_nodes'][opt.get_dim_map()] = set()
+                        for opt_j in optional_dims:
+                            nodes[opt_map_id]['related_nodes'][opt_j.uri] = set()
+                            if opt_j.get_dim_map() is not None:
+                                nodes[opt_map_id]['related_nodes'][opt_j.get_dim_map()] = set()
                     nodes[opt_map_id]['aggr'] = True
                     # Add current node to aggregation's list of aggregated_nodes
                     nodes[opt_map_id]['aggregated_nodes_ids'].add(opt_id)
@@ -776,8 +776,8 @@ def build_nodes_edges(result_data, x, y, z, optional_dims,
                     },
                     'isTerm': True,
                 }
-                for dim_opt in optional_dims:
-                    nodes[extra_node_term_id]['related_nodes'][dim_opt] = set()
+                for opt in optional_dims:
+                    nodes[extra_node_term_id]['related_nodes'][opt.uri] = set()
             edges[edge_id]['nodes_ids'].add(extra_node_term_id)
             edges[edge_id]['node_types_ids']['term'].add(extra_node_term_id)
             nodes[extra_node_term_id]['related_edges'].add(edge_id)
@@ -813,8 +813,8 @@ def build_nodes_edges(result_data, x, y, z, optional_dims,
                     },
                     'isTracked': True,
                 }
-                for dim_opt in optional_dims:
-                    nodes[tracked_id]['related_nodes'][dim_opt] = set()
+                for opt in optional_dims:
+                    nodes[tracked_id]['related_nodes'][opt.uri] = set()
             group_chain = set()
             while tracked_id in manual_groups_map and tracked_id not in group_chain:
                 group_chain.add(tracked_id)
@@ -838,8 +838,8 @@ def build_nodes_edges(result_data, x, y, z, optional_dims,
                             dim_z: set()
                         }
                     }
-                    for dim_opt in optional_dims:
-                        nodes[tracked_user_knowledge_id]['related_nodes'][dim_opt] = set()
+                    for opt in optional_dims:
+                        nodes[tracked_user_knowledge_id]['related_nodes'][opt.uri] = set()
                 # Add current node to aggregation's list of aggregated_nodes
                 nodes[tracked_user_knowledge_id]['aggregated_nodes_ids'].add(tracked_id)
                 # Make it so that everything that should be linked to Tracked in the future is linked to the aggregated node instead
