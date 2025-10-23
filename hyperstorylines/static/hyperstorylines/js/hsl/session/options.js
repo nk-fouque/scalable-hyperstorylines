@@ -149,11 +149,6 @@ export default function options() {
             ready()
         })
 
-        createSection('gslSelectors', 'GSL')
-        d3.select('#gslSelectors')
-            .append('div')
-            .attr('class', 'hsl-timelineselector')
-
         createSection('helpPanel', 'Help')
         d3.select('#helpPanel').html(helpText())
 
