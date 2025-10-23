@@ -59,6 +59,8 @@ KEYWORDS_REMOVE = [
     'conference',
     'france',
     'distanciel',
+    'chu',
+    'chru'
 ]
 
 FIX_CITIES = {
@@ -623,33 +625,39 @@ def geo_property(g, doc, city_s, country, force_name=True, force_city=True):
 
     if city_uri not in MEMORY:
         if not RATE_LIMIT_REACHED['rdf']:
-            city_about = requests.get(city_uri + '/about.rdf')
+            city_about = requests.get(city_uri + 'about.rdf')
             try:
                 g.parse(data=city_about.text, format="xml")
                 MEMORY.add(city_uri)
-            except:
+            except Exception as e:
                 if "the hourly limit" in city_about.text:
                     print('Rate Limit (rdf) reached : ' + city_uri)
                     RATE_LIMIT_REACHED['rdf'] = True
+                if "!DOCTYPE html" in city_about.text:
+                    print('could not find rdf : ', city_uri + 'about.rdf')
                 else:
-                    print(city_uri + '/about.rdf')
+                    print(type(e), e)
+                    print(city_uri + 'about.rdf')
                     print(city_about.text)
-                    exit(1)
+                    raise e
 
     if country_uri not in MEMORY:
         if not RATE_LIMIT_REACHED['rdf']:
-            country_about = requests.get(country_uri + '/about.rdf')
+            country_about = requests.get(country_uri + 'about.rdf')
             try:
                 g.parse(data=country_about.text, format="xml")
                 MEMORY.add(country_uri)
-            except:
+            except Exception as e:
                 if "the hourly limit" in country_about.text:
                     print('Rate Limit (rdf) reached :', country_uri)
                     RATE_LIMIT_REACHED['rdf'] = True
+                if "!DOCTYPE html" in country_about.text:
+                    print('could not find rdf : ', country_uri + 'about.rdf')
                 else:
-                    print(country_uri + '/about.rdf')
+                    print(str(type(e)), e)
+                    print(country_uri + 'about.rdf')
                     print(country_about.text)
-                    exit(1)
+                    raise e
 
     g.add((URIRef(doc), iri(g, 'city_gn'), URIRef(city_uri)))
     return True
@@ -689,6 +697,36 @@ def handle_geo_conferences(g_in, g_out):
             traceback.print_exc()
             print(binding)
             break
+
+
+def handle_geo_structures(g_in, g_out):
+    q = f"""SELECT DISTINCT ?s ?address ?country ?l WHERE {{ 
+        ?s {'<' + iri(g_in, 'addressCountry') + '>'} ?country. 
+        OPTIONAL {{
+        {{?s rdfs:label ?l.}} UNION {{?s skos:altLabel ?l.}}
+        FILTER (CONTAINS(LCASE(STR(?l)), "["))
+        }} 
+        OPTIONAL {{
+        ?s {'<' + iri(g_in, 'address') + '>'} ?address.
+        }}
+        }}"""
+    res = json.loads(g_in.query(q).serialize(format='json'))
+    for binding in tqdm(res['results']['bindings']):
+        doc_uri = binding['s']['value']
+        if 'country' in binding:
+            country = binding['country']['value']
+        else:
+            country = None
+        if 'l' in binding:
+            label = binding['l']['value']
+            rgx = re.findall(r'\[(.*?)]', label)
+            for city in rgx:
+                geo_property(g_out, doc_uri, city, country)
+        elif 'address' in binding:
+            address = binding['address']['value']
+            rgx = re.findall(r'(\d\d\d\d\d)]', address)
+            for postal_code in rgx:
+                geo_property(g_out, doc_uri, postal_code, country, force_name=False)
 
 
 def set_label(g):
@@ -742,6 +780,7 @@ def main(input_file, output_file, memory_file):
         prefixes(g_out)
 
     handle_geo_conferences(g, g_out)
+    handle_geo_structures(g, g_out)
 
     set_label(g_out)
     remove_documents(g_out)
