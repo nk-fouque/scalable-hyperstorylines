@@ -41,8 +41,6 @@ export default function displays() {
     modes.setConfig = function () {
         const activeGeos = _uiSelectors.getActiveGeo()
 
-        console.debug(activeGeos)
-
         _availableGeometry = {}
         if (activeGeos['coordinated-view']) {
             _selectedDims['coordinated-view'] = activeGeos['coordinated-view']
@@ -64,8 +62,6 @@ export default function displays() {
             _selectedDims['coordinated-view'] = activeGeos['time-glyph']
         }
 
-        console.debug(_selectedDims)
-        console.debug(_availableGeometry)
         return modes
     }
 
