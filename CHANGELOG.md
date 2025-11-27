@@ -1,8 +1,31 @@
 # Changelog
 
-<a name="0.11.2"></a>
+<a name="0.12.0"></a>
 
-## 0.11.2 (2025-10-20)
+## 0.12.0 (2025-11-27)
+
+### Added
+
+- 👷‍♂️ Add basic Dockerfile [632240f]
+- ✨ Allow some dimensions to be removed manually [3ebcfa8]
+
+### Changed
+
+- 🍱 Detect structure locations [c250596]
+- ♻️ Reimplemented timeline split with new selectors [49f164f]
+
+### Removed
+
+- 🔇 Removed geometry logs [9f58f73]
+- 🔥 Removed GSL selectors from options panel [4016c43]
+
+### Fixed
+
+- 🐛 Fixed optional dim in tracked entities [ad27c9e]
+
+<a name="0.11.3"></a>
+
+## 0.11.3 (2025-10-20)
 
 ### Added
 
